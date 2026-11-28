@@ -776,13 +776,14 @@ function suggestionFallback(man,taken){
   if(man.back)cands.push("Head back toward "+man.back+".");
   for(i=0;i<man.exits.length;i++)cands.push("Press on toward "+man.exits[i]+".");
   for(i=0;i<(man.doors||[]).length;i++)cands.push("Go through "+man.doors[i]+".");/* #415: the narrated doors, their own verb */
-  /* #305 ③: flavour from STATE, not stock phrases — a wounded hero binds wounds, coin gets counted,
+  /* #305 ③: flavour from STATE, not stock phrases — a wounded hero binds wounds,
      a market gets browsed, a companion gets checked on by name. Still revalidated below. */
   var c=worldState&&worldState.character;
   if(c&&typeof c.hp==="number"&&c.hp<c.maxHp/2)cands.push("Bind your wounds and rest.");
   for(i=0;i<man.npcs.length;i++)cands.push("Check on "+man.npcs[i]+".");
   if(c&&memory&&memory.map&&worldState.world&&worldState.world.location&&typeof nodeWaresLive==="function"){var _wk=worldState.world.location;if(typeof locResolve==="function")_wk=locResolve(_wk);var _wn=memory.map.nodes[_wk];if(_wn&&nodeWaresLive(_wn).length)cands.push("Look over what's for sale here.");}
-  if(c&&(c.coin||0)>0)cands.push("Count your coin and think.");
+  /* #795 (owner 2026-11-28, a battle the opening only NARRATED: "This is almost never a good idea."): the coin line is gone.
+     #753 kept it out of a tracked fight; a fight the engine has no tracker for still got it. No scene is served by it. */
   for(i=0;i<man.npcs.length;i++)cands.push("Talk things over with "+man.npcs[i]+".");
   cands.push("Rest and take stock of the situation.");
   cands.push("Study your surroundings carefully.");

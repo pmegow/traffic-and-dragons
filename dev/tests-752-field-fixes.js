@@ -60,10 +60,10 @@ test('in a fight the fallback suggestion is the fight\'s own, never a quiet-scen
 
 test('outside a fight, and once every foe is down, the quiet list still serves', () => {
   fresh();
-  assert.equal(suggestionFallback(buildSceneManifest(), []), 'Count your coin and think.');
+  assert.equal(suggestionFallback(buildSceneManifest(), []), 'Rest and take stock of the situation.');/* #795: the coin line is gone */
   worldState.combat = { round: 3, foes: [{ name: 'Fallen One', hp: 0, maxHp: 5, down: true }] };
   assert.deepEqual(suggestionCombatCands(), []);
-  assert.equal(suggestionFallback(buildSceneManifest(), []), 'Count your coin and think.');
+  assert.equal(suggestionFallback(buildSceneManifest(), []), 'Rest and take stock of the situation.');/* #795: the coin line is gone */
 });
 
 console.log('#752/#753 field fixes: ' + count + ' passed, ' + failed + ' failed');

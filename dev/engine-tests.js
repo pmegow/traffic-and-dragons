@@ -2898,7 +2898,7 @@ function runEngineTests(R){
     var b=SUGGESTION_MODE_BLOCK;
     return /buy|purchas|for sale/i.test(b)&&/rest/i.test(b)&&/carried item|use an item|using a/i.test(b)&&/accept/i.test(b)?true:"steering line missing";
   });
-  t("#305 flavoured fallbacks: the gate's replacements read from state — wounded → bind wounds, coin → count it, a market → look over the wares, a companion → check on them by name",function(){
+  t("#305 flavoured fallbacks: the gate's replacements read from state — wounded → bind wounds, a market → look over the wares, a companion → check on them by name",function(){
     makeWorld();worldState.world.location="Sandpoint";var c=worldState.character;c.hp=4;c.maxHp=14;c.coin=1200;
     worldState.npcs.push({name:"Morwen",status:"alive",rel:"ally",partyMember:true,charSheet:{name:"Morwen",cls:"Cleric",level:2,hp:10,maxHp:10,stats:{},abilities:[],spells:[],inventory:[],conditions:[]}});
     memory.map.nodes["Sandpoint"]={firstVisit:1,visits:1,description:null,parent:null,npcs:[],items:[],size:"medium",wares:[{item:"Healing salve",price:"8 gp",note:"",t:1,min:(typeof clockNow==="function")?clockNow():0}]};
@@ -2906,7 +2906,7 @@ function runEngineTests(R){
     for(i=0;i<6;i++){var f=suggestionFallback(man,got);got.push(f);}
     var all=got.join(" | ");
     if(!/Bind your wounds/i.test(all))return "wounded flavour missing: "+all;
-    if(!/Count your coin/i.test(all))return "coin flavour missing: "+all;
+    if(/coin/i.test(all))return "#795: the coin line is back among the replacements: "+all;
     if(!/for sale|wares/i.test(all))return "market flavour missing: "+all;
     return /Check on Morwen/.test(all)?true:"companion flavour missing: "+all;
   });
