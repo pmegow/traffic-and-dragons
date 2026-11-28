@@ -10,6 +10,11 @@ showEnemyDetails(foe);
 assert.doesNotMatch(html,/Creature notes|Grist|glamour|stolen court insignia/,'#718 enemy card never renders GM notes');
 assert.match(html,/A reed-cloaked figure/,'#718 public description retained');
 assert.match(html,/Armor class<\/dt><dd>13/,'#718 live combat statistics retained');
+assert.ok(html.indexOf("<div class='enemy-x'><button type='button' id='enemy-close' aria-label='Close'")===0,'#796 the card opens with its x, the one close control');
+assert.equal(html.split("id='enemy-close'").length,2,'#796 one close control');
+assert.doesNotMatch(html,/>Close<\/button>/,'#796 the Close button under the facts is gone');
+{const css=fs.readFileSync(path.join(__dirname,'../mobile.css'),'utf8');assert.match(css,/\.enemy-x\{position:sticky;top:-14px;/,'#796 the x keeps its corner while the card scrolls');assert.match(css,/#enemy-modal>div\{max-height:85dvh;overflow:auto\}/,'#796 the card is the scroll box the x sticks in');}
+console.log('PASS #796 the enemy card closes by a pinned x');
 assert.equal(JSON.stringify(worldState.bestiary),before,'#718 renderer does not alter author data');
 console.log('PASS #718 enemy card never renders GM notes');
 worldState.bestiary[0].displayName='Reed Rider';

@@ -3,6 +3,13 @@
 .cname.en[role=button]{cursor:pointer;text-decoration:underline;text-decoration-color:var(--brd);text-underline-offset:3px}
 .cname.en[role=button]:focus-visible{outline:1px solid var(--acc);outline-offset:1px}
 #enemy-modal>div{max-height:85dvh;overflow:auto}
+/* #796: the card's x. Sticky inside the card's own scroll box, so it keeps its corner while the card scrolls; the row
+   has no height, so it takes no room from the title. The sticky offset is measured from inside the
+   card's padding (rendered: top:10px sat 35px down), hence the negative top that matches the margin. */
+.enemy-x{position:sticky;top:-14px;z-index:2;height:0;margin:-14px -14px 14px 0;display:flex;justify-content:flex-end}
+.enemy-x button{width:32px;height:32px;flex:0 0 32px;padding:0;border-radius:50%;border:1px solid var(--brd2);background:var(--modal-bg);color:var(--t0);font:24px/1 var(--font);cursor:pointer}
+.enemy-x button:hover,.enemy-x button:focus-visible{border-color:var(--acc);color:var(--acc)}
+#enemy-modal h2{padding-right:30px}
 .enemy-portrait{position:relative;width:min(100%,240px);margin:14px auto 0;overflow:hidden;border-radius:6px;border:1px solid var(--brd)}
 .enemy-portrait img{display:block;width:100%;height:auto}
 .enemy-portrait-standin{position:absolute;left:-20%;right:-20%;top:50%;transform:translateY(-50%) rotate(-28deg);text-align:center;font:700 30px/1.6 monospace;letter-spacing:5px;color:rgba(255,255,255,.92);background:rgba(0,0,0,.55);pointer-events:none}

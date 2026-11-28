@@ -1,5 +1,5 @@
 {
-  "version": "v1.1501",
+  "version": "v1.1502",
   "actions": [
     "Maps retain explored places through travel and returns, draw publicly established woods and roads, and recover quoted landmarks when a map declaration is refused.",
     "Blueprint NPC portraits fill matching companions and stay with their sheets, conversations, scene references, framing, and exports.",
@@ -159,6 +159,7 @@
     "With \"Name the stake before a roll\" on, a roll asked for without a stake reminds the GM to name one next time.",
     "A roll's result is shown once: the card you rolled keeps it, and the reply no longer repeats it.",
     "A chosen archetype or spell card shows a check, an accent border and a light fill; light mode no longer paints it black.",
-    "The suggested action \"Count your coin and think.\" is gone; a rejected suggestion is replaced by a line that fits more scenes."
+    "The suggested action \"Count your coin and think.\" is gone; a rejected suggestion is replaced by a line that fits more scenes.",
+    "An enemy's card closes by an x pinned to its top right corner, reachable at any scroll position; the Close button is gone."
   ]
 }

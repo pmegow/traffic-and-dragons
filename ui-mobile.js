@@ -120,7 +120,9 @@ function showEnemyDetails(foe){
   var record=bestiaryRecord(foe.name),view=formView(record,formOf(foe,record));
   if(record&&view.undeclared&&typeof console!=="undefined")console.warn("[forms] "+record.name+": this individual's form has not been stated (startsAs \"story\") — the card shows no portrait and no description until a [FORM:] names it");
   var pic=view.portrait,standIn=view.standIn,portrait=pic?safeImgSrc(pic):"";
-  var h="<h2 style='font-size:18px;color:var(--acc)'>"+escHtml(foeLabel(foe))+"</h2>";
+  /* #796 (owner 2026-11-28): the one way out is an x pinned to the card's top right corner (.enemy-x, mobile.css: sticky
+     in the card's own scroll), reachable at every scroll position; the Close button under the facts is gone. */
+  var h="<div class='enemy-x'><button type='button' id='enemy-close' aria-label='Close' title='Close'>&times;</button></div><h2 style='font-size:18px;color:var(--acc)'>"+escHtml(foeLabel(foe))+"</h2>";
   if(portrait)h+="<div class='enemy-portrait'><img src='"+safeImgSrc(pic)+"' alt='"+escHtml(foeLabel(foe))+"'>"+(standIn?"<span class='enemy-portrait-standin'>ALTERNATE</span>":"")+"</div>";
   h+="<dl class='enemy-facts'>";
   function row(label,v){if(v!==undefined&&v!==null&&v!=="")h+="<dt>"+escHtml(label)+"</dt><dd>"+escHtml(Array.isArray(v)?v.join(", "):String(v))+"</dd>";}
@@ -133,5 +135,5 @@ function showEnemyDetails(foe){
   }
   if(typeof foe.count==="number")row("Group size",foe.count);/* #612: the authored headcount */
   else if(foeGroupUnrecorded(foe))row("Group size","Not recorded");/* #612: the one predicate the prompt's ask reads */
-  h+="</dl><button class='ib' id='enemy-close'>Close</button>";modalShell("enemy-modal",h,{closeId:"enemy-close",outside:true,maxWidth:420});
+  h+="</dl>";modalShell("enemy-modal",h,{closeId:"enemy-close",outside:true,maxWidth:420});
 }
