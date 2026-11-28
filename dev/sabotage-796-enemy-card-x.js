@@ -15,6 +15,12 @@ prove("ui-mobile.js", [
 prove("mobile.css", [
   { label: "the x scrolls away with the card",
     find: ".enemy-x{position:sticky;top:-14px;", replace: ".enemy-x{position:relative;top:-14px;",
-    mustFail: "#796 the x keeps its corner while the card scrolls" }
+    mustFail: "#796 the x keeps its corner while the card scrolls" },
+  { label: "the x is drawn off the centre of its circle",
+    find: "left:50%;top:50%;width:14px;height:2px;margin:-1px 0 0 -7px;", replace: "left:50%;top:50%;width:14px;height:2px;margin:1px 0 0 -9px;",
+    mustFail: "#796 the x is drawn about the centre of its circle" },
+  { label: "the font's own x is back beside the drawn one",
+    find: "font-size:0;position:relative;", replace: "font-size:24px;position:relative;",
+    mustFail: "#796 the font draws no x of its own" }
 ]);
 process.exit(code);

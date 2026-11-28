@@ -13,7 +13,7 @@ assert.match(html,/Armor class<\/dt><dd>13/,'#718 live combat statistics retaine
 assert.ok(html.indexOf("<div class='enemy-x'><button type='button' id='enemy-close' aria-label='Close'")===0,'#796 the card opens with its x, the one close control');
 assert.equal(html.split("id='enemy-close'").length,2,'#796 one close control');
 assert.doesNotMatch(html,/>Close<\/button>/,'#796 the Close button under the facts is gone');
-{const css=fs.readFileSync(path.join(__dirname,'../mobile.css'),'utf8');assert.match(css,/\.enemy-x\{position:sticky;top:-14px;/,'#796 the x keeps its corner while the card scrolls');assert.match(css,/#enemy-modal>div\{max-height:85dvh;overflow:auto\}/,'#796 the card is the scroll box the x sticks in');}
+{const css=fs.readFileSync(path.join(__dirname,'../mobile.css'),'utf8');assert.match(css,/\.enemy-x\{position:sticky;top:-14px;/,'#796 the x keeps its corner while the card scrolls');assert.match(css,/#enemy-modal>div\{max-height:85dvh;overflow:auto\}/,'#796 the card is the scroll box the x sticks in');assert.match(css,/\.enemy-x button::before,\.enemy-x button::after\{content:"";position:absolute;left:50%;top:50%;width:14px;height:2px;margin:-1px 0 0 -7px;/,'#796 the x is drawn about the centre of its circle');assert.match(css,/\.enemy-x button\{[^}]*font-size:0;position:relative;/,'#796 the font draws no x of its own');}
 console.log('PASS #796 the enemy card closes by a pinned x');
 assert.equal(JSON.stringify(worldState.bestiary),before,'#718 renderer does not alter author data');
 console.log('PASS #718 enemy card never renders GM notes');

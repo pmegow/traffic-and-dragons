@@ -7,7 +7,10 @@
    has no height, so it takes no room from the title. The sticky offset is measured from inside the
    card's padding (rendered: top:10px sat 35px down), hence the negative top that matches the margin. */
 .enemy-x{position:sticky;top:-14px;z-index:2;height:0;margin:-14px -14px 14px 0;display:flex;justify-content:flex-end}
-.enemy-x button{width:32px;height:32px;flex:0 0 32px;padding:0;border-radius:50%;border:1px solid var(--brd2);background:var(--modal-bg);color:var(--t0);font:24px/1 var(--font);cursor:pointer}
+.enemy-x button{width:32px;height:32px;flex:0 0 32px;padding:0;border-radius:50%;border:1px solid var(--brd2);background:var(--modal-bg);color:var(--t0);font-size:0;position:relative;cursor:pointer}
+/* The x is two drawn strokes about the button's centre: the font's own multiplication sign sat off-centre in the circle. */
+.enemy-x button::before,.enemy-x button::after{content:"";position:absolute;left:50%;top:50%;width:14px;height:2px;margin:-1px 0 0 -7px;border-radius:1px;background:currentColor;transform:rotate(45deg)}
+.enemy-x button::after{transform:rotate(-45deg)}
 .enemy-x button:hover,.enemy-x button:focus-visible{border-color:var(--acc);color:var(--acc)}
 #enemy-modal h2{padding-right:30px}
 .enemy-portrait{position:relative;width:min(100%,240px);margin:14px auto 0;overflow:hidden;border-radius:6px;border:1px solid var(--brd)}
