@@ -3199,7 +3199,7 @@ async function sendAction(override,opts){
 // engine note as a SILENT continuation (no player line, no engine notes) with the [DICE:] record riding
 // along so the transcript and the provenance ring keep the roll exactly as a GM-rolled one.
 var DICE_REVEAL_MAX_MS=20000;  /* #759: the longest a roll's numbers and the GM's reply wait on dice that have not come to rest */
-var DICE_DAMAGE_AFTER_MS=875;  /* #759: how long a landed d20 stays before it leaves and the damage dice come in; #797 (owner 2026-11-28): 700 raised by a quarter, and the landed damage dice stay this long too, then leave by themselves */
+var DICE_DAMAGE_AFTER_MS=700;  /* #759: how long a landed d20 stays before it leaves and the damage dice come in; #797 (owner 2026-11-28): the landed damage dice stay this long too, then leave by themselves (875 was tried for a day and put back) */
 /* #767: show every held pre-roll prose block, except those inside `except` (the message a commit has just added, whose
    own roll is still waiting). Returns how many were shown. */
 function preRollReveal(except){

@@ -57,8 +57,8 @@ test('a hit: the turn is sent at the click, the d20 lands, leaves by itself, the
   dmg[0].opts.onSettle(); assert.equal(diceRevealStage(), 'all'); assert.equal(await settled(w), true, 'the reply is let through when the last die rests');
 });
 
-test('the damage dice leave by themselves after the pause the d20 had, a quarter longer than it was (#797)', async () => {
-  assert.equal(DICE_DAMAGE_AFTER_MS, 875, 'the pause is 700 ms raised by a quarter');
+test('the damage dice leave by themselves after the pause the d20 had, 700 ms (#797)', async () => {
+  assert.equal(DICE_DAMAGE_AFTER_MS, 700, 'the pause is 700 ms for both dice');
   arm('[CHECK:Greataxe attack|+6|DC 13|1d12+4]');
   const _r = Math.random; Math.random = () => 0.99; try { rollPendingCheck(); } finally { Math.random = _r; }
   d20[0].opts.onSettle(); d20[0].opts.onClose();
