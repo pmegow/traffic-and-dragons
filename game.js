@@ -3199,7 +3199,7 @@ async function sendAction(override,opts){
 // engine note as a SILENT continuation (no player line, no engine notes) with the [DICE:] record riding
 // along so the transcript and the provenance ring keep the roll exactly as a GM-rolled one.
 var DICE_REVEAL_MAX_MS=20000;  /* #759: the longest a roll's numbers and the GM's reply wait on dice that have not come to rest */
-var DICE_DAMAGE_AFTER_MS=700;  /* #759: how long a landed d20 stays before it leaves and the damage dice come in */
+var DICE_DAMAGE_AFTER_MS=875;  /* #759: how long a landed d20 stays before it leaves and the damage dice come in; #797 (owner 2026-11-28): 700 raised by a quarter, and the landed damage dice stay this long too, then leave by themselves */
 /* #767: show every held pre-roll prose block, except those inside `except` (the message a commit has just added, whose
    own roll is still waiting). Returns how many were shown. */
 function preRollReveal(except){
@@ -3228,7 +3228,7 @@ function rollPendingCheck(){
   if(!live)return;
   var guard=setTimeout(function(){if(diceRevealAdvance(rev,"all")){paint();if(typeof console!=="undefined")console.warn("[dice] #759 the dice did not come to rest within "+DICE_REVEAL_MAX_MS+" ms \u2014 the roll is shown without them");}},DICE_REVEAL_MAX_MS);
   function end(){clearTimeout(guard);if(diceRevealAdvance(rev,"all"))paint();}
-  function damage(){if(!(typeof showDamageRoll==="function"&&showDamageRoll(r.damage.sides,r.damage.faces,{onSettle:end,onClose:end})))end();}/* a hit's dice, or a damage-only roll's: the reveal ends when they rest */
+  function damage(){if(!(typeof showDamageRoll==="function"&&showDamageRoll(r.damage.sides,r.damage.faces,{autoClose:DICE_DAMAGE_AFTER_MS,onSettle:end,onClose:end})))end();}/* a hit's dice, or a damage-only roll's: the reveal ends when they rest */
   if(r.dmgOnly){damage();return;}/* #754: no d20 was rolled \u2014 the damage dice are the roll */
   if(!r.damage){if(!(typeof showDiceRoll==="function"&&showDiceRoll(r.roll,{onSettle:end,onClose:end})))end();return;}
   /* a hit: the d20 lands and shows its own result; it then leaves by itself and the damage dice come in as it goes (#670) */

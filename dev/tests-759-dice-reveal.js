@@ -57,6 +57,19 @@ test('a hit: the turn is sent at the click, the d20 lands, leaves by itself, the
   dmg[0].opts.onSettle(); assert.equal(diceRevealStage(), 'all'); assert.equal(await settled(w), true, 'the reply is let through when the last die rests');
 });
 
+test('the damage dice leave by themselves after the pause the d20 had, a quarter longer than it was (#797)', async () => {
+  assert.equal(DICE_DAMAGE_AFTER_MS, 875, 'the pause is 700 ms raised by a quarter');
+  arm('[CHECK:Greataxe attack|+6|DC 13|1d12+4]');
+  const _r = Math.random; Math.random = () => 0.99; try { rollPendingCheck(); } finally { Math.random = _r; }
+  d20[0].opts.onSettle(); d20[0].opts.onClose();
+  assert.equal(dmg[0].opts.autoClose, DICE_DAMAGE_AFTER_MS, 'a hit\'s damage dice leave after the same pause');
+  assert.equal(d20[0].opts.autoClose, dmg[0].opts.autoClose, 'one pause for both');
+  arm('[CHECK:Draconic Breath|2d6]'); rollPendingCheck();
+  assert.equal(dmg[0].opts.autoClose, DICE_DAMAGE_AFTER_MS, 'a damage-only roll\'s dice leave by themselves too');
+  arm('[CHECK:Stealth check|+1|DC 12]'); rollPendingCheck();
+  assert.equal(d20[0].opts.autoClose, undefined, 'a check with no damage keeps its d20 until dismissed');
+});
+
 test('a miss and a plain check end when the d20 lands; a damage-only roll ends when its dice land', async () => {
   arm('[CHECK:Stealth check|+1|DC 12]'); rollPendingCheck();
   assert.equal(diceRevealStage(), 'cast'); assert.equal(d20[0].opts.autoClose, undefined, 'nothing follows: the d20 stays until dismissed');
