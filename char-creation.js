@@ -425,7 +425,7 @@ function showCreationArchetype(){
   }
   document.getElementById("char-screen").style.display="none";
   var wrap=document.createElement("div");wrap.id="creation-arch";wrap.style.cssText="max-width:700px;margin:0 auto;padding:24px 20px;";
-  var ch="",i;for(i=0;i<archs.length;i++){ch+="<div class='sc' id='arch-card-"+i+"' onclick='selectCreationArch("+i+")' style='text-align:left;padding:16px 18px;margin-bottom:10px;'><div class='nm' style='margin-bottom:6px;'>"+archs[i].nm+"</div><div style='font-size:12px;color:var(--t1);line-height:1.6;'>"+archs[i].desc+"</div></div>";}
+  var ch="",i;for(i=0;i<archs.length;i++){ch+="<div class='sc sr-c' id='arch-card-"+i+"' onclick='selectCreationArch("+i+")' style='text-align:left;padding:16px 18px;margin-bottom:10px;'><div class='nm' style='margin-bottom:6px;'>"+archs[i].nm+"</div><div style='font-size:12px;color:var(--t1);line-height:1.6;'>"+archs[i].desc+"</div></div>";}
   var featHtml="";/* C6 ②: preview reads the bible's named class rows */
   for(i=2;i<=c.level;i++){var _pf=classFeaturesAt(c.cls,i);if(!_pf.length)continue;var col=i===3?"var(--acc)":"var(--t0)";var bc=i===3?"var(--acc)":"var(--brd)";var _pfj,_pfTxt="";for(_pfj=0;_pfj<_pf.length;_pfj++)_pfTxt+=(_pfj?"<br>":"")+"<b>"+_pf[_pfj].nm+"</b> — "+_pf[_pfj].ds;featHtml+="<div style='padding:6px 10px;background:var(--bg2);border:1px solid "+bc+";border-radius:6px;margin-bottom:6px;'><span style='font-size:11px;font-weight:bold;color:"+col+";'>Lv"+i+"</span><span style='font-size:10px;color:var(--t2);display:block;margin-top:2px;'>"+_pfTxt+"</span></div>";}
   for(i=0;i<STAT_BUMP_LEVELS.length;i++){if(STAT_BUMP_LEVELS[i]<=c.level&&STAT_BUMP_LEVELS[i]>pendingBumpFloor)featHtml+="<div style='padding:6px 10px;background:var(--bg2);border:1px solid var(--brd);border-radius:6px;margin-bottom:6px;'><span style='font-size:11px;font-weight:bold;color:var(--t0);'>Lv"+STAT_BUMP_LEVELS[i]+": Stat bump</span><span style='font-size:10px;color:var(--t2);display:block;margin-top:2px;'>+2 to one or +1 to two. Max 20.</span></div>";}
@@ -435,7 +435,7 @@ function showCreationArchetype(){
 }
 function selectCreationArch(idx){
   var archs=(classDef(pendingChar.cls)||{}).archetypes||[],i;/* C6 ② */
-  for(i=0;i<archs.length;i++){var el=document.getElementById("arch-card-"+i);if(el){el.style.borderColor=i===idx?"var(--acc)":"var(--brd)";el.style.background=i===idx?"#1e1800":"var(--bg1)";var nm=el.querySelector(".nm");if(nm)nm.style.color=i===idx?"var(--acc)":"var(--t0)";}}
+  for(i=0;i<archs.length;i++){var el=document.getElementById("arch-card-"+i);if(el)el.classList.toggle("sel",i===idx);/* #794: the selected look is the .sc.sel rule (index.html), never an inline colour */}
   window._selectedArchIdx=idx;
   var btn=document.getElementById("arch-confirm-btn");
   if(btn){btn.disabled=false;btn.style.background="var(--acc)";btn.style.color="var(--on-acc)";btn.style.cursor="pointer";btn.textContent="Confirm: "+archs[idx].nm;}
@@ -524,7 +524,7 @@ function toggleSpellPick(tier,idx){
   else{if(cur>=lim){document.getElementById("sp-warn").textContent="Max "+lim+" for this tier.";return;}sp[idx].sel=true;}
   document.getElementById("sp-warn").textContent="";
   var card=document.getElementById("spc-"+tier+"-"+idx);
-  if(card){card.style.borderColor=sp[idx].sel?"var(--acc)":"var(--brd)";card.style.background=sp[idx].sel?"#1e1800":"var(--bg1)";var nm=card.querySelector(".nm");if(nm)nm.style.color=sp[idx].sel?"var(--acc)":"var(--t0)";}
+  if(card)card.classList.toggle("sel",!!sp[idx].sel);/* #794 */
 }
 function confirmCreationSpells(){
   var c=pendingChar;if(!c)return;
