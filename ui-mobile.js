@@ -117,7 +117,7 @@ function showEnemyDetails(foe){
      the blueprint carries one, the standard portrait stands in with ALTERNATE across it (owner 2026-11-13). */
   /* #743: the card shows the foe's CURRENT form (formOf/formView, helpers.js) — its portrait and description, never the
      other form's; an as-serves-the-story individual whose form the GM has not stated shows neither (R11), and says so. */
-  var record=bestiaryRecord(foe.name),view=formView(record,formOf(foe,record));
+  var record=foeCardRecord(foe),view=formView(record,formOf(foe,record));/* #802: a named individual is found by the description the story gave of them */
   if(record&&view.undeclared&&typeof console!=="undefined")console.warn("[forms] "+record.name+": this individual's form has not been stated (startsAs \"story\") — the card shows no portrait and no description until a [FORM:] names it");
   var pic=view.portrait,standIn=view.standIn,portrait=pic?safeImgSrc(pic):"";
   /* #796 (owner 2026-11-28): the one way out is an x pinned to the card's top right corner (.enemy-x, mobile.css: sticky

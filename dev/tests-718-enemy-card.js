@@ -57,3 +57,24 @@ console.log('PASS #742 a disguised creature shows its alternate portrait');
 delete worldState.bestiary[0].displayName;showEnemyDetails(heron);
 assert.ok(html.indexOf("<img src='"+pic+"'")>=0&&html.indexOf(alt)<0,'#742 an undisguised creature shows its standard portrait, never the alternate');
 console.log('PASS #742 an undisguised creature shows its standard portrait, never the alternate');
+// #802 (owner 2026-11-28): a NAMED individual of a bestiary kind - the fight is started under the person's name, so no
+// entry bears it; the card finds the entry by the description the story gave of them.
+worldState.bestiary=[{name:'Stag-Crowned Spearguard',kind:'forest fey soldier',threat:'moderate',desc:'An antlered guard.',portrait:pic},{name:'Heron-Crested Pikeguard',desc:'A long-limbed fey.',portrait:alt}];
+worldState.npcs=[{name:'Edric Moorcroft',status:'fierce',rel:'wary',met:2,seenAs:'the stag-crowned spearguard'},{name:'Farren Rushmere',status:'wounded',rel:'wary',met:2,seenAs:'the wounded reedguard'},{name:'Mora Vane',status:'calm',rel:'wary',met:2}];
+const edric={name:'Edric Moorcroft',hp:14,maxHp:32,ac:14};
+showEnemyDetails(edric);
+assert.ok(html.indexOf("<div class='enemy-portrait'><img src='"+pic+"'")>=0,'#802 a named individual shows the portrait of the kind the story described them as');
+assert.match(html,/An antlered guard/,'#802 and its description');
+assert.equal(html.indexOf(alt),-1,'#802 never another entry\'s portrait');
+console.log('PASS #802 a named individual shows the portrait of the kind the story described them as');
+showEnemyDetails({name:'Farren Rushmere',hp:5,maxHp:9});
+assert.equal(html.indexOf('<img'),-1,'#802 a description that is no entry\'s name finds no portrait');
+showEnemyDetails({name:'Mora Vane',hp:5,maxHp:9});
+assert.equal(html.indexOf('<img'),-1,'#802 a character with no description finds no portrait');
+showEnemyDetails({name:'A Stranger Nobody Filed',hp:5,maxHp:9});
+assert.equal(html.indexOf('<img'),-1,'#802 a foe that is no registered character finds no portrait');
+console.log('PASS #802 a description that is no entry\'s name finds no portrait');
+worldState.npcs.push({name:'Heron-Crested Pikeguard',status:'x',rel:'wary',met:2,seenAs:'the stag-crowned spearguard'});
+showEnemyDetails({name:'Heron-Crested Pikeguard',hp:5,maxHp:9});
+assert.ok(html.indexOf(alt)>=0&&html.indexOf(pic)<0,'#802 an entry under the foe\'s own name decides before any description');
+console.log('PASS #802 an entry under the foe\'s own name decides before any description');

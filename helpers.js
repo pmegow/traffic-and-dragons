@@ -3843,6 +3843,17 @@ function foePublicName(foe){
   if(!pub)return (typeof npcShownName==="function")?npcShownName(own):own;/* #786: a registered character whose name the story has not given shows as its description */
   return formOf(foe,rec)==="true"?String(rec.name):pub;
 }
+/* #802 (owner 2026-11-28, "missing the image here": the card for Edric Moorcroft, shown as "the stag-crowned spearguard",
+   drew no portrait): the bestiary entry the enemy CARD draws from. A foe is found by its own name first (bestiaryRecord:
+   the name, a public name, a plural). A NAMED individual has no entry under its name - the GM starts the fight with the
+   person ([COMBAT_START:Edric Moorcroft|...]) - so the description the story gave of them is tried next, its article
+   dropped ("the stag-crowned spearguard" is the entry "Stag-Crowned Spearguard"). Display only: no prompt, no parser and
+   no stored field reads this; a description that is no entry's name finds nothing (never a guess). */
+function foeCardRecord(foe){
+  var own=String(foe&&foe.name||""),rec=bestiaryRecord(own);if(rec)return rec;
+  var n=(typeof wsNpcByName==="function")?wsNpcByName(own):null,said=n?String(n.seenAs||"").trim().replace(/^(?:the|an|a)\s+/i,""):"";
+  return said?bestiaryRecord(said):null;
+}
 /* Does this entry (a bestiary record or a roster row) have an authored alternate? A public name is one (the pre-#743
    disguise); a starting form of true alone is not. */
 function formHasAlternate(rec){return !!(rec&&(rec.altDesc||rec.altPortrait||(typeof rec.displayName==="string"&&rec.displayName.trim())||rec.startsAs==="alternate"||rec.startsAs==="story"));}

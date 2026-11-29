@@ -1,6 +1,7 @@
 {
-  "version": "v1.1509",
+  "version": "v1.1510",
   "actions": [
+    "The enemy card shows a portrait for a named foe when the story described them as a creature the campaign has art for.",
     "A d20 with no damage roll after it now leaves by itself after a moment.",
     "Dice that land near the edge of the screen look less stretched: the dice camera stands farther back.",
     "The pause after a hit's d20, and before the damage dice leave, is back to 0.7 seconds.",
