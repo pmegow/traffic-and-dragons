@@ -9732,7 +9732,7 @@ function runEngineTests(R){
     // #408 (v1.926): +LAYOUT strip entry — source grew exactly 7 chars = "LAYOUT|". The room graph is engine-only in the
     // doc (the doc golden is byte-unchanged) but MUST strip: a leaked [LAYOUT:] would read the floor plan aloud in TTS
     // and put it in the transcript's clean text. Golden diffed by eye in the same commit.
-    if(__djb2(_CT_TAGS.source)!==-203260799||_CT_TAGS.source.length!==1915)return "_CT_TAGS diverged from the frozen literal";/* #786 (v1.1494): NPC_NAMED and NPC_SEEN_AS join the strip vocabulary (+22, after NPC_PRONOUN; the golden diffed on exactly those two names) *//* #751 (v1.1426): ABILITY_USED and COMPANION_ABILITY_USED join the strip vocabulary (+36, after SPELL_USED; the golden diffed on exactly those two names) */ /* #743 (v1.1419): FORM joins the strip vocabulary (+5 = "FORM|", after COMBAT_GROUP; the name list diffed: one added, none removed, order kept) *//* MAP_REVEAL is stripped in every channel; only a canonical narrated commit publishes its validated readable receipt. *//* #702 (v1.1362): MAP_PLACE joins the strip vocabulary (+10) *//* #612 (v1.1241): COMBAT_GROUP joins the strip vocabulary (+13) *//* #481 B4 (2026-09-30): SHOP_KEEPER joins the strip vocabulary (+12) *//* audit 2026-09-18 A10: the body quantifier is `*` (an empty [HP:] strips too) — same length, new hash; golden re-baselined in the same commit *//* #415 (v1.949): EXIT joins the strip vocabulary (+5) *//* #388 (v1.869): WORN + OUTFIT join the strip vocabulary (+12). *//* #386 (v1.867): COMPANION_INITIATIVE joins the strip vocabulary. *//* #370 (v1.855): COMPANION_GROWTH joins the strip vocabulary. *//* #357 (v1.841): COMPANION_SKILL_SUCCESS joins the strip vocabulary (+24 chars = "COMPANION_SKILL_SUCCESS|"). *//* #329 (v1.805): CHECK joins the strip vocabulary. *//* #328 (v1.804): SUGGEST joins the strip vocabulary. *//* #317/#207 (v1.785): WHISPER + LOCATION_HOURS join the strip vocabulary; the LOCATION_HOURS doc line lands (WHISPER is engine-only). *//* #301 (v1.775): DEATH_ANSWER joins the strip vocabulary (+13 chars). *//* #300 (v1.774): DOWNED_RESOLVED joins the strip vocabulary (+16 chars). *//* #303 (v1.772): WARES + WANTED join the strip vocabulary (+13 chars = "WARES|WANTED|"). *//* #216 (v1.700): TIME_CHECK joins the strip vocabulary (+11 chars). *//* #168 W7: explicit bond/dynamic/pair-removal tags for player and companion; compatibility tags remain stripped. */
+    if(__djb2(_CT_TAGS.source)!==-153052723||_CT_TAGS.source.length!==1931)return "_CT_TAGS diverged from the frozen literal";/* #803 (v1.1511): COMBAT_CREATURE joins the strip vocabulary (+16, after COMBAT_RESIST; the golden diffed on exactly that one name) *//* #786 (v1.1494): NPC_NAMED and NPC_SEEN_AS join the strip vocabulary (+22, after NPC_PRONOUN; the golden diffed on exactly those two names) *//* #751 (v1.1426): ABILITY_USED and COMPANION_ABILITY_USED join the strip vocabulary (+36, after SPELL_USED; the golden diffed on exactly those two names) */ /* #743 (v1.1419): FORM joins the strip vocabulary (+5 = "FORM|", after COMBAT_GROUP; the name list diffed: one added, none removed, order kept) *//* MAP_REVEAL is stripped in every channel; only a canonical narrated commit publishes its validated readable receipt. *//* #702 (v1.1362): MAP_PLACE joins the strip vocabulary (+10) *//* #612 (v1.1241): COMBAT_GROUP joins the strip vocabulary (+13) *//* #481 B4 (2026-09-30): SHOP_KEEPER joins the strip vocabulary (+12) *//* audit 2026-09-18 A10: the body quantifier is `*` (an empty [HP:] strips too) — same length, new hash; golden re-baselined in the same commit *//* #415 (v1.949): EXIT joins the strip vocabulary (+5) *//* #388 (v1.869): WORN + OUTFIT join the strip vocabulary (+12). *//* #386 (v1.867): COMPANION_INITIATIVE joins the strip vocabulary. *//* #370 (v1.855): COMPANION_GROWTH joins the strip vocabulary. *//* #357 (v1.841): COMPANION_SKILL_SUCCESS joins the strip vocabulary (+24 chars = "COMPANION_SKILL_SUCCESS|"). *//* #329 (v1.805): CHECK joins the strip vocabulary. *//* #328 (v1.804): SUGGEST joins the strip vocabulary. *//* #317/#207 (v1.785): WHISPER + LOCATION_HOURS join the strip vocabulary; the LOCATION_HOURS doc line lands (WHISPER is engine-only). *//* #301 (v1.775): DEATH_ANSWER joins the strip vocabulary (+13 chars). *//* #300 (v1.774): DOWNED_RESOLVED joins the strip vocabulary (+16 chars). *//* #303 (v1.772): WARES + WANTED join the strip vocabulary (+13 chars = "WARES|WANTED|"). *//* #216 (v1.700): TIME_CHECK joins the strip vocabulary (+11 chars). *//* #168 W7: explicit bond/dynamic/pair-removal tags for player and companion; compatibility tags remain stripped. */
     return _CT_BARE.source==="\\[(ENEMY_SURRENDERS|ENEMY_SLAIN|SUBLOCATION_LEAVE|NO_CHANGE)\\]"?true:"_CT_BARE diverged";/* v1.463: bare ENEMY_SLAIN strips (unsupported form — warn + no-op, but never leaks) */
   });
   t("the cast-cost prohibition rides the SPELL_USED doc line; the [MANA:] external-effects line exists (#138 narrowing of the v1.555 clause)",function(){
@@ -37235,6 +37235,59 @@ t("#527(15) own speaker stays exempt and current memories remain available",func
     if(!lo||!def||ov.indexOf("fov = VIEW_DEFAULTS.fov } = {})")<0||ov.indexOf("tilt, tray, fov, dieStyle:")<0||vw.indexOf("new THREE.PerspectiveCamera(viewFov(o.fov), 1, 0.01, 10);")<0)return "the shipped roller's overlay takes no lens (publish dice-sim 0.99.25 or later)";
     if(!(+m[1]>=+lo[1]&&+m[1]<=+lo[2]))return "the game's lens ("+m[1]+") is one the roller refuses";
     return +m[1]<=+def[1]/2?true:"the game's lens ("+m[1]+") is not narrow: the roller's own is "+def[1]+", and the edge distortion the owner reported was seen at that";
+  });
+
+  // ── #803 the GM states which listed creature a named foe is ────────────────────────────────
+  section("#803 a named foe's creature");
+  function fight803(){
+    makeWorld();worldState.turn=6;
+    worldState.bestiary=[{name:"Stag-Crowned Spearguard",desc:"An antlered guard.",portrait:"data:image/jpeg;base64,AAAA"},{name:"Heron-Crested Pikeguard",desc:"A long-limbed fey.",portrait:"data:image/jpeg;base64,BBBB"},{name:"Will o the Wisp",displayName:"Trio of Faeries",desc:"Lights.",portrait:"data:image/jpeg;base64,CCCC"}];
+    worldState.npcs=[{name:"Farren Rushmere",status:"wounded",rel:"wary",met:2,seenAs:"the wounded reedguard"},{name:"Edric Moorcroft",status:"fierce",rel:"wary",met:2,seenAs:"the stag-crowned spearguard"}];
+    worldState.combat={round:1,engaged:null,foes:[{name:"Farren Rushmere",hp:9,maxHp:9,ac:12,atk:3,dmg:"1d6",morale:"8"},{name:"Edric Moorcroft",hp:14,maxHp:32,ac:14,atk:4,dmg:"1d8+2",morale:"10"},{name:"Heron-Crested Pikeguard",hp:11,maxHp:18,ac:13,atk:3,dmg:"1d8",morale:"9"}]};
+    return worldState.combat.foes;
+  }
+  function muts803(text){var w=[],ow=console.warn;console.warn=function(m){w.push(String(m));};try{return {muts:(applyMuts(text)||{}).muts||[],warns:w};}finally{console.warn=ow;}}
+  t("#803 the ask: only a foe still up whose creature nothing finds, in a campaign that lists creatures",function(){
+    var f=fight803(),ask="[COMBAT_CREATURE:Farren Rushmere|that entry's name]";
+    if(!foeCreatureUnstated(f[0]))return "a named foe no entry and no description finds is asked";
+    if(foeCreatureUnstated(f[1]))return "a foe its description finds (#802) is not asked";
+    if(foeCreatureUnstated(f[2]))return "a foe under an entry's own name is not asked";
+    var on=buildSysPrompt(),line=foeCreatureLine(f[0]);
+    if(line.indexOf(ask)<0||line.indexOf("[COMBAT_CREATURE:Farren Rushmere|none]")<0)return "the line teaches both answers under the foe's own name: "+line;
+    if(on.volatile.indexOf(line)<0)return "the ask rides the combat line of the volatile half";
+    if(on.volatile.split("Creature: unstated").length!==2)return "one foe is asked, once: "+(on.volatile.split("Creature: unstated").length-1);
+    if(on.stable.indexOf("COMBAT_CREATURE")>=0)return "leaked into the stable half";
+    f[0].hp=0;if(foeCreatureUnstated(f[0]))return "a foe that is down is not asked";f[0].hp=9;
+    f[0].creature=false;if(foeCreatureUnstated(f[0])||foeCreatureLine(f[0])!=="")return "an answered none is not asked again";delete f[0].creature;
+    f[0].creature="Heron-Crested Pikeguard";if(foeCreatureUnstated(f[0]))return "a stated creature is not asked again";delete f[0].creature;
+    var stable=on.stable;worldState.bestiary=[];var off=buildSysPrompt();
+    if(foeCreatureUnstated(f[0])||off.volatile.indexOf("Creature: unstated")>=0)return "a campaign with no bestiary asks nothing";
+    return off.stable.indexOf("COMBAT_CREATURE")<0&&stable.indexOf("[COMBAT_CREATURE")<0?true:"the stable half carries the tag";
+  });
+  t("#803 [COMBAT_CREATURE:] files the entry on the foe and the card finds it; none ends the ask; every bad answer is refused and moves nothing",function(){
+    var f=fight803(),r=muts803("He lunges. [COMBAT_CREATURE:farren rushmere|heron-crested pikeguard]");
+    if(f[0].creature!=="Heron-Crested Pikeguard")return "the entry's own name is filed: "+JSON.stringify(f[0].creature);
+    if(foeCardRecord(f[0])!==worldState.bestiary[1])return "the card finds the stated entry";
+    if(foeCreatureUnstated(f[0]))return "the ask stops";
+    if(f[0].name!=="Farren Rushmere"||f[0].hp!==9)return "the row's name and numbers are untouched";
+    f=fight803();muts803("[COMBAT_CREATURE:Farren Rushmere|None]");
+    if(f[0].creature!==false||foeCardRecord(f[0])!==null||foeCreatureUnstated(f[0]))return "none: no entry, and never asked again";
+    f=fight803();f[0].seenAs=1;worldState.npcs[0].seenAs="the heron-crested pikeguard";muts803("[COMBAT_CREATURE:Farren Rushmere|none]");
+    if(foeCardRecord(f[0])!==null)return "an answered none decides before the description";
+    f=fight803();var before=JSON.stringify(f);
+    var bad=["[COMBAT_CREATURE:Farren Rushmere|Marsh Kraken]","[COMBAT_CREATURE:Nobody Here|Heron-Crested Pikeguard]","[COMBAT_CREATURE:Heron-Crested Pikeguard|Stag-Crowned Spearguard]","[COMBAT_CREATURE:Farren Rushmere]","[COMBAT_CREATURE:|none]"],i;
+    for(i=0;i<bad.length;i++){r=muts803(bad[i]);if(JSON.stringify(f)!==before)return bad[i]+" moved something";if(!r.muts.some(function(m){return /COMBAT_CREATURE refused/.test(m);}))return bad[i]+" was not refused out loud: "+JSON.stringify(r.muts);}
+    f=fight803();r=muts803("[COMBAT_CREATURE:Farren Rushmere|Will o the Wisp]");
+    if(r.muts.join("|").indexOf("Will o the Wisp")>=0)return "a disguised creature's true name never reaches the changes line: "+JSON.stringify(r.muts);
+    if(cleanTxt("A [COMBAT_CREATURE:x|y] B")!=="A  B")return "not stripped from the story";
+    if(TAG_DOC_ENGINE_ONLY.indexOf("COMBAT_CREATURE")<0||buildStateTagsDoc().indexOf("COMBAT_CREATURE")>=0)return "engine-only: the standing doc must not carry it";
+    worldState.combat=null;r=muts803("[COMBAT_CREATURE:Farren Rushmere|none]");
+    return worldState.combat===null?true:"no fight, nothing filed";
+  });
+  t("#803 the stated creature survives a save and a load",function(){
+    var f=fight803();muts803("[COMBAT_CREATURE:Farren Rushmere|Heron-Crested Pikeguard]");f[1].creature=false;
+    var back=JSON.parse(JSON.stringify(worldState.combat.foes));
+    return back[0].creature==="Heron-Crested Pikeguard"&&back[1].creature===false?true:"lost in the round trip: "+JSON.stringify(back);
   });
 
 

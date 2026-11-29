@@ -3851,8 +3851,19 @@ function foePublicName(foe){
    no stored field reads this; a description that is no entry's name finds nothing (never a guess). */
 function foeCardRecord(foe){
   var own=String(foe&&foe.name||""),rec=bestiaryRecord(own);if(rec)return rec;
+  if(foe&&foe.creature===false)return null;/* #803: the GM said this foe is none of the listed creatures */
+  if(foe&&typeof foe.creature==="string"&&foe.creature){rec=bestiaryRecord(foe.creature);if(rec)return rec;}/* #803: the GM stated its creature */
   var n=(typeof wsNpcByName==="function")?wsNpcByName(own):null,said=n?String(n.seenAs||"").trim().replace(/^(?:the|an|a)\s+/i,""):"";
   return said?bestiaryRecord(said):null;
+}
+/* #803 (owner 2026-11-28: "Yes, build it"): is this foe's CREATURE still to be stated? True for a foe still up, in a campaign
+   that lists creatures, whose own name finds no entry, whose description finds none either, and for whom the GM has
+   answered nothing (foe.creature: an entry's name, or false for "none of them"). The ONE predicate the combat line's ask
+   reads (api.js foeCreatureLine); the tag that answers is [COMBAT_CREATURE:Name|Entry] (tag_table.js). */
+function foeCreatureUnstated(foe){
+  if(!foe||foe.down||foe.hp<=0||foe.creature!==undefined)return false;
+  var list=(typeof worldState!=="undefined"&&worldState&&worldState.bestiary)||[];
+  return !!list.length&&!foeCardRecord(foe);
 }
 /* Does this entry (a bestiary record or a roster row) have an authored alternate? A public name is one (the pre-#743
    disguise); a starting form of true alone is not. */

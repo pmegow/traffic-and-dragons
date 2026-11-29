@@ -2546,6 +2546,11 @@ function formGmNote(rec){
 }
 /* The combat line's form clause for one foe: "" when its entry has no alternate (the line is byte-identical), else the
    form showing — and, while unstated, the ask (every turn until the GM files it, like the #612 headcount). */
+/* #803: the combat line asks which listed creature a foe is, every turn until it is answered (helpers.js foeCreatureUnstated).
+   "" for every foe whose record is already found and in a campaign with no bestiary, so those prompts are byte-identical. */
+function foeCreatureLine(foe){
+  return foeCreatureUnstated(foe)?" | Creature: unstated \u2014 if this foe is one of the BESTIARY's creatures emit [COMBAT_CREATURE:"+foe.name+"|that entry's name], if it is none of them emit [COMBAT_CREATURE:"+foe.name+"|none]":"";
+}
 function foeFormLine(foe){
   var rec=bestiaryRecord(foe&&foe.name);if(!rec||!formHasAlternate(rec))return "";
   var form=formOf(foe,rec);/* review 2026-11-14: the row's OWN tag is printed every turn — the row may bear the public name while the stable half teaches the canonical one */
@@ -2747,7 +2752,7 @@ function buildSysPrompt(){
       if(cf.down||cf.hp<=0){cbDown.push(cf.name+" ("+(cf.down||"slain")+")");continue;}
       var cbStats="";if(cf.stats)cbStats=" | STR:"+cf.stats.STR+" DEX:"+cf.stats.DEX+" CON:"+cf.stats.CON+" INT:"+cf.stats.INT+" WIS:"+cf.stats.WIS+" CHA:"+cf.stats.CHA+" CR:"+cf.stats.CR;
       var cbDmgMod="";if(cf.immune&&cf.immune.length)cbDmgMod+=" | Immune:"+cf.immune.join(",");if(cf.resist&&cf.resist.length)cbDmgMod+=" | Resist:"+cf.resist.join(",");if(cf.vuln&&cf.vuln.length)cbDmgMod+=" | Vuln:"+cf.vuln.join(",");
-      cbLines.push("Enemy: "+foeLabel(cf,true)+(foePublicName(cf)!==cf.name?(formOf(cf,bestiaryRecord(cf.name))==="true"?" | Shown to the player as: ":" | Public name: ")+foePublicName(cf):"")+(cm.engaged===cf.name?" [ENGAGED with the player]":"")+" HP:"+cf.hp+"/"+cf.maxHp+" AC:"+cf.ac+" Atk:+"+cf.atk+" Dmg:"+cf.dmg+" Morale:"+cf.morale+cbStats+cbDmgMod+(foeGroupUnrecorded(cf)?" | Headcount: unrecorded \u2014 emit [COMBAT_GROUP:"+cf.name+"|N] with how many are up":"")+foeFormLine(cf));}/* #743: the foe's form, asked while unstated *//* #612: an unrecorded pack is asked, every turn, until it files */
+      cbLines.push("Enemy: "+foeLabel(cf,true)+(foePublicName(cf)!==cf.name?(formOf(cf,bestiaryRecord(cf.name))==="true"?" | Shown to the player as: ":" | Public name: ")+foePublicName(cf):"")+(cm.engaged===cf.name?" [ENGAGED with the player]":"")+" HP:"+cf.hp+"/"+cf.maxHp+" AC:"+cf.ac+" Atk:+"+cf.atk+" Dmg:"+cf.dmg+" Morale:"+cf.morale+cbStats+cbDmgMod+foeCreatureLine(cf)+(foeGroupUnrecorded(cf)?" | Headcount: unrecorded \u2014 emit [COMBAT_GROUP:"+cf.name+"|N] with how many are up":"")+foeFormLine(cf));}/* #743: the foe's form, asked while unstated *//* #612: an unrecorded pack is asked, every turn, until it files */
     cb="COMBAT ACTIVE (Round "+cm.round+(cfs.length>1?"; "+cfs.length+" foes — use [ENEMY_HP:Name|-X] to address each":"")+"):\n"+cbLines.join("\n")+(cbDown.length?"\nOut of the fight: "+cbDown.join(", "):"")+"\n\n";}
   var hist=worldState.eventHistory.length?"STORY SO FAR:\n"+worldState.eventHistory.join("\n")+"\n\n":"";
   var erasBlock=buildErasBlock();/* #148 Phase 2 — the always-on spine ABOVE the recent-chapter window; "" until the first era compiles */

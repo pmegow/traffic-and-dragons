@@ -78,3 +78,11 @@ worldState.npcs.push({name:'Heron-Crested Pikeguard',status:'x',rel:'wary',met:2
 showEnemyDetails({name:'Heron-Crested Pikeguard',hp:5,maxHp:9});
 assert.ok(html.indexOf(alt)>=0&&html.indexOf(pic)<0,'#802 an entry under the foe\'s own name decides before any description');
 console.log('PASS #802 an entry under the foe\'s own name decides before any description');
+// #803: the GM stated the named foe's creature ([COMBAT_CREATURE:]); the card draws that entry, and an answered none draws nothing.
+worldState.npcs=worldState.npcs.filter(function(n){return n.name!=='Heron-Crested Pikeguard';});
+showEnemyDetails({name:'Farren Rushmere',hp:5,maxHp:9,creature:'Heron-Crested Pikeguard'});
+assert.ok(html.indexOf("<img src='"+alt+"'")>=0&&html.indexOf('A long-limbed fey.')>=0,'#803 a named foe shows the portrait and description of the creature the GM stated');
+console.log('PASS #803 a named foe shows the portrait and description of the creature the GM stated');
+showEnemyDetails({name:'Edric Moorcroft',hp:14,maxHp:32,creature:false});
+assert.equal(html.indexOf('<img'),-1,'#803 a foe the GM said is none of the listed creatures shows no portrait');
+console.log('PASS #803 a foe the GM said is none of the listed creatures shows no portrait');

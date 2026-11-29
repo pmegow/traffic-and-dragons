@@ -1,6 +1,7 @@
 {
-  "version": "v1.1510",
+  "version": "v1.1511",
   "actions": [
+    "A named foe's card shows its creature's portrait and description once the GM says which creature it is; the engine asks.",
     "The enemy card shows a portrait for a named foe when the story described them as a creature the campaign has art for.",
     "A d20 with no damage roll after it now leaves by itself after a moment.",
     "Dice that land near the edge of the screen look less stretched: the dice camera stands farther back.",
