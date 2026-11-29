@@ -1,5 +1,5 @@
 {
-  "version": "v1.1507",
+  "version": "v1.1508",
   "actions": [
     "Dice that land near the edge of the screen look less stretched: the dice camera stands farther back.",
     "The pause after a hit's d20, and before the damage dice leave, is back to 0.7 seconds.",
@@ -165,6 +165,7 @@
     "The suggested action \"Count your coin and think.\" is gone; a rejected suggestion is replaced by a line that fits more scenes.",
     "An enemy's card closes by an x pinned to its top right corner, reachable at any scroll position; the Close button is gone.",
     "The x on an enemy's card sits in the centre of its circle.",
-    "A suggested action no longer prints the name of a character the story has not named, however often the GM slips."
+    "A suggested action no longer prints the name of a character the story has not named, however often the GM slips.",
+    "Voice Settings gains a Character voices checkbox: unchecked, the narrator reads every line."
   ]
 }

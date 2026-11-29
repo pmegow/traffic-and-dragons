@@ -330,7 +330,7 @@ if(type==="thinking"&&typeof elapsedTicker==="function")div._tick=elapsedTicker(
 if(opts&&opts.sp)div._sp=opts.sp;/* #9: speaker map for this passage; also assignable later, once the post-pass resolves */
 if(opts&&opts.replayText&&typeof TTS!=="undefined"){(function(text){var rb=document.createElement("button");rb.className="tts-replay";rb.title="Replay";rb.innerHTML="&#128266;";rb.onclick=function(){
   /* resolved HERE, not at render: names -> voices at click time means rebinding a character's voice re-voices every past turn they speak in. */
-  var vm=(div._sp&&typeof speakerVoiceMap==="function")?speakerVoiceMap(div._sp,text):null;
+  var vm=(div._sp&&typeof narrationVoiceMap==="function")?narrationVoiceMap(div._sp,text):null;/* #800: no map while Character voices is off */
   requestSpeak(text,vm);
 };div.appendChild(rb);})(opts.replayText);}
 /* #206: every GM frame can be painted — a small Render in the frame's corner (about 90% of the topbar button, owner

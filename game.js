@@ -1130,13 +1130,20 @@ function deriveAndStampSpeakers(clean,raw,entry,trOwn){
   try{pinAutoCastVoices(sp);}catch(e2){console.warn("[speakers] voice pinning failed (read unaffected):",e2&&e2.message);}
   return sp;
 }
+// #800 (owner 2026-11-28): the voices of a STORY passage. With Character voices off (Voice Settings) there is no map, so
+// the narrator reads every line, moods and directions included. The auto-read and the replay button both ask here; a
+// talk with a character (companion-talk.js) asks speakerVoiceMap itself and keeps the character's own voice.
+function narrationVoiceMap(sp,text){
+  if(typeof TTS!=="undefined"&&typeof TTS.characterVoicesOn==="function"&&!TTS.characterVoicesOn())return null;
+  return speakerVoiceMap(sp,text);
+}
 // #272 D1: the AUDIO half — zero state writes.
 function speakNarration(clean,sp){
   if(typeof TTS==="undefined")return;
   if(!TTS.isOn()&&!(typeof carMode!=="undefined"&&carMode))return;   // muted: map kept, no read
   var _stk=(typeof rollStakeSpeech==="function"&&typeof worldState!=="undefined"&&worldState)?rollStakeSpeech(worldState.pendingCheck):"";/* #750: the stake rides the tag, which the prose never carries — a listener hears it after the narration, in the narrator's voice (the speaker map is cut over `clean` alone) */
   if(!String(clean+_stk).trim())return;/* #767: a roll request with no prose and no stake has nothing to read */
-  TTS.speakResponse(clean+_stk,sp?speakerVoiceMap(sp,clean):null);
+  TTS.speakResponse(clean+_stk,sp?narrationVoiceMap(sp,clean):null);
 }
 // Narration entry point for a NON-commit caller (rerollLast) — derive+stamp, persist, speak.
 // commitGmTurn no longer routes through here: it calls the halves itself around its single save.

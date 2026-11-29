@@ -15535,6 +15535,30 @@ function runEngineTests(R){
   });
 
   // ── #57 reveal-commitment: supersession + merge hints (DOC/todos_completed/todo_57_reveal_commitment.md) ──
+  section("#800 the Character voices switch");
+  t("#800 Character voices is on by default; off, the narrator reads every line of the story (no voice map) while a talk keeps the character's own voice; on again, the map is back",function(){
+    _mkSpeakerWorld();
+    var k=TTS.settings._keys.settings,old=store.get(k),units=TTS._textPrep.splitSentences(_SPK_LINE,null,true),sp={n:units.length,s:{1:"Daeris"}},on,talk;
+    function put(v){var o;try{o=JSON.parse(old||"{}")||{};}catch(err){o={};}if(v===undefined)delete o.characterVoices;else o.characterVoices=v;store.set(k,JSON.stringify(o));}
+    try{
+      put(undefined);
+      if(TTS.characterVoicesOn()!==true||TTS.settings.draft().characterVoices!==true)return "a record saved before the switch reads as on";
+      on=narrationVoiceMap(sp,_SPK_LINE);if(!on||!on[1])return "on: the character's voice rides the passage: "+JSON.stringify(on);
+      put(false);
+      if(TTS.characterVoicesOn()!==false||TTS.settings.draft().characterVoices!==false)return "off is read back, in the draft too";
+      if(narrationVoiceMap(sp,_SPK_LINE)!==null)return "off: the narrator reads every line";
+      talk=speakerVoiceMap(sp,_SPK_LINE);if(!talk||!talk[1])return "off: a talk still gets the character's own voice";
+      put(true);
+      return narrationVoiceMap(sp,_SPK_LINE)?true:"on again: the map is back";
+    }finally{if(old===null)store.del(k);else store.set(k,old);}
+  });
+  t("#800 wiring: the auto-read and the replay button both ask narrationVoiceMap; the Voice Settings checkbox paints from the draft and writes the draft",function(){
+    var g=__fsForTests.readFileSync(__rootForTests+"/game.js","utf8"),u=__fsForTests.readFileSync(__rootForTests+"/ui-shell.js","utf8"),v=__fsForTests.readFileSync(__rootForTests+"/ui-voice-settings.js","utf8");
+    if(g.indexOf("TTS.speakResponse(clean+_stk,sp?narrationVoiceMap(sp,clean):null);")<0)return "the auto-read does not ask the switch";
+    if(u.indexOf("narrationVoiceMap(div._sp,text)")<0||u.indexOf("speakerVoiceMap(div._sp,text)")>=0)return "the replay button does not ask the switch";
+    if(v.indexOf("id='tts-character-voices'\" + (draft.characterVoices !== false ? \" checked\" : \"\")")<0)return "the checkbox does not paint from the draft";
+    return v.indexOf("bind(\"tts-character-voices\", \"change\", function(node) { draft.characterVoices = node.checked; });")>=0?true:"the checkbox does not write the draft";
+  });
   section("#57 reveal-commitment: supersession + merge hints");
   t("extractor supersession: exact match retires to archive and files the replacement",function(){
     makeWorld();
@@ -19666,7 +19690,7 @@ t("genderLabel: F→Female, NB→Non-binary, else Male (incl. unset)",function()
       if(rollStakeSpeech({label:"Leap",stake:"you fall."})!==" Roll for Leap. At stake: you fall.")return "speech must not double the stop";
       if(rollStakeSpeech(null)!==""||rollStakeSpeech({label:"Leap"})!=="")return "no stake, no tail";
       var g=__fsForTests.readFileSync(__rootForTests+"/game.js","utf8"),sn=g.slice(g.indexOf("function speakNarration("),g.indexOf("function speakNarration(")+900);
-      if(sn.indexOf("rollStakeSpeech(worldState.pendingCheck)")<0||sn.indexOf("TTS.speakResponse(clean+_stk,sp?speakerVoiceMap(sp,clean):null);")<0)return "speakNarration must speak the stake after the narration, the map cut over the narration alone";
+      if(sn.indexOf("rollStakeSpeech(worldState.pendingCheck)")<0||sn.indexOf("TTS.speakResponse(clean+_stk,sp?narrationVoiceMap(sp,clean):null);")<0)return "speakNarration must speak the stake after the narration, the map cut over the narration alone";
       return true;
     }finally{playerRollsDice=wasP;delete worldState.pendingCheck;}
   });

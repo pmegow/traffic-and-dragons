@@ -833,8 +833,12 @@ var TTS = (function() {
     if (!VOICE_MODELS[id] || !VOICE_MODELS[id].catalogUrl || !d.models[id]) throw new Error("Select a cached voice catalog to clear.");
     d.models[id].voices = []; delete d.models[id]._catalogIssue;
   }
+  /* #800 (owner 2026-11-28): Character voices. On (the default, and every record saved before the switch): each character
+     speaks in their own voice. Off: the narrator reads every line of the story. One field of the voice settings record;
+     the story's two readers ask through narrationVoiceMap (game.js). */
+  function _characterVoicesOn() { return _voiceRead(VOICE_SETTINGS_K).characterVoices !== false; }
   function _voiceDraft() {
-    var d = { primary: _voicePrimary(), models: {}, keys: {}, fallback: { piper: resolvePiperVoice(), native: getNativeVoice(), rate: getRate() } };
+    var d = { primary: _voicePrimary(), characterVoices: _characterVoicesOn(), models: {}, keys: {}, fallback: { piper: resolvePiperVoice(), native: getNativeVoice(), rate: getRate() } };
     Object.keys(VOICE_MODELS).forEach(function(id) { d.models[id] = _voiceConfig(id); d.keys[id] = _voiceKey(id); });
     return JSON.parse(JSON.stringify(d));
   }
@@ -857,7 +861,7 @@ var TTS = (function() {
     var data = JSON.parse(JSON.stringify(d)), models = {};
     Object.keys(VOICE_MODELS).forEach(function(id) { var c = data.models[id]; if (!c) return; if (VOICE_MODELS[id].catalogUrl) c.voices = _voiceCompactActors(id, c.voices || []); delete c._catalogIssue; models[id] = c; });
     data.models = models;
-    var settingsJson = JSON.stringify({ primary: data.primary, models: data.models });
+    var settingsJson = JSON.stringify({ primary: data.primary, characterVoices: data.characterVoices !== false, models: data.models });
     if (settingsJson.length > VOICE_SETTINGS_MAX) throw new Error("Voice catalogs are too large to save. Clear an unused cached catalog in Voice Settings, then try again. Your saved settings are unchanged.");
     var keys = Object.assign({}, providerKeys);
     var voiceKeys = {}, keyStores = { byok: keys, voice: voiceKeys };
@@ -4478,6 +4482,7 @@ var TTS = (function() {
       refreshDiagnostics: function() { _updatePiperErr(); _updateServerLine(); _frameRefreshMem().then(function(m) { if (m) _updatePiperErr(); }); }
     },
     isOn:              isOn,
+    characterVoicesOn: _characterVoicesOn,/* #800 */
     isPlaying:         function() { return _playing && !_paused; },
     isPaused:          function() { return _paused; },
     getLastText:       function() { return _lastSpokenText; },
