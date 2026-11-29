@@ -141,15 +141,25 @@ function namesNotGiven(){
   seen.sort(function(a,b){return (b.at-a.at)||(a.i-b.i);});
   return seen.map(function(x){return x.n;}).concat(rest);
 }
-/* After a turn commits: a name spoken aloud is given; a name the narrator or a button used before that is a slip. */
+/* After a turn commits: a name spoken aloud is given; a name the narrator or a button used before that is a slip. Only
+   the narrator's slips count toward "the player has read it" (#799). */
 function namesObserve(raw,clean,turn){
   if(typeof worldState==="undefined"||!worldState||!worldState.nameGate||!(worldState.npcs instanceof Array))return null;
   var parts=nameProseSplit(clean),btn=nameButtonsText(raw),out={given:[],slips:[]},i,n,w;
   for(i=0;i<worldState.npcs.length;i++){
     n=worldState.npcs[i];if(!n||npcNameKnown(n))continue;
     if(nameHit(parts.said,n.name)){n.nameGiven=turn||1;out.given.push(n.name);continue;}
-    w=nameHit(parts.told,n.name)||nameHit(btn,n.name);
-    if(!w)continue;
+    w=nameHit(parts.told,n.name);
+    if(!w){
+      /* #799 (owner 2026-11-28, "Check on Norvan Jornwick."): a name in a BUTTON alone. The button is printed with the
+         description (nameMaskText), so the player has not read the name: it is corrected, and never counted toward
+         "read". Counted there, three buttons gave the name and the fourth printed it. After NAME_SLIP_MAX corrections
+         the engine stops asking; the mask goes on printing the description. */
+      w=nameHit(btn,n.name);if(!w)continue;
+      n.nameButtonSlips=(n.nameButtonSlips||0)+1;
+      if(n.nameButtonSlips<=NAME_SLIP_MAX)out.slips.push({name:n.name,word:w});
+      continue;
+    }
     n.nameSlips=(n.nameSlips||0)+1;
     if(n.nameSlips>NAME_SLIP_MAX){
       n.nameGiven=turn||1;n.nameGivenBy="use";out.given.push(n.name);

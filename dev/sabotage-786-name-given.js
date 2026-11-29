@@ -27,7 +27,7 @@ rc|=sabotage.prove({file:"npc-names.js",command:CMD,cases:[
   {label:"#786 a relationship filed in play makes the name known (the field save's guard)",find:"  return !!(typeof memoryNpcIsPlayer===\"function\"&&memoryNpcIsPlayer(n.name));",replace:"  return _nameHeroKnows(n.name);",mustFail:KNOWN},
   {label:"#786 a name said aloud is not given - the GM is corrected for a name the hero heard",find:"    if(nameHit(parts.said,n.name)){n.nameGiven=turn||1;out.given.push(n.name);continue;}",replace:"    ",mustFail:FIELD},
   {label:"#786 a slip arms no note",find:"    worldState.namePing={turn:turn||0,slips:out.slips.slice(0,4)};",replace:"    ",mustFail:FIELD},
-  {label:"#786 the buttons are not read",find:"    w=nameHit(parts.told,n.name)||nameHit(btn,n.name);",replace:"    w=nameHit(parts.told,n.name);",mustFail:BUTTON},
+  {label:"#786 the buttons are not read",find:"      w=nameHit(btn,n.name);if(!w)continue;",replace:"      continue;",mustFail:BUTTON},
   {label:"#786 the engine never stops asking",find:"    if(n.nameSlips>NAME_SLIP_MAX){",replace:"    if(false){",mustFail:BUTTON},
   {label:"#786 the block lists nobody",find:"  if(show.length)s+=\"NOT YET GIVEN",replace:"  if(false)s+=\"NOT YET GIVEN",mustFail:BLOCK},
   {label:"#786 the load door never sets the gate - it would run at every load",find:"  ws.nameGate=1;",replace:"  ",mustFail:LOAD},

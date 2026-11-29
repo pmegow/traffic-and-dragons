@@ -37005,12 +37005,24 @@ t("#527(15) own speaker stays exempt and current memories remain available",func
     names786();var far=wsNpcByName("Farren Rushmere"),r,i;
     r=q786(function(){return namesObserve("The guard waits. [SUGGEST:Accept Farren's terms|Strike the guard|Withdraw]","The guard waits.",3);});
     if(r.slips.length!==1||r.slips[0].word!=="Farren")return "button slip: "+JSON.stringify(r);
-    for(i=0;i<NAME_SLIP_MAX-1;i++)quiet(function(){namesObserve("","Farren waits.",4+i);});
+    if(far.nameSlips||far.nameButtonSlips!==1)return "#799 a button slip is counted apart from the narrator's: "+JSON.stringify(far);
+    for(i=0;i<NAME_SLIP_MAX;i++)quiet(function(){namesObserve("","Farren waits.",4+i);});
     if(far.nameGiven)return "still asked at the cap";
     delete worldState.namePing;
     r=q786(function(){return namesObserve("","Farren waits.",9);});
     if(!far.nameGiven||far.nameGivenBy!=="use")return "past the cap the name counts as read: "+JSON.stringify(far);
     return worldState.namePing?"no further note once the name counts as read":true;
+  });
+  t("#799 a name used only in buttons is never counted as read: the button prints the description however often the name slips; it is corrected NAME_SLIP_MAX times, then the engine stops asking",function(){
+    names786();var far=wsNpcByName("Farren Rushmere"),i,shown,raw="The guard waits. [SUGGEST:Accept Farren's terms|Strike the guard|Withdraw]";
+    for(i=0;i<NAME_SLIP_MAX+3;i++){
+      delete worldState.namePing;q786(function(){return namesObserve(raw,"The guard waits.",3+i);});
+      if(far.nameGiven)return "the name counted as read after "+(i+1)+" button slips (the field case: the next button printed it)";
+      if((i<NAME_SLIP_MAX)!==!!worldState.namePing)return "the correction at button slip "+(i+1)+": "+JSON.stringify(worldState.namePing||null);
+      shown=nameMaskText("Accept Farren's terms");
+      if(/Farren/.test(shown))return "the button prints the name after "+(i+1)+" slips: "+shown;
+    }
+    return far.nameSlips?"a button slip was counted as the narrator's":true;
   });
   t("#786 [NPC_NAMED:] gives the name and [NPC_SEEN_AS:] files the description; both strip from prose, both are engine-only in the standing doc, an unknown character is refused loudly",function(){
     names786();var d0=buildStateTagsDoc(),r;
