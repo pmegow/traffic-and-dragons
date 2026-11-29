@@ -66,13 +66,19 @@ test('the damage dice leave by themselves after the pause the d20 had, 700 ms (#
   assert.equal(d20[0].opts.autoClose, dmg[0].opts.autoClose, 'one pause for both');
   arm('[CHECK:Draconic Breath|2d6]'); rollPendingCheck();
   assert.equal(dmg[0].opts.autoClose, DICE_DAMAGE_AFTER_MS, 'a damage-only roll\'s dice leave by themselves too');
+});
+
+test('a d20 with no damage after it leaves by itself after the same pause: a plain check and a miss (#801)', async () => {
   arm('[CHECK:Stealth check|+1|DC 12]'); rollPendingCheck();
-  assert.equal(d20[0].opts.autoClose, undefined, 'a check with no damage keeps its d20 until dismissed');
+  assert.equal(d20[0].opts.autoClose, DICE_DAMAGE_AFTER_MS, 'a plain check');
+  arm('[CHECK:Greataxe attack|+6|DC 30|1d12+4]'); rollPendingCheck();
+  assert.equal(d20[0].opts.autoClose, DICE_DAMAGE_AFTER_MS, 'a miss'); assert.equal(dmg.length, 0);
+  d20[0].opts.onSettle(); d20[0].opts.onClose(); assert.equal(dmg.length, 0, 'its leaving throws no damage dice'); assert.equal(diceRevealStage(), 'all');
 });
 
 test('a miss and a plain check end when the d20 lands; a damage-only roll ends when its dice land', async () => {
   arm('[CHECK:Stealth check|+1|DC 12]'); rollPendingCheck();
-  assert.equal(diceRevealStage(), 'cast'); assert.equal(d20[0].opts.autoClose, undefined, 'nothing follows: the d20 stays until dismissed');
+  assert.equal(diceRevealStage(), 'cast'); assert.equal(d20[0].opts.autoClose, DICE_DAMAGE_AFTER_MS, 'nothing follows: the d20 still leaves by itself (#801)');
   d20[0].opts.onSettle(); assert.equal(diceRevealStage(), 'all'); assert.equal(dmg.length, 0);
   arm('[CHECK:Greataxe attack|+6|DC 30|1d12+4]'); rollPendingCheck();
   d20[0].opts.onSettle(); assert.equal(diceRevealStage(), 'all', 'a miss has no damage to wait for'); assert.equal(dmg.length, 0);

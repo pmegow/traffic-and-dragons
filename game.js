@@ -3237,7 +3237,7 @@ function rollPendingCheck(){
   function end(){clearTimeout(guard);if(diceRevealAdvance(rev,"all"))paint();}
   function damage(){if(!(typeof showDamageRoll==="function"&&showDamageRoll(r.damage.sides,r.damage.faces,{autoClose:DICE_DAMAGE_AFTER_MS,onSettle:end,onClose:end})))end();}/* a hit's dice, or a damage-only roll's: the reveal ends when they rest */
   if(r.dmgOnly){damage();return;}/* #754: no d20 was rolled \u2014 the damage dice are the roll */
-  if(!r.damage){if(!(typeof showDiceRoll==="function"&&showDiceRoll(r.roll,{onSettle:end,onClose:end})))end();return;}
+  if(!r.damage){if(!(typeof showDiceRoll==="function"&&showDiceRoll(r.roll,{autoClose:DICE_DAMAGE_AFTER_MS,onSettle:end,onClose:end})))end();return;}
   /* a hit: the d20 lands and shows its own result; it then leaves by itself and the damage dice come in as it goes (#670) */
   if(!(typeof showDiceRoll==="function"&&showDiceRoll(r.roll,{onSettle:function(){if(diceRevealAdvance(rev,"d20"))paint();},autoClose:DICE_DAMAGE_AFTER_MS,onClose:damage})))end();
 }
