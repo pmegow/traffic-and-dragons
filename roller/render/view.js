@@ -19,7 +19,7 @@ import { tableMaterial } from './table-material.js';
 import { roll, samplePose, rollDuration, buildDie, trayFor, dieTypes, createHold, cupSize, cupSlots, HOLD_DEFAULTS } from '../src/index.js';
 import { createRng } from '../src/rng.js';
 import { buildDieGeometry, setDim, paintGlyphMask, facesShowing } from './die-mesh.js';
-import { VIEW_DEFAULTS, viewOptions } from './view-defaults.js';
+import { VIEW_DEFAULTS, viewOptions, viewFov } from './view-defaults.js';
 import { supersampleRatio, stepDown, SUPERSAMPLE } from './supersample.js';
 import { orbitPose, standCamera, blendOrbit, screenBounds } from './framing.js';
 import { exitDelays, chooseExit, exitsFor, exitSeconds } from './exit-table.js';
@@ -113,7 +113,7 @@ export class DiceView {
     this.scene = scene;
     this.tableEnvironment = new TableEnvironment(r,o.environment);
 
-    this.camera = new THREE.PerspectiveCamera(30, 1, 0.01, 10);
+    this.camera = new THREE.PerspectiveCamera(viewFov(o.fov), 1, 0.01, 10);
     this.buildLights();
     this.setTray(this.tray);
     // The opening font (a host's look may name a vendored one): loaded now, so the first roll is painted in it.

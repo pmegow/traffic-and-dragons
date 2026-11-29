@@ -166,11 +166,12 @@ function diceLiveLayer(){
    to lose the initial crack and just go to the shatter"): the game's options for the dice's exits, by exit name. Shatter
    breaks at once - no crack drawn or heard (dice-sim 0.99.24, exitOptions). The standalone roller keeps its cracks. */
 var DICE_EXIT_OPTIONS={shatter:{crack:false}};
+var DICE_LIVE_FOV=15;/* #798 (owner 2026-11-28: a die landing along the edge of the frame was distorted - "pull the camera back and zoom in"): the dice camera's lens in degrees, half dice-sim's 30. The camera stands where the stage fits its lens, so it stands about twice as far back on the same frame */
 function diceLiveOverlay(){
   if(_diceLive.overlay)return _diceLive.overlay;
   var ctx=null;
   try{if(typeof Sound!=="undefined"&&typeof Sound.context==="function")ctx=Sound.context();}catch(e){ctx=null;}
-  _diceLive.overlay=window.DiceSim.createDiceOverlay({exitOptions:DICE_EXIT_OPTIONS,container:diceLiveLayer(),look:diceLookStyle(),context:ctx||null,exit:diceExitName()});
+  _diceLive.overlay=window.DiceSim.createDiceOverlay({exitOptions:DICE_EXIT_OPTIONS,container:diceLiveLayer(),fov:DICE_LIVE_FOV,look:diceLookStyle(),context:ctx||null,exit:diceExitName()});
   _diceLive.overlay.view.setOrbit({zoom:1/DICE_LIVE_SIZE});
   if(!_diceLive.muteHooked&&typeof AudioMaster!=="undefined"&&typeof AudioMaster.onChange==="function"){_diceLive.muteHooked=true;AudioMaster.onChange(function(){diceLiveMute();});}
   return _diceLive.overlay;

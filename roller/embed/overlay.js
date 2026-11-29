@@ -61,11 +61,12 @@ export const OVERLAY_DEFAULTS = { tilt: 68, tray: { width: 0.15, depth: 0.10 } }
  * view's). sound: false for none. context: the host's own AudioContext, so the dice share its unlock
  * and its output. exit: how dismiss() takes the dice away (an EXIT_TABLE name; 'none', at once). exitOptions: the
  * host's options for exits, by name ({ shatter: { crack: false } }: the break without the cracks that run first). tilt,
- * tray: the view's (OVERLAY_DEFAULTS).
+ * tray: the view's (OVERLAY_DEFAULTS). fov: the view's lens in degrees (VIEW_DEFAULTS.fov): a host with a wide stage
+ * narrows it, the camera stands farther back, and a die at the frame's edge is drawn flatter.
  */
-export function createDiceOverlay({ container, look = VIEW_DEFAULTS.dieStyle, sound = true, context = null, exit = 'none', exitOptions = null, tilt = OVERLAY_DEFAULTS.tilt, tray = OVERLAY_DEFAULTS.tray } = {}) {
+export function createDiceOverlay({ container, look = VIEW_DEFAULTS.dieStyle, sound = true, context = null, exit = 'none', exitOptions = null, tilt = OVERLAY_DEFAULTS.tilt, tray = OVERLAY_DEFAULTS.tray, fov = VIEW_DEFAULTS.fov } = {}) {
   if (!container) throw new Error('createDiceOverlay: a container element is required');
-  const view = new DiceView({ container, transparent: true, tilt, tray, dieStyle: look && look.bag ? look.bag[0] : look });
+  const view = new DiceView({ container, transparent: true, tilt, tray, fov, dieStyle: look && look.bag ? look.bag[0] : look });
   if (look && look.bag) view.setDieBag(look).catch((e) => console.error('dice-sim: the mixed bag could not be put on the dice:', e));
   const audio = sound ? new DiceAudio({ context }) : null;
   const loading = audio ? audio.load().catch((e) => { console.warn('dice-sim: the dice sound is off: ' + e.message); return null; }) : Promise.resolve(null);

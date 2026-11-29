@@ -16,6 +16,10 @@ export const VIEW_DEFAULTS = {
                                              // (owner 2026-10-24: first half speed, then 0.6 of that made the new 1×)
   environment: 0.36,                         // the room reflection's strength (the lights carry the scene)
   zoom: 1,                                  // opening/reset camera distance as a multiple of the tray fit
+  // The lens: the camera's vertical field of view in degrees (VIEW_FOV_MIN … VIEW_FOV_MAX). The camera stands where the
+  // tray fits that lens, so a narrower lens stands farther back and draws the same frame flatter: a die near the
+  // frame's edge is stretched less (row 108, a host's wide stage). Fixed for a view's life.
+  fov: 30,
   tilt: 55,                                  // camera elevation in degrees (90 = straight down)
   // How low and how high view.orbit() may take the camera (degrees; straight down, 90, would leave it
   // no 'up'), and how near and far view.zoom() may take it, as a multiple of the distance that fits the tray.
@@ -44,6 +48,14 @@ export const VIEW_DEFAULTS = {
  * tray, the die style, the orbit limits) is merged key by key, so a host that sets one key keeps
  * the rest — a host's tray { width, depth } still rolls on the default stone.
  */
+export const VIEW_FOV_MIN = 8, VIEW_FOV_MAX = 60;
+
+/** A view's lens in degrees, or a thrown reason: a lens outside the range would put the camera past its far plane or among the dice. */
+export function viewFov(fov) {
+  if (typeof fov !== 'number' || !(fov >= VIEW_FOV_MIN && fov <= VIEW_FOV_MAX)) throw new Error('DiceView: fov must be a number of degrees from ' + VIEW_FOV_MIN + ' to ' + VIEW_FOV_MAX + ' (got ' + fov + ')');
+  return fov;
+}
+
 export function viewOptions(options = {}) {
   const o = { ...VIEW_DEFAULTS, ...options };
   for (const [k, d] of Object.entries(VIEW_DEFAULTS)) {

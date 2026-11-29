@@ -37189,6 +37189,18 @@ t("#527(15) own speaker stays exempt and current memories remain available",func
     return ex.indexOf("if (cracks) sound('crack', topWorld);")>=0?true:"the shipped roller still sounds the crack";
   });
 
+  // ── #798 the dice camera stands back behind a narrower lens ────────────────────────────────
+  section("#798 the dice camera's lens in the game");
+  t("#798 the game asks the dice for a narrow lens, and the roller it ships can give it",function(){
+    var u=__fsForTests.readFileSync(__rootForTests+"/ui-dice.js","utf8"),ov=__fsForTests.readFileSync(__rootForTests+"/roller/embed/overlay.js","utf8"),vw=__fsForTests.readFileSync(__rootForTests+"/roller/render/view.js","utf8"),vd=__fsForTests.readFileSync(__rootForTests+"/roller/render/view-defaults.js","utf8");
+    var m=/var DICE_LIVE_FOV=(\d+);/.exec(u),lo=/export const VIEW_FOV_MIN = (\d+), VIEW_FOV_MAX = (\d+);/.exec(vd),def=/\n  fov: (\d+),\n/.exec(vd);
+    if(!m)return "the game names no lens for its dice";
+    if(u.indexOf("container:diceLiveLayer(),fov:DICE_LIVE_FOV,look:")<0)return "the one overlay is not made with the game's lens";
+    if(!lo||!def||ov.indexOf("fov = VIEW_DEFAULTS.fov } = {})")<0||ov.indexOf("tilt, tray, fov, dieStyle:")<0||vw.indexOf("new THREE.PerspectiveCamera(viewFov(o.fov), 1, 0.01, 10);")<0)return "the shipped roller's overlay takes no lens (publish dice-sim 0.99.25 or later)";
+    if(!(+m[1]>=+lo[1]&&+m[1]<=+lo[2]))return "the game's lens ("+m[1]+") is one the roller refuses";
+    return +m[1]<=+def[1]/2?true:"the game's lens ("+m[1]+") is not narrow: the roller's own is "+def[1]+", and the edge distortion the owner reported was seen at that";
+  });
+
 
   // ── #791 one card for one roll ──────────────────────────────────────────────────────────────
   section("#791 the roll card is shown once");

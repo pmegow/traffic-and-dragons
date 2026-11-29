@@ -1,6 +1,7 @@
 {
-  "version": "v1.1505",
+  "version": "v1.1506",
   "actions": [
+    "Dice that land near the edge of the screen look less stretched: the dice camera stands farther back.",
     "The pause after a hit's d20, and before the damage dice leave, is back to 0.7 seconds.",
     "After a hit the d20 rests a little longer before the damage dice, and the damage dice leave by themselves.",
     "Maps retain explored places through travel and returns, draw publicly established woods and roads, and recover quoted landmarks when a map declaration is refused.",
