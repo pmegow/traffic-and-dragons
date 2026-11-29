@@ -2898,7 +2898,7 @@ function runEngineTests(R){
     var b=SUGGESTION_MODE_BLOCK;
     return /buy|purchas|for sale/i.test(b)&&/rest/i.test(b)&&/carried item|use an item|using a/i.test(b)&&/accept/i.test(b)?true:"steering line missing";
   });
-  t("#305 flavoured fallbacks: the gate's replacements read from state — wounded → bind wounds, a market → look over the wares, a companion → check on them by name",function(){
+  t("#305 flavoured fallbacks: the gate's replacements read from state — wounded → bind wounds, a market → look over the wares, a companion is talked with, and nobody is checked on (#804)",function(){
     makeWorld();worldState.world.location="Sandpoint";var c=worldState.character;c.hp=4;c.maxHp=14;c.coin=1200;
     worldState.npcs.push({name:"Morwen",status:"alive",rel:"ally",partyMember:true,charSheet:{name:"Morwen",cls:"Cleric",level:2,hp:10,maxHp:10,stats:{},abilities:[],spells:[],inventory:[],conditions:[]}});
     memory.map.nodes["Sandpoint"]={firstVisit:1,visits:1,description:null,parent:null,npcs:[],items:[],size:"medium",wares:[{item:"Healing salve",price:"8 gp",note:"",t:1,min:(typeof clockNow==="function")?clockNow():0}]};
@@ -2908,7 +2908,8 @@ function runEngineTests(R){
     if(!/Bind your wounds/i.test(all))return "wounded flavour missing: "+all;
     if(/coin/i.test(all))return "#795: the coin line is back among the replacements: "+all;
     if(!/for sale|wares/i.test(all))return "market flavour missing: "+all;
-    return /Check on Morwen/.test(all)?true:"companion flavour missing: "+all;
+    if(/Check on /.test(all))return "#804: the engine offers to check on someone again: "+all;
+    return /Talk things over with Morwen/.test(all)?true:"companion flavour missing: "+all;
   });
   // ── #301 Death as a character ────────────────────────────────────────────────
   function escortWorld(){makeWorld();worldState.turn=30;worldState.world.location="Ashfen";worldState.character.hp=14;worldState.character.maxHp=14;
@@ -37288,6 +37289,26 @@ t("#527(15) own speaker stays exempt and current memories remain available",func
     var f=fight803();muts803("[COMBAT_CREATURE:Farren Rushmere|Heron-Crested Pikeguard]");f[1].creature=false;
     var back=JSON.parse(JSON.stringify(worldState.combat.foes));
     return back[0].creature==="Heron-Crested Pikeguard"&&back[1].creature===false?true:"lost in the round trip: "+JSON.stringify(back);
+  });
+
+  // ── #804 the engine's stand-in button never checks on anyone, and never prints a name not given ──
+  section("#804 the engine's stand-in suggestions");
+  t("#804 the engine never offers to check on anyone",function(){
+    names786();var man=buildSceneManifest();man.npcs=["Ebonfeather","Farren Rushmere","Brannoc"];
+    var got=[],i;for(i=0;i<10;i++)got.push(suggestionFallback(man,got));
+    return got.some(function(g){return /^Check on /.test(g);})?"a check-on line is offered: "+got.join(" | "):(got.some(function(g){return /^Talk things over with /.test(g);})?true:"the talk line went with it: "+got.join(" | "));
+  });
+  t("#804 a stand-in the gate puts in is printed with the description, never a name the story has not given",function(){
+    names786();wsNpcByName("Ebonfeather").seenAs="the raven";
+    var real=buildSceneManifest,ow=console.warn,out;
+    buildSceneManifest=function(){var m=real();m.npcs=["Ebonfeather"];return m;};console.warn=function(){};
+    try{out=applySuggestionGate(["","",""]);}finally{buildSceneManifest=real;console.warn=ow;}
+    if(out.join("|").indexOf("Ebonfeather")>=0)return "the name is printed: "+out.join(" | ");
+    if(out.indexOf("Talk things over with the raven.")<0)return "the description stands in for the name: "+out.join(" | ");
+    wsNpcByName("Ebonfeather").nameGiven=2;
+    buildSceneManifest=function(){var m=real();m.npcs=["Ebonfeather"];return m;};console.warn=function(){};
+    try{out=applySuggestionGate(["","",""]);}finally{buildSceneManifest=real;console.warn=ow;}
+    return out.indexOf("Talk things over with Ebonfeather.")>=0?true:"a name the story gave is printed: "+out.join(" | ");
   });
 
 
