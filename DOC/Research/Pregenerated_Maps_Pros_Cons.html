@@ -57,7 +57,7 @@
 <header>
   <h1>Maps made before play</h1>
   <div class="subtitle">Pros and cons of drawing the campaign's maps at the start, as a tabletop module ships its maps, while the GM stays free to create places as the story needs them.</div>
-  <div class="meta">2026-11-29 · asked by the owner after row #805 (The Ironwood Heart drawn as forest) · evidence: the turn 22 save of The Silence Between Leaves, DOC/DESIGN_771_story_led_maps.md, DOC/DESIGN_684_atlas.md · analysis only, no code changed</div>
+  <div class="meta">2026-11-29 · asked by the owner after row #805 (The Ironwood Heart drawn as forest) · evidence: the turn 22 save of The Silence Between Leaves, DOC/DESIGN_771_story_led_maps.md, DOC/DESIGN_684_atlas.md · analysis only, no code changed · updated the same day with the owner's rulings on the ten cons (section 10) · tracked as row #806</div>
 </header>
 
 <div class="verdict">
@@ -66,6 +66,7 @@
   <p>The old pre-generated maps failed because the <em>generator</em> invented and named the places. A module map is different: the <em>module</em> names the places and says how they connect, and the generator still draws only the ground. That is the rule you accepted for story-led maps, applied before turn 1 instead of one turn at a time.</p>
   <p>Most of the limits on today's maps come from learning the facts one turn at a time. Declaring them before play removes those limits for everything the module knows. It does <strong>not</strong> place things the GM improvises in narration, and it does not supply the missing town drawing. Both stay open either way.</p>
   <p>The work already built for story-led maps is not wasted. It becomes the path for spontaneous places.</p>
+  <p class="small"><strong>Updated 2026-11-29.</strong> The owner ruled on each of the ten cons the same day. The rulings are in section 10. Sections 4, 6, 8 and 9 are marked where a ruling or a correction changed them.</p>
 </div>
 
 <h2>1. What "before play" would mean</h2>
@@ -148,12 +149,14 @@
 <div class="item con">
   <h3><span class="tag">CON 1</span>It does not supply the town drawing</h3>
   <p>The map library can draw a story-led region, open country, a cave and a building. It has a town generator, but not one that leaves streets and houses nameless for the story to name. The Ironwood Heart needs that sheet under any design. It is the largest single piece of work, and this proposal does not shrink it.</p>
+  <p class="small"><strong>Corrected 2026-11-29.</strong> This overstated the work. The town generator already draws a town with no invented names (every trade set to a count of zero), takes the story's title, cuts its gates toward the roads to named neighbours, and adds a named thing to a house or to a point in the street. Two things are missing: adding a thing by direction, and a guarantee that a later addition moves nothing drawn. The larger question is form. A walled street town is the wrong drawing for a forest seat like the Ironwood Heart. See con 1 in section 10.</p>
 </div>
 
 <div class="item con">
   <h3><span class="tag">CON 2</span>The largest benefits need the GM told the layout, and that is the drift surface</h3>
   <p>Pros 4 and 5 depend on the GM using the declared names and respecting the declared layout. That means a map block in the prompt on every turn, in the half that is not cached. It costs tokens each turn, and any standing block can change the prose: a GM handed bearings may start narrating like a surveyor.</p>
   <p>It needs the full treatment: a size cap, a prompt diff on real saves, a live spot-check on the Gemini voice, and an independent review. Without it, pre-generation still delivers pros 1, 2, 3, 6 and 8.</p>
+  <p class="small"><strong>Corrected 2026-11-29.</strong> The channel is not new. Public-map campaigns already send a map block every turn: the current place's known features with their directions, and about 4,000 characters of rules. The change is what one list in that block says. See cons 2 and 8 in section 10.</p>
 </div>
 
 <div class="item con">
@@ -220,7 +223,7 @@
 <p>The module map is the floor, not the ceiling. The GM keeps every tag it has today. A place the GM creates takes the path that already exists, and almost all of it is built.</p>
 
 <div class="flow">
-  <div class="box"><b>Declared by the module</b>Drawn before play. Position known. Hidden from the player until visited or heard of.</div>
+  <div class="box"><b>Declared by the module</b>Drawn before play. Position known. Hidden from the player until the story reveals it (ruled, section 10).</div>
   <div class="box"><b>Created by the GM</b>Placed when the story creates it, by today's rules. Marked as the story's.</div>
   <div class="box"><b>One sheet</b>Both are read through one shape. A declared thing never moves to make room for a spontaneous one.</div>
 </div>
@@ -267,24 +270,112 @@
   <span class="vlabel">What I would do</span>
   <p><strong>Build C in stages, pictures first, and keep the GM out of it until the pictures are right.</strong> I have not tested whether a model turns ten paragraphs into a correct map. Stage 0 is that test.</p>
   <ol>
-    <li><strong>Stage 0, pictures only.</strong> From the Silence Between Leaves blueprint, one model request writes the map's facts. The library as it stands draws the region and the Down Below. You look at the images. No engine change, a few cents.</li>
-    <li><strong>Stage 1, world places, GM told nothing.</strong> At Begin every declared place gets its kind, its parent and its ways. The region's ground is drawn to fit them, all under fog. No prompt change, so the drift surface is not touched. This delivers pros 1, 2, 3, 6 and 8.</li>
-    <li><strong>Stage 2, the GM is told.</strong> A capped map block and the named things inside each place. This is where pros 4 and 5 arrive, with the full drift-surface review.</li>
-    <li><strong>Stage 3, the module ships its map.</strong> The Designer's map section and the shelf blueprints' maps. The town sheet in the library can run alongside any stage.</li>
+    <li><strong>Stage 0, pictures only.</strong> From the Silence Between Leaves blueprint, one model request writes the map's facts. The library as it stands draws the region and the Down Below. You look at the images. No engine change, a few cents. It also decides whether a blueprint with no approved map gets an unreviewed draft at Begin.</li>
+    <li><strong>Stage 1, the first build, new campaigns only.</strong> The module's map in its own store, drafted at Begin and checked. The region and every sheet laid out before play with room to spare, and everything hidden until the story reveals it. The scattered settlement form. The GM told the layout of the place it stands in, through the map block that already exists, and corrected when a tag contradicts the map. For freeform: the small map from the skeleton, and ground chosen from the premise. The full drift-surface review comes before this ships.</li>
+    <li><strong>After that, in an order still to choose:</strong> the street-town form (small library work); drafting per act for freeform campaigns; and the module shipping its map, which is the Designer's table, "Draft the map", the drawing, and the shelf blueprints' maps.</li>
   </ol>
   <p class="small">Each stage ends with something you look at before the next begins, as #771 did.</p>
+  <p class="small"><strong>Revised 2026-11-29 after the rulings.</strong> The first version of this list had a stage in which the GM was told nothing, and a later stage in which it was told. The owner's point on con 8 merged them: a GM that cannot see the map cannot narrate to it.</p>
 </div>
 
 <h2>9. Rulings this would need</h2>
 
 <ol>
-  <li><strong>Who writes the map's facts:</strong> the author, a model at Begin, or both.</li>
-  <li><strong>Is the GM told the layout?</strong> Without it the map is right but the narration is not bound to it.</li>
-  <li><strong>How deep before play:</strong> the region only; the region and its sites (the Down Below); or also the named things inside each place.</li>
-  <li><strong>Freeform campaigns:</strong> how much may be invented before the story needs it.</li>
-  <li><strong>Places only heard of:</strong> shown at their real position, or still hidden until visited.</li>
-  <li><strong>Campaigns already in play:</strong> mapped around what is already set, or left as they are.</li>
+  <li><strong>Who writes the map's facts:</strong> the author, a model at Begin, or both. <span class="lean good">Ruled</span> Both. The model drafts and a person approves (con 5).</li>
+  <li><strong>Is the GM told the layout?</strong> Without it the map is right but the narration is not bound to it. <span class="lean good">Ruled</span> Yes, for the place the party stands in, from the first build (cons 2 and 8).</li>
+  <li><strong>How deep before play:</strong> the region only; the region and its sites (the Down Below); or also the named things inside each place. <span class="lean warn">Implied</span> The rulings on cons 2, 3, 4 and 7 all assume named things inside a place, as far as the module's text states them. It was not asked as its own question.</li>
+  <li><strong>Freeform campaigns:</strong> how much may be invented before the story needs it. <span class="lean good">Ruled</span> Only names the skeleton's text contains (con 6).</li>
+  <li><strong>Places only heard of:</strong> shown at their real position, or still hidden until visited. <span class="lean bad">Open</span> Not discussed. The ruling of 2026-11-16 stands until it is: a world place is drawn only when visited.</li>
+  <li><strong>Campaigns already in play:</strong> mapped around what is already set, or left as they are. <span class="lean good">Ruled</span> Left as they are. New campaigns only (con 10).</li>
 </ol>
+
+<h2>10. The owner's rulings on the cons (2026-11-29)</h2>
+
+<p>The ten cons were discussed one at a time. Each card is the solution the owner chose. Nothing here is built.</p>
+
+<div class="item pro">
+  <h3><span class="tag">CON 1</span>No town drawing</h3>
+  <p><strong>Ruling: Both forms, scattered first.</strong></p>
+  <p>A settlement declares its form. <code>streets</code>: the town generator with no invented names, and the declared things take houses. <code>scattered</code>: the open-country sheet on the place's own ground, with each declared structure drawn as a mark where the module puts it. Scattered is built first; it fits the Ironwood Heart, a camp, a ruin, a monastery. The street form needs small library work.</p>
+</div>
+
+<div class="item pro">
+  <h3><span class="tag">CON 2</span>The GM must be told</h3>
+  <p><strong>Ruling: The existing block, local only.</strong></p>
+  <p>Declared things become lines in the map block that already rides every turn. Only the place the party stands in and its ways out, under the existing 40-line cap. Never the whole world. "Measure first" was ruled here and then revised by con 8: the GM is told in the first build, and slips are counted in real saves afterwards. The drift review is done before the first build ships.</p>
+</div>
+
+<div class="item pro">
+  <h3><span class="tag">CON 3</span>A private map returns</h3>
+  <p><strong>Ruling: Two stores, one door. Hidden until the story reveals it.</strong></p>
+  <p>The module's map lives in its own store. The player's store stays "everything here is known". A declared thing crosses over only by a disclosure. The module's store has two readers, the layout step and the GM's block, and a test derived from the code fails on a third. A leak test renders every player surface with a secret place in the campaign. An author may mark a thing "seen on arrival" or "commonly known"; a model-written map never does. The layout gives no hint: an undisclosed hall is plain forest, or an ordinary nameless house.</p>
+</div>
+
+<div class="item pro">
+  <h3><span class="tag">CON 4</span>Name matching</h3>
+  <p><strong>Ruling: By handle. Exact name as the fallback. This place only.</strong></p>
+  <p>The GM reveals a declared thing by its handle, so the engine compares no strings. A "new" thing whose name is exactly a declared one in this place is that thing. Nothing is looked up beside or beneath the place, and no match is remembered. A miss leaves one spontaneous thing and one thing still hidden, never a wrong position. <strong>Held:</strong> an engine note that asks the GM about a possible duplicate.</p>
+</div>
+
+<div class="item pro">
+  <h3><span class="tag">CON 5</span>Quality of the facts</h3>
+  <p><strong>Ruling: The model drafts, a person approves.</strong></p>
+  <p>"Draft the map" in the Designer, reviewed and applied by the author, with the library drawing the result. A table per place, not a drawing tool, in an optional field. Extraction only: each fact carries the words it came from. A checker with no model in it refuses a bad draft whole. Begin never waits or fails on it: a failed draft means today's story-led map, said in the Console. <strong>Left to the pictures-only test:</strong> whether a blueprint with no approved map gets an unreviewed draft at Begin. <strong>Withdrawn by con 8:</strong> "a hidden fact is a plan the story may overrule".</p>
+</div>
+
+<div class="item pro">
+  <h3><span class="tag">CON 6</span>Freeform campaigns</h3>
+  <p><strong>Ruling: Story-led, a small map from the skeleton, fitted ground, drafting per act.</strong></p>
+  <p>A freeform campaign stays story-led. The draft request reads the premise and the acts, and may state only names the text contains. The premise chooses the region's ground from parameters the generator already takes: landmass, relief, moisture, lakes. The places for an act are drafted when that act opens. <strong>Not taken:</strong> the skeleton generator declaring places. Drafting per act is read as freeform only; that reading was stated and not contradicted.</p>
+</div>
+
+<div class="item pro">
+  <h3><span class="tag">CON 7</span>Two sources, one sheet</h3>
+  <p><strong>Ruling: One record, one placing rule.</strong></p>
+  <p>Once revealed, a declared thing is an ordinary feature record with the same id. Declared things take their spots first, hidden ones included; spontaneous things follow in the order disclosed. A reserved spot stays taken, and a spontaneous thing lands beside it. An equivalence test runs each sheet case both ways. Only the store's own file may compare the source field.</p>
+</div>
+
+<div class="item pro">
+  <h3><span class="tag">CON 8</span>Contradictions</h3>
+  <p><strong>Ruling: The map is the authority. The GM narrates to it.</strong></p>
+  <p>For everything declared, from turn 1, hidden or shown. A tag that contradicts the map is a GM slip: one engine note on the next turn states the map's direction, capped per thing, and then the Console says so. Nothing on the map moves. Spontaneous things are unchanged: the GM is their author, and its first statement is the fact. Prose with no tag is not policed. <strong>Dropped:</strong> "the story always wins".</p>
+</div>
+
+<div class="item pro">
+  <h3><span class="tag">CON 9</span>A world that feels finished</h3>
+  <p><strong>Ruling: Say it, leave room, measure.</strong></p>
+  <p>One line in the block: the list is what the module declares, not everything that is here. Every sheet is sized for what is declared plus headroom: spare nameless houses, spare rooms, free directions, space between places. Spontaneous things per place are counted in saves before and after. <strong>Not taken up:</strong> a place beyond the region's edge.</p>
+</div>
+
+<div class="item pro">
+  <h3><span class="tag">CON 10</span>Campaigns in play</h3>
+  <p><strong>Ruling: New campaigns only.</strong></p>
+  <p>A save without a module map stays story-led, exactly as it is. Adopting a campaign in play was offered as a later step and not chosen.</p>
+</div>
+
+<div class="item note">
+  <h3>What the owner changed</h3>
+  <p>On con 8 the first proposal was that the story wins while a declared thing is still hidden. The owner's answer: "If the map pre-exists, how is something to the east now to the north, the GM should be narrating to the map no?"</p>
+  <p>That was right, and it changed three answers. The GM is told the local layout in the first build, not a later one (con 2). A hidden fact is not a plan the GM can overrule (con 5). Reveal by handle is the main path from the first day (con 4).</p>
+  <p>The risk it leaves is a draft that disagrees with the module's own paragraph, since the GM reads both. The quote rule exists to prevent that, and the pictures-only test will show how often it happens.</p>
+</div>
+
+<div class="item note">
+  <h3>Parked</h3>
+  <p><strong>The cached half.</strong> Putting the whole declared map in the cached half of the prompt was not recommended and not ruled. The owner: "Let's talk later about the cached half. I want to make sure we're indexing the cache, not just reading the whole thing every time."</p>
+  <p>For that talk: caching lowers what a block costs, but the model still reads all of it every turn. The local-only rule of con 2 is the indexed lookup. The engine finds the current place and sends only its lines.</p>
+</div>
+
+<div class="item note">
+  <h3>Still open</h3>
+  <ul>
+    <li>The go for stage 0, the pictures-only test. It also settles the unreviewed draft at Begin.</li>
+    <li>Places only heard of: drawn at their position, or hidden until visited.</li>
+    <li>Row #805, forks (b) and (c): a named thing with no direction, and asking an answered ground again. Also a settlement the story creates in play, which no module declares.</li>
+    <li>A place beyond the region's edge. It has no row yet.</li>
+    <li>The optional map field against the blueprint edition contract. Not checked yet.</li>
+  </ul>
+</div>
 
 </div>
 </body>
