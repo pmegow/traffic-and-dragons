@@ -70,12 +70,15 @@ var pane = [
   { label: "20: a place turned to open country keeps its ways in", find: 'if(kind==="place"&&field==="kind"&&!isSite(row))m.things.forEach(function(t){', replace: "if(false)m.things.forEach(function(t){", mustFail: BA },
   { label: "20: a place moved out stays joined to the chambers it left", find: 'if(kind==="place"&&field==="inside")m.things.forEach(function(t){', replace: "if(false)m.things.forEach(function(t){", mustFail: BA },
   { label: "20: what went with an edit is not said", find: 'if(off){H.changed();H.status(off+" thing"', replace: 'if(off){H.changed();String(off+" thing"', mustFail: BA },
-  { label: "24: on arrival an unmarked place inside is shown", find: "    m.places=m.places.filter(function(q){return !hidden[q.id];});\n", replace: "", mustFail: BA },
-  { label: "24: a known way does not show the place it leads to", find: "if(q.inside&&!keep[q.id]&&!m.ways.some(function(w){return (w.from===q.id&&w.to===q.inside)||(w.to===q.id&&w.from===q.inside);}))hidden[q.id]=1;", replace: "if(q.inside&&!keep[q.id])hidden[q.id]=1;", mustFail: BA },
-  { label: "24: the arrival sheet is never the place the story starts in", find: "m.places.forEach(function(q){if(q.name===bp.startingLocation&&plan.sheets[q.id]&&!plan.sheets[q.id].skipped)sid=q.id;});", replace: "", mustFail: BA }
+  { label: "24: the arrival sheet is never the place the story starts in", find: "sid=know.visited[0]||plan.start;", replace: "sid=plan.start;", mustFail: BA }
 ];
 var failed = sabotage.prove({ file: "module-map.js", command: NCMD, only: N, cases: checker });
 if (!failed) failed = sabotage.prove({ file: "module-map-layout.js", command: LCMD, only: L, cases: layout });
 if (!failed) failed = sabotage.prove({ file: "module-map-draft.js", command: DCMD, only: D, cases: draft });
 if (!failed) failed = sabotage.prove({ file: "designer-map.js", skip: !chrome.path, command: BCMD, only: B, cases: pane });
+/* finding 24 is the game's own rule now (module-map-view.js), which the Designer's arrival view calls */
+if (!failed) failed = sabotage.prove({ file: "module-map-view.js", skip: !chrome.path, command: BCMD, only: B, cases: [
+  { label: "24: on arrival an unmarked place inside is shown", find: "if(K.label[id]||K.visited[id]||K.around[id])return true;", replace: "if(K.label[id]||K.visited[id]||K.around[id]||K.visited[p.inside])return true;", mustFail: BA },
+  { label: "24: a known way does not show the place it leads to", find: "&&wayOn(K,w))return true;}/* a place inside shows by a way the player knows", replace: "&&false)return true;}/* a place inside shows by a way the player knows", mustFail: BA }
+] });
 process.exit(failed ? 1 : 0);

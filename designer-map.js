@@ -177,23 +177,6 @@ var DesignerMap=(function(){
   }
 
   /* ---- the drawing: the region and one sheet, from the facts and the seed ---- */
-  function arrivalCopy(bp){/* the player on arrival: only the ways and things the author marked as seen */
-    var c={},k,keep={},hidden={},startId=null,cur,g=0,more=true;for(k in bp)if(Object.prototype.hasOwnProperty.call(bp,k))c[k]=bp[k];
-    var m=JSON.parse(JSON.stringify(bp.moduleMap));
-    m.ways=m.ways.filter(function(w){return !blank(w.known);});
-    m.things=m.things.filter(function(t){return !blank(t.known);});
-    /* a place that lies inside another shows on arrival only when a way the player knows leads to it; where the story starts,
-       and what that lies inside, is always there (review 2026-11-29, finding 24) */
-    m.places.forEach(function(q){if(q.name===bp.startingLocation)startId=q.id;});
-    cur=startId;while(cur&&g<=m.places.length){keep[cur]=1;cur=(byId(m.places,cur)||{}).inside||null;g++;}
-    m.places.forEach(function(q){if(q.inside&&!keep[q.id]&&!m.ways.some(function(w){return (w.from===q.id&&w.to===q.inside)||(w.to===q.id&&w.from===q.inside);}))hidden[q.id]=1;});
-    while(more){more=false;m.places.forEach(function(q){if(q.inside&&hidden[q.inside]&&!hidden[q.id]){hidden[q.id]=1;more=true;}});}
-    m.places=m.places.filter(function(q){return !hidden[q.id];});
-    m.ways=m.ways.filter(function(w){return !hidden[w.from]&&!hidden[w.to];});
-    m.things=m.things.filter(function(t){return !hidden[t.place];});
-    m.things.forEach(function(t){delete t.near;delete t.leads;delete t.joins;});
-    c.moduleMap=m;return c;
-  }
   function svg(doc,width,reveal){return TnDMaps.renderSVG(TnDMaps.scene.build(doc,"ink",reveal?{reveal:reveal}:{}),{width:width});}
   function paint(){
     if(!H)return;
@@ -201,30 +184,33 @@ var DesignerMap=(function(){
     if(!el||!m)return;
     var key=ModuleMap.key(m)+"|"+S.view+"|"+(S.sheet||"")+"|"+bp.startingLocation+"|"+bp.startingRegion;
     if(S.cache&&S.cache.key===key){el.innerHTML=S.cache.html;return;}
-    var h="",plan,full,arrival=S.view==="arrival",names={},sid,sh,at;
+    var h="",plan,arrival=S.view==="arrival",names={},sid,sh,at,know,rp,rdoc,heard,v,sdoc=null,lost,ni;
     try{
-      full=ModuleMapLayout.plan(bp);
-      if(!full.ok){el.innerHTML="<div class='empty' id='map-draw-why'>"+esc(full.why)+"</div>";return;}
-      plan=arrival?ModuleMapLayout.plan(arrivalCopy(bp)):full;
+      plan=ModuleMapLayout.plan(bp);
+      if(!plan.ok){el.innerHTML="<div class='empty' id='map-draw-why'>"+esc(plan.why)+"</div>";return;}
       m.places.forEach(function(p){names[p.id]=p.name;});
       if(arrival){
-        at=full.region.spots[full.start].at;plan.region.params.story={places:[plan.region.params.story.places[0]],links:[]};plan.region.params.story.places[0].at=at;
-        h+="<div class='map-cap'>The region, on arrival: the starting place and the ground around it.</div><div class='map-svg' id='map-region'>"+svg(ModuleMapLayout.draw(plan,"region"),900,{points:[at],paths:[],radius:70})+"</div>";
-        sid=full.start;
-        m.places.forEach(function(q){if(q.name===bp.startingLocation&&plan.sheets[q.id]&&!plan.sheets[q.id].skipped)sid=q.id;});/* the place the story starts in, when it has a sheet of its own */
+        /* THE PLAYER, ON ARRIVAL, drawn by the game's own function (module-map-view.js): the party stands in the place the
+           module starts at and knows only what the author marked. What the author sees here is what the player gets. */
+        know=ModuleMapView.arrival(bp);rp=ModuleMapView.region(bp,plan,know);rdoc=TnDMaps.generate("region",rp);heard=ModuleMapView.heard(bp,plan,know);
+        at=plan.region.spots[plan.start].at;
+        h+="<div class='map-cap'>The region, on arrival: the starting place and the ground around it"+(heard.length?", and "+heard.length+" place"+(heard.length===1?"":"s")+" the party has heard of":"")+".</div><div class='map-svg' id='map-region'>"+svg(rdoc,900,{points:[at],paths:[],radius:70})+"</div>";
+        sid=know.visited[0]||plan.start;
+        v=ModuleMapView.sheet(bp,plan,sid,know);
+        S.drawn={view:S.view,sheet:sid,places:rp.story.places.length,heard:heard.length};/* what this drawing holds, for a host or a test to read */
+        h+="<div class='map-cap' id='map-sheet-cap'>"+esc(names[sid])+", on arrival</div>";
+        if(v.skipped)h+="<div class='empty' id='map-sheet-why'>Not drawn before play: "+esc(v.skipped)+".</div>";
+        else{sdoc=v.doc;h+="<div class='map-svg' id='map-sheet'>"+svg(sdoc,700,v.reveal)+"</div>";}
       }else{
-        h+="<div class='map-cap'>The region. "+full.region.order.length+" place"+(full.region.order.length===1?"":"s")+" set"+(full.region.unset.length?", "+full.region.unset.length+" left story-led":"")+".</div><div class='map-svg' id='map-region'>"+svg(ModuleMapLayout.draw(plan,"region"),900)+"</div>";
-        sid=S.sheet&&plan.sheets[S.sheet]?S.sheet:full.start;
+        h+="<div class='map-cap'>The region. "+plan.region.order.length+" place"+(plan.region.order.length===1?"":"s")+" set"+(plan.region.unset.length?", "+plan.region.unset.length+" left story-led":"")+".</div><div class='map-svg' id='map-region'>"+svg(ModuleMapLayout.draw(plan,"region"),900)+"</div>";
+        sid=S.sheet&&plan.sheets[S.sheet]?S.sheet:plan.start;
+        sh=plan.sheets[sid];
+        S.drawn={view:S.view,sheet:sid,places:plan.region.params.story.places.length};
+        h+="<div class='map-cap' id='map-sheet-cap'>"+esc(names[sid])+"</div>";
+        if(sh.skipped)h+="<div class='empty' id='map-sheet-why'>Not drawn before play: "+esc(sh.skipped)+".</div>";
+        else{sdoc=ModuleMapLayout.draw(plan,sid);h+="<div class='map-svg' id='map-sheet'>"+svg(sdoc,700)+"</div>";}
       }
-      sh=plan.sheets[sid];
-      S.drawn={view:S.view,sheet:sid,places:plan.region.params.story.places.length};/* what this drawing holds, for a host or a test to read */
-      h+="<div class='map-cap' id='map-sheet-cap'>"+esc(names[sid])+(arrival?", on arrival":"")+"</div>";
-      if(sh.skipped)h+="<div class='empty' id='map-sheet-why'>Not drawn before play: "+esc(sh.skipped)+".</div>";
-      else{
-        var sdoc=ModuleMapLayout.draw(plan,sid),lost=ModuleMapLayout.listed(sdoc),ni;
-        h+="<div class='map-svg' id='map-sheet'>"+svg(sdoc,700)+"</div>";
-        if(lost.length)h+="<div class='map-note' id='map-lost'>Found no room on this sheet: "+esc(lost.join(", "))+".</div>";
-      }
+      if(sdoc){lost=ModuleMapLayout.listed(sdoc);if(lost.length)h+="<div class='map-note' id='map-lost'>Found no room on this sheet: "+esc(lost.join(", "))+".</div>";}
       /* what the layout says is shown, not kept to itself (review finding 9) */
       if(plan.notes.length){h+="<div class='map-note' id='map-notes'>";for(ni=0;ni<plan.notes.length;ni++)h+="<div>"+esc(plan.notes[ni])+"</div>";h+="</div>";}
     }catch(e){h+="<div class='empty' id='map-draw-why'>The map library refused: "+esc(e&&e.message||e)+"</div>";}
