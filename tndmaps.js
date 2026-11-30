@@ -1,11 +1,11 @@
-/* TnD Maps 0.28.1 — assembled from src/ by dev/bundle.js; edit src/, not this file. */
+/* TnD Maps 0.29.0 — assembled from src/ by dev/bundle.js; edit src/, not this file. */
 /* ───── 00-core.js ───── */
 /* 00-core.js — the TnDMaps namespace, version marker, loud failure, seeded PRNG, hashing, base64 and small utilities.
    Every module attaches to root.TnDMaps; nothing here touches the DOM. ES5.1 only (dev/check-es5.js). */
 (function (root) {
   "use strict";
   var NS = root.TnDMaps = root.TnDMaps || {};
-  NS.VERSION = "0.28.1";
+  NS.VERSION = "0.29.0";
   NS.DOC_FORMAT = "tndmap";
   NS.DOC_VER = 6;
 
@@ -3069,13 +3069,23 @@
      pts}] to follow, centre, radius, walls (chains to draw faintly above: the town's wall, or the level above's
      tunnels), river ([x, y, w] points), mPerUnit, above {generator: town|dungeon, site?, name} — what the ways up lead
      to —, depth (how many levels below the surface this one lies: the sewers 1, the level beneath them 2, …) */
-  var SITE_KEYS = ["kind", "town", "portals", "streets", "centre", "radius", "walls", "river", "mPerUnit", "above", "depth", "where", "water", "heading", "sea", "story", "unplaced"];
+  var SITE_KEYS = ["kind", "town", "portals", "streets", "centre", "radius", "walls", "river", "mPerUnit", "above", "depth", "where", "water", "heading", "sea", "story", "unplaced", "keyed"];
   /* v0.25.0, the story's sheet (a natural site: a cave, a den): the generator digs the rock and names NOTHING — every chamber it deals is a
      nameless "chamber" —, and the caller's things (site.story: [{id, name, bearing, mode: observed|reported}], in the order
      the story disclosed them) each take the free chamber that lies nearest their bearing from the middle chamber, within
      STORY_REACH degrees of it; one that finds none is listed with what has no direction (site.unplaced), never drawn at a
      guess. An earlier thing never moves for a later one. The sheet states no distance (frame.precision "schematic"). */
   var MAX_STORY = 64, MAX_STORY_NAME = 40, MAX_UNPLACED = 64, STORY_REACH = 67.5, STORY_MODES = { observed: 1, reported: 1 };
+  /* v0.29.0, the KEYED story cave (a module's mine, drawn before play from facts its author approved): the caller states
+     CONNECTIONS, not directions — site.keyed: {entrances: [{id, name, bearing?}], chambers: [{id, name, bearing?, mode?}],
+     joins: [[id, id]], beside?: [[id, id]], spare?: n}. Every join is drawn as ONE passage between its two things and no
+     passage is drawn between two of the caller's things that the caller did not join; the chamber with the most joins
+     stands in the middle; a stated bearing is kept (the thing lies within KEYED_TOL degrees of it from the middle
+     chamber) or the sheet is refused; two things that stand `beside` one another are set as close as rock allows where
+     the joins put them under one chamber; `spare` nameless chambers (each on a passage of the generator's own, off a
+     named chamber) are the headroom the story's later things (site.story, by bearing) take. Every name is the caller's.
+     The entrances are the sheet's ways in — its portals, under the caller's ids — so site.portals is not given. */
+  var KEYED_KEYS = ["entrances", "chambers", "joins", "beside", "spare"], KEYED_MAX = { entrances: 8, chambers: 24, joins: 64, beside: 24, spare: 12 }, KEYED_SPARE = 2, MAX_WAY_NAME = 80, PASSAGE_ID = /^p\d+$/;
   /* where (a cave: "a cave in the hillside 12 km NE of Ashford, facing S", the caption and the digest's words), water (a cave with a stream), heading (a bearing: the way the wandering spine sets off from the first way in — into the rock) */
   var BEARINGS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
   function dirOf(bearing) { var a = BEARINGS.indexOf(bearing) * Math.PI / 4; return [Math.sin(a), -Math.cos(a)]; }
@@ -3184,6 +3194,59 @@
     });
     return edits;
   }
+  /* the keyed cave's facts, checked and copied: every refusal names the field and the thing. The ids become a room's and
+     a portal's, which the rest of the library keys plain tables by — so an id that is a built-in name (constructor,
+     __proto__) is refused here, and this file's own lookups go under a "#" prefix all the same */
+  function keyedKey(a, b) { return JSON.stringify(a < b ? [a, b] : [b, a]); }
+  function resolveKeyed(S, SITE) {
+    var K = S.keyed, ids = {}, seen = {}, adj = {}, k, entrances, chambers, joins, beside, spare, queue, at, cur, lost;
+    NS.assert(SITE.follows === "cluster", "a keyed sheet (site.keyed) is drawn for a cave: " + Object.keys(SITES).filter(function (s) { return SITES[s].follows === "cluster"; }).join("|"), { kind: S.kind });
+    NS.assert(K && typeof K === "object" && !Array.isArray(K), "site keyed must be an object {entrances, chambers, joins, beside?, spare?}", { keyed: K });
+    for (k in K) if (Object.prototype.hasOwnProperty.call(K, k) && KEYED_KEYS.indexOf(k) < 0) NS.fail("unknown site keyed key", { key: k, known: KEYED_KEYS });
+    NS.assert(S.heading === null, "a keyed sheet lies as its joins say: give no site.heading (an entrance or a chamber may state its own bearing)", { heading: S.heading });
+    function listOf(what, lo, nameMax, withMode) {
+      var list = K[what];
+      NS.assert(Array.isArray(list) && list.length >= lo && list.length <= KEYED_MAX[what], "site keyed " + what + " must be a list of " + lo + " to " + KEYED_MAX[what] + " {id, name, bearing?" + (withMode ? ", mode?" : "") + "}" + (lo ? " — a keyed sheet needs at least one" : ""), { got: Array.isArray(list) ? list.length : list });
+      return list.map(function (t, i) {
+        var at = "site keyed " + what + "[" + i + "]";
+        NS.assert(t && typeof t === "object" && typeof t.id === "string" && t.id.length > 0 && t.id.length <= 40 && !GENERATED_ID.test(t.id) && !PASSAGE_ID.test(t.id) && !(t.id in Object.prototype), at + " needs a string id of 1–40 characters that does not look like a generated one (kind-n, p<n>) and is no built-in name (constructor, toString, __proto__ …)", { thing: t });   /* a room and a portal carry these ids, and the document's readers key plain tables by them */
+        NS.assert(!ids["#" + t.id], at + ": the id " + t.id + " is used twice", { id: t.id });
+        NS.assert(typeof t.name === "string" && t.name.trim().length > 0 && t.name.length <= nameMax, at + " needs a name of 1–" + nameMax + " characters", { thing: t });
+        NS.assert(t.bearing === undefined || t.bearing === null || BEARINGS.indexOf(t.bearing) >= 0, at + ": bearing must be one of " + BEARINGS.join("|") + ", or null (the layout chooses)", { thing: t });
+        NS.assert(!withMode || t.mode === undefined || NS.own(STORY_MODES, t.mode) === 1, at + ": mode must be observed or reported", { thing: t });
+        ids["#" + t.id] = what; adj["#" + t.id] = [];
+        return withMode ? { id: t.id, name: t.name, bearing: t.bearing || null, mode: t.mode || "observed" } : { id: t.id, name: t.name, bearing: t.bearing || null };
+      });
+    }
+    entrances = listOf("entrances", 1, MAX_WAY_NAME, false); chambers = listOf("chambers", 1, MAX_STORY_NAME, true);
+    function pairs(what, need) {
+      var list = K[what] === undefined && !need ? [] : K[what], had = {};
+      NS.assert(Array.isArray(list) && list.length <= KEYED_MAX[what], "site keyed " + what + " must be a list of at most " + KEYED_MAX[what] + " pairs of ids [a, b]", { got: Array.isArray(list) ? list.length : list });
+      return list.map(function (j, i) {
+        var at = "site keyed " + what + "[" + i + "]";
+        NS.assert(Array.isArray(j) && j.length === 2 && typeof j[0] === "string" && typeof j[1] === "string", at + " must be a pair of ids [a, b]", { pair: j });
+        j.forEach(function (id) { NS.assert(ids["#" + id], at + " names " + id + ", which is neither an entrance nor a chamber of this sheet", { pair: j }); });
+        NS.assert(j[0] !== j[1], at + " pairs " + j[0] + " with itself", { pair: j });
+        NS.assert(!had[keyedKey(j[0], j[1])], at + " states the pair " + j[0] + " – " + j[1] + " twice", { pair: j });
+        had[keyedKey(j[0], j[1])] = true;
+        return [j[0], j[1]];
+      });
+    }
+    joins = pairs("joins", true); beside = pairs("beside", false);
+    joins.forEach(function (j, i) {
+      NS.assert(ids["#" + j[0]] === "chambers" || ids["#" + j[1]] === "chambers", "site keyed joins[" + i + "]: a join runs between an entrance and a chamber or between two chambers, never between two entrances", { pair: j });
+      adj["#" + j[0]].push(j[1]); adj["#" + j[1]].push(j[0]);
+    });
+    spare = K.spare === undefined ? KEYED_SPARE : K.spare;
+    NS.assert(U.isNum(spare) && spare >= 0 && spare <= KEYED_MAX.spare && spare === Math.floor(spare), "site keyed spare must be a whole number of nameless chambers, 0 to " + KEYED_MAX.spare, { spare: K.spare });
+    /* one cave: every entrance opens into a chamber, and the joins lead from the first chamber to every other thing */
+    entrances.forEach(function (e) { NS.assert(adj["#" + e.id].length, "site keyed: the entrance " + e.name + " joins nothing — say which chamber it opens into", { id: e.id }); });
+    queue = [chambers[0].id]; seen["#" + chambers[0].id] = true; at = 0;
+    while (at < queue.length) { cur = queue[at++]; adj["#" + cur].forEach(function (o) { if (!seen["#" + o]) { seen["#" + o] = true; queue.push(o); } }); }
+    lost = entrances.concat(chambers).filter(function (t) { return !seen["#" + t.id]; });
+    NS.assert(!lost.length, "site keyed: no chain of joins leads from " + chambers[0].name + " to " + (lost.length ? lost[0].name : "") + (lost.length > 1 ? " (and " + (lost.length - 1) + " more)" : "") + " — the joins must make one cave; a thing with no stated join belongs to site.story (by its bearing) or site.unplaced", { apart: lost.map(function (t) { return t.id; }) });
+    return { entrances: entrances, chambers: chambers, joins: joins, beside: beside, spare: spare };
+  }
 
   /* ── parameters ── */
   function resolveParams(input) {
@@ -3203,7 +3266,8 @@
     S.town = U.extend({ name: null, size: "town" }, S.town || {});
     NS.assert(NS.own(SIZE_INDEX, S.town.size) !== undefined, "site.town.size must be one of " + Object.keys(SIZE_INDEX).join("|"), { size: S.town.size });
     NS.assert(S.town.name === null || typeof S.town.name === "string", "site.town.name must be a string or null", { name: S.town.name });
-    NS.assert(Array.isArray(S.portals) && S.portals.length >= 1, "site.portals must list at least one way in ({id, kind: " + Object.keys(SITE.portalRooms).join("|") + ", name, x, y}) — TnDMaps.dungeon.fromTown or fromDungeon builds it from the parent document", { portals: S.portals });
+    if (S.keyed !== undefined) { NS.assert(S.portals === undefined || (Array.isArray(S.portals) && !S.portals.length), "a keyed sheet's ways in are its entrances (site.keyed.entrances), set by the layout: give no site.portals", { portals: S.portals }); S.portals = []; }   /* v0.29.0 */
+    else NS.assert(Array.isArray(S.portals) && S.portals.length >= 1, "site.portals must list at least one way in ({id, kind: " + Object.keys(SITE.portalRooms).join("|") + ", name, x, y}) — TnDMaps.dungeon.fromTown or fromDungeon builds it from the parent document", { portals: S.portals });
     var ids = {};
     S.portals.forEach(function (p, i) {
       NS.assert(p && typeof p.id === "string" && p.id.length && !ids[p.id], "site.portals[" + i + "] needs a unique string id", { portal: p });
@@ -3233,8 +3297,10 @@
     NS.assert(S.above.generator === "town" || S.above.generator === "dungeon" || S.above.generator === "region" || S.above.generator === "interior", "site.above.generator must be town, dungeon, region or interior", { above: S.above });
     NS.assert(S.above.site === null || NS.own(SITES, S.above.site) || (S.above.generator === "interior" && typeof S.above.site === "string"), "site.above.site must be a dungeon site kind (or, above a building, its kind) or null", { above: S.above });
     validateCounts(P.rooms, S.kind); validateEdits(P.edits, { width: P.width, height: P.height }, S.kind);
+    if (S.keyed !== undefined) { S.keyed = resolveKeyed(S, SITE); if (S.story === undefined) S.story = []; }   /* v0.29.0: a keyed sheet is a story sheet — the story's later things take its spare chambers */
     if (S.story !== undefined) {
       var seenS = {}; S.portals.forEach(function (p) { seenS[p.id] = true; });
+      if (S.keyed) S.keyed.entrances.concat(S.keyed.chambers).forEach(function (t) { seenS[t.id] = true; });
       NS.assert(SITE.natural, "the story's sheet (site.story) is drawn for a natural site: " + Object.keys(SITES).filter(function (k) { return SITES[k].natural; }).join("|"), { kind: S.kind });
       NS.assert(Array.isArray(S.story) && S.story.length <= MAX_STORY && S.story.every(function (f) { var ok = f && typeof f === "object" && typeof f.id === "string" && f.id.length > 0 && f.id.length <= 40 && !seenS[f.id] && !GENERATED_ID.test(f.id) && typeof f.name === "string" && f.name.trim().length > 0 && f.name.length <= MAX_STORY_NAME && BEARINGS.indexOf(f.bearing) >= 0 && NS.own(STORY_MODES, f.mode) === 1; if (ok) seenS[f.id] = true; return ok; }), "site story must be a list of at most " + MAX_STORY + " {id, name (1–" + MAX_STORY_NAME + " characters), bearing: " + BEARINGS.join("|") + ", mode: observed|reported}, each id once, none a way in's and none like a generated one (kind-n)", { story: S.story });
       NS.assert(!Object.keys(P.rooms).length && !P.edits.length, "give the chambers by the story (site.story) or by the author's rooms and edits, not both", { rooms: P.rooms, edits: P.edits.length });
@@ -3492,12 +3558,190 @@
     return { lines: lines, hub: nodes[hub].c, nodes: nodes, ends: [] };
   }
 
+  /* ── v0.29.0, the KEYED cave's plan ── the caller's joins are a graph; the plan is that graph drawn as a cave. The
+     chamber with the most joins (of a tie, the one fewest joins from everything; then the first listed) is the HUB, set
+     in the very middle of the sheet. The rest hangs from it as a tree (breadth first, in the order the joins were
+     stated): a thing n joins from the hub stands on ring n — a way in that opens straight into the hub half a ring
+     further, out beyond the chambers round it —, the children of a thing fanned beyond it. The rings are as wide as the
+     sheet's narrowest side lets them be (the top: the scene writes the title above the plan), KEYED_RING at most and at
+     least; the chambers shrink with them. Siblings with a join or a `beside` between their branches run side by side
+     (a UNIT) — two that stand beside one another with only the least rock between them, two that are joined with room
+     for the neck —; the ways in are spread among the other units. Round the hub the units that hold a stated bearing
+     are set on it, the rest shared out over the room that is left, widest gap first. The spare chambers hang off the
+     hub while it has room, then off the chambers nearest it.
+     NOTHING IS TAKEN ON TRUST: the plan is then measured — every thing on the sheet, clear rock between any two, no
+     passage through a third thing or across another passage, two passages out of one chamber apart, every stated
+     bearing kept — and a plan that fails is laid again with its siblings in another order (KEYED_TRIES from the seed),
+     then with one spare chamber fewer (said in the warnings); when none passes with no spare at all the sheet is
+     REFUSED in the words of what failed. Returns what clusterLines returns (the lines, the hub, the nodes — the named
+     chambers in the caller's order, then the spares — so the rest of the generator digs it like any cave), the
+     portals (the entrances, where they stand) and the tree (who is the hub, which link draws which join).
+     Units: KEYED_EDGE and KEYED_TOP the sheet's margins (the top is the title's), KEYED_ROCK the least rock between two
+     things, KEYED_CLEAR between a passage and what it does not join, KEYED_GAP more between two units of one fan,
+     KEYED_NECK between two joined siblings; KEYED_REACH how far a cavern may reach past its node's radius and
+     KEYED_LANDING a landing's reach; KEYED_TOL the bearing's contract in degrees and KEYED_AIM what the plan holds
+     itself to; KEYED_FORK the least angle between two passages out of one chamber; KEYED_HUB_ROOM how many things the
+     hub takes before the spares go elsewhere; KEYED_LEAN how far (in rings) a hub that states a bearing leans;
+     KEYED_BESIDE how much rock (in KEYED_ROCKs) two things that stand beside one another may have between them. */
+  var KEYED_EDGE = 60, KEYED_TOP = 140, KEYED_RING = { min: 52, max: 118 }, KEYED_ROCK = 14, KEYED_CLEAR = 9, KEYED_GAP = 24, KEYED_NECK = 14, KEYED_REACH = 1.2, KEYED_LANDING = 13, KEYED_TOL = 22.5, KEYED_AIM = 22, KEYED_FORK = 15, KEYED_TRIES = 40, KEYED_HUB_ROOM = 8, KEYED_LEAN = 0.3, KEYED_BESIDE = 2;
+  function segSegDist(a, b, c, d) { return M.segIntersect(a, b, c, d) ? 0 : Math.min(G.pointSegDist(a, c, d), G.pointSegDist(b, c, d), G.pointSegDist(c, a, b), G.pointSegDist(d, a, b)); }
+  function keyedWord(t) { return t.name || "a spare chamber"; }
+  /* the tree: the things (chambers in the caller's order, the entrances, then `spare` nameless chambers), the hub, who
+     hangs from whom, and the LINKS — every stated join and every spare's passage, the lines of the drawing */
+  function keyedTree(K, spare) {
+    var things = [], byId = {}, links = [], hub = null, i, best, sp, queue, at, t;
+    function add(src, type) { var o = { id: src.id, name: src.name, bearing: src.bearing || null, mode: src.mode || null, type: type, adj: [], kids: [], ties: [], soft: [], near: [], parent: null, depth: 0, seen: false }; things.push(o); if (o.id !== null) byId["#" + o.id] = o; return o; }
+    K.chambers.forEach(function (c) { add(c, "chamber"); }); K.entrances.forEach(function (e) { add(e, "entrance"); });
+    K.joins.forEach(function (j) { var a = byId["#" + j[0]], b = byId["#" + j[1]]; a.adj.push(b); b.adj.push(a); links.push({ a: a, b: b, join: true }); });
+    function far(from) {   /* how many joins lie between a thing and the one farthest from it */
+      var d = {}, q = [from], n = 0, m = 0, cur; d["#" + from.id] = 0;
+      while (n < q.length) { cur = q[n++]; cur.adj.forEach(function (o) { if (d["#" + o.id] === undefined) { d["#" + o.id] = d["#" + cur.id] + 1; m = Math.max(m, d["#" + o.id]); q.push(o); } }); }
+      return m;
+    }
+    things.forEach(function (c) { if (c.type !== "chamber") return; c.far = far(c); if (!hub || c.adj.length > hub.adj.length || (c.adj.length === hub.adj.length && c.far < hub.far)) hub = c; });
+    queue = [hub]; hub.seen = true; at = 0;
+    while (at < queue.length) { t = queue[at++]; t.adj.forEach(function (o) { if (o.seen) return; o.seen = true; o.parent = t; o.depth = t.depth + 1; t.kids.push(o); queue.push(o); }); }
+    /* what ties two siblings side by side: a join, or a `beside`, between the one's branch and the other's */
+    function chain(c) { var out = []; while (c) { out.unshift(c); c = c.parent; } return out; }
+    function tie(a, b, list) { var pa = chain(a), pb = chain(b), k = 0; while (k < pa.length && k < pb.length && pa[k] === pb[k]) k++; if (k < pa.length && k < pb.length) { pa[k][list].push(pb[k]); pb[k][list].push(pa[k]); } }
+    links.forEach(function (L) { if (L.join && L.a.parent !== L.b && L.b.parent !== L.a) tie(L.a, L.b, "ties"); });
+    K.beside.forEach(function (j) { var a = byId["#" + j[0]], b = byId["#" + j[1]]; tie(a, b, "soft"); if (a.parent === b.parent) tie(a, b, "near"); });   /* `near`: the two themselves are siblings, so they are set with the least rock between them */
+    /* the spare chambers: off the hub while it has room for them, then off the chambers nearest it — one that stands beside another last of its ring */
+    for (i = 0; i < spare; i++) {
+      best = null;
+      things.forEach(function (c) { if (c.type !== "chamber") return; var load = c.kids.length, score = c === hub ? (load < KEYED_HUB_ROOM ? 0 : 1000 + load) : 10 * c.depth + load + (load >= 2 ? 100 : 0) + (c.near.length ? 5 : 0); if (!best || score < best.score) best = { t: c, score: score }; });
+      sp = add({ id: null, name: "" }, "spare"); sp.parent = best.t; sp.depth = best.t.depth + 1; best.t.kids.push(sp); links.push({ a: best.t, b: sp, join: false });
+    }
+    things.forEach(function (c) { c.level = c.depth + (c.type === "entrance" && !c.kids.length && c.parent === hub && !c.near.length ? 0.5 : 0); });   /* a way in straight into the hub stands half a ring further out — unless it stands beside a chamber of that ring */
+    return { things: things, byId: byId, links: links, hub: hub };
+  }
+  /* one laying of the tree on the frame F {mid, hub, ring, box}: every thing's `at`, or the reason it will not do */
+  function keyedLay(T, F, rng, attempt) {
+    var things = T.things, hub = T.hub, TAU = Math.PI * 2, why = null, units, total = 0, anchored = [], free = [], gaps, n, i, j, pass, d, moved, pads, cursor;
+    function no(reason) { if (!why) why = reason; }
+    function norm(x) { return ((x % TAU) + TAU) % TAU; }
+    things.forEach(function (t) { t.rad = t.level * F.ring * (t === hub || attempt >= KEYED_TRIES / 2 ? 1 : 0.96 + 0.08 * rng.float()); });   /* the rings are not ruled: each thing a little in or out of its own (the later tries keep to them) */
+    function own(t) { return Math.max((t.reach + KEYED_ROCK / 2) / t.rad, KEYED_FORK * 0.55 * Math.PI / 180); }
+    /* a thing's children in the order of this try, tied siblings run together into units, the ways in spread among the rest.
+       A join ties always; a `beside` ties unless the two state bearings that part them, and not at all in the last tries —
+       a beside is kept where the joins and the bearings allow, never at the cost of the sheet */
+    function tied(cur) { return attempt >= KEYED_TRIES * 0.6 ? cur.ties : cur.ties.concat(cur.soft.filter(function (o) { return !(cur.bearing && o.bearing && cur.bearing !== o.bearing); })); }
+    function ordered(t) {
+      var kids = attempt ? rng.shuffle(t.kids) : t.kids, used = [], ins = [], outs = [], seq = [], p = 0, q = 0;
+      kids.forEach(function (k) {
+        if (used.indexOf(k) >= 0) return;
+        var u = [k]; used.push(k);
+        function grow(atEnd) { var cur, nxt; for (;;) { cur = atEnd ? u[u.length - 1] : u[0]; nxt = null; tied(cur).forEach(function (o) { if (!nxt && o.parent === t && used.indexOf(o) < 0) nxt = o; }); if (!nxt) return; used.push(nxt); if (atEnd) u.push(nxt); else u.unshift(nxt); } }
+        grow(true); grow(false);
+        (u.length === 1 && k.type === "entrance" ? ins : outs).push(u);
+      });
+      while (p < ins.length || q < outs.length) { if (q >= outs.length || (p < ins.length && (p + 0.5) / ins.length < (q + 0.5) / outs.length)) seq.push(ins[p++]); else seq.push(outs[q++]); }
+      return seq;
+    }
+    /* a unit's branches side by side, each one's `off` from the unit's middle: two that stand `beside` one another with
+       only the least rock between them, two that are joined with room for the neck that joins them */
+    function packUnit(u) {
+      var edge = 0;
+      function beside(m) { return m >= 0 && m + 1 < u.length && u[m].near.indexOf(u[m + 1]) >= 0; }   /* this one and the next stand beside one another */
+      u.forEach(function (k, m) { shape(k, (beside(m) ? -1 : 0) + (beside(m - 1) ? 1 : 0)); k.off = (m ? edge + (beside(m - 1) ? 0 : KEYED_NECK / k.rad) : 0) - k.lo; edge = k.off + k.hi; });
+      u.forEach(function (k) { k.off -= edge / 2; });
+      u.lo = -edge / 2; u.hi = edge / 2; return u;
+    }
+    /* a branch's reach to either hand of its own angle: the thing itself, and its children fanned beyond it (each
+       child's `off` from that angle). `lean`: the fan is set to one hand (−1 the low, +1 the high) so that nothing of
+       it lies between this thing and the one it stands beside */
+    function shape(t, lean) {
+      var o = own(t), us = ordered(t).map(packUnit), edge = 0, shift;
+      us.forEach(function (u, m) { u.off = (m ? edge + KEYED_GAP / u[0].rad : 0) - u.lo; edge = u.off + u.hi; });
+      shift = lean && edge / 2 > o ? lean * (edge / 2 - o) : 0;
+      us.forEach(function (u) { u.forEach(function (k) { k.off += u.off - edge / 2 + shift; }); });
+      t.lo = Math.min(-o, -edge / 2 + shift); t.hi = Math.max(o, edge / 2 + shift);
+    }
+    /* the angle a branch must stand at for the first of its things that states a bearing to lie on it */
+    function wanted(t) {
+      var q = [[t, 0]], m = 0, cur;
+      while (m < q.length) { cur = q[m++]; if (cur[0].bearing) return BEARINGS.indexOf(cur[0].bearing) * Math.PI / 4 - cur[1]; cur[0].kids.forEach(function (k) { q.push([k, cur[1] + k.off]); }); }
+      return null;
+    }
+    units = ordered(hub).map(packUnit);
+    units.forEach(function (u, m) { var k, w; u.want = null; u.n = m; for (k = 0; k < u.length && u.want === null; k++) { w = wanted(u[k]); if (w !== null) u.want = norm(w - u[k].off); } total += u.hi - u.lo; (u.want === null ? free : anchored).push(u); });
+    if (total > TAU) return { why: "more is joined to " + hub.name + " than there is room for round it" };
+    function spread(count) { var out = [], s = 0, m; for (m = 0; m < count; m++) { out.push(0.7 + 0.6 * rng.float()); s += out[m]; } return out.map(function (v) { return v / s; }); }   /* the room that is left, shared out a little unevenly */
+    function room(m) { return anchored[(m + 1) % n].at - anchored[m].at + (m === n - 1 ? TAU : 0) - (anchored[m].hi - anchored[(m + 1) % n].lo); }   /* the free angle between one anchored unit and the next round */
+    if (!anchored.length) {
+      pads = spread(units.length); cursor = rng.float() * TAU;
+      units.forEach(function (u, m) { u.at = cursor - u.lo; cursor = u.at + u.hi + (TAU - total) * pads[m]; });
+    } else {
+      anchored.sort(function (x, y) { return x.want - y.want || x.n - y.n; });
+      anchored.forEach(function (u) { u.at = u.want; });
+      n = anchored.length;
+      for (pass = 0; pass < 40 && n > 1; pass++) {   /* two that state one bearing part just enough to stand side by side */
+        moved = false;
+        for (i = 0; i < n; i++) { d = room(i); if (d < -1e-9) { anchored[i].at += d / 2; anchored[(i + 1) % n].at -= d / 2; moved = true; } }
+        if (!moved) break;
+      }
+      gaps = anchored.map(function (u, m) { return { from: u.at + u.hi, size: room(m), used: 0, items: [] }; });
+      free.forEach(function (u) { var g = null; gaps.forEach(function (x) { if (!g || x.size - x.used > g.size - g.used + 1e-9) g = x; }); if (g.size - g.used < u.hi - u.lo) no("there is no room round " + hub.name + " for " + keyedWord(u[0]) + " beside what states a bearing"); g.items.push(u); g.used += u.hi - u.lo; });
+      gaps.forEach(function (g) { var left = g.size - g.used, ps = spread(g.items.length + 1), c = g.from + left * ps[0]; g.items.forEach(function (u, m) { u.at = c - u.lo; c = u.at + u.hi + left * ps[m + 1]; }); });
+    }
+    function place(t, ang) { t.ang = ang; t.at = [U.round(F.hub[0] + Math.sin(ang) * t.rad, 1), U.round(F.hub[1] - Math.cos(ang) * t.rad, 1)]; t.kids.forEach(function (k) { place(k, ang + k.off); }); }
+    hub.at = F.hub; units.forEach(function (u) { u.forEach(function (k) { place(k, u.at + k.off); }); });
+    /* the measure */
+    things.forEach(function (t) { if (t.at[0] - t.reach < F.box[0] || t.at[1] - t.reach < F.box[1] || t.at[0] + t.reach > F.box[2] || t.at[1] + t.reach > F.box[3]) no(keyedWord(t) + " does not fit on the sheet"); });
+    for (i = 0; i < things.length; i++) for (j = i + 1; j < things.length; j++) if (G.dist(things[i].at, things[j].at) < things[i].reach + things[j].reach + KEYED_ROCK * 0.8) no(keyedWord(things[i]) + " and " + keyedWord(things[j]) + " would stand in one another's rock");
+    function between(L) { return "the passage between " + keyedWord(L.a) + " and " + keyedWord(L.b); }
+    T.links.forEach(function (L, m) {
+      things.forEach(function (t) { if (t !== L.a && t !== L.b && G.pointSegDist(t.at, L.a.at, L.b.at) < t.reach + L.w / 2 + KEYED_CLEAR) no(between(L) + " would run through " + keyedWord(t)); });
+      T.links.slice(m + 1).forEach(function (L2) {
+        var at = L.a === L2.a || L.a === L2.b ? L.a : L.b === L2.a || L.b === L2.b ? L.b : null, o1, o2, ang;
+        if (!at) { if (segSegDist(L.a.at, L.b.at, L2.a.at, L2.b.at) < (L.w + L2.w) / 2 + KEYED_CLEAR) no(between(L) + " would cross " + between(L2)); return; }
+        o1 = L.a === at ? L.b : L.a; o2 = L2.a === at ? L2.b : L2.a;
+        ang = Math.abs(Math.atan2(o1.at[1] - at.at[1], o1.at[0] - at.at[0]) - Math.atan2(o2.at[1] - at.at[1], o2.at[0] - at.at[0])); if (ang > Math.PI) ang = TAU - ang;
+        if (ang < KEYED_FORK * Math.PI / 180) no("the passages from " + keyedWord(at) + " to " + keyedWord(o1) + " and to " + keyedWord(o2) + " would run as one");
+      });
+    });
+    things.forEach(function (t) {
+      if (!t.bearing) return;
+      var off = Math.abs(((G.bearing(t === hub ? F.mid : hub.at, t.at).deg - BEARINGS.indexOf(t.bearing) * 45) % 360 + 540) % 360 - 180);
+      if (off > KEYED_AIM) no(t.name + " cannot lie " + t.bearing + " of " + (t === hub ? "the middle of the sheet" : hub.name) + " with the joins as stated (it would lie " + Math.round(off) + "° off)");
+    });
+    return { why: why };
+  }
+  function keyedLines(S, rng, W, H) {
+    var K = S.keyed, spare, T = null, F, why = null, done = false, attempt, res, top, mid, Rf, lean, ring, scale, maxLevel, u, warnings = [];
+    top = Math.min(KEYED_TOP, H * 0.25); mid = [W / 2, H / 2]; Rf = Math.min(W / 2 - KEYED_EDGE, H / 2 - KEYED_EDGE, H / 2 - top);   /* the hub in the very middle of the sheet; the rings as wide as the sheet lets them be on its narrowest side — the top, where the title stands */
+    for (spare = K.spare; spare >= 0 && !done; spare--) {
+      T = keyedTree(K, spare); maxLevel = 0; T.things.forEach(function (t) { maxLevel = Math.max(maxLevel, t.level); });
+      lean = T.hub.bearing ? KEYED_LEAN : 0; ring = Math.min(KEYED_RING.max, Rf / (maxLevel + lean)); scale = Math.max(0.5, ring / KEYED_RING.max);
+      if (ring < KEYED_RING.min) { why = "the joins run " + Math.ceil(maxLevel) + " passages out from " + T.hub.name + ", and a sheet of " + W + " × " + H + " holds " + Math.max(0, Math.floor(Rf / KEYED_RING.min - lean)); continue; }
+      /* every chamber its own size, the hub the greatest; every passage its own width, the hub's the widest */
+      T.things.forEach(function (t) { u = rng.float(); t.r = t.type === "entrance" ? 0 : (t === T.hub ? 30 + 8 * u : t.type === "spare" ? 15 + 6 * u : 21 + 8 * u) * scale; t.reach = t.type === "entrance" ? KEYED_LANDING : t.r * KEYED_REACH; });
+      T.links.forEach(function (L) { u = rng.float(); L.kind = L.join && (L.a === T.hub || L.b === T.hub) ? "main" : "side"; L.w = Math.round((L.kind === "main" ? 10 + 3 * u : L.join ? 8 + 3 * u : 7 + 2 * u) * Math.max(0.75, scale) * 2) / 2; });
+      u = T.hub.bearing ? dirOf(T.hub.bearing) : [0, 0];
+      F = { mid: mid, hub: [U.round(mid[0] + u[0] * lean * ring, 1), U.round(mid[1] + u[1] * lean * ring, 1)], ring: ring, box: [FRAME_MARGIN + 4, Math.max(FRAME_MARGIN + 4, top - 24), W - FRAME_MARGIN - 4, H - FRAME_MARGIN - 4] };
+      for (attempt = 0; attempt < KEYED_TRIES && !done; attempt++) { res = keyedLay(T, F, rng, attempt); if (!res.why) done = true; else if (!attempt) why = res.why; }
+    }
+    NS.assert(done, "the keyed cave cannot be drawn: " + why, { entrances: K.entrances.length, chambers: K.chambers.length, joins: K.joins.length, sheet: [W, H] });
+    spare = T.things.filter(function (t) { return t.type === "spare"; }).length;
+    if (spare < K.spare) warnings.push("only " + spare + " of " + K.spare + " spare chambers found room on the sheet");
+    return {
+      lines: T.links.map(function (L) { return { kind: L.kind, pts: [L.a.at, L.b.at], width: L.w }; }), hub: T.hub.at, ends: [],
+      nodes: T.things.filter(function (t) { return t.type !== "entrance"; }).map(function (t) { return { c: t.at, r: t.r, thing: t }; }),
+      portals: T.things.filter(function (t) { return t.type === "entrance"; }).map(function (t) { return { id: t.id, kind: "cave", name: t.name, x: t.at[0], y: t.at[1], way: "up" }; }),
+      tree: T, warnings: warnings
+    };
+  }
+
   /* ── generate ── */
   function generate(input) {
     var P = resolveParams(input), S = P.site, SITE = SITES[S.kind], seed = P.seed, W = P.width, H = P.height, warnings = [], t0 = NS.terrain.now(), stats = {};
     var si = SIZE_INDEX[S.town.size], rng = NS.Rng(seed + "/dungeon"), namer = NS.names.Namer(NS.Rng(seed + "/rooms"), P.culture), k;
     S.portals.forEach(function (p) { if (p.name) namer.used[p.name] = 1; });
-    var gr = Graph(), cluster = SITE.follows === "cluster" ? clusterLines(U.extend({ width: W, height: H }, S), NS.Rng(seed + "/lines"), si, SITE) : null, axis = SITE.follows === "axis" ? axisLines(S, si, SITE, seed) : null;
+    /* v0.29.0, a keyed cave: the plan is laid from the caller's joins, and its entrances are the sheet's ways in — the
+       site the document carries holds them as its portals; the params stay the caller's (they reproduce the sheet) */
+    var keyed = S.keyed ? keyedLines(S, NS.Rng(seed + "/lines"), W, H) : null;
+    if (keyed) { S = U.extend({}, S, { portals: keyed.portals }); keyed.warnings.forEach(function (w) { warnings.push(w); }); if (S.water) warnings.push("a keyed cave has no pools, so no water is drawn in it"); }
+    var gr = Graph(), cluster = keyed || (SITE.follows === "cluster" ? clusterLines(U.extend({ width: W, height: H }, S), NS.Rng(seed + "/lines"), si, SITE) : null), axis = SITE.follows === "axis" ? axisLines(S, si, SITE, seed) : null;
     var synth = cluster || axis || S.streets.length ? null : syntheticStreets(U.extend({ width: W, height: H }, S), NS.Rng(seed + "/lines"), 3 + (si >= 2 ? 1 : 0)), lines = cluster ? cluster.lines : axis ? axis.lines : synth ? synth.lines : S.streets, lineEdges = [];
     lines.forEach(function (s, i) { var e = gr.edge(gr.vertex(s.pts[0]), gr.vertex(s.pts[1]), s.kind || "street", s.width); if (e) e.line = i; lineEdges.push(e); });
     NS.assert(gr.edges.length, "no lines for the spine to follow", { streets: S.streets.length });
@@ -3733,7 +3977,7 @@
     /* RESERVATIONS from the seed alone, independent of the counts: every catalogue kind gets up to MAX_COUNT anchors
        dealt round-robin (each kind's first before any kind's second), each with its chamber and its name; the requested
        count digs the first n — so changing one kind's count never moves or renames another kind's chambers (tested) */
-    var kinds = Object.keys(SITE.rooms), reserved = {}, reservedPolys = [], round, more = true;
+    var kinds = keyed ? [] : Object.keys(SITE.rooms), reserved = {}, reservedPolys = [], round, more = true;   /* v0.29.0: a keyed cave deals no catalogue — every node is a plain chamber of its own size, so none reaches over a neighbour (two that overlapped would read as joined) */
     kinds.forEach(function (kind) { reserved[kind] = []; });
     /* a slot's id, kind-n: the numbering skips any id a way UP already carries (the level above's count-made stairs-1
        is this level's way up), so a level's own stairs-1 never collides with the landing it came down by */
@@ -4079,8 +4323,12 @@
       chambers.forEach(function (r) { r.name = ""; r.word = J.word; mid[0] += r.x / chambers.length; mid[1] += r.y / chambers.length; });
       chambers.forEach(function (r) { if (!home || G.dist([r.x, r.y], mid) < G.dist([home.x, home.y], mid) - 1e-9) home = r; });   /* the middle chamber: where the party is drawn, and what a bearing is read from */
       if (!home) home = rooms[0];
-      story = { at: roundPts([[home.x, home.y]])[0], room: home.id, features: [], unplaced: (S.unplaced || []).slice() };
+      /* v0.29.0, a keyed cave: the middle chamber is the hub's; every node has the chamber dug on it (vault-n by node) */
+      if (keyed) { keyed.nodes.forEach(function (nd, i) { var ri = roomIndex("vault-" + (i + 1)); NS.assert(ri >= 0, "the keyed cave dug no chamber for " + keyedWord(nd.thing), { node: i }); nd.thing.room = rooms[ri]; }); home = keyed.tree.hub.room; }
+      story = { at: keyed ? keyed.hub.slice() : roundPts([[home.x, home.y]])[0], room: home.id, features: [], unplaced: (S.unplaced || []).slice() };   /* a keyed cave: the very point the passages of the middle chamber meet at — a bearing read from it is the plan's own, to the degree */
       taken[home.id] = true;
+      /* the caller's chambers are the first things on the sheet, each in its own chamber; the story's later things (below) take the spare ones by their bearing */
+      if (keyed) keyed.nodes.forEach(function (nd) { var t = nd.thing; if (t.type !== "chamber") return; taken[t.room.id] = true; story.features.push({ id: t.id, kind: "story", name: t.name, room: t.room.id, x: t.at[0], y: t.at[1], bearing: t.bearing, mode: t.mode, reported: t.mode === "reported" }); });   /* x, y: where its passages meet, inside its chamber */
       S.story.forEach(function (f) {
         var want = BEARINGS.indexOf(f.bearing) * 45, best = null, bestOff = Infinity, bestD = Infinity;
         chambers.forEach(function (r) {
@@ -4126,6 +4374,19 @@
     };
     doc.stats.total = U.round(stats.spine + stats.rooms, 1);
     if (story) { doc.features = story.features; doc.unplaced = story.unplaced; doc.story = { at: story.at, room: story.room }; }
+    /* v0.29.0, a keyed cave says what it drew: the middle chamber, the ONE passage of every stated join, what stands
+       beside what (and whether the joins let it), and the spare chambers with the passage of the generator's own that
+       reaches each — every passage not listed under `joins` is the generator's, never a fact of the caller's */
+    if (keyed) {
+      var KT = keyed.tree;
+      KT.links.forEach(function (L) { var va = gr.vertex(L.a.at), vb = gr.vertex(L.b.at); passages.forEach(function (p) { if (p.kind !== "door" && ((p.a === va && p.b === vb) || (p.a === vb && p.b === va))) L.passage = p.id; }); NS.assert(L.passage, "the keyed cave lost the passage between " + keyedWord(L.a) + " and " + keyedWord(L.b), { a: L.a.id, b: L.b.id }); });
+      doc.keyed = {
+        hub: KT.hub.id,
+        joins: KT.links.filter(function (L) { return L.join; }).map(function (L) { return { a: L.a.id, b: L.b.id, passage: L.passage }; }),
+        beside: S.keyed.beside.map(function (j) { var a = KT.byId["#" + j[0]], b = KT.byId["#" + j[1]], kept = G.dist(a.at, b.at) - a.reach - b.reach <= KEYED_BESIDE * KEYED_ROCK; if (!kept) warnings.push(a.name + " could not be set beside " + b.name + ": the joins put them apart"); return { a: a.id, b: b.id, kept: kept }; }),
+        spares: KT.links.filter(function (L) { return !L.join; }).map(function (L) { return { room: L.b.room.id, off: L.a.id, passage: L.passage }; })
+      };
+    }
     return doc;
   }
 
@@ -4289,13 +4550,26 @@
       NS.assert(doc.frame.precision === "schematic" && Array.isArray(doc.features) && Array.isArray(doc.unplaced) && doc.story && ids[doc.story.room] && Array.isArray(doc.story.at), "a story sheet carries its features, its unplaced list and where the party is drawn", { story: doc.story });
       doc.features.forEach(function (f, i) { NS.assert(f && typeof f.id === "string" && !ids[f.id] && typeof f.name === "string" && f.name.length > 0 && ids[f.room] && isFinite(f.x) && isFinite(f.y) && NS.own(STORY_MODES, f.mode) === 1, "story feature " + i + " is malformed, or stands in no chamber", { feature: f }); });
     }
+    if (doc.keyed) {   /* v0.29.0: a keyed sheet's joins are each one passage between the chambers of its two things */
+      var K = doc.keyed, roomOf = {}, byRoom = {}, byPassage = {};
+      NS.assert(doc.site && doc.site.keyed && doc.story && typeof K.hub === "string" && Array.isArray(K.joins) && Array.isArray(K.beside) && Array.isArray(K.spares), "a keyed sheet carries its middle chamber, its joins, what stands beside what and its spare chambers", { keyed: K });
+      doc.rooms.forEach(function (r) { byRoom["#" + r.id] = r; }); doc.passages.forEach(function (p) { byPassage["#" + p.id] = p; });
+      doc.features.forEach(function (f) { roomOf["#" + f.id] = byRoom["#" + f.room]; }); doc.portals.forEach(function (p) { roomOf["#" + p.id] = byRoom["#" + p.id]; });
+      NS.assert(roomOf["#" + K.hub] && roomOf["#" + K.hub].id === doc.story.room, "a keyed sheet's middle chamber is the one the party is drawn in", { hub: K.hub, story: doc.story });
+      K.joins.forEach(function (j, i) {
+        var p = j && byPassage["#" + j.passage], a = j && roomOf["#" + j.a], b = j && roomOf["#" + j.b];
+        NS.assert(p && p.kind !== "door" && a && b && a !== b && ((G.pointInPolygon(p.pts[0], a.poly) && G.pointInPolygon(p.pts[1], b.poly)) || (G.pointInPolygon(p.pts[0], b.poly) && G.pointInPolygon(p.pts[1], a.poly))), "keyed join " + i + " is not one passage between its two things", { join: j });
+      });
+      K.spares.forEach(function (s, i) { NS.assert(s && byRoom["#" + s.room] && roomOf["#" + s.off] && byPassage["#" + s.passage], "keyed spare " + i + " is malformed", { spare: s }); });
+    }
     var pids = {};
     doc.portals.forEach(function (p, i) { NS.assert(p.id && !pids[p.id] && PORTAL_KINDS[p.kind] && (p.way === "up" || p.way === "down") && isFinite(p.x) && isFinite(p.y) && p.to && p.to.generator, "portal " + i + " is malformed or its id is not unique", { portal: p }); pids[p.id] = true; });
     return doc;
   }
 
   NS.dungeon = { generate: generate, DEFAULTS: DEFAULTS, M_PER_UNIT: M_PER_UNIT, SHEET: SHEET, SITES: SITES, sites: function () { return Object.keys(SITES); }, WIDTH: WIDTH, PORTAL_KINDS: PORTAL_KINDS, SIZE_INDEX: SIZE_INDEX, resolveParams: resolveParams, fromTown: fromTown, fromRegion: fromRegion, fromDungeon: fromDungeon, fromInterior: fromInterior, validate: validate, locate: locate, graph: graph, dimensions: dimensions, reference: reference, caption: caption, intro: intro, POOL_FED: POOL_FED, STREAM_REACH: STREAM_REACH,
-    OPS: Object.keys(OPS), MAX_COUNT: MAX_COUNT, MAX_NAME: MAX_NAME, MAX_WORD: MAX_WORD, MAX_NOTE: MAX_NOTE, SNAP: SNAP, CUSTOM: CUSTOM, FOOTPRINTS: FOOTPRINTS, SIZE_M: SIZE_M, SHAPES: Object.keys(SHAPES), DOOR_STATES: DOOR_STATES, DEFAULT_FOOTPRINT: DEFAULT_FOOTPRINT, validateCounts: validateCounts, validateEdits: validateEdits };
+    OPS: Object.keys(OPS), MAX_COUNT: MAX_COUNT, MAX_NAME: MAX_NAME, MAX_WORD: MAX_WORD, MAX_NOTE: MAX_NOTE, SNAP: SNAP, CUSTOM: CUSTOM, FOOTPRINTS: FOOTPRINTS, SIZE_M: SIZE_M, SHAPES: Object.keys(SHAPES), DOOR_STATES: DOOR_STATES, DEFAULT_FOOTPRINT: DEFAULT_FOOTPRINT, validateCounts: validateCounts, validateEdits: validateEdits,
+    KEYED_MAX: KEYED_MAX, KEYED_SPARE: KEYED_SPARE, KEYED_TOL: KEYED_TOL };   /* v0.29.0: how much a keyed sheet takes (entrances, chambers, joins, beside pairs, spare chambers), its spare chambers when none is asked, and how near its bearing a thing lies */
 })(typeof self !== "undefined" ? self : typeof global !== "undefined" ? global : this);
 
 /* ───── 45-interior.js ───── */
@@ -6486,7 +6760,35 @@
 
   function list(items) { if (items.length <= 1) return items.join(""); return items.slice(0, -1).join(", ") + " and " + items[items.length - 1]; }
 
+  /* v0.29.0, a KEYED cave: what the caller stated, in the caller's own names — the ways in, the chamber in the middle,
+     every join, what stands beside what, the story's later things, what has no place — and what the generator added
+     (the nameless spare chambers, each off the chamber it hangs from). No distance: the sheet states none.
+     Facts: dungeon (keyed: true), portal, feature (with `toward`, the bearing it lies at from the middle chamber), join. */
+  function buildKeyed(doc) {
+    var K = doc.keyed, facts = [], lines = [], names = {}, rooms = {}, mid = doc.story.at, SITE = NS.dungeon.SITES[doc.kind], hubName, others, spares = {}, kept;
+    doc.features.forEach(function (f) { names["#" + f.id] = f.name; rooms["#" + f.room] = f; }); doc.portals.forEach(function (p) { names["#" + p.id] = p.name; });
+    function nameOf(id) { return names["#" + id] || id; }
+    function toward(p) { return G.dist(mid, [p.x, p.y]) < 1 ? null : G.bearing(mid, [p.x, p.y]).name; }
+    K.spares.forEach(function (s) { spares["#" + s.room] = s; });
+    hubName = nameOf(K.hub); others = doc.features.filter(function (f) { return f.id !== K.hub && !spares["#" + f.room]; });
+    lines.push(doc.title.name + (doc.site.where ? " — " + doc.site.where : "") + ": " + doc.portals.length + (doc.portals.length === 1 ? " way in" : " ways in") + ", " + (others.length + 1) + " named chamber" + (others.length ? "s" : "") + " and " + K.spares.length + " unnamed, joined as stated below. Not to scale.");
+    lines.push((doc.portals.length === 1 ? "The way in is " : "The ways in are ") + list(doc.portals.map(function (p) { return p.name + " (" + toward(p) + " of " + hubName + ")"; })) + ".");
+    lines.push(hubName + " stands in the middle." + (others.length ? " Round it: " + list(others.map(function (f) { return f.name + " (" + toward(f) + ")"; })) + "." : ""));
+    lines.push("One passage joins " + K.joins.map(function (j) { return nameOf(j.a) + " and " + nameOf(j.b); }).join("; ") + ". Nothing else that is named is joined.");
+    kept = K.beside.filter(function (b) { return b.kept; });
+    if (kept.length) lines.push(kept.map(function (b) { return nameOf(b.a) + " stands beside " + nameOf(b.b); }).join("; ") + ".");
+    if (K.spares.length) lines.push("Unnamed chambers: " + list(K.spares.map(function (s) { return "one off " + nameOf(s.off) + (rooms["#" + s.room] ? ", where " + rooms["#" + s.room].name + " is" : ""); })) + ".");
+    if (doc.unplaced.length) lines.push("Somewhere in it, the place not known: " + list(doc.unplaced.map(function (u) { return u.name; })) + ".");
+    if (doc.warnings.length) lines.push("", "Notes: " + doc.warnings.join("; ") + ".");
+    facts.push({ kind: "dungeon", name: doc.title.name, site: doc.kind, depth: doc.depth, town: doc.site.town.name, above: doc.site.above, portals: doc.portals.length, rooms: doc.rooms.length, keyed: true, hub: K.hub, word: SITE.word });
+    doc.portals.forEach(function (p) { facts.push({ kind: "portal", id: p.id, name: p.name, portalKind: p.kind, way: p.way, toward: toward(p), to: p.to }); });
+    doc.features.forEach(function (f) { facts.push({ kind: "feature", id: f.id, name: f.name, room: f.room, toward: toward(f), bearing: f.bearing, mode: f.mode, spare: !!spares["#" + f.room] }); });
+    K.joins.forEach(function (j) { facts.push({ kind: "join", a: j.a, b: j.b, passage: j.passage }); });
+    return { text: lines.join("\n"), facts: facts };
+  }
+
   function buildDungeon(doc) {
+    if (doc.keyed) return buildKeyed(doc);
     var facts = [], lines = [], ref = NS.dungeon.reference(doc), centre = [ref.x, ref.y], SITE = NS.dungeon.SITES[doc.kind], town = doc.site.town.name, bits = [], WD = SITE.words || { main: "main tunnel", side: "side passage" };
     function metres(units) { return Math.round(units * doc.frame.mPerUnit / 10) * 10; }
     function rel(p) { var b = G.bearing(centre, [p.x, p.y]), m = metres(G.dist(centre, [p.x, p.y])); return { bearing: b.name, metres: m }; }
