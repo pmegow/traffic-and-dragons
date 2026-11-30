@@ -36,6 +36,8 @@ test('the region: the start in the middle, each stated direction where the text 
   assert.deepEqual([plan.region.params.seed, plan.region.params.width, plan.region.params.height, plan.region.params.title], ['silence-between-leaves/region', 1600, 1100, bp.startingRegion]);
   assert.deepEqual([plan.region.params.landmass, plan.region.params.relief, plan.region.params.moisture], ['inland', 0.3, 0.7], 'the region\'s own facts shape the ground');
   assert.equal(story.places.find(p => p.name === 'The Twilight Marsh').ground, 'marsh'); assert.ok(!('ground' in story.places.find(p => p.name === 'The Down Below')), 'a place with no ground asks for none');
+  const rev = fresh(), west = rev.moduleMap.ways.find(w => w.bearing === 'W'); west.from = id(rev, 'The Ironwood Heart'); west.to = id(rev, 'The Boundary Clearing'); west.bearing = 'E'; west.src = author;
+  const rp = L.plan(rev); assert.ok(rp.region.spots[id(rev, 'The Ironwood Heart')].at[0] < rp.region.spots[rp.start].at[0] - 50, 'a way written from its far end ("east from the Heart to the Clearing") still sets the Heart west');
 });
 
 test('a place of the world with no way back to the start is not set: no spot, no sheet, and it is said', () => {
@@ -59,6 +61,7 @@ test('a sheet: its ground, a way at the edge for each way, each thing toward a d
   const marsh = sh('The Twilight Marsh');
   assert.deepEqual(marsh.features.map(f => f.name), ['reed villages', 'raised causeways', 'Reedglass Keep', 'The Willow Mother\'s Bower'], 'its things, then the places that lie in it');
   assert.equal(feat(marsh, 'Reedglass Keep').id, id(bp, 'Reedglass Keep'), 'a place inside is a mark under the place\'s own id');
+  assert.deepEqual(marsh.exits.map(e => [e.to, e.bearing]), [['The Boundary Clearing', 'W']], 'and is not led to: the way to a place inside is not an exit at the edge');
   const keep = sh('Reedglass Keep'); assert.equal(keep.generator, 'interior'); assert.deepEqual(keep.exits.map(e => [e.to, e.bearing]), [['The Twilight Marsh', null]], 'a place inside open country has a sheet of its own and the way back out');
   assert.equal(sh('The Willow Mother\'s Bower').ground, 'marsh');
   for (const n of ['The Iron Cells', 'The Counterfeit Workshop']) assert.equal(sh(n).skipped, 'a chamber of "The Down Below": drawn on that sheet', n);
@@ -102,7 +105,8 @@ test('the same facts and seed give the same plan; the seed is the drawing; layin
   assert.notEqual(JSON.stringify(o.sheets[o.start].params), JSON.stringify(a.sheets[a.start].params), 'and every sheet is drawn anew');
   assert.deepEqual(Object.keys(o.sheets), Object.keys(a.sheets), 'the same places either way');
   const renamed = fresh(); const cl = place(renamed, 'The Boundary Clearing'); renamed.locations[0].name = cl.name = 'The Border Glade'; renamed.startingLocation = 'The Border Glade';
-  assert.equal(JSON.stringify(L.plan(renamed).region.spots), JSON.stringify(a.region.spots), 'a renamed place stays where it was: the drawing follows ids and the seed, not names');
+  const rn = L.plan(renamed); assert.equal(JSON.stringify(rn.region.spots), JSON.stringify(a.region.spots), 'a renamed place stays where it was: the drawing follows ids and the seed, not names');
+  assert.equal(rn.sheets[rn.start].params.seed, a.sheets[a.start].params.seed, 'and its sheet is the same drawing under the new name'); assert.equal(rn.sheets[rn.start].params.title, 'The Border Glade');
 });
 
 test('a map with a problem, no map, and a place the library refuses are each said; nothing is guessed', () => {
@@ -134,6 +138,44 @@ test('the file names the map library, the game\'s sheet recipe and ModuleMap, an
   assert.deepEqual(Array.from(new Set(src.match(/\batlas[A-Z]\w*\b/g))).sort(), ['atlasSheetNameKind', 'atlasSheetRecipe'], 'two functions of the game, by name');
   assert.ok(!/[^\x09\x0a\x0d\x20-\x7e]/.test(src), 'plain ASCII'); assert.deepEqual(require('./check-es5.js').scanEs5(src), []);
   assert.ok(!/moduleMap\.approved|\.approved\s*=|known\s*=/.test(src), 'the layout approves nothing and marks nothing');
+});
+
+test('a mine whose things are joined is the keyed cave: its entrances, its chambers, each join as one passage, the hub in the middle', () => {
+  const bp = fresh(), plan = L.plan(bp), mine = id(bp, 'The Down Below'), sh = plan.sheets[mine], k = sh.params.site.keyed, tid = n => thing(bp, n).id;
+  assert.equal(sh.keyed, true); assert.deepEqual([sh.generator, sh.params.seed, sh.params.width, sh.params.height, sh.params.title], ['dungeon', 'silence-between-leaves/' + mine + '/sheet', 700, 700, 'The Down Below']);
+  assert.deepEqual(k.entrances, [{ id: tid('cart entrance'), name: 'cart entrance' }, { id: tid('marsh drainage culvert'), name: 'marsh drainage culvert' }, { id: tid('forest ventilation stair'), name: 'forest ventilation stair' }]);
+  assert.deepEqual(k.chambers.map(c => c.name), ['central haulage chamber', 'Grist\'s hall', 'The Iron Cells', 'The Counterfeit Workshop'], 'its own things, then the places that lie inside it, under their own ids');
+  assert.deepEqual(k.chambers.slice(2).map(c => c.id), [id(bp, 'The Iron Cells'), id(bp, 'The Counterfeit Workshop')]);
+  const hub = tid('central haulage chamber');
+  assert.deepEqual(k.joins, [[tid('cart entrance'), hub], [tid('marsh drainage culvert'), hub], [tid('forest ventilation stair'), hub], [hub, id(bp, 'The Iron Cells')], [hub, id(bp, 'The Counterfeit Workshop')], [hub, tid('Grist\'s hall')]], 'each stated join, once');
+  assert.deepEqual(k.beside, [[tid('Grist\'s hall'), id(bp, 'The Counterfeit Workshop')]], 'beside is the map\'s near'); assert.equal(k.spare, 2, 'two nameless chambers of headroom');
+  assert.ok(!('portals' in sh.params.site) && !('heading' in sh.params.site) && !('story' in sh.params.site), 'nothing of the one-mouth cave is passed with it');
+  const doc = L.draw(plan, mine);
+  assert.equal(doc.keyed.hub, hub, 'the chamber with the most joins is the hub'); assert.deepEqual(doc.story.at, [350, 350], 'at the middle of the sheet');
+  assert.deepEqual(doc.keyed.joins.map(j => [j.a, j.b]), k.joins); assert.ok(doc.keyed.joins.every(j => typeof j.passage === 'string' && j.passage), 'every join is one passage of the drawing');
+  assert.deepEqual(doc.portals.map(p => p.id).sort(), k.entrances.map(e => e.id).sort(), 'each entrance is a way in under the map\'s own id');
+  assert.equal(doc.keyed.beside[0].kept, true, 'the workshop is beside the hall'); assert.equal(doc.keyed.spares.length, 2); assert.deepEqual(L.listed(doc), []);
+  assert.deepEqual(doc.features.map(f => f.id).sort(), k.chambers.map(c => c.id).sort(), 'every chamber is drawn under its id');
+  const both = fresh(); thing(both, 'Grist\'s hall').joins = [hub]; thing(both, 'Grist\'s hall').src = author;
+  assert.deepEqual(L.plan(both).sheets[mine].params.site.keyed.joins, k.joins, 'a join stated from both ends is one join');
+  const led = fresh(); thing(led, 'cart entrance').leads = id(led, 'The Old Mine Road'); thing(led, 'cart entrance').bearing = 'S'; thing(led, 'cart entrance').src = author;
+  const ls = L.plan(led).sheets[mine]; assert.deepEqual(ls.exits[0], { id: tid('cart entrance'), to: 'The Old Mine Road', bearing: 'S' }, 'where an entrance leads rides the plan'); assert.equal(ls.params.site.keyed.entrances[0].bearing, 'S', 'and its stated direction goes to the library');
+});
+
+test('what the joins do not reach is routed, never dropped: a spare chamber by direction, an entrance listed and said, the one-mouth cave, a plain building', () => {
+  const loose = fresh(), mine = id(loose, 'The Down Below');
+  loose.moduleMap.things.push({ id: M.newId(loose.moduleMap), place: mine, name: 'old shaft', src: author });
+  delete thing(loose, 'marsh drainage culvert').joins; thing(loose, 'marsh drainage culvert').src = author;
+  const p = L.plan(loose), sh = p.sheets[mine];
+  assert.equal(sh.keyed, true); assert.deepEqual(sh.params.site.story.map(x => [x.name, x.mode]), [['old shaft', 'observed']], 'a thing no join reaches takes a spare chamber');
+  assert.ok(M.BEARINGS.indexOf(sh.params.site.story[0].bearing) >= 0); assert.match(sh.byLayout[0].how, /no join reaches it/);
+  assert.deepEqual(sh.params.site.keyed.entrances.map(e => e.name), ['cart entrance', 'forest ventilation stair']); assert.deepEqual(sh.listed, ['marsh drainage culvert']);
+  assert.ok(p.notes.some(n => /"marsh drainage culvert" in "The Down Below" is an entrance that joins nothing\. It is not drawn; join it to a chamber\./.test(n)), 'and it is said');
+  const doc = L.draw(p, mine); assert.ok(doc.features.some(f => f.name === 'old shaft'), 'the loose thing is on the drawing'); assert.equal(doc.portals.length, 2);
+  const plain = fresh(); plain.moduleMap.things.forEach(t => { if (t.place === mine) { delete t.entrance; delete t.joins; t.src = author; } });
+  const ps = L.plan(plain).sheets[mine]; assert.ok(!ps.keyed, 'a cave that states no joined entrance is today\'s one-mouth cave'); assert.equal(ps.generator, 'dungeon'); assert.ok(ps.params.site.story && ps.params.site.portals, 'drawn by the game\'s own recipe, its mouth the way to the mine road');
+  const hall = fresh(), keep = id(hall, 'Reedglass Keep'); thing(hall, 'hall of translucent reeds').joins = [thing(hall, 'dry prison rooms').id]; thing(hall, 'hall of translucent reeds').src = author;
+  const ph = L.plan(hall); assert.equal(ph.sheets[keep].generator, 'interior'); assert.ok(ph.notes.some(n => /"Reedglass Keep" is a building whose rooms are joined\. A joined building is not built yet: it is drawn as a plain one\./.test(n)), 'a joined building is said, not silently flattened');
 });
 
 (async function () {

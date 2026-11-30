@@ -18,6 +18,9 @@
 // - A thing with no stated direction is given a free one, beside its `near` thing when it has one. Once the author
 //   approves the map, that position is the map's.
 // - One placing rule: a sheet is built by the game's own sheet recipe (atlasSheetRecipe), the declared things first.
+// - A cave or a mine whose things are joined is the library's KEYED cave (TnD Maps 0.29.0): its entrances, its chambers
+//   and each stated join as one passage. A thing no join reaches takes a spare chamber by direction; an entrance that
+//   joins nothing is listed and said. A joined building is not built yet: it is drawn as a plain one, and that is said.
 //
 // It names the map library (TnDMaps), the game's sheet recipe (atlasSheetRecipe, atlasSheetNameKind) and ModuleMap, and
 // nothing of a campaign: no state of play and no page.
@@ -32,6 +35,7 @@ var ModuleMapLayout=(function(){
   function blank(v){return v===undefined||v===null;}
   function dict(){return Object.create(null);}
   function lib(){if(typeof TnDMaps==="undefined")throw new Error("The map library is not loaded.");return TnDMaps;}
+  function by2(list,id){for(var i=0;i<list.length;i++)if(list[i].id===id)return list[i];return {};}
   function recipeOf(){
     if(typeof atlasSheetRecipe!=="function"||typeof atlasSheetNameKind!=="function")throw new Error("The game's sheet recipe is not loaded.");
     return atlasSheetRecipe.apply(null,arguments);
@@ -99,6 +103,41 @@ var ModuleMapLayout=(function(){
     }
     function outermost(id){var c=id,g=0;while(inner(places[c])!==null&&g<=order.length){c=inner(places[c]);g++;}return c;}
     function isSite(pl){return M.SITE_KINDS.indexOf(pl.kind)>=0;}
+    /* THE KEYED CAVE: the entrances, the chambers (its things, and the places that lie inside it) and the joins, as the
+       library's site.keyed takes them. null when the cave states no entrance that joins a chamber: it is then today's
+       one-mouth cave. Only what the joins reach from the first joined entrance is one cave; the rest is routed, never dropped. */
+    function keyedCave(id){
+      var nodes=[],by=dict(),adj=dict(),pairs=[],seen=dict(),t,q,j,a,b2,key;
+      function node(nid,name,bearing,entrance,near){var n={id:nid,name:name,bearing:bearing||null,entrance:!!entrance,near:near||null};nodes.push(n);by[nid]=n;adj[nid]=[];}
+      for(q=0;q<map.things.length;q++){t=map.things[q];if(t.place===id)node(t.id,t.name,t.bearing,t.entrance===true,t.near);}
+      for(q=0;q<order.length;q++)if(inner(places[order[q]])===id)node(order[q],places[order[q]].name,null,false,null);
+      for(q=0;q<map.things.length;q++){
+        t=map.things[q];if(t.place!==id||!Array.isArray(t.joins))continue;
+        for(j=0;j<t.joins.length;j++){
+          a=t.id;b2=t.joins[j];key=a<b2?a+"|"+b2:b2+"|"+a;
+          if(!by[b2]||seen[key]||(by[a].entrance&&by[b2].entrance))continue;/* a join stated from both ends is one; two entrances are not joined */
+          seen[key]=1;pairs.push([a,b2]);adj[a].push(b2);adj[b2].push(a);
+        }
+      }
+      var first=null;for(q=0;q<nodes.length&&!first;q++)if(nodes[q].entrance&&adj[nodes[q].id].length)first=nodes[q].id;
+      if(!first)return null;
+      var reach=dict(),queue=[first],cur;reach[first]=1;
+      while(queue.length){cur=queue.shift();for(q=0;q<adj[cur].length;q++)if(!reach[adj[cur][q]]){reach[adj[cur][q]]=1;queue.push(adj[cur][q]);}}
+      var K={entrances:[],chambers:[],joins:pairs.filter(function(x){return reach[x[0]]&&reach[x[1]];}),beside:[],spare:2},story=[],listed=[],load=dict(),o,d;
+      for(q=0;q<nodes.length;q++){
+        o={id:nodes[q].id,name:nodes[q].name};if(nodes[q].bearing)o.bearing=nodes[q].bearing;
+        if(reach[nodes[q].id]){(nodes[q].entrance?K.entrances:K.chambers).push(o);continue;}
+        if(nodes[q].entrance){listed.push(nodes[q].name);notes.push("\""+nodes[q].name+"\" in \""+places[id].name+"\" is an entrance that joins nothing. It is not drawn; join it to a chamber.");continue;}
+        d=nodes[q].bearing;if(!d){d=FREE[0];for(j=0;j<FREE.length;j++)if((load[FREE[j]]||0)<(load[d]||0))d=FREE[j];}
+        load[d]=(load[d]||0)+1;story.push({id:nodes[q].id,name:nodes[q].name,bearing:d,mode:"observed"});
+      }
+      if(!K.chambers.length)return null;
+      for(q=0;q<nodes.length;q++){
+        a=nodes[q];if(!a.near||!reach[a.id]||!reach[a.near]||a.entrance||by[a.near].entrance)continue;
+        key=a.id<a.near?a.id+"|"+a.near:a.near+"|"+a.id;if(seen["b"+key])continue;seen["b"+key]=1;K.beside.push([a.id,a.near]);
+      }
+      return {keyed:K,story:story,listed:listed,nodes:nodes};
+    }
     function sheet(id){
       var pl=places[id],draws=DRAWS[pl.kind],parent=inner(pl),S={kind:pl.kind,draws:draws,ground:null,groundFrom:null,exits:[],placed:[],byLayout:[],listed:[]};
       if(!spots[outermost(id)])return {skipped:"it has no way back to the starting place: story-led"};
@@ -155,6 +194,33 @@ var ModuleMapLayout=(function(){
         }
         feats.push({id:t.id,label:t.name,bearing:b,mode:"observed",source:{turn:k+1}});
       }
+      if(draws==="cave"){
+        var kc=keyedCave(id);
+        if(kc){
+          var site={kind:"cave",town:{name:null,size:"town"},where:null,keyed:kc.keyed},size=typeof ATLAS_SHEET_SIZE==="number"?ATLAS_SHEET_SIZE:700;
+          if(kc.story.length){
+            /* a thing no join reaches takes a spare chamber toward its direction. Where the spares fall is the library's
+               to say, so the layout asks: a spare for each such thing beside the two of headroom, and a thing with no
+               stated direction that found none is turned to the next direction until it has one. */
+            site.story=kc.story;kc.keyed.spare=Math.min(12,2+kc.story.length);
+            var turn=dict(),round,lost,probe,z2;
+            for(round=0;round<FREE.length;round++){
+              try{probe=T.generate("dungeon",{seed:map.seed+"/"+id+"/sheet",width:size,height:size,title:pl.name,site:site});}catch(e){break;}/* a refusal is said when the sheet is drawn */
+              lost=listed(probe);if(!lost.length)break;
+              for(z2=0;z2<kc.story.length;z2++){
+                if(lost.indexOf(kc.story[z2].name)<0||by2(kc.nodes,kc.story[z2].id).bearing)continue;
+                turn[kc.story[z2].id]=(turn[kc.story[z2].id]||0)+1;kc.story[z2].bearing=FREE[(FREE.indexOf(kc.story[z2].bearing)+1)%FREE.length];
+              }
+            }
+          }
+          S.keyed=true;S.generator="dungeon";S.params={seed:map.seed+"/"+id+"/sheet",width:size,height:size,title:pl.name,site:site};
+          S.exits=kc.nodes.filter(function(x){return x.entrance;}).map(function(x){var th=null,z;for(z=0;z<map.things.length;z++)if(map.things[z].id===x.id)th=map.things[z];return {id:x.id,to:th&&th.leads&&places[th.leads]?places[th.leads].name:null,bearing:x.bearing};});
+          S.features=kc.nodes.map(function(x){return {id:x.id,name:x.name,bearing:x.bearing||"joined"};});
+          S.listed=kc.listed;S.byLayout=kc.story.map(function(x){return {id:x.id,name:x.name,bearing:x.bearing,how:"the layout: no join reaches it"};});
+          return S;
+        }
+      }
+      if(draws==="building"&&things.length&&map.things.some(function(x){return x.place===id&&Array.isArray(x.joins)&&x.joins.length;}))notes.push("\""+pl.name+"\" is a building whose rooms are joined. A joined building is not built yet: it is drawn as a plain one.");
       var recipe;
       try{recipe=recipeOf(arg,feats,ways,[]);}catch(e){return {skipped:"the sheet recipe refused it: "+e.message};}
       if(!recipe)return {skipped:"there is no drawing for it"+(draws!=="wild"&&!ways.length?" (a "+draws+" needs a way in, and the map states none)":"")};
