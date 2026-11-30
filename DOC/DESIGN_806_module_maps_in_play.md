@@ -26,6 +26,7 @@ Ruled on this design, 2026-11-30:
 
 12. **A declared mine or dungeon is shown room by room,** as the story shows it.
 13. **A declared place the party has only heard of is shown on the region where it lies.** This settles a question open since 2026-11-16, for declared places. A place the story creates is still drawn only when visited: nobody knows where it lies before that.
+14. **The GM is told where the other declared places lie** (owner: "Yes, allow it"). One line of names and directions, never their things. It goes one line beyond ruling 5, on purpose: without it, hearsay would point one way and the region another.
 
 ## Scope
 
@@ -196,7 +197,7 @@ Inside: m25 central haulage chamber, joined to m22, m23, m24, m8 The Iron Cells,
 Elsewhere on this map, from here: The Down Below, NE.
 ```
 
-It names the declared places of the world that are not a way out of this one, with the direction from here. Names and directions only, never their things. Without it an innkeeper could only guess where the marsh lies, and the region would then show it somewhere else. It is capped at the twelve nearest. This goes one line beyond "the place the party stands in and its ways out"; section 16 asks the owner to confirm it.
+It names the declared places of the world that are not a way out of this one, with the direction from here. Names and directions only, never their things. Without it an innkeeper could only guess where the marsh lies, and the region would then show it somewhere else. It is capped at the twelve nearest. This goes one line beyond "the place the party stands in and its ways out". The owner allowed it on 2026-11-30.
 
 **One handle for one thing.** Today's block lists what the player knows, each with a handle. In a GM turn of a campaign with a module map, a record that is a declared thing is left out of that list and appears in the module's list, under its declared handle, marked as on the player's map. The lines about a direction still owed and about a crowded sheet count only the story's things.
 
@@ -391,9 +392,7 @@ Each is my reading. Say so if one is wrong.
 1. **A declared mine, when the party first enters:** room by room. This was my default.
 2. **Places the party has only heard of:** shown where they lie. This was not my default; I had proposed leaving them off the map in this build. The design above now carries it: section 3 (what makes a place heard of, and how it is drawn), section 4 (the marks), section 5 (the line that tells the GM where the other places lie), section 9 (the library).
 
-**To confirm with the go-ahead**
-
-- **The GM is told where the other declared places lie:** one line of names and directions (section 5). It follows from the second ruling, and it goes one line beyond the earlier ruling "the place the party stands in and its ways out". Say so if you would rather the GM not have it; hearsay would then sometimes disagree with the region.
+3. **The GM is told where the other declared places lie:** allowed ("Yes, allow it"). One line of names and directions (section 5). It is built in step 4.
 
 Also owed, not a question: the look at the Maps tab that row #807 waits on.
 
