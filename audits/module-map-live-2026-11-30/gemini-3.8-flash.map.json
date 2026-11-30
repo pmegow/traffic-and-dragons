@@ -1,0 +1,293 @@
+{
+ "v": 1,
+ "seed": "the-silence-between-leaves-live",
+ "next": 29,
+ "places": [
+  {
+   "name": "The Boundary Clearing",
+   "kind": "country",
+   "src": {
+    "by": "draft",
+    "quote": "The starting place: sunlit grass and a narrow path where forest meets marsh."
+   },
+   "ground": "heath",
+   "id": "m1"
+  },
+  {
+   "name": "The Ironwood Heart",
+   "kind": "settlement",
+   "src": {
+    "by": "draft",
+    "quote": "Seat of Glimmerveil and the Forest King, reached westward from the clearing. Enormous trees shelter living halls, suspended walks, and a public court beneath woven boughs."
+   },
+   "ground": "forest",
+   "form": "scattered",
+   "id": "m2"
+  },
+  {
+   "name": "The Twilight Marsh",
+   "kind": "country",
+   "src": {
+    "by": "draft",
+    "quote": "Domain of the Stillwaters, east of the boundary. Lantern blooms, reed villages, giant dragonflies, deep channels, and changing paths make it wondrous and dangerous."
+   },
+   "ground": "marsh",
+   "id": "m3"
+  },
+  {
+   "name": "Reedglass Keep",
+   "kind": "building",
+   "src": {
+    "by": "draft",
+    "quote": "King Stillwater's castle on broad pilings within the Twilight Marsh."
+   },
+   "ground": "marsh",
+   "inside": "m3",
+   "id": "m4"
+  },
+  {
+   "name": "The Willow Mother's Bower",
+   "kind": "country",
+   "src": {
+    "by": "draft",
+    "quote": "An island of drooping branches near the western marsh causeway. Refugees can rest on dry roots."
+   },
+   "id": "m5"
+  },
+  {
+   "name": "The Old Mine Road",
+   "kind": "country",
+   "src": {
+    "by": "draft",
+    "quote": "A disused northern branch off the border road. Goblin raiders stage false attacks among ivy-covered ore carts."
+   },
+   "id": "m6"
+  },
+  {
+   "name": "The Down Below",
+   "kind": "cave",
+   "src": {
+    "by": "draft",
+    "quote": "An abandoned common mine under the disputed border, outside either court's territory. King Grist has made it his seat."
+   },
+   "id": "m7"
+  },
+  {
+   "name": "The Iron Cells",
+   "kind": "cave",
+   "src": {
+    "by": "draft",
+    "quote": "Two neighboring cells beyond the central haulage chamber in the Down Below."
+   },
+   "inside": "m7",
+   "id": "m8"
+  },
+  {
+   "name": "The Counterfeit Workshop",
+   "kind": "cave",
+   "src": {
+    "by": "draft",
+    "quote": "A chamber beside Grist's hall in the Down Below."
+   },
+   "inside": "m7",
+   "id": "m9"
+  },
+  {
+   "name": "The Waystone Arch",
+   "kind": "country",
+   "src": {
+    "by": "draft",
+    "quote": "A weathered stone gateway on the hill south of the Boundary Clearing; the only surviving permanent crossing for mortal passengers."
+   },
+   "ground": "hills",
+   "id": "m10"
+  }
+ ],
+ "ways": [
+  {
+   "from": "m1",
+   "to": "m2",
+   "src": {
+    "by": "draft",
+    "quote": "Seat of Glimmerveil and the Forest King, reached westward from the clearing."
+   },
+   "bearing": "W",
+   "id": "m11"
+  },
+  {
+   "from": "m1",
+   "to": "m3",
+   "src": {
+    "by": "draft",
+    "quote": "Domain of the Stillwaters, east of the boundary."
+   },
+   "bearing": "E",
+   "id": "m12"
+  },
+  {
+   "from": "m1",
+   "to": "m6",
+   "src": {
+    "by": "draft",
+    "quote": "Forest road west, marsh causeway east, old mine track north; the Waystone Arch stands on the southern hill."
+   },
+   "bearing": "N",
+   "id": "m13"
+  },
+  {
+   "from": "m1",
+   "to": "m10",
+   "src": {
+    "by": "draft",
+    "quote": "Forest road west, marsh causeway east, old mine track north; the Waystone Arch stands on the southern hill."
+   },
+   "bearing": "S",
+   "id": "m14"
+  },
+  {
+   "from": "m6",
+   "to": "m7",
+   "src": {
+    "by": "draft",
+    "quote": "Cart ruts, lamp oil, and worked iron lead to the mine even if no fleeing goblin survives."
+   },
+   "id": "m15"
+  }
+ ],
+ "things": [
+  {
+   "place": "m1",
+   "name": "Mossy stones",
+   "src": {
+    "by": "draft",
+    "quote": "Mossy stones mark the First Pact; a brief thinning of the boundary admitted the mortal."
+   },
+   "id": "m16"
+  },
+  {
+   "place": "m2",
+   "name": "living halls",
+   "src": {
+    "by": "draft",
+    "quote": "Enormous trees shelter living halls, suspended walks, and a public court beneath woven boughs."
+   },
+   "id": "m17"
+  },
+  {
+   "place": "m2",
+   "name": "suspended walks",
+   "src": {
+    "by": "draft",
+    "quote": "Enormous trees shelter living halls, suspended walks, and a public court beneath woven boughs."
+   },
+   "id": "m18"
+  },
+  {
+   "place": "m2",
+   "name": "a public court",
+   "src": {
+    "by": "draft",
+    "quote": "Enormous trees shelter living halls, suspended walks, and a public court beneath woven boughs."
+   },
+   "id": "m19"
+  },
+  {
+   "place": "m4",
+   "name": "A hall of translucent reeds",
+   "src": {
+    "by": "draft",
+    "quote": "A hall of translucent reeds overlooks the water; dry prison rooms occupy a lower stone island, above the flood line."
+   },
+   "id": "m20"
+  },
+  {
+   "place": "m4",
+   "name": "dry prison rooms",
+   "src": {
+    "by": "draft",
+    "quote": "A hall of translucent reeds overlooks the water; dry prison rooms occupy a lower stone island, above the flood line."
+   },
+   "id": "m21"
+  },
+  {
+   "place": "m7",
+   "name": "A cart entrance",
+   "src": {
+    "by": "draft",
+    "quote": "A cart entrance, marsh drainage culvert, and forest ventilation stair connect to a central haulage chamber."
+   },
+   "entrance": true,
+   "id": "m22",
+   "joins": [
+    "m25"
+   ]
+  },
+  {
+   "place": "m7",
+   "name": "marsh drainage culvert",
+   "src": {
+    "by": "draft",
+    "quote": "A cart entrance, marsh drainage culvert, and forest ventilation stair connect to a central haulage chamber."
+   },
+   "entrance": true,
+   "id": "m23",
+   "joins": [
+    "m25"
+   ]
+  },
+  {
+   "place": "m7",
+   "name": "forest ventilation stair",
+   "src": {
+    "by": "draft",
+    "quote": "A cart entrance, marsh drainage culvert, and forest ventilation stair connect to a central haulage chamber."
+   },
+   "entrance": true,
+   "id": "m24",
+   "joins": [
+    "m25"
+   ]
+  },
+  {
+   "place": "m7",
+   "name": "a central haulage chamber",
+   "src": {
+    "by": "draft",
+    "quote": "From there, short passages reach the cells, counterfeit workshop, and Grist's hall."
+   },
+   "id": "m25",
+   "joins": [
+    "m8",
+    "m9",
+    "m26"
+   ]
+  },
+  {
+   "place": "m7",
+   "name": "Grist's hall",
+   "src": {
+    "by": "draft",
+    "quote": "From there, short passages reach the cells, counterfeit workshop, and Grist's hall."
+   },
+   "id": "m26"
+  },
+  {
+   "place": "m8",
+   "name": "drain",
+   "src": {
+    "by": "draft",
+    "quote": "Auden and Willow communicate through a drain."
+   },
+   "id": "m27"
+  },
+  {
+   "place": "m10",
+   "name": "A weathered stone gateway",
+   "src": {
+    "by": "draft",
+    "quote": "A weathered stone gateway on the hill south of the Boundary Clearing; the only surviving permanent crossing for mortal passengers."
+   },
+   "id": "m28"
+  }
+ ]
+}

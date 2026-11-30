@@ -1,6 +1,6 @@
 # A module's map, made in the Designer (#806): design
 
-Status: **all five steps built 2026-11-29**, with the Designer's panes turned into tabs on the way (Designer v0.86, game v1.1514, TnD Maps 0.29.0). The owner approved the feature set ("Yes, write the design"), the seven defaults ("Yes, start step 1") and the rest ("Just keep going do the remaining steps") the same day. **Not built: the game reading the map.** That is the next design, with the drift review. Owed by the owner: one live draft on a real model, and a look at the pictures.
+Status: **all five steps built 2026-11-29**, with the Designer's panes turned into tabs on the way (Designer v0.86, game v1.1514, TnD Maps 0.29.0). The owner approved the feature set ("Yes, write the design"), the seven defaults ("Yes, start step 1") and the rest ("Just keep going do the remaining steps") the same day. **Not built: the game reading the map.** That is the next design, with the drift review. The owner ran the live draft on 2026-11-30 (Gemini 3.8 Flash, accepted). Owed by the owner: a look at the pictures.
 
 Background, in order: [the pros and cons, with the owner's rulings](Research/Pregenerated_Maps_Pros_Cons.html) and [the pictures-only test](Research/Module_Map_Stage0_Pictures.html).
 
@@ -301,7 +301,7 @@ After step 5: the game side, with its own design and the drift review. Then maps
 - "The player, on arrival" shows the starting place with only what the author marked. It is a preview of the marks, drawn by the Designer; the game's own reveal is not built.
 - The three `module-map` files are network-first in the service worker, so a Designer-only change is never served stale.
 
-**The live check.** `dev/draft-module-map.js <blueprint> [model] --out <dir>` sends the Designer's request to a real model on a key held in the shell, reads the reply with the same reader, and draws the result. The new request has only been read against the three replies recorded in the pictures-only test, which were answers to the first request.
+**The live check.** `dev/draft-module-map.js <blueprint> [model] --out <dir>` sends the Designer's request to a real model on a key held in the shell, reads the reply with the same reader, and draws the result. The first request was read against the three replies recorded in the pictures-only test. The request as #807 left it met one real model on 2026-11-30: Gemini 3.8 Flash, accepted, the mine's three entrances and six joins exact, five of the key's seven ways, thirteen of its sixteen things, one place left with no way. The record: [audits/module-map-live-2026-11-30](../audits/module-map-live-2026-11-30/README.md).
 
 **Proof.** Tests: `dev/tests-806-module-map.js` (19), `-draft.js` (8), `-layout.js` (10), `tests-806-designer-tabs-browser.js` (6), `tests-806-designer-maps-browser.js` (8). Sabotage batteries, every clause proven: the checker 96, the draft 46, the layout 52, the tabs 26, the Maps tab 59. The map library has its own tests and a 31-clause battery.
 
