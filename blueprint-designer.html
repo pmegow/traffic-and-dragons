@@ -76,7 +76,7 @@ main.wide{max-width:1380px;}/* the Maps tab: a table beside a drawing */
 .map-cols{display:flex;gap:16px;align-items:flex-start;}
 .map-table{flex:1 1 52%;min-width:0;}.map-side{flex:1 1 48%;min-width:0;position:sticky;top:150px;}
 @media(max-width:900px){.map-cols{display:block;}.map-side{position:static;margin-top:12px;}}
-.map-ph{cursor:pointer;user-select:none;font-size:13px;}.map-sum{color:var(--t2);font-size:12px;margin-left:6px;}
+.map-ph{cursor:pointer;user-select:none;font-size:13px;margin:-12px;padding:12px;border-radius:0 var(--r) var(--r) 0;}.map-sec.active>.map-ph{background:var(--bg3);color:var(--t0);}.map-ph:hover{color:var(--t0);}.map-tri{display:inline-block;min-width:18px;margin:-6px 0 -6px -6px;padding:6px;border-radius:4px;color:var(--t2);}.map-tri:hover{color:var(--acc);background:var(--bg1);}.map-ph+.map-row{margin-top:20px;}.map-sum{color:var(--t2);font-size:12px;margin-left:6px;}
 .map-bad{color:var(--red);font-size:12px;margin-left:6px;}.map-warn{color:var(--wrn);font-size:12px;margin-left:6px;}
 .map-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 0 6px;border-top:1px solid var(--brd);margin-top:8px;font-size:12.5px;}
 .map-row select,.map-row input.map-name{font-family:var(--font);font-size:12.5px;background:var(--bg0);color:var(--t1);border:1px solid var(--brd2);border-radius:var(--r);padding:5px 6px;max-width:100%;width:auto;flex:0 1 auto;}
@@ -244,7 +244,7 @@ textarea.bpf{resize:vertical;line-height:21px;height:65px;min-height:65px;paddin
 // Designer version — SEPARATE from the game's APP_VERSION (user call 2026-07-05; the designer
 // is its own tool). Bump on every designer change; the engine version rides as a suffix in the
 // header because blueprint schema compatibility tracks the ENGINE, not this page.
-var BP_DESIGNER_VERSION="v0.93";
+var BP_DESIGNER_VERSION="v0.94";
 var ARC_TYPES=["","combat","investigation","exploration","social"];
 var bp=null,dirty=false,editionBaseline=null,editionSaving=false;
 /* audit 2026-11-19, X6/X7: bpDoc counts the DOCUMENTS this page has held — it goes up when the working copy is replaced by

@@ -141,7 +141,7 @@ const tests = []; function test(name, fn) { tests.push([name, fn]); }
       await page.evaluate(() => DesignerMap.click('approve')); s = await st();
       assert.equal(s.state, 'unapproved'); assert.match(s.status, /The map has problems\. Fix them before approving\./, 'asked past the disabled button, Approve still refuses');
       await page.evaluate(id => DesignerMap.click('open', id), heart); await click('#map-check .p');
-      assert.equal(await page.evaluate(() => DesignerMap.view().open), await idOf('The Boundary Clearing'), 'a click on a finding opens the place it is in');
+      assert.deepEqual(await page.evaluate(() => [DesignerMap.view().active, DesignerMap.view().open[DesignerMap.view().active]]), [await idOf('The Boundary Clearing'), true], 'a click on a finding selects and expands the place it is in');
       await setSel('[data-mset="thing|' + stones + '|name"]', 'mossy stones'); await page.evaluate(id => DesignerMap.click('open', id), heart); await setSel('[data-mset="place|' + heart + '|form"]', '');
       assert.match(await page.evaluate(() => document.querySelector('#map-check .w').textContent), /"The Ironwood Heart" is a settlement with no form/);
       assert.equal(await page.evaluate(() => document.querySelector('[data-mop="approve"]').disabled), false, 'a warning does not stand in the way');
@@ -153,16 +153,20 @@ const tests = []; function test(name, fn) { tests.push([name, fn]); }
     });
 
     test('the drawing: the region and a sheet from the facts and the seed; New ground redraws and asks again; a place not drawn says why', async () => {
-      await open(true); await page.waitForFunction(() => !!document.querySelector('#map-sheet svg'));
-      const drawn = await page.evaluate(() => ({ region: document.querySelector('#map-region svg').outerHTML, cap: document.getElementById('map-sheet-cap').textContent, sheet: document.querySelector('#map-sheet svg').textContent, regionText: document.querySelector('#map-region svg').textContent }));
-      assert.equal(drawn.cap, 'The Boundary Clearing', 'the starting place\'s sheet first'); assert.match(drawn.sheet, /to The Ironwood Heart/); assert.match(drawn.sheet, /Mossy stones/);
+      await open(true); await page.waitForFunction(() => !!document.querySelector('#map-region svg'));
+      assert.equal(await page.evaluate(() => !!document.getElementById('map-sheet')), false, 'the region is the selection first, and it is drawn alone');
+      const drawn = await page.evaluate(() => ({ region: document.querySelector('#map-region svg').outerHTML, regionText: document.querySelector('#map-region svg').textContent }));
+      await page.evaluate(id => DesignerMap.click('open', id), await idOf('The Boundary Clearing')); await page.waitForFunction(() => !!document.querySelector('#map-sheet svg'));
+      Object.assign(drawn, await page.evaluate(() => ({ cap: document.getElementById('map-sheet-cap').textContent, sheet: document.querySelector('#map-sheet svg').textContent, both: !!document.getElementById('map-region') })));
+      assert.equal(drawn.cap, 'The Boundary Clearing'); assert.equal(drawn.both, false, 'a place selected: its sheet alone'); assert.match(drawn.sheet, /to The Ironwood Heart/); assert.match(drawn.sheet, /Mossy stones/);
       for (const n of ['The Ironwood Heart', 'The Twilight Marsh', 'The Old Mine Road', 'The Down Below', 'The Waystone Arch']) assert.ok(drawn.regionText.indexOf(n) >= 0, 'on the region: ' + n);
       assert.ok(drawn.regionText.indexOf('Reedglass Keep') < 0, 'a place inside another is not on the region');
       await page.screenshot({ path: path.join(shots, 'maps-tab.png') });
-      await page.evaluate(id => DesignerMap.click('sheet', id), await idOf('The Twilight Marsh')); await page.waitForFunction(() => document.getElementById('map-sheet-cap').textContent === 'The Twilight Marsh');
+      await page.evaluate(id => DesignerMap.click('open', id), await idOf('The Twilight Marsh')); await page.waitForFunction(() => document.getElementById('map-sheet-cap').textContent === 'The Twilight Marsh');
       assert.match(await page.evaluate(() => document.querySelector('#map-sheet svg').textContent), /Reedglass Keep/);
-      await page.evaluate(id => DesignerMap.click('sheet', id), await idOf('The Iron Cells'));
+      await page.evaluate(id => DesignerMap.click('open', id), await idOf('The Iron Cells'));
       assert.match(await page.evaluate(() => document.getElementById('map-sheet-why').textContent), /Not drawn before play: a chamber of "The Down Below": drawn on that sheet\./);
+      await page.evaluate(() => DesignerMap.click('open', 'region')); await page.waitForFunction(() => !!document.querySelector('#map-region svg'));
       assert.equal(await page.evaluate(() => document.querySelector('.map-cols').classList.contains('zoom')), false); await click('#map-region');
       assert.equal(await page.evaluate(() => document.querySelector('.map-cols').classList.contains('zoom')), true, 'a click on the drawing enlarges it'); await click('#map-region');
       const seed = await page.evaluate(() => bp.moduleMap.seed); await click('[data-mop="ground"]'); await page.waitForFunction(() => !!document.querySelector('#map-region svg'));
@@ -173,19 +177,31 @@ const tests = []; function test(name, fn) { tests.push([name, fn]); }
     });
 
     test('the player on arrival: only what the author marked shows; the whole map is one click back', async () => {
-      await open(true); await click('[data-mop="view"][data-id="arrival"]'); await page.waitForFunction(() => !!document.querySelector('#map-sheet svg'));
-      let a = await page.evaluate(() => ({ region: document.querySelector('#map-region svg').textContent, sheet: document.querySelector('#map-sheet svg').textContent, cap: document.getElementById('map-sheet-cap').textContent }));
+      await open(true); const start = await idOf('The Boundary Clearing'), sel = id => page.evaluate(x => DesignerMap.click('open', x), id);
+      await click('[data-mop="view"][data-id="arrival"]'); await page.waitForFunction(() => !!document.querySelector('#map-region svg'));
+      let a = { region: await page.evaluate(() => document.querySelector('#map-region svg').textContent) };
+      await sel(start); await page.waitForFunction(() => !!document.querySelector('#map-sheet svg'));
+      Object.assign(a, await page.evaluate(() => ({ sheet: document.querySelector('#map-sheet svg').textContent, cap: document.getElementById('map-sheet-cap').textContent })));
       assert.equal(a.cap, 'The Boundary Clearing, on arrival'); assert.ok(a.region.indexOf('The Boundary Clearing') >= 0 && a.region.indexOf('The Ironwood Heart') < 0, 'the region shows the starting place alone');
       assert.ok(a.sheet.indexOf('to The Ironwood Heart') < 0 && a.sheet.indexOf('Mossy stones') < 0, 'nothing is marked, so nothing of the map shows');
       const west = await page.evaluate(() => bp.moduleMap.ways.find(w => w.bearing === 'W').id), stones = await page.evaluate(() => bp.moduleMap.things.find(t => t.name === 'Mossy stones').id);
       await setSel('[data-mset="way|' + west + '|known"]', 'arrival'); await setSel('[data-mset="thing|' + stones + '|known"]', 'common'); await page.waitForFunction(() => !!document.querySelector('#map-sheet svg'));
       a = await page.evaluate(() => document.querySelector('#map-sheet svg').textContent);
       assert.ok(a.indexOf('to The Ironwood Heart') >= 0 && a.indexOf('Mossy stones') >= 0 && a.indexOf('to The Twilight Marsh') < 0, 'a way seen on arrival and a thing commonly known show; the rest stay hidden');
+      await sel('region'); await page.waitForFunction(() => !!document.querySelector('#map-region svg'));
       assert.deepEqual(await page.evaluate(() => [DesignerMap.view().drawn.view, DesignerMap.view().drawn.places, DesignerMap.view().drawn.heard]), ['arrival', 2, 1], 'a way the player knows puts the place it leads to on the region, as heard of (owner 2026-11-30)');
       const reg = await page.evaluate(() => document.querySelector('#map-region svg').textContent); assert.ok(reg.indexOf('The Ironwood Heart') >= 0 && reg.indexOf('The Twilight Marsh') < 0, 'the place heard of is named on the region; no other is');
       assert.match(await page.evaluate(() => document.querySelector('#map-draw .map-cap').textContent), /and 1 place the party has heard of\.$/);
       await page.screenshot({ path: path.join(shots, 'maps-tab-arrival.png') });
-      await click('[data-mop="view"][data-id="gm"]'); await page.waitForFunction(() => !!document.querySelector('#map-sheet svg'));
+      // a place that is not the starting place: as the party first stands in it, with only what the author marked there
+      const heartId = await idOf('The Ironwood Heart'), court = await page.evaluate(() => bp.moduleMap.things.find(t => t.name === 'public court').id);
+      await sel(heartId); await page.waitForFunction(() => /as the player first sees it$/.test((document.getElementById('map-sheet-cap') || {}).textContent || ''));
+      let hs = await page.evaluate(() => document.querySelector('#map-sheet svg').textContent); assert.ok(hs.indexOf('public court') < 0 && hs.indexOf('living halls') < 0, 'nothing of the Heart is marked: nothing of the map shows there');
+      assert.ok(hs.indexOf('to The Boundary Clearing') >= 0, 'but the way marked seen on arrival is seen from this end too');
+      await setSel('[data-mset="thing|' + court + '|known"]', 'arrival'); await page.waitForFunction(() => /public court/.test((document.querySelector('#map-sheet svg') || {}).textContent || ''));
+      hs = await page.evaluate(() => document.querySelector('#map-sheet svg').textContent); assert.ok(hs.indexOf('living halls') < 0, 'the court marked seen on arrival shows; the halls do not');
+      await click('[data-mop="view"][data-id="gm"]'); await page.waitForFunction(() => /living halls/.test((document.querySelector('#map-sheet svg') || {}).textContent || ''));
+      await sel(start); await page.waitForFunction(() => document.getElementById('map-sheet-cap').textContent === 'The Boundary Clearing');
       assert.match(await page.evaluate(() => document.querySelector('#map-sheet svg').textContent), /to The Twilight Marsh/);
     });
 
@@ -249,13 +265,14 @@ const tests = []; function test(name, fn) { tests.push([name, fn]); }
       await page.evaluate(b => { __bpdTest.load(b); __bpdTest.tab('maps'); }, Object.assign(cased, { moduleMap: KEY }));
       const kept = await page.evaluate(() => ({ n: [bp.moduleMap.places.length, bp.moduleMap.ways.length, bp.moduleMap.things.length], dirty: dirty, check: document.getElementById('map-check').textContent }));
       assert.deepEqual(kept.n, [10, 7, 16], 'a file whose location name does not match loses nothing on loading'); assert.equal(kept.dirty, false); assert.match(kept.check, /"The Waystone Arch" is not a location of this blueprint/, 'the checker names it instead');
-      await open(true); await page.evaluate(() => { const t = bp.moduleMap.things.find(x => x.name === 'marsh drainage culvert'); delete t.joins; t.src = { by: 'author' }; DesignerMap.click('sheet', bp.moduleMap.places[6].id); });
+      await open(true); await page.evaluate(() => { const t = bp.moduleMap.things.find(x => x.name === 'marsh drainage culvert'); delete t.joins; t.src = { by: 'author' }; DesignerMap.click('open', bp.moduleMap.places[6].id); });
       await page.waitForFunction(() => !!document.getElementById('map-notes'));
       assert.match(await page.evaluate(() => document.getElementById('map-notes').textContent), /"marsh drainage culvert" in "The Down Below" is an entrance that joins nothing\. It is not drawn; join it to a chamber\./, 'what the layout says is on the page');
-      await page.evaluate(() => DesignerMap.click('sheet', bp.moduleMap.places[3].id)); await page.waitForFunction(() => document.getElementById('map-sheet-cap').textContent === 'Reedglass Keep');
+      await page.evaluate(() => DesignerMap.click('open', bp.moduleMap.places[3].id)); await page.waitForFunction(() => document.getElementById('map-sheet-cap').textContent === 'Reedglass Keep');
       assert.deepEqual(await page.evaluate(() => [/dry prison rooms/.test(document.querySelector('#map-sheet svg').textContent), !!document.getElementById('map-lost')]), [true, false], 'both of the keep\'s rooms are drawn (review finding 8), and nothing is listed as lost');
       await page.evaluate(() => { const k = bp.moduleMap.places[3].id; for (let i = 2; i < 8; i++) bp.moduleMap.things.push({ id: ModuleMap.newId(bp.moduleMap), place: k, name: 'room ' + i, src: { by: 'author' } }); __bpdTest.rerender(); }); await page.waitForFunction(() => !!document.getElementById('map-lost'));
       assert.match(await page.evaluate(() => document.getElementById('map-lost').textContent), /Found no room on this sheet: room 6, room 7\./, 'and what a full building has no room for is said');
+      await page.evaluate(() => DesignerMap.click('open', 'region')); await page.waitForFunction(() => !!document.querySelector('#map-region svg'));
       const before = await page.evaluate(() => document.querySelector('#map-region svg').outerHTML); await page.evaluate(() => { bp.startingLocation = 'The Waystone Arch'; __bpdTest.rerender(); }); await page.waitForTimeout(200);
       assert.notEqual(await page.evaluate(() => document.querySelector('#map-region svg').outerHTML), before, 'a changed starting location redraws the region');
     });
@@ -281,13 +298,52 @@ const tests = []; function test(name, fn) { tests.push([name, fn]); }
       await open(true); const cells = await idOf('The Iron Cells'); await page.evaluate(id => DesignerMap.click('open', id), cells); await setSel('[data-mset="place|' + cells + '|inside"]', '');
       s = await st(); assert.ok(JSON.parse(s.map).things.every(t => !t.joins || t.joins.indexOf(cells) < 0), 'a place moved out of the mine is no longer joined to its chambers'); assert.match(s.status, /1 thing lost a way in or a join that no longer applies\./);
       // finding 24: the story starts in the marsh; the keep inside it shows on arrival only when a way the player knows leads to it
-      await open(true); await page.evaluate(() => { bp.startingLocation = 'The Twilight Marsh'; __bpdTest.rerender(); }); await click('[data-mop="view"][data-id="arrival"]'); await page.waitForFunction(() => !!document.querySelector('#map-sheet svg'));
+      await open(true); await page.evaluate(() => { bp.startingLocation = 'The Twilight Marsh'; __bpdTest.rerender(); }); await click('[data-mop="view"][data-id="arrival"]'); await page.evaluate(id => DesignerMap.click('open', id), await idOf('The Twilight Marsh')); await page.waitForFunction(() => !!document.querySelector('#map-sheet svg'));
       let a = await page.evaluate(() => ({ cap: document.getElementById('map-sheet-cap').textContent, text: document.querySelector('#map-sheet svg').textContent }));
       assert.equal(a.cap, 'The Twilight Marsh, on arrival'); assert.ok(a.text.indexOf('Reedglass Keep') < 0 && a.text.indexOf('Bower') < 0, 'an unmarked place inside is not shown');
       const marsh = await idOf('The Twilight Marsh'), toKeep = await page.evaluate(() => bp.moduleMap.ways.find(w => w.to === bp.moduleMap.places.find(p => p.name === 'Reedglass Keep').id).id);
       await page.evaluate(id => DesignerMap.click('open', id), marsh); await setSel('[data-mset="way|' + toKeep + '|known"]', 'arrival'); await page.waitForFunction(() => /Reedglass Keep/.test((document.querySelector('#map-sheet svg') || {}).textContent || ''));
       assert.ok((await page.evaluate(() => document.querySelector('#map-sheet svg').textContent)).indexOf('Bower') < 0, 'the keep shows by its known way; the bower still does not');
-      await page.evaluate(() => { bp.startingLocation = 'Reedglass Keep'; __bpdTest.rerender(); }); await page.waitForFunction(() => document.getElementById('map-sheet-cap').textContent === 'Reedglass Keep, on arrival');
+      await page.evaluate(() => { bp.startingLocation = 'Reedglass Keep'; __bpdTest.rerender(); }); await page.waitForFunction(() => document.getElementById('map-sheet-cap').textContent === 'The Twilight Marsh, as the player first sees it');
+      await page.evaluate(id => DesignerMap.click('open', id), await idOf('Reedglass Keep')); await page.waitForFunction(() => document.getElementById('map-sheet-cap').textContent === 'Reedglass Keep, on arrival');
+    });
+
+    test('sections (owner 2026-11-30): the region is the first section; any number are expanded; one is selected, by its title bar, and it alone is drawn', async () => {
+      await open(true); const clearing = await idOf('The Boundary Clearing'), heart = await idOf('The Ironwood Heart'), marsh = await idOf('The Twilight Marsh');
+      const look = () => page.evaluate(() => ({ secs: Array.from(document.querySelectorAll('.map-sec')).map(x => x.getAttribute('data-place')), active: Array.from(document.querySelectorAll('.map-sec.active')).map(x => x.getAttribute('data-place')), open: Array.from(document.querySelectorAll('.map-sec')).filter(x => x.querySelector('.map-row')).map(x => x.getAttribute('data-place')), region: !!document.querySelector('#map-region svg'), sheet: (document.getElementById('map-sheet-cap') || {}).textContent || null, pressed: Array.from(document.querySelectorAll('.map-ph[aria-pressed="true"]')).length, showButtons: document.querySelectorAll('[data-mop="sheet"]').length }));
+      let v = await look(); assert.equal(v.secs[0], 'region', 'the region is the first section'); assert.equal(v.secs.length, 11);
+      assert.deepEqual([v.active, v.open, v.region, v.sheet, v.pressed, v.showButtons], [['region'], [clearing], true, null, 1, 0], 'a map just opened: the region selected and drawn, the first place expanded, and no Show its sheet button');
+      assert.match(await page.evaluate(() => document.querySelector('[data-place="region"] .map-sum').textContent), /The Tanglewood Borderlands, 6 places of the world/);
+      // real clicks on two title bars: both stay expanded, the last is the selection
+      await click('[data-place="' + heart + '"] .map-ph b'); await click('[data-place="' + marsh + '"] .map-ph b'); await page.waitForFunction(() => (document.getElementById('map-sheet-cap') || {}).textContent === 'The Twilight Marsh');
+      v = await look(); assert.deepEqual([v.active, v.open.sort(), v.region, v.sheet], [[marsh], [clearing, heart, marsh].sort(), false, 'The Twilight Marsh'], 'three sections expanded at once, one selected, its sheet alone drawn');
+      assert.deepEqual(await page.evaluate(() => Array.from(document.querySelectorAll('.map-ph[aria-pressed="true"]')).map(x => x.getAttribute('data-id'))), [marsh], 'and the page says which bar is pressed');
+      // the selected title bar is the lighter one
+      const tone = await page.evaluate(({ a, b }) => [getComputedStyle(document.querySelector('[data-place="' + a + '"] .map-ph')).backgroundColor, getComputedStyle(document.querySelector('[data-place="' + b + '"] .map-ph')).backgroundColor], { a: marsh, b: heart });
+      assert.notEqual(tone[0], tone[1], 'the selected bar has its own tone: ' + tone.join(' against '));
+      // the triangle expands and collapses, and selects nothing
+      await click('[data-place="' + heart + '"] .map-tri'); v = await look(); assert.deepEqual([v.active, v.open.sort()], [[marsh], [clearing, marsh].sort()], 'collapsed by its triangle; the selection stays');
+      await click('[data-place="' + marsh + '"] .map-tri'); v = await look(); assert.deepEqual([v.active, v.open, v.sheet], [[marsh], [clearing], 'The Twilight Marsh'], 'a collapsed section may be the selection: it is still drawn');
+      await click('[data-place="' + heart + '"] .map-tri'); v = await look(); assert.deepEqual([v.active, v.open.sort()], [[marsh], [clearing, heart].sort()], 'expanded by its triangle, not selected');
+      // the keyboard: a title bar is a button
+      assert.equal(await page.evaluate(() => document.querySelector('[data-place="region"] .map-ph').tabIndex), 0, 'the bar takes the keyboard\'s focus');
+      await page.evaluate(() => { const b = document.querySelector('[data-place="region"] .map-ph'); b.focus(); b.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })); }); await page.waitForFunction(() => !!document.querySelector('#map-region svg'));
+      v = await look(); assert.deepEqual([v.active, v.sheet, v.open.sort()], [['region'], null, [clearing, heart].sort()], 'Enter on the region\'s bar selects it; nothing collapses');
+      // a selected place that is deleted hands the selection back to the region
+      await page.evaluate(id => DesignerMap.click('open', id), marsh); await page.evaluate(() => { bp.locations.splice(2, 1); __bpdTest.rerender(); }); await page.waitForFunction(() => !!document.querySelector('#map-region svg'));
+      v = await look(); assert.deepEqual(v.active, ['region']); assert.ok(v.secs.indexOf(marsh) < 0);
+      await page.screenshot({ path: path.join(shots, 'maps-tab-sections.png') });
+    });
+
+    test('dark mode (owner 2026-11-30): the File menu has the switch; it flips the page, keeps the game\'s own key, and says so', async () => {
+      await open(true); const look = () => page.evaluate(() => ({ theme: document.documentElement.getAttribute('data-theme'), kept: localStorage.getItem('tnd_theme_v1'), label: document.getElementById('btn-dark-mode').textContent, bg: getComputedStyle(document.body).backgroundColor }));
+      await page.evaluate(() => { localStorage.removeItem('tnd_theme_v1'); }); await page.reload(); await page.waitForFunction(() => window.__bpdTest);
+      const dark = await look(); assert.deepEqual([dark.theme, dark.kept, dark.label], ['dark', null, 'Dark mode: on'], 'dark unless the player chose light, as in the game');
+      await page.evaluate(() => document.getElementById('btn-dark-mode').click()); const light = await look();
+      assert.deepEqual([light.theme, light.kept, light.label], ['light', 'light', 'Dark mode: off']); assert.notEqual(light.bg, dark.bg, 'the page really changes colour');
+      await page.reload(); await page.waitForFunction(() => window.__bpdTest); assert.deepEqual([(await look()).theme, (await look()).label], ['light', 'Dark mode: off'], 'the choice outlives a reload');
+      await page.evaluate(() => document.getElementById('btn-dark-mode').click()); const back = await look(); assert.deepEqual([back.theme, back.kept, back.label, back.bg], ['dark', 'dark', 'Dark mode: on', dark.bg]);
+      assert.equal(read('index.html').indexOf('"tnd_theme_v1"') >= 0 && read('website/game-theme.js').indexOf('"tnd_theme_v1"') >= 0 && read('designer-menu.js').indexOf('"tnd_theme_v1"') >= 0, true, 'the game, the shared theme script and this switch name one key');
     });
 
     for (const [name, fn] of tests) {

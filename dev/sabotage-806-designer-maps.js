@@ -12,7 +12,9 @@ var M1 = P + "the Maps tab sits after Locations; with no map it says so and offe
   M5 = P + "the checker panel names each problem and warning, opens its row, and Approve waits for a map with no problem",
   M6 = P + "the drawing: the region and a sheet from the facts and the seed; New ground redraws and asks again; a place not drawn says why",
   M7 = P + "the player on arrival: only what the author marked shows; the whole map is one click back",
-  M8 = P + "the map follows the Locations tab, rides the saved file and the draft on this device, and can be removed";
+  M8 = P + "the map follows the Locations tab, rides the saved file and the draft on this device, and can be removed",
+  M9 = P + "sections (owner 2026-11-30): the region is the first section; any number are expanded; one is selected, by its title bar, and it alone is drawn",
+  M10 = P + "dark mode (owner 2026-11-30): the File menu has the switch; it flips the page, keeps the game's own key, and says so";
 var pane = [
   { label: "with no map the pane still offers to approve and remove", find: "    if(m){\n      h+=\"<button class='mini' data-mop='ground'", replace: "    if(true){\n      h+=\"<button class='mini' data-mop='ground'", mustFail: M1 },
   { label: "a second draft can start under the first", find: "data-mop='draft'\"+(S.busy?\" disabled\":\"\")+\"", replace: "data-mop='draft'\"+\"", mustFail: M2 },
@@ -27,7 +29,7 @@ var pane = [
   { label: "a refused draft is applied anyway", find: 'else{S.refusal=r.problems.map(function(p){return p.text;});H.status("The draft was refused. Nothing changed.","err");}', replace: 'else{S.refusal=null;if(r.check){}H.status("The draft was refused. Nothing changed.","err");delete H.bp().moduleMap;}', mustFail: M3 },
   { label: "a failed request is not said", find: 'catch(e){ticker.stop();H.status("Drafting the map failed: "+(e&&e.message||e),"err");}', replace: "catch(e){ticker.stop();}", mustFail: M3 },
   { label: "a draft for one blueprint is read into another", find: 'if(H.doc()!==doc)throw new Error("another blueprint was opened while its map was being drafted. The draft was not used.");', replace: "", mustFail: M3 },
-  { label: "a waiting draft follows the author into another blueprint", find: 'if(S.doc!==H.doc()){S.doc=H.doc();S.open=S.proposal=S.refusal=S.sheet=S.cache=null;S.view="gm";S.zoom=false;}', replace: 'if(S.doc!==H.doc()){S.doc=H.doc();S.open=S.sheet=S.cache=null;S.view="gm";S.zoom=false;}', mustFail: M3 },
+  { label: "a waiting draft follows the author into another blueprint", find: 'S.doc=H.doc();S.proposal=S.refusal=S.cache=null;S.open={};', replace: 'S.doc=H.doc();S.cache=null;S.open={};', mustFail: M3 },
   { label: "a blueprint with no locations is sent to the model", find: 'try{request=ModuleMapDraft.request(bp);}catch(e){H.status(e.message,"err");return;}', replace: 'try{request=ModuleMapDraft.request(bp);}catch(e){request="none";}', mustFail: M3 },
   { label: "a changed fact stays the draft's", find: 'function mine(row){if(row.src&&row.src.by==="draft")row.src={by:"author"};}', replace: "function mine(row){}", mustFail: M4 },
   { label: "a mark makes the row the author's", find: 'if(field==="known"){put(row,"known",v);}', replace: 'if(field==="known"){put(row,"known",v);mine(row);}', mustFail: M4 },
@@ -47,19 +49,19 @@ var pane = [
   { label: "the panel lists no problem", find: "for(i=0;i<check.problems.length;i++)h+=\"<div class='p' data-mop='goto'", replace: "for(i=0;i<0;i++)h+=\"<div class='p' data-mop='goto'", mustFail: M5 },
   { label: "the panel lists no warning", find: "for(i=0;i<check.warnings.length;i++)h+=\"<div class='w' data-mop='goto'", replace: "for(i=0;i<0;i++)h+=\"<div class='w' data-mop='goto'", mustFail: M5 },
   { label: "a place's head does not count its problems", find: 'bad+=findings(check.problems,ids[i]).length;', replace: "", mustFail: M5 },
-  { label: "a click on a finding opens nothing", find: "S.open=p?p.id:w?w.from:t?t.place:S.open;H.rerender();", replace: "H.rerender();", mustFail: M5 },
+  { label: "a click on a finding opens nothing", find: "if(i){S.open[i]=true;S.active=i;}H.rerender();", replace: "H.rerender();", mustFail: M5 },
   { label: "Approve writes no key", find: 'm.approved=st.key;H.changed();', replace: "H.changed();", mustFail: M5 },
   { label: "Approve does not look at the checker", find: 'st=ModuleMap.state(bp);if(!st.check.ok){H.status("The map has problems. Fix them before approving.","err");return;}', replace: "st=ModuleMap.state(bp);", mustFail: M5 },
   { label: "a stale map reads as approved", find: 'stale:"Approved, but something changed under it. Fix the problems below, then approve again."', replace: 'stale:"Approved. This is the map every campaign of this module gets."', mustFail: M5 },
-  { label: "the sheet shown is always the first place's", find: "sid=S.sheet&&plan.sheets[S.sheet]?S.sheet:plan.start;", replace: "sid=plan.start;", mustFail: M6 },
+  { label: "the sheet shown is always the first place's", find: 'sid=(S.active!=="region"&&plan.sheets[S.active])?S.active:null;', replace: 'sid=(S.active!=="region"&&plan.sheets[S.active])?plan.start:null;', mustFail: M6 },
   { label: "a place that is not drawn shows an empty box", find: "if(sh.skipped)h+=\"<div class='empty' id='map-sheet-why'>Not drawn before play: \"+esc(sh.skipped)+\".</div>\";", replace: "if(sh.skipped)h+=\"\";", mustFail: M6 },
   { label: "New ground keeps the old seed", find: 'if(op==="ground"){m.seed=newSeed();H.changed();', replace: 'if(op==="ground"){H.changed();', mustFail: M6 },
-  { label: "the drawing is not redrawn when the facts change", find: 'var key=ModuleMap.key(m)+"|"+S.view+"|"+(S.sheet||"")+"|"', replace: 'var key="|"+S.view+"|"+(S.sheet||"")+"|"', mustFail: M6 },
+  { label: "the drawing is not redrawn when the facts change", find: 'var key=ModuleMap.key(m)+"|"+S.view+"|"+S.active+"|"', replace: 'var key="|"+S.view+"|"+S.active+"|"', mustFail: M6 },
   { label: "a map with a problem is drawn as if it had none", find: "if(!plan.ok){el.innerHTML=\"<div class='empty' id='map-draw-why'>\"+esc(plan.why)+\"</div>\";return;}", replace: "if(!plan.ok){el.innerHTML=\"\";return;}", mustFail: M6 },
   { label: "a click on the drawing does not enlarge it", find: 'if(op==="zoom"){S.zoom=!S.zoom;H.rerender();return;}', replace: 'if(op==="zoom"){H.rerender();return;}', mustFail: M6 },
   { label: "on arrival the whole sheet is shown, not the player's", find: "v=ModuleMapView.sheet(bp,plan,sid,know);", replace: "v={doc:ModuleMapLayout.draw(plan,sid),reveal:null};", mustFail: M7 },
   { label: "on arrival the whole region is shown, not the player's", find: 'rdoc=TnDMaps.generate("region",rp);', replace: 'rdoc=ModuleMapLayout.draw(plan,"region");', mustFail: M7 },
-  { label: "on arrival the places heard of are not counted", find: "S.drawn={view:S.view,sheet:sid,places:rp.story.places.length,heard:heard.length};", replace: "S.drawn={view:S.view,sheet:sid,places:1,heard:0};", mustFail: M7 },
+  { label: "on arrival the places heard of are not counted", find: 'S.drawn={view:S.view,active:"region",sheet:null,places:rp.story.places.length,heard:heard.length};', replace: 'S.drawn={view:S.view,active:"region",sheet:null,places:1,heard:0};', mustFail: M7 },
   { label: "the arrival view cannot be left", find: 'if(op==="view"){S.view=id==="arrival"?"arrival":"gm";H.rerender();return;}', replace: 'if(op==="view"){S.view="arrival";H.rerender();return;}', mustFail: M7 },
   { label: "a renamed location leaves its place under the old name", find: 'if(typeof l.name==="string"&&l.name.trim()&&l.name!==p.name)p.name=l.name;continue;}', replace: "continue;}", mustFail: M8 },
   { label: "a deleted location leaves its things behind", find: "for(i=m.things.length-1;i>=0;i--)if(dead[m.things[i].place]){dead[m.things[i].id]=1;m.things.splice(i,1);gone++;}", replace: "", mustFail: M8 },
@@ -75,6 +77,37 @@ var page = [
   { label: "a removed location is not said", find: '  if(_mapGone)setStatus(', replace: "  if(false)setStatus(", mustFail: M8 },
   { label: "the publish dialog has no line for the map", find: "<p id='catalog-map-note' style='color:var(--wrn);font-size:13px;'>", replace: "<p style='color:var(--wrn);font-size:13px;'>", mustFail: M8 }
 ];
+// the sections (owner 2026-11-30): the region as a section, any number expanded, one selected and it alone drawn
+var sections = [
+  { label: "the region is not a section", find: "var table=\"<div class='map-table'>\"+regionBlock(bp,m);", replace: "var table=\"<div class='map-table'>\";", mustFail: M9 },
+  { label: "a click on a title bar selects nothing", find: 'S.active=id;if(id!=="region")S.open[id]=true;H.rerender();return;}', replace: 'if(id!=="region")S.open[id]=true;H.rerender();return;}', mustFail: M9 },
+  { label: "selecting a section does not expand it", find: 'S.active=id;if(id!=="region")S.open[id]=true;H.rerender();return;}', replace: 'S.active=id;H.rerender();return;}', mustFail: M9 },
+  { label: "only one section stays expanded", find: 'S.active=id;if(id!=="region")S.open[id]=true;H.rerender();return;}', replace: 'S.active=id;S.open={};if(id!=="region")S.open[id]=true;H.rerender();return;}', mustFail: M9 },
+  { label: "the triangle selects the section", find: 'if(op==="fold"){if(S.open[id])delete S.open[id];', replace: 'if(op==="fold"){S.active=id;if(S.open[id])delete S.open[id];', mustFail: M9 },
+  { label: "the triangle does not collapse", find: 'if(op==="fold"){if(S.open[id])delete S.open[id];', replace: 'if(op==="fold"){if(false)delete S.open[id];', mustFail: M9 },
+  { label: "the selected section is not marked", find: "h=\"<div class='card map-sec map-place\"+(active?\" active\":\"\")", replace: "h=\"<div class='card map-sec map-place\"+(false?\" active\":\"\")", mustFail: M9 },
+  { label: "a place's bar never says it is pressed", find: "aria-pressed='\"+(active?\"true\":\"false\")+\"' title='Select this place", replace: "aria-pressed='false' title='Select this place", mustFail: M9 },
+  { label: "a map just opened has nothing expanded", find: "if(S.fresh&&m.places.length){S.fresh=false;S.open[m.places[0].id]=true;}", replace: "S.fresh=false;", mustFail: M9 },
+  { label: "a selection that was deleted stays the selection", find: 'if(S.active!=="region"&&!byId(m.places,S.active))S.active="region";', replace: "", mustFail: M9 },
+  { label: "the keyboard does not press a title bar", find: 'if(t){e.preventDefault();click(t.getAttribute("data-mop"),t.getAttribute("data-id"),t);}', replace: "if(t){e.preventDefault();}", mustFail: M9 },
+  { label: "a place that is not the start is shown as from the starting place", find: "if(sid!==first)know={visited:[sid],shown:[],travelled:[],heard:[],story:{}};", replace: "", mustFail: M7 },
+  { label: "every place's view says on arrival", find: '(sid===first?", on arrival":", as the player first sees it")', replace: '", on arrival"', mustFail: M7 }
+];
+var sectionStyle = [
+  { label: "the selected bar has no tone of its own", find: ".map-sec.active>.map-ph{background:var(--bg3);color:var(--t0);}", replace: "", mustFail: M9 }
+];
+// the Dark mode switch (owner 2026-11-30), in the File menu
+var theme = [
+  { label: "the switch does not keep the choice", find: "try{localStorage.setItem(DESIGNER_THEME_KEY,next);", replace: "try{", mustFail: M10 },
+  { label: "the switch does not flip the page", find: 'document.documentElement.setAttribute("data-theme",next);', replace: "", mustFail: M10 },
+  { label: "the switch writes a key the game does not read", find: 'var DESIGNER_THEME_KEY="tnd_theme_v1";', replace: 'var DESIGNER_THEME_KEY="tnd_theme_v2";', mustFail: M10 },
+  { label: "the label does not follow the switch", find: 'document.addEventListener("tnd:theme",paintDesignerTheme);paintDesignerTheme();', replace: "paintDesignerTheme();", mustFail: M10 },
+  { label: "the label is not painted when the page opens", find: 'document.addEventListener("tnd:theme",paintDesignerTheme);paintDesignerTheme();', replace: 'document.addEventListener("tnd:theme",paintDesignerTheme);', mustFail: M10 },
+  { label: "the label says on when it is off", find: '"Dark mode: "+(designerTheme()==="dark"?"on":"off")', replace: '"Dark mode: on"', mustFail: M10 }
+];
 var failed = sabotage.prove({ file: "designer-map.js", skip: !chrome.path, command: CMD, only: P, cases: pane });
+if (!failed) failed = sabotage.prove({ file: "designer-map.js", skip: !chrome.path, command: CMD, only: P, cases: sections });
+if (!failed) failed = sabotage.prove({ file: "blueprint-designer.html", skip: !chrome.path, command: CMD, only: P, cases: sectionStyle });
+if (!failed) failed = sabotage.prove({ file: "designer-menu.js", skip: !chrome.path, command: CMD, only: P, cases: theme });
 if (!failed) failed = sabotage.prove({ file: "blueprint-designer.html", skip: !chrome.path, command: CMD, only: P, cases: page });
 process.exit(failed ? 1 : 0);

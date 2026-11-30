@@ -17,10 +17,24 @@ function showDesignerRenderOptions(){
     catch(e){console.warn("[designer render options] "+e.message);status.className="err";status.textContent="Model selected for this tab, but the setting could not be saved: "+e.message;}
   });
 }
+/* DARK MODE (owner 2026-11-30). The page already follows the game's choice (website/game-theme.js reads the game's key
+   and sets data-theme before first paint); this is the switch for it on this page. It writes the SAME key, so the game
+   and every other page follow. A choice that cannot be saved still holds for this tab, and that is said. */
+var DESIGNER_THEME_KEY="tnd_theme_v1";
+function designerTheme(){return document.documentElement.getAttribute("data-theme")==="light"?"light":"dark";}
+function paintDesignerTheme(){var b=document.getElementById("btn-dark-mode");if(b){b.textContent="Dark mode: "+(designerTheme()==="dark"?"on":"off");b.setAttribute("aria-pressed",designerTheme()==="dark"?"true":"false");}}
+function toggleDesignerTheme(){
+  var next=designerTheme()==="dark"?"light":"dark";
+  try{localStorage.setItem(DESIGNER_THEME_KEY,next);if(localStorage.getItem(DESIGNER_THEME_KEY)!==next)throw new Error("browser storage did not keep the setting");}
+  catch(e){console.warn("[designer dark mode] "+e.message);if(typeof setStatus==="function")setStatus("Dark mode is "+(next==="dark"?"on":"off")+" for this tab, but the choice could not be saved: "+e.message,"warn");}
+  document.documentElement.setAttribute("data-theme",next);
+  document.dispatchEvent(new Event("tnd:theme"));
+}
 function buildDesignerFileMenu(){
   var groups=[
     [{id:"btn-new",label:"New blueprint"},{id:"btn-load",label:"Load from local disk"},{id:"btn-save",label:"Save .blueprint"}],
     [{id:"btn-library",label:"Load from Library / Catalog"},{id:"btn-publish",label:"Save to My Library"},{id:"btn-publish-catalog",label:"Publish to Catalog",hidden:true}],
+    [{id:"btn-dark-mode",label:"Dark mode"}],
     [{id:"btn-render-options",label:"Render Options…"},{id:"btn-render-missing",label:"Render all missing portraits"},{id:"btn-fit-text",label:"Shorten long text",hidden:true},{id:"btn-original-text",label:"Download original text",hidden:true}]
   ];
   var menu=document.getElementById("designer-file"),panel=document.getElementById("designer-file-panel");
@@ -35,5 +49,7 @@ function buildDesignerFileMenu(){
   menu.addEventListener("focusout",function(event){if(event.relatedTarget&&!menu.contains(event.relatedTarget))menu.open=false;});
   document.getElementById("btn-render-options").addEventListener("click",showDesignerRenderOptions);
   document.getElementById("btn-render-missing").addEventListener("click",renderMissingDesignerPortraits);
+  document.getElementById("btn-dark-mode").addEventListener("click",toggleDesignerTheme);
+  document.addEventListener("tnd:theme",paintDesignerTheme);paintDesignerTheme();
 }
 buildDesignerFileMenu();

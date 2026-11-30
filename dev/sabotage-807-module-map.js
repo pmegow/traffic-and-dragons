@@ -70,7 +70,7 @@ var pane = [
   { label: "20: a place turned to open country keeps its ways in", find: 'if(kind==="place"&&field==="kind"&&!isSite(row))m.things.forEach(function(t){', replace: "if(false)m.things.forEach(function(t){", mustFail: BA },
   { label: "20: a place moved out stays joined to the chambers it left", find: 'if(kind==="place"&&field==="inside")m.things.forEach(function(t){', replace: "if(false)m.things.forEach(function(t){", mustFail: BA },
   { label: "20: what went with an edit is not said", find: 'if(off){H.changed();H.status(off+" thing"', replace: 'if(off){H.changed();String(off+" thing"', mustFail: BA },
-  { label: "24: the arrival sheet is never the place the story starts in", find: "sid=know.visited[0]||plan.start;", replace: "sid=plan.start;", mustFail: BA }
+  { label: "24: the arrival sheet is never the place the story starts in", find: "know=ModuleMapView.arrival(bp);first=know.visited[0]||plan.start;", replace: "know=ModuleMapView.arrival(bp);first=plan.start;", mustFail: BA }
 ];
 var failed = sabotage.prove({ file: "module-map.js", command: NCMD, only: N, cases: checker });
 if (!failed) failed = sabotage.prove({ file: "module-map-layout.js", command: LCMD, only: L, cases: layout });
