@@ -195,6 +195,7 @@ var SUITES = [
   "dev/tests-806-module-map-draft.js",/* #806 step 4: the draft of a module's map, the request and the reading of a model's reply; the three recorded replies */
   "dev/tests-806-module-map-layout.js",/* #806 step 3: the layout of a module's map, where each place is set and what each sheet holds; the stage 0 answer key */
   "dev/tests-806-module-map-view.js",/* #806, the game side: the player's copy of a module's map, only what the story has shown, and nothing drawn moves */
+  "dev/tests-806-module-map-sheets.js",/* #806, the game side, step 2: the public map draws a declared place from the module's map, hidden until shown; the leak test */
   "dev/tests-806-module-map-play.js",/* #806, the game side, step 1: Begin reads an approved map behind a switch that is off; the store, the load door, what lies inside what */
   "dev/tests-prove-before-push.js",/* the local proof before a push: the scan, the replays, the range's own batteries; the sweep is CI's and cannot be hidden */
   "dev/tests-suite-shards.js",/* one long suite split across processes runs every group once; a split that ran less is red with the reason */

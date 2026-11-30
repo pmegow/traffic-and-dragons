@@ -18,7 +18,7 @@ var region = [
   { label: "the region stands in where place sheets are not drawn", find: "return !!A&&A.knowledge===1&&A.drawn!==false&&typeof TnDMaps", replace: "return !!A&&A.knowledge===1&&typeof TnDMaps", mustFail: T1 },
   { label: "the region has no title", find: "title:ATLAS_REGION_TITLE,story:story};}", replace: "title:null,story:story};}", mustFail: T2 },
   { label: "a timing rides the document", find: "delete doc.stats.total;", replace: "", mustFail: T2 },
-  { label: "the place's ground is not handed to the drawing", find: "at:r.spots[x.key],ground:atlasRegionGround(A,x).ground};})", replace: "at:r.spots[x.key],ground:null};})", mustFail: T2 },
+  { label: "the place's ground is not handed to the drawing", find: "at:r.spots[x.key],ground:atlasRegionPlaceGround(A,x,mm)};})", replace: "at:r.spots[x.key],ground:null};})", mustFail: T2 },
   { label: "a stated direction is ignored", find: "if(l.bearing){from=q;dir=l.a===q?l.bearing:ATLAS_JOURNEY_OPPOSITE[l.bearing];}else if(!from)from=q;}", replace: "if(!from)from=q;}", mustFail: T3 },
   { label: "every way is drawn as a track", find: "return !!leg.bearing&&TnDMaps.geom.bearing(spots[leg.a],spots[leg.b]).name===leg.bearing;", replace: "return true;", mustFail: T3 },
   { label: "a stated way is a track wherever the places lie", find: "return !!leg.bearing&&TnDMaps.geom.bearing(spots[leg.a],spots[leg.b]).name===leg.bearing;", replace: "return !!leg.bearing;", mustFail: T6 },
@@ -33,7 +33,7 @@ var region = [
   { label: "a kept spot is ignored: the place is set down again", find: "p=places[i];s=kept[i];", replace: "p=places[i];s=null;", mustFail: T6 },
   { label: "a spot off the sheet is trusted", find: "&&r.at[0]<=ATLAS_REGION_SIZE[0]&&r.at[1]<=ATLAS_REGION_SIZE[1])return [r.at[0],r.at[1]];", replace: ")return [r.at[0],r.at[1]];", mustFail: T6 },
   { label: "the fog switch is ignored", find: "  if(A.fog===false)return null;\n  j=atlasRegionRead(A);doc=atlasRegionDoc(A);", replace: "  j=atlasRegionRead(A);doc=atlasRegionDoc(A);", mustFail: T8 },
-  { label: "the travelled ways stay under the fog", find: "paths:(doc.ways||[]).map(function(w){return w.pts;}),", replace: "paths:[],", mustFail: T8 },
+  { label: "the travelled ways stay under the fog", find: 'paths:(doc.ways||[]).filter(function(w){return w.mode!=="reported";}).map(function(w){return w.pts;}),', replace: "paths:[],", mustFail: T8 },
   { label: "the fog's radius is not the table's", find: "return w.pts;}),radius:ATLAS_REGION_REVEAL};", replace: "return w.pts;}),radius:7};", mustFail: T8 },
   { label: "a pane that could not hand over the fog shows the sheet whole", find: "function atlasRegionRevealNone(A){return A.fog===false?null:{points:[],paths:[],radius:ATLAS_REGION_REVEAL};}", replace: "function atlasRegionRevealNone(A){return null;}", mustFail: T8 },
   { label: "the party inside a place of a world place has no spot", find: "here=atlasJourneyWorld(atlasPublicContext()),s=j.spots[here];", replace: "here=atlasPublicContext(),s=j.spots[here];", mustFail: T9 },
@@ -44,14 +44,14 @@ var region = [
   { label: "a pin-sheet campaign is given spots", find: "A=worldState.atlas;if(!atlasRegionOn(A))return null;", replace: "A=worldState.atlas;", mustFail: T10 }
 ];
 var dispatch = [
-  { label: "there is never a sheet above the places", find: "return atlasRegionOn(A)?{id:atlasRegionId(A),title:ATLAS_REGION_TITLE}:", replace: "return false?{id:atlasRegionId(A),title:ATLAS_REGION_TITLE}:", mustFail: T1 },
+  { label: "there is never a sheet above the places", find: "return atlasRegionOn(A)?{id:atlasRegionId(A),title:atlasRegionTitle(A)}:", replace: "return false?{id:atlasRegionId(A),title:atlasRegionTitle(A)}:", mustFail: T1 },
   { label: "the region is a sheet where place sheets are not drawn", find: "function atlasPublicRegionIs(A,zoneId){return atlasRegionOn(A)&&atlasRegionIs(A,zoneId);}", replace: "function atlasPublicRegionIs(A,zoneId){return atlasRegionIs(A,zoneId);}", mustFail: T1 },
   { label: "the region's id draws no sheet", find: "if(atlasPublicRegionIs(A,zoneId))return atlasRegionDoc(A);/* #771 P3: the region */", replace: "", mustFail: T1 },
-  { label: "the region has no title of its own", find: "if(atlasPublicRegionIs(A,zoneId))return ATLAS_REGION_TITLE;/* #771 P3 */", replace: "", mustFail: T1 },
+  { label: "the region has no title of its own", find: "if(atlasPublicRegionIs(A,zoneId))return atlasRegionTitle(A);/* #771 P3 */", replace: "", mustFail: T1 },
   { label: "the region's party is asked of a place", find: "if(atlasPublicRegionIs(A,zoneId))return atlasRegionParty(A);/* #771 P3 */", replace: "", mustFail: T9 },
   { label: "the region's card is asked of a place", find: "if(atlasPublicRegionIs(A,zoneId))return atlasRegionCard(A,target);/* #771 P3 */", replace: "", mustFail: T9 },
-  { label: "the region is never fogged", find: "return atlasPublicRegionIs(A,zoneId)?atlasRegionReveal(A):null;}", replace: "return null;}", mustFail: T8 },
-  { label: "the region fails open", find: "return atlasPublicRegionIs(A,zoneId)?atlasRegionRevealNone(A):null;}", replace: "return null;}", mustFail: T8 }
+  { label: "the region is never fogged", find: "return atlasPublicRegionIs(A,zoneId)?atlasRegionReveal(A):atlasPublicSheetReveal(A,zoneId);}", replace: "return atlasPublicSheetReveal(A,zoneId);}", mustFail: T8 },
+  { label: "the region fails open", find: "if(atlasPublicRegionIs(A,zoneId))return atlasRegionRevealNone(A);try{", replace: "if(false)return atlasRegionRevealNone(A);try{", mustFail: T8 }
 ];
 var atlas = [
   { label: "the region is not a known sheet: the plaque's tier opens nothing", find: "(atlasPublicRegionIs(A,id)/* #771 P3: the region */||", replace: "(", mustFail: T1 },

@@ -19,7 +19,7 @@ var journey = [
   { label: "the far end's statement is not read at all", find: "d=named(a,b);if(d)return d;d=named(b,a);", replace: "d=named(a,b);if(d)return d;d=null;", mustFail: T3 }
 ];
 var dispatch = [
-  { label: "a sheet of the old journey's id stands above the pin sheets", find: "return atlasRegionOn(A)?{id:atlasRegionId(A),title:ATLAS_REGION_TITLE}:null;}", replace: 'return atlasRegionOn(A)?{id:atlasRegionId(A),title:ATLAS_REGION_TITLE}:{id:A.seed+"/journey",title:"The journey so far"};}', mustFail: T4 },
+  { label: "a sheet of the old journey's id stands above the pin sheets", find: "return atlasRegionOn(A)?{id:atlasRegionId(A),title:atlasRegionTitle(A)}:null;}", replace: 'return atlasRegionOn(A)?{id:atlasRegionId(A),title:atlasRegionTitle(A)}:{id:A.seed+"/journey",title:"The journey so far"};}', mustFail: T4 },
   { label: "the plaque reads a sheet that is not there", find: "out=over?[{key:over.id,text:over.title,current:over.id===shownZone}]:[],place=", replace: "out=[{key:over.id,text:over.title,current:over.id===shownZone}],place=", mustFail: T4 }
 ];
 var pane = [

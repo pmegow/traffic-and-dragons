@@ -70,8 +70,8 @@ var pub = [
   { label: "a new exit does not redraw the sheet", find: "p,landscape,sheet?sheet.params:null]);", replace: "p,landscape]);", mustFail: T11 },
   { label: "an exit has no card", find: "  if(sheet)for(i=0;i<sheet.ways.length;i++)if(sheet.ways[i].id===target.id&&!sheet.ways[i].feature){", replace: "  if(false)for(i=0;i<sheet.ways.length;i++)if(sheet.ways[i].id===target.id&&!sheet.ways[i].feature){", mustFail: T10 },
   { label: "a feature that is an exit opens nothing", find: "opens:atlasPublicChildSheet(A,place,f.label)||(w?w.to:null),", replace: "opens:atlasPublicChildSheet(A,place,f.label),", mustFail: T9 },
-  { label: "a feature that is an exit has no point", find: "||(doc.portals||[]).filter(function(x){return x.id===f.id;})[0];", replace: ";", mustFail: T9 },
-  { label: "an exit's card opens nothing", find: 'so the way is drawn dotted.",opens:w.to,', replace: 'so the way is drawn dotted.",opens:null,', mustFail: T10 },
+  { label: "a feature that is an exit has no point", find: "||(doc.portals||[]).filter(function(x){return x.id===drawn;})[0];", replace: ";", mustFail: T9 },
+  { label: "an exit's card opens nothing", find: 'so the way is drawn dotted."),opens:w.to,', replace: 'so the way is drawn dotted."),opens:null,', mustFail: T10 },
   { label: "the exit's card gives the bare letter", find: '"The party travelled this way. It leads "+ATLAS_KNOWLEDGE_DIRECTIONS[w.bearing]+"."', replace: '"The party travelled this way. It leads "+w.bearing+"."', mustFail: T10 },
   { label: "a place inside has no card", find: "  if(sheet)for(i=0;i<sheet.inside.length;i++)if(sheet.inside[i].id===target.id){", replace: "  if(false)for(i=0;i<sheet.inside.length;i++)if(sheet.inside[i].id===target.id){", mustFail: T10 },
   { label: "a listed thing's card crashes for want of a point", find: "return {id:f.id,x:t?t.x:stand[0],y:t?t.y:stand[1],title:f.label,", replace: "return {id:f.id,x:t.x,y:t.y,title:f.label,", mustFail: T12 }

@@ -6,9 +6,9 @@ function atlasPublicContext(){return atlasKnowledgeContext()||"Current place";}
 /* Schematic units stay independent of terrain. Private start classifications never set scale. */
 function atlasPublicScale(){return "wild";}
 /* The sheet above the places: THE REGION (#771 P3) wherever place sheets are drawn; null where they are not (the journey sheet, #757, that stood there was removed in P4). */
-function atlasPublicOverview(A){return atlasRegionOn(A)?{id:atlasRegionId(A),title:ATLAS_REGION_TITLE}:null;}
+function atlasPublicOverview(A){return atlasRegionOn(A)?{id:atlasRegionId(A),title:atlasRegionTitle(A)}:null;}
 function atlasPublicRegionIs(A,zoneId){return atlasRegionOn(A)&&atlasRegionIs(A,zoneId);}
-function atlasPublicTitle(zoneId){var A=atlasLive();if(atlasPublicRegionIs(A,zoneId))return ATLAS_REGION_TITLE;/* #771 P3 */var place=A?atlasPublicPlace(A,zoneId||A.at||A.seed):null;return place?place.name:"Current place";}
+function atlasPublicTitle(zoneId){var A=atlasLive();if(atlasPublicRegionIs(A,zoneId))return atlasRegionTitle(A);/* #771 P3 */var place=A?atlasPublicPlace(A,zoneId||A.at||A.seed):null;return place?place.name:"Current place";}
 function atlasPublicDoc(zoneId){
   var A=atlasLive();if(atlasPublicRegionIs(A,zoneId))return atlasRegionDoc(A);/* #771 P3: the region */
   var place=A?atlasPublicPlace(A,zoneId):null,k,p,signature,doc,landscape,sheet;
@@ -37,7 +37,9 @@ function atlasPublicFollow(){
     atlasProblem("following the public map",e);return null;
   }
 }
-function atlasPublicParty(zoneId){var A=atlasLive();if(atlasPublicRegionIs(A,zoneId))return atlasRegionParty(A);/* #771 P3 */var place=A?atlasPublicPlace(A,zoneId):null;var at=place?atlasSheetStand(atlasPublicDoc(zoneId)):null;/* #771 P2: a site's middle chamber, a drawn ground's middle, a pin sheet's */return place&&place.container===atlasPublicContext()?{x:at[0],y:at[1],exact:false,last:false,key:null,label:atlasSheetDrawn(atlasPublicDoc(zoneId))?(atlasSheetLeaf(place.container)||place.name):place.name}:null;}/* #764 (owner 2026-11-15: "the party is at Petrified Mire, might as well call it that"): a public sheet IS the place the party stands in, so its marker bears the place's name */
+/* The sheet of a visited place as the pane reads it: the recipe of the drawing (the story-led one, or the module's), or null (the pin sheet). */
+function atlasPublicSheet(A,place){if(!A||!place||A.drawn===false)return null;var k=place.container;return atlasSheetOf(A,place,atlasKnowledgeShown(k,atlasKnowledgeProjection(k).features));}
+function atlasPublicParty(zoneId){var A=atlasLive();if(atlasPublicRegionIs(A,zoneId))return atlasRegionParty(A);/* #771 P3 */var place=A?atlasPublicPlace(A,zoneId):null;var sh0=place?atlasPublicSheet(A,place):null;var at=place?((sh0&&sh0.ofModule&&sh0.stand)||atlasSheetStand(atlasPublicDoc(zoneId))):null;/* #806: in a chamber of a declared mine the party stands in that chamber *//* #771 P2: a site's middle chamber, a drawn ground's middle, a pin sheet's */return place&&place.container===atlasPublicContext()?{x:at[0],y:at[1],exact:false,last:false,key:null,label:atlasSheetDrawn(atlasPublicDoc(zoneId))?(atlasSheetLeaf(place.container)||place.name):place.name}:null;}/* #764 (owner 2026-11-15: "the party is at Petrified Mire, might as well call it that"): a public sheet IS the place the party stands in, so its marker bears the place's name */
 
 /* #769: the visited sheet a feature of this place IS — a sub-location of it bearing the feature's name (a leading "the",
    case and punctuation folded). The den pinned on the ridge opens the den. null when the party has not been inside. */
@@ -106,21 +108,26 @@ function atlasPublicCard(zoneId,target){
   at=atlasSheetStand(doc);stand=at;
   if(sheet)for(i=0;i<sheet.ways.length;i++)if(sheet.ways[i].id===target.id&&!sheet.ways[i].feature){
     w=sheet.ways[i];at=(doc.portals||[]).filter(function(x){return x.id===w.id;})[0];
-    return {id:w.id,x:at?at.x:stand[0],y:at?at.y:stand[1],title:"The way to "+w.name,word:w.bearing?"The party travelled this way. It leads "+ATLAS_KNOWLEDGE_DIRECTIONS[w.bearing]+".":"The party travelled between these places. Its direction was never stated, so the way is drawn dotted.",opens:w.to,unvisited:false,partyHere:false,place:null,added:null,note:atlasNote(zoneId,w.id)};/* audit 2026-11-19, A1 */
+    return {id:w.id,x:at?at.x:stand[0],y:at?at.y:stand[1],title:"The way to "+w.name,word:w.ofModule?atlasPublicModuleWayWord(w):(w.bearing?"The party travelled this way. It leads "+ATLAS_KNOWLEDGE_DIRECTIONS[w.bearing]+".":"The party travelled between these places. Its direction was never stated, so the way is drawn dotted."),opens:w.to,unvisited:false,partyHere:false,place:null,added:null,note:atlasNote(zoneId,w.id)};/* audit 2026-11-19, A1 */
   }
   if(sheet)for(i=0;i<sheet.inside.length;i++)if(sheet.inside[i].id===target.id){
     w=sheet.inside[i];return {id:w.id,x:stand[0],y:stand[1],title:w.name,word:"A place within "+place.name+" the party has entered. Where it lies was never stated.",opens:w.to,unvisited:false,partyHere:false,place:null,added:null,note:atlasNote(zoneId,w.id)};
   }
-  for(i=0;i<p.features.length;i++)if(p.features[i].id===target.id){
-    f=p.features[i];t=doc.features.filter(function(x){return x.id===f.id;})[0]||(doc.portals||[]).filter(function(x){return x.id===f.id;})[0];
+  /* #806: on a module's sheet a thing is drawn under the map's own id; its card is the public record's, found either way */
+  var want=(sheet&&sheet.ofModule&&sheet.publicId&&sheet.publicId[target.id])||target.id;
+  for(i=0;i<p.features.length;i++)if(p.features[i].id===want){
+    f=p.features[i];var drawn=(sheet&&sheet.ofModule&&sheet.alias&&sheet.alias[f.id])||f.id;t=doc.features.filter(function(x){return x.id===drawn;})[0]||(doc.portals||[]).filter(function(x){return x.id===drawn;})[0];
     w=sheet?sheet.ways.filter(function(x){return x.feature===f.id;})[0]:null;/* #771: this feature is a way out — its card opens where the way leads */
     return {id:f.id,x:t?t.x:stand[0],y:t?t.y:stand[1],title:f.label,word:(f.mode==="reported"?"Reported":"Observed")+" · "+(f.bearing==="unknown"?"Position not established":f.bearing)+". Disclosed on turn "+f.source.turn+".",opens:atlasPublicChildSheet(A,place,f.label)||(w?w.to:null),unvisited:false,partyHere:false,place:null,added:null,note:atlasNote(zoneId,f.id)};
   }
   return null;
 }
 /* #771 P3, the fog of a public sheet: the region's (the ground the party has seen); every other public sheet is whole. */
-function atlasPublicReveal(zoneId){var A=atlasLive();return atlasPublicRegionIs(A,zoneId)?atlasRegionReveal(A):null;}
-function atlasPublicRevealNone(zoneId){var A=atlasLive();return atlasPublicRegionIs(A,zoneId)?atlasRegionRevealNone(A):null;}
+/* #806 (owner 2026-11-30): a mine the module's map declares is shown room by room. Its sheet says which rooms the player has seen. */
+function atlasPublicSheetReveal(A,zoneId){if(!A||A.fog===false)return null;/* the campaign's fog switch: every sheet whole */var place=atlasPublicPlace(A,zoneId),sh=place?atlasPublicSheet(A,place):null;return (sh&&sh.ofModule&&Array.isArray(sh.reveal))?sh.reveal.slice():null;}
+function atlasPublicReveal(zoneId){var A=atlasLive();return atlasPublicRegionIs(A,zoneId)?atlasRegionReveal(A):atlasPublicSheetReveal(A,zoneId);}
+function atlasPublicRevealNone(zoneId){var A=atlasLive();if(atlasPublicRegionIs(A,zoneId))return atlasRegionRevealNone(A);try{return atlasPublicSheetReveal(A,zoneId)?[]:null;}catch(e){return [];}/* a sheet that could not hand over its list shows nothing rather than everything */}
+function atlasPublicModuleWayWord(w){var d=w.bearing?ATLAS_KNOWLEDGE_DIRECTIONS[w.bearing]:null;return (d?"It leads "+d+".":"A way out of this place.")+(d&&w.sure===false?" The module's text states no direction; the map set this one.":"");}
 /* The plaque's tiers: the region (#771 P3; no tier above the places where place sheets are not drawn), then the place the party stands in UNDER the places around it — Petrified
    Mire › Shattered Ridge › Wyrm Lair (#771 P2, the owner's hierarchy). A place around it the party never stood in itself
    has no sheet to open and is no tier. Each tier is named by its own step; a tap opens its sheet. */

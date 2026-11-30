@@ -19,6 +19,7 @@ function atlasGroundOwed(){
   var A=worldState.atlas,k=atlasKnowledgeContext(),rows,place=null,i,parent,seen=[],shown;
   if(!A||A.drawn===false||!k)return null;
   rows=atlasPublicPlacesList(A);for(i=0;i<rows.length&&!place;i++)if(rows[i].container===atlasPublicPlaceKey(k))place=rows[i];
+  if(place&&typeof moduleMapDraws==="function"&&moduleMapDraws(place.container))return null;/* #806: the module's map draws this place */
   if(!place||atlasSheetNameKind(place)||(atlasGroundStored(A,place.container)&&!atlasGroundStale(A,place.container)))return null;/* #771 P2: an "other" from before the vocabulary knew a cave is asked once more */
   shown=atlasKnowledgeShown(place.container,atlasKnowledgeProjection(place.container).features);
   for(i=0;i<shown.length&&seen.length<ATLAS_GROUND_SEEN_MAX;i++)if(shown[i].mode==="observed")seen.push(shown[i].label);

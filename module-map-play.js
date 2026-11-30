@@ -20,9 +20,12 @@
 //   under the key the public map reads ("The Down Below|The Iron Cells"). A place inside another that the story names as
 //   a place of the world, or from the wrong place, arrives where the map has it (moduleMapPlaceCanon, read by the place
 //   timeline in identity.js).
-// - EXPORTS ARE OF TWO KINDS. The GM's lines may hold the name of a thing the player has not seen: they are built by
-//   module-map-block.js through moduleMapGm, which has that one caller. Every other export is SAFE FOR THE PLAYER: it
-//   never returns the name of a hidden thing. A test plants a secret and reads every safe export.
+// - THE FILE'S OWN and WHAT OTHERS MAY CALL. The record itself, its plan and what the player knows in full
+//   (moduleMapStore, moduleMapPlan, moduleMapKnow and their helpers) hold every name: they are this file's own, and a
+//   test derived from the code fails when another file calls one. What other files may call is listed in that test
+//   (MODULE_MAP_SAFE in dev/tests-806-module-map-sheets.js); each of those is SAFE FOR THE PLAYER: it answers for a name
+//   the caller already has and never returns the name of a thing or a place the player has not seen. The leak test
+//   plants secrets and reads every one of them. The GM's lines (step 4) will be the one exception, with one caller.
 var MODULE_MAP_STORE_V=1;
 var _moduleMapMemo=null,_moduleMapSaid=null,_moduleMapKnowMemo=null,_moduleMapSheetMemo=null;
 
@@ -194,16 +197,26 @@ function moduleMapPlaceId(container){
   }
   return null;
 }
+/* the kept spot of the declared place of the world a filing key is, or null; and its declared ground (null = none
+   declared, undefined = not a declared place of the world that is set) */
+function moduleMapSpot(key){var store=moduleMapStore(),id=store?moduleMapPlaceId(key):null,s=id?store.spots[id]:null;return s?[s[0],s[1]]:null;}
+function moduleMapGroundOf(key){var store=moduleMapStore(),id=store?moduleMapPlaceId(key):null,i;if(!id||!store.spots[id])return undefined;for(i=0;i<store.map.places.length;i++)if(store.map.places[i].id===id)return store.map.places[i].ground||null;return undefined;}
 /* the name on the region, or null */
 function moduleMapRegionTitle(){var s=moduleMapStore();return s?(s.title||s.name||null):null;}
 /* WHICH PUBLIC RECORDS OF A PLACE ARE DECLARED THINGS. ONE seam: every reader asks here. A record is a declared thing
    of this place when it bears that thing's name exactly (case, a leading article and punctuation folded, as the map's
-   names are): this place only, nothing looser (owner ruling 7). {shown: [{id, name, as, turn}], story: [the rest]} */
+   names are): this place only, nothing looser (owner ruling 7). A record that bears the name of the place a declared
+   way leads to is that way, as on every public sheet. {shown: [{id, name, as, turn}], story: [the rest]} */
 function moduleMapFold(s){return atlasKnowledgeFold(String(s==null?"":s).replace(/^\s*(?:a|an)\s+/i,""));}
 function moduleMapClaims(store,placeId,features){
-  var names=Object.create(null),taken=Object.create(null),out={shown:[],story:[]},i,k,f,t;
+  var names=Object.create(null),taken=Object.create(null),byId=Object.create(null),out={shown:[],story:[]},i,k,f,t,far;
   for(i=0;i<store.map.things.length;i++){t=store.map.things[i];if(t.place===placeId){k=moduleMapFold(t.name);if(k&&!names[k])names[k]=t.id;}}
-  for(i=0;i<store.map.places.length;i++){t=store.map.places[i];if(t.inside===placeId){k=moduleMapFold(t.name);if(k&&!names[k])names[k]=t.id;}}
+  for(i=0;i<store.map.places.length;i++){t=store.map.places[i];byId[t.id]=t;if(t.inside===placeId){k=moduleMapFold(t.name);if(k&&!names[k])names[k]=t.id;}}
+  for(i=0;i<store.map.ways.length;i++){
+    t=store.map.ways[i];far=t.from===placeId?t.to:(t.to===placeId?t.from:null);
+    if(!far||!byId[far]||byId[far].inside===placeId)continue;/* a place inside this one is its mark, above */
+    k=moduleMapFold(byId[far].name);if(k&&!names[k])names[k]=t.id;
+  }
   for(i=0;i<features.length;i++){
     f=features[i];k=moduleMapFold(f.label);
     if(k&&names[k]&&!taken[names[k]]){taken[names[k]]=true;out.shown.push({id:names[k],name:f.label,as:f.id,turn:(f.source&&typeof f.source.turn==="number")?f.source.turn:undefined});}
@@ -274,6 +287,17 @@ function moduleMapStoryWays(A,store,id,byId,keyOf,extra){
   }catch(e){moduleMapSayOnce("the ways of "+byId[id].name+" could not be read: "+((e&&e.message)||e));}
   return out;
 }
+/* A CHAMBER'S VIEW of the mine it lies in: what the player knows, with the chamber's own public records added to the
+   mine's list of what has no position. A chamber has no sheet of its own, and what the party finds while it stands
+   in one is filed under it; without this it would be shown nowhere. */
+function moduleMapChamberKnow(K,sid,id){
+  var know={visited:K.know.visited,shown:K.know.shown,travelled:K.know.travelled,heard:K.know.heard,story:{}},k,mine=K.know.story[sid]||{things:[],ways:[]},own=[],feats,i;
+  for(k in K.know.story)know.story[k]=K.know.story[k];
+  try{feats=atlasKnowledgeShown(K.extra.container[id],atlasKnowledgeProjection(K.extra.container[id]).features);}catch(e){feats=[];}
+  for(i=0;i<feats.length;i++)own.push({id:feats[i].id,label:feats[i].label,bearing:"unknown",mode:feats[i].mode});
+  know.story[sid]={things:(mine.things||[]).concat(own),ways:mine.ways||[]};
+  return know;
+}
 /* THE PLAYER'S SHEET of a declared place, in the shape atlasSheetOf returns (plus the drawn document), or undefined when
    the place is not one the map draws (not declared, not set, a form not built): the caller then draws it story-led.
    A place that is a chamber of a cave or a room of a building is shown on the sheet of the place it lies in. */
@@ -291,18 +315,18 @@ function moduleMapSheetOf(A,place){
   }
   K=moduleMapKnow(A);
   if(_moduleMapSheetMemo&&_moduleMapSheetMemo.know===K&&_moduleMapSheetMemo.id===id)return _moduleMapSheetMemo.value;/* one drawing for one state of the record: the pane reads a sheet several times a show */
-  v=ModuleMapView.sheet(_moduleMapMemo.bp,plan,sid,K.know);
+  v=ModuleMapView.sheet(_moduleMapMemo.bp,plan,sid,sid===id?K.know:moduleMapChamberKnow(K,sid,id));
   if(!v||v.skipped)return undefined;
   alias=K.extra.alias[sid]||Object.create(null);for(i in alias)publicId[alias[i]]=i;
   (v.ways||[]).forEach(function(w){
     var far=null,k;
     if(String(w.id).indexOf("back-")===0)far=by[sid].inside;
     else for(k=0;k<store.map.ways.length;k++)if(store.map.ways[k].id===w.id)far=store.map.ways[k].from===sid?store.map.ways[k].to:store.map.ways[k].from;
-    if(far)ways.push({id:w.id,key:K.keyOf[far],name:by[far].name,bearing:w.bearing||null,sure:w.sure,lean:null,to:K.extra.zone[far]||null,feature:null,module:true});
+    if(far)ways.push({id:w.id,key:K.keyOf[far],name:by[far].name,bearing:w.bearing||null,sure:w.sure,lean:null,to:K.extra.zone[far]||null,feature:null,ofModule:true});
     else ways.push(w);/* the story's own way: as the story-led sheet has it */
   });
   if(sid!==id){f=(v.doc.features||[]).filter(function(x){return x.id===id;})[0];if(f)stand=[f.x,f.y];}
-  _moduleMapSheetMemo={know:K,id:id,value:{module:true,place:sid,draws:v.draws,generator:v.generator,terrain:null,params:v.params,doc:v.doc,reveal:v.reveal,ways:ways,inside:[],alias:alias,publicId:publicId,stand:stand}};
+  _moduleMapSheetMemo={know:K,id:id,value:{ofModule:true,place:sid,draws:v.draws,generator:v.generator,terrain:null,params:v.params,doc:v.doc,reveal:v.reveal,ways:ways,inside:[],alias:alias,publicId:publicId,stand:stand}};
   return _moduleMapSheetMemo.value;
 }
 /* does the module's map draw this place (its own sheet, or a chamber on the sheet of the place it lies in)? Then the
@@ -318,21 +342,23 @@ function moduleMapDraws(container){
     return !!(p&&p.inside!==undefined&&p.inside!==null&&plan.sheets[p.inside]&&!plan.sheets[p.inside].skipped);
   }catch(e){moduleMapSayOnce("the module's map could not be read: "+((e&&e.message)||e));return false;}
 }
-/* THE REGION's module part for the game's region reader: the module's ground and name, the kept spot of every declared
-   place of the world (all of them are reserved, visited or not), the places heard of, and the declared ways on the
-   player's map. null without a record. */
+/* THE REGION's module part for the game's region reader: the module's ground and name, the points the map holds
+   (every declared place of the world is reserved, visited or not: points only, no names), the places heard of, and the
+   declared ways on the player's map. null without a record. A place's own spot and ground are asked for by that place's
+   key (moduleMapSpot, moduleMapGroundOf): a safe reader answers for a name the caller already has and never lists names
+   (found by the leak test: a table of every declared place's key was handed out here). */
 function moduleMapRegion(A){
   var store=moduleMapStore(),plan,K,out,i,id,by=Object.create(null),P,on,w;
   if(!store||!A||typeof ModuleMapView==="undefined")return null;
   plan=moduleMapPlan();if(!plan)return null;
   K=moduleMapKnow(A);P=moduleMapClone(plan.region.params);delete P.story;
-  out={params:P,spots:Object.create(null),ground:Object.create(null),reserved:[],heard:[],ways:[],keyOf:K.keyOf};
+  out={params:P,reserved:[],heard:[],ways:[]};
   for(i=0;i<store.map.places.length;i++)by[store.map.places[i].id]=store.map.places[i];
-  for(i=0;i<plan.region.order.length;i++){id=plan.region.order[i];out.spots[K.keyOf[id]]=[store.spots[id][0],store.spots[id][1]];out.ground[K.keyOf[id]]=by[id].ground||null;out.reserved.push([store.spots[id][0],store.spots[id][1]]);}
+  for(i=0;i<plan.region.order.length;i++){id=plan.region.order[i];out.reserved.push([store.spots[id][0],store.spots[id][1]]);}
   ModuleMapView.heard(_moduleMapMemo.bp,plan,K.know).forEach(function(h){var o={id:"heard:"+h,place:h,key:K.keyOf[h],name:by[h].name,at:[store.spots[h][0],store.spots[h][1]]};if(by[h].ground)o.ground=by[h].ground;out.heard.push(o);});
   on=ModuleMapView.on(_moduleMapMemo.bp,K.know).ways;
   for(i=0;i<store.map.ways.length;i++){
-    w=store.map.ways[i];if(on.indexOf(w.id)<0||!out.spots[K.keyOf[w.from]]||!out.spots[K.keyOf[w.to]])continue;
+    w=store.map.ways[i];if(on.indexOf(w.id)<0||!store.spots[w.from]||!store.spots[w.to])continue;
     out.ways.push({id:w.id,a:K.keyOf[w.from],b:K.keyOf[w.to],stated:!(w.bearing===undefined||w.bearing===null),travelled:K.know.travelled.indexOf(w.id)>=0});
   }
   return out;

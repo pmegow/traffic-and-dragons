@@ -308,7 +308,13 @@ var ATLAS_SHEET_PIN_CENTRE=[400,275];
 function atlasSheetStand(doc){return !atlasSheetDrawn(doc)?ATLAS_SHEET_PIN_CENTRE:(doc.story&&doc.story.at?doc.story.at:ATLAS_SHEET_CENTRE);}
 /* The recipe of a visited sheet from the live record, or null. A failure to read it is said once and the pin sheet stands. */
 function atlasSheetOf(A,place,features){
-  try{return atlasSheetRecipe(Object.assign({},place,{ground:atlasGroundStored(A,place.container)}),features,atlasSheetWays(A,place),atlasSheetInside(A,place,features));}
+  try{
+    /* #806: a place the campaign's module map draws is drawn from that map, with only what the player has been shown
+       (module-map-play.js; undefined = not such a place, and the story-led recipe below draws it as always) */
+    var mm=(typeof moduleMapSheetOf==="function")?moduleMapSheetOf(A,place):undefined;
+    if(mm!==undefined)return mm;
+    return atlasSheetRecipe(Object.assign({},place,{ground:atlasGroundStored(A,place.container)}),features,atlasSheetWays(A,place),atlasSheetInside(A,place,features));
+  }
   catch(e){atlasSheetProblem(place,"reading the record for the drawing of "+place.name,e);return null;}
 }
 function atlasSheetProblem(place,where,e){
@@ -319,6 +325,7 @@ function atlasSheetProblem(place,where,e){
 /* The drawn document, or null (no ground, or the library refused — said once). */
 function atlasSheetDoc(place,recipe){
   if(!recipe)return null;
+  if(recipe.ofModule)return recipe.doc||null;/* #806: the module's sheet comes drawn */
   var doc;
   try{doc=TnDMaps.generate(recipe.generator,recipe.params);if(doc.stats)ATLAS_SHEET_DRAWS[recipe.draws].timings.forEach(function(k){delete doc.stats[k];});/* the one thing a seed does not decide: two draws of one record are one document */return doc;}
   catch(e){atlasSheetProblem(place,"drawing "+place.name,e);return null;}

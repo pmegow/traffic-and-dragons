@@ -38,11 +38,16 @@ function atlasRegionProblem(where,e){
   if(_atlasRegionSaid===key)return;_atlasRegionSaid=key;
   atlasProblem(where,e);
 }
-function atlasRegionParams(A,story){return {seed:atlasRegionId(A),width:ATLAS_REGION_SIZE[0],height:ATLAS_REGION_SIZE[1],title:ATLAS_REGION_TITLE,story:story};}
+/* #806: a campaign that carries a module's map is drawn on the module's own ground, under the module's name for it. Its
+   declared places stand on the spots kept at Begin, every one of them reserved, visited or not; a place the party has
+   only heard of is drawn as heard of (owner 2026-11-30). null without such a map, and everything below is as it was. */
+function atlasRegionModule(A){try{return (typeof moduleMapRegion==="function")?moduleMapRegion(A):null;}catch(e){atlasRegionProblem("reading the module's map for the region",e);return null;}}
+function atlasRegionTitle(A){var t=null;try{t=(typeof moduleMapRegionTitle==="function")?moduleMapRegionTitle():null;}catch(e){t=null;}return t||ATLAS_REGION_TITLE;}
+function atlasRegionParams(A,story){var mm=atlasRegionModule(A),P;if(mm){P=JSON.parse(JSON.stringify(mm.params));P.story=story;return P;}return {seed:atlasRegionId(A),width:ATLAS_REGION_SIZE[0],height:ATLAS_REGION_SIZE[1],title:ATLAS_REGION_TITLE,story:story};}
 function atlasRegionDraw(A,story){var doc=TnDMaps.generate("region",atlasRegionParams(A,story));if(doc.stats){delete doc.stats.terrain;delete doc.stats.settlementsRoads;delete doc.stats.geometry;delete doc.stats.total;delete doc.stats.terrainStages;}/* the one thing a seed does not decide */return doc;}
 /* The bare ground of this campaign's region: what a new place is set down on. Drawn once per session. */
 function atlasRegionBase(A){
-  var id=atlasRegionId(A);
+  var id=atlasRegionId(A)+"|"+atlasRegionParams(A,null).seed;/* #806: the campaign's own ground, or its module's */
   if(!_atlasRegionBase||_atlasRegionBase.id!==id)_atlasRegionBase={id:id,doc:atlasRegionDraw(A,{places:[],links:[]})};
   return _atlasRegionBase.doc;
 }
@@ -83,7 +88,9 @@ function atlasRegionSpots(A){
      already handled were avoided, so a place set down afresh (its record unreadable, its key re-resolved) could land on
      the kept spot of a place visited after it. In the ordinary case — every earlier place kept, the newest fresh — the
      points avoided are the same as before, in the same order. */
-  for(i=0;i<places.length;i++){kept[i]=atlasRegionStored(A,places[i].key);if(kept[i])taken.push(kept[i]);}
+  var mm=atlasRegionModule(A);
+  if(mm)for(i=0;i<mm.reserved.length;i++)taken.push(mm.reserved[i]);/* #806: no place of the story's is ever set on a spot the module's map holds, shown or not */
+  for(i=0;i<places.length;i++){kept[i]=atlasRegionStored(A,places[i].key)||(mm?moduleMapSpot(places[i].key):null);if(kept[i])taken.push(kept[i]);}
   for(i=0;i<places.length;i++){
     p=places[i];s=kept[i];
     if(!s){
@@ -98,7 +105,7 @@ function atlasRegionSpots(A){
     }
     spots[p.key]=s;last=p.key;
   }
-  return {places:places,legs:legs,spots:spots,fresh:fresh,waiting:waiting};
+  return {places:places,legs:legs,spots:spots,fresh:fresh,waiting:waiting,mm:mm};
 }
 /* THE WRITER: keeps the spot of every place set down since the last turn. Called after a turn's commit, once the ground
    of the place the party stands in has been asked (game.js). Never throws; returns what it kept, or null. */
@@ -122,15 +129,26 @@ function atlasRegionSettle(){
 function atlasRegionSure(leg,spots){return !!leg.bearing&&TnDMaps.geom.bearing(spots[leg.a],spots[leg.b]).name===leg.bearing;}
 /* What the sheet is drawn from: {places (placed, in order), spots, legs, story}. */
 function atlasRegionRead(A){
-  var r=atlasRegionSpots(A),zoneOf=Object.create(null),placed=[],links=[],i,p,l;
+  var r=atlasRegionSpots(A),mm=r.mm,zoneOf=Object.create(null),placed=[],links=[],heard=[],told=[],seen=Object.create(null),i,p,l,w;
   for(i=0;i<r.places.length;i++){p=r.places[i];if(r.spots[p.key]){zoneOf[p.key]=p.zone;placed.push(p);}}
-  for(i=0;i<r.legs.length;i++){l=r.legs[i];if(r.spots[l.a]&&r.spots[l.b])links.push({id:"way-"+(links.length+1),from:zoneOf[l.a],to:zoneOf[l.b],sure:atlasRegionSure(l,r.spots),a:l.a,b:l.b});}
-  return {places:placed,spots:r.spots,legs:links,waiting:r.waiting,
-    story:{places:placed.map(function(x){return {id:x.zone,name:atlasSheetCut(x.name,ATLAS_REGION_NAME_MAX),at:r.spots[x.key],ground:atlasRegionGround(A,x).ground};}),
-      links:links.map(function(x){return {id:x.id,from:x.from,to:x.to,sure:x.sure};})}};
+  for(i=0;i<r.legs.length;i++){l=r.legs[i];if(r.spots[l.a]&&r.spots[l.b]){w=atlasRegionDeclared(mm,l.a,l.b);if(w)seen[w.id]=true;links.push({id:"way-"+(links.length+1),from:zoneOf[l.a],to:zoneOf[l.b],sure:w?w.stated:atlasRegionSure(l,r.spots),a:l.a,b:l.b});}}/* #806: a way the module's map declares has the map's direction */
+  if(mm){
+    /* a declared place the party has only heard of, at its spot; and each declared way on the player's map that the
+       party has not travelled, between two places that are on the sheet */
+    for(i=0;i<mm.heard.length;i++)if(!zoneOf[mm.heard[i].key]){heard.push(mm.heard[i]);zoneOf[mm.heard[i].key]=mm.heard[i].id;}
+    for(i=0;i<mm.ways.length;i++){w=mm.ways[i];if(seen[w.id]||!zoneOf[w.a]||!zoneOf[w.b])continue;told.push({id:"told-"+w.id,from:zoneOf[w.a],to:zoneOf[w.b],sure:w.stated,mode:"reported"});}
+  }
+  return {places:placed,spots:r.spots,legs:links,waiting:r.waiting,heard:heard,
+    story:{places:placed.map(function(x){return {id:x.zone,name:atlasSheetCut(x.name,ATLAS_REGION_NAME_MAX),at:r.spots[x.key],ground:atlasRegionPlaceGround(A,x,mm)};})
+        .concat(heard.map(function(h){var o={id:h.id,name:atlasSheetCut(h.name,ATLAS_REGION_NAME_MAX),at:h.at,mode:"reported"};if(h.ground)o.ground=h.ground;return o;})),
+      links:links.map(function(x){return {id:x.id,from:x.from,to:x.to,sure:x.sure};}).concat(told)}};
 }
+/* the ground a placed place wears: a declared place's is the map's own (#806), any other's is read as always */
+function atlasRegionPlaceGround(A,x,mm){var g=mm?moduleMapGroundOf(x.key):undefined;return g!==undefined?g:atlasRegionGround(A,x).ground;}
+/* the declared way between two places of the world that is on the player's map, or null */
+function atlasRegionDeclared(mm,a,b){var i;if(!mm)return null;for(i=0;i<mm.ways.length;i++)if((mm.ways[i].a===a&&mm.ways[i].b===b)||(mm.ways[i].a===b&&mm.ways[i].b===a))return mm.ways[i];return null;}
 function atlasRegionDoc(A){
-  var j=atlasRegionRead(A),sig=JSON.stringify([atlasRegionId(A),j.story]);
+  var j=atlasRegionRead(A),sig=JSON.stringify([atlasRegionId(A),atlasRegionParams(A,null).seed,j.story]);
   if(_atlasRegionMemo&&_atlasRegionMemo.signature===sig)return _atlasRegionMemo.doc;
   _atlasRegionMemo={signature:sig,doc:atlasRegionDraw(A,j.story)};return _atlasRegionMemo.doc;
 }
@@ -155,7 +173,7 @@ function atlasRegionReveal(A){
   var j,doc;
   if(A.fog===false)return null;
   j=atlasRegionRead(A);doc=atlasRegionDoc(A);
-  return {points:j.places.map(function(p){return [j.spots[p.key][0],j.spots[p.key][1]];}),paths:(doc.ways||[]).map(function(w){return w.pts;}),radius:ATLAS_REGION_REVEAL};
+  return {points:j.places.map(function(p){return [j.spots[p.key][0],j.spots[p.key][1]];}),paths:(doc.ways||[]).filter(function(w){return w.mode!=="reported";}).map(function(w){return w.pts;}),radius:ATLAS_REGION_REVEAL};/* #806: a way only heard of shows no ground */
 }
 function atlasRegionRevealNone(A){return A.fog===false?null:{points:[],paths:[],radius:ATLAS_REGION_REVEAL};}
 /* A tap on a place: its name, when it was first visited, what a dotted way means — and its own sheet to open. */
@@ -167,5 +185,6 @@ function atlasRegionCard(A,target){
     return {id:null,x:j.spots[p.key][0],y:j.spots[p.key][1],title:p.name,word:"First visited on turn "+p.turn+"."+(unsure?" A dotted way shows the order of travel only: its direction is not established.":""),
       opens:p.zone,unvisited:false,partyHere:p.key===atlasJourneyWorld(atlasPublicContext()),place:null,added:null,note:null};
   }
+  for(i=0;i<(j.heard||[]).length;i++)if(j.heard[i].id===target.id)return {id:null,x:j.heard[i].at[0],y:j.heard[i].at[1],title:j.heard[i].name,word:"Heard of, not visited. The map shows where it lies; nothing of the ground there is known yet.",opens:null,unvisited:true,partyHere:false,place:null,added:null,note:null};/* #806 */
   return null;
 }
