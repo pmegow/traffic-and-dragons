@@ -55,6 +55,7 @@ body{margin:0;background:var(--bg0);color:var(--t1);font-family:var(--font);font
 #statusline.ok{color:var(--grn);}
 #statusline.warn{color:var(--wrn);}
 main{max-width:880px;margin:0 auto;padding:18px 18px 80px;}
+main.wide{padding-bottom:20px;}/* the Maps tab: little below the two columns, so the pinned drawing keeps its height */
 main.wide{max-width:1380px;}/* the Maps tab: a table beside a drawing */
 .sect{background:var(--bg1);border:1px solid var(--brd);border-radius:10px;padding:16px;margin-bottom:16px;}
 .sect h2{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--acc);margin:0 0 12px;}
@@ -83,11 +84,11 @@ main.wide{max-width:1380px;}/* the Maps tab: a table beside a drawing */
 .map-row input.map-name{flex:1 1 150px;min-width:120px;}.map-what{flex:1 1 150px;}
 .map-src{flex-basis:100%;font-size:11.5px;color:var(--t2);font-style:italic;overflow-wrap:anywhere;}.map-src.mine{font-style:normal;}
 .map-site{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:12px;color:var(--t1);}.map-joins label{margin-left:4px;white-space:nowrap;}
-.map-check{font-size:12.5px;line-height:1.5;margin-bottom:10px;}.map-check .p{color:var(--red);cursor:pointer;}.map-check .w{color:var(--wrn);cursor:pointer;}.map-check .ok{color:var(--grn);}
+.map-check{font-size:12.5px;line-height:1.5;margin-bottom:10px;overflow-y:auto;}.map-check .p{color:var(--red);cursor:pointer;}.map-check .w{color:var(--wrn);cursor:pointer;}.map-check .ok{color:var(--grn);}
 .map-view{display:flex;gap:6px;margin-bottom:8px;}.map-view .mini.on{border-color:var(--acc);color:var(--acc);}
-.map-note{font-size:12px;color:var(--wrn);margin-top:6px;line-height:1.5;}
+.map-note{font-size:12px;color:var(--wrn);margin-top:6px;line-height:1.5;overflow-y:auto;}
 .map-cap{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--t2);margin:10px 0 4px;}
-.map-svg{cursor:zoom-in;}.map-svg svg{display:block;width:100%;height:auto;border-radius:var(--r);}
+.map-svg{cursor:zoom-in;}.map-svg svg{display:block;width:100%;height:auto;margin:0 auto;border-radius:var(--r);}
 .map-cols.zoom{display:block;}.map-cols.zoom .map-side{position:static;margin-bottom:14px;}.map-cols.zoom .map-svg{cursor:zoom-out;}
 .cardlbl{cursor:pointer;user-select:none;}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;}
@@ -244,7 +245,7 @@ textarea.bpf{resize:vertical;line-height:21px;height:65px;min-height:65px;paddin
 // Designer version — SEPARATE from the game's APP_VERSION (user call 2026-07-05; the designer
 // is its own tool). Bump on every designer change; the engine version rides as a suffix in the
 // header because blueprint schema compatibility tracks the ENGINE, not this page.
-var BP_DESIGNER_VERSION="v0.95";
+var BP_DESIGNER_VERSION="v0.96";
 var ARC_TYPES=["","combat","investigation","exploration","social"];
 var bp=null,dirty=false,editionBaseline=null,editionSaving=false;
 /* audit 2026-11-19, X6/X7: bpDoc counts the DOCUMENTS this page has held — it goes up when the working copy is replaced by
@@ -1897,7 +1898,7 @@ function exposeDesignerTestSeam(){
 DesignerMap.host({
   bp:function(){return bp;},doc:function(){return bpDoc;},esc:esc,
   changed:function(){markDirty();render();},dirty:function(){markDirty();},rerender:function(){render();},
-  status:setStatus,ticker:statusTicker,confirm:function(q){return window.confirm(q);},
+  status:setStatus,ticker:statusTicker,confirm:function(q){return window.confirm(q);},header:function(){return document.getElementById("topbar");},
   ask:function(request){return callGM(request,"You extract facts from a text and reply with one JSON object.",ModuleMapDraft.MAX_TOKENS,designerModel(),{noHistory:true,kind:"map-draft"});}
 });
 DesignerMap.wire(document.getElementById("app"));

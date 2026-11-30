@@ -14,7 +14,8 @@ var M1 = P + "the Maps tab sits after Locations; with no map it says so and offe
   M7 = P + "the player on arrival: only what the author marked shows; the whole map is one click back",
   M8 = P + "the map follows the Locations tab, rides the saved file and the draft on this device, and can be removed",
   M9 = P + "sections (owner 2026-11-30): the region is the first section; any number are expanded; one is selected, by its title bar, and it alone is drawn",
-  M10 = P + "dark mode (owner 2026-11-30): the File menu has the switch; it flips the page, keeps the game's own key, and says so";
+  M10 = P + "dark mode (owner 2026-11-30): the File menu has the switch; it flips the page, keeps the game's own key, and says so",
+  M11 = P + "the drawing's column is pinned WHOLE (owner 2026-11-30): under the header and inside the window at every scroll position; it follows the window, the header and long lists";
 var pane = [
   { label: "with no map the pane still offers to approve and remove", find: "    if(m){\n      h+=\"<button class='mini' data-mop='ground'", replace: "    if(true){\n      h+=\"<button class='mini' data-mop='ground'", mustFail: M1 },
   { label: "a second draft can start under the first", find: "data-mop='draft'\"+(S.busy?\" disabled\":\"\")+\"", replace: "data-mop='draft'\"+\"", mustFail: M2 },
@@ -116,5 +117,16 @@ var scheme = [
   { label: "a drawing kept from the other scheme is shown again", find: '+bp.startingRegion+"|"+mapStyle();', replace: "+bp.startingRegion;", mustFail: M10 }
 ];
 if (!failed) failed = sabotage.prove({ file: "designer-map.js", skip: !chrome.path, command: CMD, only: P, cases: scheme });
+// the pinned column is always whole (owner 2026-11-30: "2 areas of dead space where the map doesn't obey the scroll bar")
+var pinned = [
+  { label: "the column is pinned at a fixed height, under the header", find: 'side.style.top=top+"px";', replace: "", mustFail: M11 },
+  { label: "a drawing taller than the window is not made to fit", find: 'if(hs>draw)svg.style.width=Math.floor(ws*draw/hs)+"px";', replace: "", mustFail: M11 },
+  { label: "long lists are not given a box of their own", find: 'if(sum>textRoom){for(i=0;i<texts.length;i++)texts[i].style.maxHeight=Math.max(40,Math.floor(textRoom*hb[i]/sum))+"px";sum=textRoom;}', replace: "", mustFail: M11 },
+  { label: "a window made smaller is not followed", find: 'window.addEventListener("resize",fit);', replace: "", mustFail: M11 },
+  { label: "a header that grows is not followed", find: "if(window.ResizeObserver&&H.header&&H.header())new ResizeObserver(fit).observe(H.header());", replace: "", mustFail: M11 },
+  { label: "the page's foot is not allowed for: at the end the column slides under the header", find: "avail=window.innerHeight-top-tail-fixed;", replace: "avail=window.innerHeight-top-12-fixed;", mustFail: M11 },
+  { label: "enlarged, the drawing keeps its pinned size", find: 'if(getComputedStyle(side).position!=="sticky"||!svg)return;', replace: "if(!svg)return;", mustFail: M11 }
+];
+if (!failed) failed = sabotage.prove({ file: "designer-map.js", skip: !chrome.path, command: CMD, only: P, cases: pinned });
 if (!failed) failed = sabotage.prove({ file: "blueprint-designer.html", skip: !chrome.path, command: CMD, only: P, cases: page });
 process.exit(failed ? 1 : 0);

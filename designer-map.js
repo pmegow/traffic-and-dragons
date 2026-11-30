@@ -9,6 +9,8 @@
 //   DesignerMap.html(bp)     the pane, as a string. Nothing is drawn here: paint() draws after the pane is in the page.
 //   DesignerMap.paint()      the SELECTED section alone (the region, or one place's sheet), drawn from the facts and the
 //                            seed; a refusal is shown in words. Any number of sections may be expanded; one is selected.
+//                            The drawing's column is pinned beside the table and is always whole: under the header,
+//                            no taller than the window (fit).
 //   DesignerMap.settle(bp)   the map follows the Locations tab: a renamed location renames its place, a deleted one takes
 //                            its place, ways and things with it. Returns how many rows went.
 //   DesignerMap.wire(root)   the pane's clicks and edits, once.
@@ -190,7 +192,36 @@ var DesignerMap=(function(){
   /* the drawing wears the page's scheme (owner 2026-11-30): the library's night style on a dark page, ink on a light one */
   function mapStyle(){return document.documentElement.getAttribute("data-theme")==="light"?"ink":"night";}
   function svg(doc,width,reveal){return TnDMaps.renderSVG(TnDMaps.scene.build(doc,mapStyle(),reveal?{reveal:reveal}:{}),{width:width});}
-  function paint(){
+  /* THE PINNED COLUMN IS ALWAYS WHOLE (owner 2026-11-30: "2 areas of dead space where the map doesn't obey the scroll bar").
+     The drawing's column is pinned beside the table, so the map stays in view while the rows scroll. Pinned, nothing
+     of it can be scrolled to: it was pinned at a fixed 150px, under a header that is taller than that (its top was
+     cut off), and a sheet taller than the window hung below it (its bottom was never reached). fit() pins the column
+     under the header as it stands NOW and makes it no taller than the window: the checker's list and the layout's
+     notes scroll inside their own boxes when they are long, and the drawing takes the room that is left, at its own
+     proportions. Enlarged, or on a narrow page where the column is not pinned, everything has its natural size. */
+  function fit(){
+    var side=document.querySelector("#map-pane .map-side"),cols=document.querySelector("#map-pane .map-cols"),head=H&&H.header?H.header():null,svg,texts,i,top,tail,avail,hs,ws,sum=0,hb=[],fixed,textRoom,draw;
+    if(!side)return;
+    svg=side.querySelector(".map-svg svg");texts=side.querySelectorAll(".map-check,.map-note");
+    if(svg)svg.style.width="";for(i=0;i<texts.length;i++)texts[i].style.maxHeight="";
+    top=(head?Math.round(head.getBoundingClientRect().bottom):150)+10;
+    side.style.top=top+"px";
+    if(getComputedStyle(side).position!=="sticky"||!svg)return;
+    hs=svg.getBoundingClientRect().height;ws=svg.getBoundingClientRect().width;if(!hs||!ws)return;
+    for(i=0;i<texts.length;i++){hb.push(texts[i].getBoundingClientRect().height);sum+=hb[i];}
+    fixed=side.getBoundingClientRect().height-hs-sum;/* the buttons, the captions and the gaps */
+    /* what the page still holds below the two columns: at the end of the page the columns' foot stands that far above
+       the window's, and a pinned column that reached lower would be pushed up under the header */
+    tail=cols?Math.max(12,Math.min(200,Math.ceil(document.documentElement.scrollHeight-(cols.getBoundingClientRect().bottom+window.pageYOffset)))):12;
+    avail=window.innerHeight-top-tail-fixed;
+    if(hs+sum<=avail)return;
+    textRoom=Math.max(60,avail-Math.min(hs,Math.max(200,avail*0.55)));/* the drawing keeps the larger share */
+    if(sum>textRoom){for(i=0;i<texts.length;i++)texts[i].style.maxHeight=Math.max(40,Math.floor(textRoom*hb[i]/sum))+"px";sum=textRoom;}
+    draw=Math.max(120,avail-sum);
+    if(hs>draw)svg.style.width=Math.floor(ws*draw/hs)+"px";
+  }
+  function paint(){drawNow();fit();}
+  function drawNow(){
     if(!H)return;
     var el=document.getElementById("map-draw"),bp=H.bp(),m=bp&&bp.moduleMap;
     if(!el||!m)return;
@@ -350,7 +381,9 @@ var DesignerMap=(function(){
       var t=e.target&&e.target.closest?e.target.closest("[data-mop]"):null;
       if(t&&!t.disabled)click(t.getAttribute("data-mop"),t.getAttribute("data-id"),t);
     });
-    document.addEventListener("tnd:theme",function(){paint();});/* Dark mode switched: the drawing is drawn again in the other style */
+    document.addEventListener("tnd:theme",function(){paint();});
+    window.addEventListener("resize",fit);/* the window changed: the pinned column is fitted to it again */
+    if(window.ResizeObserver&&H.header&&H.header())new ResizeObserver(fit).observe(H.header());/* the header grew or shrank (a status line, a wrapped row): the pin follows it *//* Dark mode switched: the drawing is drawn again in the other style */
     root.addEventListener("keydown",function(e){/* a title bar is a button: Enter and Space press it */
       var t=(e.key==="Enter"||e.key===" ")&&e.target&&e.target.classList&&e.target.classList.contains("map-ph")?e.target:null;
       if(t){e.preventDefault();click(t.getAttribute("data-mop"),t.getAttribute("data-id"),t);}

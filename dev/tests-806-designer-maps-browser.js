@@ -351,6 +351,26 @@ const tests = []; function test(name, fn) { tests.push([name, fn]); }
       assert.equal(read('index.html').indexOf('"tnd_theme_v1"') >= 0 && read('website/game-theme.js').indexOf('"tnd_theme_v1"') >= 0 && read('designer-menu.js').indexOf('"tnd_theme_v1"') >= 0, true, 'the game, the shared theme script and this switch name one key');
     });
 
+    test('the drawing\'s column is pinned WHOLE (owner 2026-11-30): under the header and inside the window at every scroll position; it follows the window, the header and long lists', async () => {
+      await open(true); const clearing = await idOf('The Boundary Clearing');
+      await page.evaluate(id => { bp.moduleMap.places.slice(0, 4).forEach(p => DesignerMap.click('open', p.id)); DesignerMap.click('open', id); }, clearing); await page.waitForFunction(() => !!document.querySelector('#map-sheet svg'));
+      const at = frac => page.evaluate(f => { const se = document.scrollingElement; window.scrollTo(0, Math.round((se.scrollHeight - se.clientHeight) * f)); const side = document.querySelector('.map-side'), s = side.getBoundingClientRect(), g = document.querySelector('#map-sheet svg'), r = g.getBoundingClientRect(), vb = g.viewBox.baseVal, c = document.getElementById('map-check'); return { f: f, top: Math.round(s.top), bottom: Math.round(s.bottom), head: Math.round(document.getElementById('topbar').getBoundingClientRect().bottom), win: window.innerHeight, pos: getComputedStyle(side).position, ratio: Math.round(100 * r.width / r.height), own: Math.round(100 * vb.width / vb.height), h: Math.round(r.height), boxed: c.scrollHeight > c.clientHeight + 1 }; }, frac);
+      const whole = async why => { for (const f of [0.3, 0.6, 1]) { const v = await at(f); assert.equal(v.pos, 'sticky', why); assert.ok(v.top >= v.head, why + ': the column\'s top is under the header at ' + JSON.stringify(v)); assert.ok(v.bottom <= v.win, why + ': the column\'s foot is below the window at ' + JSON.stringify(v)); assert.ok(Math.abs(v.ratio - v.own) <= 1, why + ': the drawing keeps its proportions ' + JSON.stringify(v)); } return at(0.5); };
+      const tall = await whole('a tall window');
+      await page.setViewportSize({ width: 1400, height: 700 }); await page.waitForTimeout(150);
+      const short = await whole('the window made short, with no redraw'); assert.ok(short.h < tall.h, 'the drawing was made smaller to fit: ' + tall.h + ' to ' + short.h);
+      // the header grows (a long status line): the pin follows it
+      await page.evaluate(() => setStatus(new Array(60).join('a long status line '), 'warn')); await page.waitForTimeout(250);
+      const grown = await whole('the header grown'); assert.ok(grown.head > short.head + 15, 'the header really grew: ' + short.head + ' to ' + grown.head); await page.evaluate(() => setStatus('', '')); await page.waitForTimeout(250);
+      // a long checker list and long notes: they scroll in their own boxes, and the drawing keeps the larger share
+      await page.evaluate(() => { for (let i = 0; i < 14; i++) { const n = 'Outpost ' + (i + 1); bp.locations.push({ name: n, description: 'A lonely outpost.' }); bp.moduleMap.places.push({ id: ModuleMap.newId(bp.moduleMap), name: n, kind: 'country', src: { by: 'author' } }); } __bpdTest.rerender(); }); await page.waitForFunction(() => !!document.querySelector('#map-sheet svg') && document.querySelectorAll('#map-check .w').length >= 14);
+      const long = await whole('fourteen warnings and fourteen notes'); assert.equal(long.boxed, true, 'the checker\'s list scrolls inside its own box'); assert.ok(long.h >= 200, 'and the drawing is still a drawing: ' + long.h);
+      // enlarged, the drawing has its natural size again
+      await page.evaluate(() => { window.scrollTo(0, 0); DesignerMap.click('zoom'); }); await page.waitForFunction(() => !!document.querySelector('.map-cols.zoom #map-sheet svg'));
+      assert.deepEqual(await page.evaluate(() => [getComputedStyle(document.querySelector('.map-side')).position, document.querySelector('#map-sheet svg').style.width]), ['static', ''], 'enlarged: not pinned, not shrunk');
+      await page.evaluate(() => DesignerMap.click('zoom')); await page.setViewportSize({ width: 1400, height: 1000 }); await page.waitForTimeout(100);
+    });
+
     for (const [name, fn] of tests) {
       if (only && name !== only) continue;
       const seen = errors.length;
