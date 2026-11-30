@@ -3,7 +3,10 @@
 // the same facts and seed give the same plan. The Designer and the game call this ONE function, so the author approves
 // the drawing the player gets.
 //
-//   ModuleMapLayout.plan(blueprint)      {ok, start, region: {params, spots, order, unset}, sheets: {<place id>: sheet}, notes}
+//   ModuleMapLayout.plan(blueprint, opts) {ok, start, region: {params, spots, order, unset}, sheets: {<place id>: sheet}, notes}
+//       opts.checked: the caller has verified this map already (a campaign's copy carries its stamp, not the module's
+//       text, so the checker cannot be run on it). opts.spots: {<place id>: [x, y]}, the spots kept when the campaign
+//       began: a place that has one stands there, whatever the library would choose today.
 //       a sheet is {generator, params, ...} or {skipped: why}. Nothing is drawn yet but the region's bare ground,
 //       which the placing reads.
 //   ModuleMapLayout.draw(plan, which)    the library's drawing for "region", or for a place id; throws the library's
@@ -42,10 +45,10 @@ var ModuleMapLayout=(function(){
     return atlasSheetRecipe.apply(null,arguments);
   }
 
-  function plan(bp){
-    var st=M.state(bp),notes=[];
-    if(st.state==="none")return {ok:false,why:"This blueprint has no map.",problems:[]};
-    if(!st.check.ok)return {ok:false,why:"The map has problems. Fix them before it is laid out.",problems:st.check.problems};
+  function plan(bp,opts){
+    var checked=!!(opts&&opts.checked===true),kept=(opts&&opts.spots&&typeof opts.spots==="object")?opts.spots:null,st=checked?null:M.state(bp),notes=[];
+    if(checked?!(bp&&bp.moduleMap&&typeof bp.moduleMap==="object"):st.state==="none")return {ok:false,why:"This blueprint has no map.",problems:[]};
+    if(!checked&&!st.check.ok)return {ok:false,why:"The map has problems. Fix them before it is laid out.",problems:st.check.problems};
     var T=lib(),map=bp.moduleMap,places=dict(),order=[],i,k,p;
     for(i=0;i<map.places.length;i++){places[map.places[i].id]=map.places[i];order.push(map.places[i].id);}
     function inner(pl){return blank(pl.inside)?null:pl.inside;}
@@ -68,7 +71,8 @@ var ModuleMapLayout=(function(){
     }
     var base=T.generate("region",regionParams({places:[],links:[]})),spots=dict(),set=[],taken=[];
     function setDown(id,from,dir,why){
-      var hit=T.region.place(base,{ground:places[id].ground||null,from:from?spots[from].at:null,bearing:from?dir:null,taken:taken});
+      var k0=kept&&Object.prototype.hasOwnProperty.call(kept,id)?kept[id]:null;
+      var hit=k0?{at:[k0[0],k0[1]],matched:true,along:true}:T.region.place(base,{ground:places[id].ground||null,from:from?spots[from].at:null,bearing:from?dir:null,taken:taken});/* a kept spot stands: the place does not move when the library changes */
       spots[id]={at:hit.at,from:from||null,bearing:dir||null,ground:places[id].ground||null,groundFound:!!hit.matched,bearingKept:from&&dir?!!hit.along:null,why:why};
       taken.push(hit.at);set.push(id);
       if(from&&dir&&!hit.along)notes.push("\""+places[id].name+"\" is stated "+dir+" of \""+places[from].name+"\", and the region had no room that way. It is set elsewhere. Try New ground, or state the way from another place.");
@@ -277,7 +281,7 @@ var ModuleMapLayout=(function(){
       }
       if(lost&&lost.length)notes.push("On the sheet of \""+pl.name+"\" these found no room: "+lost.join(", ")+".");
       for(k=0;k<S.byLayout.length;k++)S.byLayout[k].bearing=bearingOf[S.byLayout[k].id];
-      S.generator=recipe.generator;S.params=recipe.params;
+      S.generator=recipe.generator;S.params=recipe.params;S.recipe={arg:arg,feats:feats,ways:ways};/* what this sheet was built from: the player's copy is built from the same */
       S.exits=ways.map(function(x){return {id:x.id,to:x.name,bearing:x.bearing,stated:x.sure!==false};});/* stated: false = the text gave no direction; the layout drew this one */
       S.features=feats.map(function(f){return {id:f.id,name:f.label,bearing:f.bearing};});
       return S;

@@ -337,9 +337,18 @@ function placeTimeline(text,startWorld,startSub){
   if(world)world=locResolve(world);
   function key(w,s){if(!w)return null;return locResolve(s?w+"|"+s:w);}
   var t=String(text==null?"":text),re=/\[(LOCATION|SUBLOCATION):([^\]]+)\]|\[SUBLOCATION_LEAVE\]/g,m,states=[{off:-1,world:world,sub:sub,key:key(world,sub)}],events=[],subSeen=false,carried=null,subFresh=false;
+  /* #806: a place the module's own map puts inside another (module-map-play.js). Wherever the tag stands and whichever tag
+     names it, the party arrives where the map has it: at its place of the world first when it is not there, then in the
+     place itself. Without a module's map moduleMapPlaceCanon answers null and nothing here runs. */
+  var mmc=null;
+  function inside(c,raw){
+    if(c.world!==world){events.push({off:m.index,fromWorld:world,fromSub:sub,kind:"world",name:c.world});world=c.world;sub=null;subFresh=false;carried=null;states.push({off:m.index,world:world,sub:sub,key:key(world,sub),carried:null});ev.fromWorld=world;ev.fromSub=null;}
+    ev.kind="sub";ev.raw=raw;ev.world=world;ev.rp={key:locResolve(c.key),via:"module"};ev.name=c.sub;sub=c.sub;subSeen=true;subFresh=true;carried=null;
+  }
   while((m=re.exec(t))!==null){
     var ev={off:m.index,fromWorld:world,fromSub:sub};
-    if(m[1]==="LOCATION"){var nm=locResolve(normalizeEndpointPair(m[2].trim())),tw=locationWorldTwinConflict(nm,world,sub!=null?sub:carried);ev.kind="world";ev.name=nm;
+    if(m[1]==="LOCATION"&&typeof moduleMapPlaceCanon==="function"&&(mmc=moduleMapPlaceCanon(locResolve(normalizeEndpointPair(m[2].trim()))))){inside(mmc,m[2].trim());}
+    else if(m[1]==="LOCATION"){var nm=locResolve(normalizeEndpointPair(m[2].trim())),tw=locationWorldTwinConflict(nm,world,sub!=null?sub:carried);ev.kind="world";ev.name=nm;
       /* #511 (Astra's fixture 2026-10-02): a footer that re-states the world the party is already in, AFTER an arrival in the same
          reply, is no move — it used to clear the sub-location just filed. A same-world tag with no arrival before it keeps its old
          reading (leaving the venue to the streets), so a GM that skips [SUBLOCATION_LEAVE] is not newly wrong. #693: that same-world
@@ -347,6 +356,7 @@ function placeTimeline(text,startWorld,startSub){
          [SUBLOCATION:Kitchen]" written inside a building names the building's kitchen, not a kitchen on the street; the end state
          is #511's. A move to another world carries nothing. */
       if(tw)ev.twin=tw;else if(nm===world&&subSeen)ev.restate=true;else{carried=(nm===world)?(sub!=null?sub:carried):null;world=nm;sub=null;subFresh=false;}}
+    else if(m[1]==="SUBLOCATION"&&typeof moduleMapPlaceCanon==="function"&&(mmc=moduleMapPlaceCanon(m[2].trim()))){inside(mmc,m[2].trim());}
     else if(m[1]==="SUBLOCATION"){var raw=m[2].trim(),nmS=raw,rp=(world&&typeof resolvePlaceName==="function")?resolvePlaceName(raw,world,{sub:sub!=null?sub:carried,fresh:sub!=null&&subFresh}):null;/* #693: the sub-location in force HERE in the reply — a room is read where the reply has taken the party; fresh: that sub was set by THIS reply (the map files a name under a building the reply just invented) */
       ev.kind="sub";ev.raw=raw;ev.world=world;if(rp&&world&&rp.key.indexOf(world+"|")===0){ev.rp=rp;nmS=placeKeyLeaf(rp.key);}
       ev.name=nmS;sub=nmS;subSeen=true;subFresh=true;carried=null;}

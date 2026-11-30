@@ -36,9 +36,12 @@ function startGame(char,toneName,toneVoice,authorId){
   pendingCompanions=[];
   relationshipMigrateWorld();/* #168 W7: imported player/companion sheets enter through the same lossless axis adapter. */
   // Apply blueprint if one was loaded (.blueprint file)
+  var _moduleMap=null;/* #806: the map the module carries, read before the blueprint is consumed. No model is called and nothing here can fail Begin (module-map-play.js) */
   if(pendingBlueprint){
+    if(typeof moduleMapAdmit==="function")_moduleMap=moduleMapAdmit(pendingBlueprint);
     applyBlueprint(pendingBlueprint);
     pendingBlueprint=null;
+    if(_moduleMap&&_moduleMap.ok){try{moduleMapFileInside(_moduleMap.store);}catch(_mme){_moduleMap={ok:false,reason:"what lies inside what could not be filed ("+((_mme&&_mme.message)||_mme)+")"};}}/* before the start is stamped: the module may start inside another place */
   }
   // Seed a map node for the STARTING location (audit E15) — nodes are otherwise created only on
   // travel, so first-visit [LOCATION_DESC/SIZE/ITEM] and NPC last-seen stamps at the opening
@@ -47,6 +50,7 @@ function startGame(char,toneName,toneVoice,authorId){
   /* Public geography exists before the first save and opening; private generated recipes never seed a new game. */
   try{atlasCreate(null,{knowledge:true});atlasFollow();}
   catch(_ae){delete worldState.atlas;atlasProblem("starting the public map",_ae);}
+  if(typeof moduleMapInstall==="function")moduleMapInstall(_moduleMap);/* #806: the admitted map is attached to the public map just made. With none to attach to, or a map that was refused, it says so and the campaign plays story-led */
   seatRecordPeopleFromLibrary();/* #623: the hero's own people, from their library sheets, before the opening is written */
   if(typeof guestbookSeedStart==="function")guestbookSeedStart();/* #173: the creation-time party stands at the opening node — turn-0 provenance (runs even when a blueprint pre-seeded the node: the party is there either way) */
   if(typeof namesBegin==="function")namesBegin();/* #786: a backstory bond is someone the hero knows by name */

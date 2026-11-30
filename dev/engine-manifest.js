@@ -50,6 +50,10 @@ var ENGINE_MANIFEST = [
   { file: "atlas-ground.js", sym: "atlasGroundSettle" },
   { file: "atlas-public-region.js", sym: "atlasRegionSettle" },
   { file: "atlas-public.js",       sym: "atlasPublicEnable" },
+  { file: "module-map.js",         sym: "ModuleMap" },/* #806: a module's map, made before play - the format, the checker, the approval */
+  { file: "module-map-layout.js",  sym: "ModuleMapLayout" },/* the facts and the seed in, what the map library draws out */
+  { file: "module-map-view.js",    sym: "ModuleMapView" },/* the player's copy: only what the story has shown */
+  { file: "module-map-play.js",    sym: "moduleMapAdmit" },/* the campaign's copy of the map, and its one reader */
   { file: "npc-names.js",          sym: "namesObserve" },/* #786: whether the hero has been given a character's name */
   { file: "admission.js",          sym: "sheetAdmit" },/* #599 (b): ONE sheet admission registry, every door */
   { file: "item-kinds.js",         sym: "itemKindsSettle" },/* #776: the story files a carried item under its obvious inventory section */

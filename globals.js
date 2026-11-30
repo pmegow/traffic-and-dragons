@@ -191,6 +191,9 @@ var CHECKPOINT_VER=1;
    into v11 (state.js inventoryAdmitWorld) and a v10 build refuses a v11 save before any write (DOC/DESIGN_599_inventory_rows.md
    §5.4, §12). */
 var SAVE_VER=14,SHEET_VER=11;
+/* #806, the game side (DOC/DESIGN_806_module_maps_in_play.md): does a NEW campaign take the map its blueprint carries?
+   Off until the last step of that build. It switches admission only: a campaign that has a module's map keeps it. */
+var MODULE_MAP_IN_PLAY=false;
 // #301 (owner design 2026-09-02): DEATH AS A CHARACTER. On a true death Death arrives, states the terms in
 // voice, and walks the player back to the last camp or onward. ONE question per death — the first
 // player turn in the scene IS the question, whatever it says; Death answers from what the world already
@@ -464,7 +467,7 @@ var PROVIDERS={
     tokScale:4 // generous ceiling (maxTok*4 ≈ 4k-8k), NOT sky-high: the old x1000 sent maxOutputTokens=1,000,000+, which Gemini rejects with HTTP 400 on models capped well below that (audit E89). The prose voice still controls actual length.
   }
 };
-var APP_VERSION="v1.1516";
+var APP_VERSION="v1.1517";
 // #290: the home page's one-shot blueprint handoff — home.html writes {bp,at} here and navigates to
 // the game; initState (no save) / newGame consume it into _applyBlueprint. ONE name for both sides.
 // #307: the home page's QUICK START handoff — a pre-made hero + a curated blueprint, consumed at boot by

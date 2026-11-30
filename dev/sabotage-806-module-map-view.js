@@ -1,0 +1,73 @@
+// dev/sabotage-806-module-map-view.js — proves the guards on THE PLAYER'S COPY of a module's map (#806, the game side,
+// module-map-view.js): what is on the player's map, the places heard of, the region, an open-country sheet with
+// everything hidden and then shown where the whole layout has it, the story's own things beside the module's, a place
+// inside another, a mine room by room, and that reading writes nothing. Each clause plants one regression and runs
+// its own test.
+//   node dev/sabotage-806-module-map-view.js
+var sabotage = require("./sabotage.js");
+var P = "FAIL #806 map view ", CMD = ["node", ["dev/tests-806-module-map-view.js"]];
+var V1 = P + "turn 1: the party stands in the place the module starts at, and nothing else is known",
+  V2 = P + "what is on the player's map: the story's word, the author's marks, and a place inside by a way the player knows",
+  V3 = P + "places heard of: by a way on the player's map, by a commonly known thing, by the story's word; never a visited place, never one that is not set",
+  V4 = P + "the region for the player: the module's ground, a visited place and a place heard of each at the layout's spot, a way not travelled drawn as heard of",
+  V5 = P + "open country, everything hidden: the ground and nothing of the module's; then each thing and way where the whole layout has it, and nothing drawn moves",
+  V6 = P + "the story's own things beside the module's: a hidden thing keeps its spot, and a reveal moves nothing",
+  V7 = P + "a place inside open country is a mark on its parent's sheet, hidden like any thing; its own sheet leads back out",
+  V8 = P + "a mine is shown room by room: nothing on entry, each thing shown draws its chamber, a passage only when both its ends are shown",
+  V9 = P + "a cave with one mouth: the way in is known, its things are nameless chambers until shown; a place that is not drawn is said",
+  V10 = P + "one function for the author and the player: the same blueprint and the same knowledge give the same drawing, and reading writes nothing";
+var cases = [
+  { label: "turn 1 ignores where the module starts", find: "if(X.place[X.order[i]].name===bp.startingLocation)start=X.order[i];", replace: "", mustFail: V1 },
+  { label: "a blueprint with no map is read anyway", find: 'if(!map||!Array.isArray(map.places)||!Array.isArray(map.ways)||!Array.isArray(map.things))throw new Error("This blueprint has no map to show.");', replace: "", mustFail: V1 },
+  { label: "a way seen on arrival is on the map before either end is visited", find: '(w.known==="arrival"&&(K.visited[w.from]||K.visited[w.to]))', replace: '(w.known==="arrival")', mustFail: V2 },
+  { label: "a commonly known way is not on the map", find: 'K.travelled[w.id]||w.known==="common"||', replace: "K.travelled[w.id]||", mustFail: V2 },
+  { label: "a way the party travelled is not on the map", find: "return !!(K.label[w.id]||K.travelled[w.id]||", replace: "return !!(K.label[w.id]||", mustFail: V2 },
+  { label: "a marked thing is on the map before its place is visited", find: '((t.known==="arrival"||t.known==="common")&&K.visited[t.place])', replace: '(t.known==="arrival"||t.known==="common")', mustFail: V2 },
+  { label: "a thing the story showed is not on the map", find: "return !!(K.label[t.id]||((t.known", replace: "return !!(((t.known", mustFail: V2 },
+  { label: "standing in a place shows every place inside it", find: "if(K.label[id]||K.visited[id]||K.around[id])return true;", replace: "if(K.label[id]||K.visited[id]||K.around[id]||K.visited[p.inside])return true;", mustFail: V2 },
+  { label: "a way the player knows does not show the place inside", find: "&&wayOn(K,w))return true;}/* a place inside shows by a way the player knows", replace: "&&false)return true;}/* a place inside shows by a way the player knows", mustFail: V2 },
+  { label: "standing in a place inside does not show it", find: "if(K.label[id]||K.visited[id]||K.around[id])return true;", replace: "if(K.label[id]||K.around[id])return true;", mustFail: V2 },
+  { label: "a visited place is called heard of", find: "if(X.place[p]&&!K.world[p]&&plan.region.spots[p])out[p]=true;", replace: "if(X.place[p]&&plan.region.spots[p])out[p]=true;", mustFail: V3 },
+  { label: "a commonly known thing does not make its place heard of", find: 'if(t.known==="common")hear(t.place);', replace: "", mustFail: V3 },
+  { label: "a place the story named is not heard of", find: "for(i in K.heard)hear(i);", replace: "", mustFail: V3 },
+  { label: "the place inside is heard of, not the place of the world it lies in", find: "function hear(id){var p=world(X,id);", replace: "function hear(id){var p=id;", mustFail: V3 },
+  { label: "a way on the player's map does not make its ends heard of", find: "if(wayOn(K,w)){hear(w.from);hear(w.to);}", replace: "", mustFail: V3 },
+  { label: "a place heard of is drawn as a place visited", find: 'if(!K.world[id])o.mode="reported";', replace: "", mustFail: V4 },
+  { label: "a place nobody knows is on the region", find: "if(!K.world[id]&&!H[id])continue;", replace: "", mustFail: V4 },
+  { label: "a way nobody showed is drawn", find: "if(!state[w.from]||!state[w.to]||!wayOn(K,w))continue;", replace: "if(!state[w.from]||!state[w.to])continue;", mustFail: V4 },
+  { label: "a way not travelled is drawn as travelled", find: 'if(!K.travelled[w.id])l.mode="reported";', replace: "", mustFail: V4 },
+  { label: "a place is set off the layout's spot", find: "at:[s.at[0],s.at[1]]};", replace: "at:[s.at[0]+1,s.at[1]]};", mustFail: V4 },
+  { label: "a way the text gives no direction is drawn as sure", find: "l={id:w.id,from:w.from,to:w.to,sure:!blank(w.bearing)};", replace: "l={id:w.id,from:w.from,to:w.to,sure:true};", mustFail: V4 },
+  { label: "the story's own places are left off the region", find: "if(extra&&Array.isArray(extra.places))for(i=0;i<extra.places.length;i++)places.push(clone(extra.places[i]));", replace: "", mustFail: V4 },
+  { label: "the story's own ways are left off the region", find: "if(extra&&Array.isArray(extra.links))for(i=0;i<extra.links.length;i++)links.push(clone(extra.links[i]));", replace: "", mustFail: V4 },
+  { label: "the region is drawn on another ground than the module's", find: "P=clone(plan.region.params),places=[],links=[],state=dict()", replace: 'P={seed:"other",width:1600,height:1100,title:plan.region.params.title},places=[],links=[],state=dict()', mustFail: V4 },
+  { label: "a hidden thing is drawn in open country", find: 'if(e.op!=="add"||hidden(e.id)||!at[e.id])continue;', replace: 'if(e.op!=="add"||!at[e.id])continue;', mustFail: V5 },
+  { label: "a hidden way is drawn in open country", find: "if(!exitOn(e.id)||!at[e.id])continue;", replace: "if(!at[e.id])continue;", mustFail: V5 },
+  { label: "a way is not given the place the whole layout gave it", find: "o=clone(e);o.at=at[e.id];o.order=i;", replace: "o=clone(e);o.order=i;", mustFail: V5 },
+  { label: "the ways are laid in the map's order, not the order shown", find: "exits.sort(function(a,b){return (a.when-b.when)||(a.order-b.order);});", replace: "", mustFail: V5 },
+  { label: "a thing shown bears the map's name where the party learned another", find: "if(declared(e.id))o.name=cut(nameOf(X,K,e.id),NAME_MAX);edits.push(o);", replace: "edits.push(o);", mustFail: V5 },
+  { label: "the name the party learned is ignored", find: 'var l=K.label[id];if(typeof l==="string")return l;', replace: "", mustFail: V5 },
+  { label: "a thing shown is set by its direction again, not at its point", find: "o=clone(e);delete o.bearing;o.at=at[e.id];if(declared(e.id))", replace: "o=clone(e);if(declared(e.id))", mustFail: V6 },
+  { label: "the story's things are laid before the module's", find: "source:{turn:n+1+q}", replace: "source:{turn:0}", mustFail: V6 },
+  { label: "the story's own things are left off a declared sheet", find: "full=atlasSheetRecipe(S0.recipe.arg,S0.recipe.feats.concat(sThings.map(", replace: "full=atlasSheetRecipe(S0.recipe.arg,S0.recipe.feats.concat([].map(", mustFail: V6 },
+  { label: "the story's own ways are left off a declared sheet", find: "mode:f.mode||\"observed\",source:{turn:n+1+q}};})),S0.recipe.ways.concat(sWays),[]);", replace: "mode:f.mode||\"observed\",source:{turn:n+1+q}};})),S0.recipe.ways,[]);", mustFail: V6 },
+  { label: "the way back out of a place inside is hidden", find: 'if(String(eid).indexOf("back-")===0)return true;', replace: "", mustFail: V7 },
+  { label: "a building keeps the names of its hidden rooms", find: "P=clone(full.params);named(P.site.story||[],NAME_MAX);", replace: "P=clone(full.params);", mustFail: V7 },
+  { label: "a building is fogged like a cave", find: 'reveal:full.draws==="cave"?caveReveal(doc):null,ways:ways};', replace: "reveal:caveReveal(doc),ways:ways};", mustFail: V7 },
+  { label: "a hidden thing keeps its name in a cave", find: "if(hidden(list[q].id))list[q].name=null;else", replace: "if(false)list[q].name=null;else", mustFail: V8 },
+  { label: "a mine's hidden chambers keep their names", find: "named(P.site.keyed.entrances,WAY_MAX);named(P.site.keyed.chambers,NAME_MAX);", replace: "named(P.site.keyed.entrances,WAY_MAX);", mustFail: V8 },
+  { label: "a mine's hidden ways in keep their names", find: "named(P.site.keyed.entrances,WAY_MAX);named(P.site.keyed.chambers,NAME_MAX);", replace: "named(P.site.keyed.chambers,NAME_MAX);", mustFail: V8 },
+  { label: "a mine is shown whole", find: 'return {draws:"cave",generator:S0.generator,params:P,doc:doc,reveal:caveReveal(doc),ways:[]};', replace: 'return {draws:"cave",generator:S0.generator,params:P,doc:doc,reveal:null,ways:[]};', mustFail: V8 },
+  { label: "a passage is seen when one of its ends is", find: "if(seen[room[j.a]||j.a]&&seen[room[j.b]||j.b])add(j.passage);", replace: "if(seen[room[j.a]||j.a]||seen[room[j.b]||j.b])add(j.passage);", mustFail: V8 },
+  { label: "a nameless chamber is seen", find: "room[f.id]=f.room;if(f.name)add(f.room);", replace: "room[f.id]=f.room;add(f.room);", mustFail: V8 },
+  { label: "a nameless way in is seen", find: 'if(p.way==="down"||!p.name)continue;', replace: 'if(p.way==="down")continue;', mustFail: V8 },
+  { label: "the passage to the story's own chamber is never seen", find: "if(seen[j.room]&&seen[room[j.off]||j.off])add(j.passage);", replace: "", mustFail: V8 },
+  { label: "the story's own thing is left out of a mine", find: 'P.site.story.push({id:sThings[i].id,name:cut(sThings[i].label,NAME_MAX),bearing:sThings[i].bearing,mode:sThings[i].mode||"observed"});', replace: "void 0;", mustFail: V8 },
+  { label: "in a cave with one mouth every passage is seen", find: "if(ends.length>=2&&ends.every(function(x){return seen[x];}))add(p.id);", replace: "add(p.id);", mustFail: V9 },
+  { label: "a place that is not drawn is drawn anyway", find: "if(S0.skipped)return {skipped:S0.skipped};", replace: "", mustFail: V9 },
+  { label: "a place the plan does not know is answered with nothing", find: 'if(!S0)throw new Error("The plan has no sheet for "+id+".");', replace: "if(!S0)return null;", mustFail: V9 },
+  { label: "reading a mine writes on the plan", find: "      P=clone(S0.params);\n      named(P.site.keyed.entrances", replace: "      P=S0.params;\n      named(P.site.keyed.entrances", mustFail: V10 },
+  { label: "reading a building writes on the plan's own recipe", find: "function clone(o){return JSON.parse(JSON.stringify(o));}", replace: "function clone(o){return o;}", mustFail: V10 }
+];
+var failed = sabotage.prove({ file: "module-map-view.js", command: CMD, only: P, cases: cases });
+process.exit(failed ? 1 : 0);

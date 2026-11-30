@@ -240,11 +240,19 @@ test('review: a building\'s things each get a room, or it is said; a stated room
   const bp = fresh(), keep = id(bp, 'Reedglass Keep'), plan = L.plan(bp), doc = L.draw(plan, keep), lost = L.listed(doc);
   assert.deepEqual(lost, [], 'both of the keep\'s rooms find a room once the layout turns the one it placed'); assert.ok(['hall of translucent reeds', 'dry prison rooms'].every(n => doc.features.some(f => f.name === n)));
   assert.ok(!plan.notes.some(n => /found no room/.test(n)), 'and nothing is said of a sheet that holds everything');
+  // five things: the fifth is first put toward the wall the door stands in, where there is no room, and is turned until it has one
+  const five = fresh(); for (let i = 2; i < 5; i++) five.moduleMap.things.push({ id: M.newId(five.moduleMap), place: keep, name: 'room ' + i, src: author });
+  const vp = L.plan(five), vd = L.draw(vp, keep), last = vp.sheets[keep].byLayout.find(b => b.name === 'room 4');
+  assert.deepEqual(L.listed(vd), [], 'five things in this keep: each has a room, because the layout turned the one it could not seat');
+  assert.ok(vd.features.some(f => f.name === 'room 4')); assert.notEqual(last.bearing, 'S', 'it was first handed the south, the least crowded direction, and turned away from it');
+  assert.ok(vp.sheets[keep].byLayout.every(b => b.bearing === feat(vp.sheets[keep], b.name).bearing), 'the plan lists where each thing ended, the turned one included');
   const full = fresh(); for (let i = 2; i < 8; i++) full.moduleMap.things.push({ id: M.newId(full.moduleMap), place: keep, name: 'room ' + i, src: author });
   const fp = L.plan(full), fl = L.listed(L.draw(fp, keep)); assert.ok(fl.length >= 1 && fl.length <= 3, 'eight rooms are more than this keep has: ' + fl);
   assert.deepEqual(fp.notes.filter(n => /On the sheet of "Reedglass Keep" these found no room: /.test(n)), ['On the sheet of "Reedglass Keep" these found no room: ' + fl.join(', ') + '.'], 'what found no room is said, by name');
-  const stated = fresh(); thing(stated, 'dry prison rooms').bearing = 'SW'; thing(stated, 'dry prison rooms').src = author;
-  assert.equal(feat(L.plan(stated).sheets[keep], 'dry prison rooms').bearing, 'SW', 'a direction the map states is not turned to find a room');
+  // a direction the author states is the map's fact: with no room that way the thing is listed and said, never turned
+  const stated = fresh(); thing(stated, 'dry prison rooms').bearing = 'S'; thing(stated, 'dry prison rooms').src = author;
+  const sp = L.plan(stated); assert.equal(feat(sp.sheets[keep], 'dry prison rooms').bearing, 'S', 'a direction the map states is not turned to find a room');
+  assert.deepEqual(L.listed(L.draw(sp, keep)), ['dry prison rooms'], 'this keep has no room to the south of the room its door opens into'); assert.ok(sp.notes.some(n => /On the sheet of "Reedglass Keep" these found no room: dry prison rooms\./.test(n)));
   assert.ok(plan.sheets[keep].byLayout.every(b => b.bearing === feat(plan.sheets[keep], b.name).bearing), 'the plan lists where the layout ended up putting each thing');
 });
 

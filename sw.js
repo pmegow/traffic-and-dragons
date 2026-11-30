@@ -1,4 +1,4 @@
-var CACHE = "tnd-v3-1516";
+var CACHE = "tnd-v3-1517";
 importScripts("audio-catalog.js?build="+CACHE,"audio-loader.js?build="+CACHE,"audio-cache.js?build="+CACHE);
 var AUDIO_CACHE_NAME="tnd-audio-"+AUDIO_CATALOG.version;
 var deliveryCache=createAudioCache({catalog:AUDIO_CATALOG,name:AUDIO_CACHE_NAME,caches:caches,fetch:function(r){return fetch(r);},warn:function(reason){
@@ -54,6 +54,10 @@ var APP_SHELL = [
   "/atlas-ground.js",
   "/atlas-public-region.js",
   "/atlas-public.js",
+  "/module-map.js",
+  "/module-map-layout.js",
+  "/module-map-view.js",
+  "/module-map-play.js",
   "/admission.js",
   "/item-kinds.js",
   "/npc-names.js",

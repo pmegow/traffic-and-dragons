@@ -20,8 +20,7 @@ var layout = [
   { label: "the way out of a place inside does not read its parent's sheet", find: "mark=dirsOf(parent).bearingOf[id];if(mark)back=OPP[mark];", replace: "mark=null;", mustFail: W2 },
   { label: "the way out of a place inside leads the way the place lies", find: "mark=dirsOf(parent).bearingOf[id];if(mark)back=OPP[mark];", replace: "mark=dirsOf(parent).bearingOf[id];if(mark)back=mark;", mustFail: W2 },
   { label: "the way out the layout drew is called the text's own", find: "bearing:back,sure:backStated,lean:null,", replace: "bearing:back,sure:true,lean:null,", mustFail: W2 },
-  { label: "a way in the author states is not called the text's own", find: "if(stated){back=d;backStated=true;}", replace: "if(stated){back=d;}", mustFail: W2 },
-  { label: "a stated way in is overridden by where the layout put the place", find: 'if(!backStated&&DRAWS[places[parent].kind]==="wild"', replace: 'if(DRAWS[places[parent].kind]==="wild"', mustFail: W2 }
+  { label: "a way in the author states is not called the text's own", find: "if(stated){back=d;backStated=true;}", replace: "if(stated){back=d;}", mustFail: W2 }
 ];
 var recipe = [
   { label: "the recipe calls every way with a direction sure", find: "sure:w.sure===false?false:!!w.bearing,bearing:w.bearing};", replace: "sure:!!w.bearing,bearing:w.bearing};", mustFail: R1 },
