@@ -39,7 +39,7 @@ var layout = [
   { label: "12: a direction the region could not keep is not said", find: "if(from&&dir&&!hit.along)notes.push(", replace: "if(false)notes.push(", mustFail: LB },
   { label: "13: a thing beside a later row is placed before it", find: 'if(t.near&&nameOf[t.near]!==undefined&&t.near!==t.id)pend.push(t);else give(t,FREE,"the layout");', replace: 'give(t,FREE,"the layout");', mustFail: LB },
   { label: "13: things beside each other in a ring are left without a place", find: 'if(rest.length===pend.length){give(rest.shift(),FREE,"the layout");}', replace: "", mustFail: LB },
-  { label: "14: a way across sheets is drawn", find: "if(inner(places[other])!==parent)continue;", replace: "", mustFail: LB },
+  { label: "14: a way across sheets is drawn", find: "if(inner(places[far])!==parent)continue;", replace: "", mustFail: LB },
   { label: "11: a second cave's entrance is called one that joins nothing", find: "notes.push(adj[nodes[q].id].length?", replace: "notes.push(false?", mustFail: LC },
   { label: "11: the joins that are not drawn are not named", find: "if(undrawn.length)notes.push(", replace: "if(false)notes.push(", mustFail: LC },
   { label: "11: a join the first entrance does not reach is not counted as undrawn", find: 'if(!(reach[pairs[q][0]]&&reach[pairs[q][1]]))undrawn.push(by[pairs[q][0]].name+" to "+by[pairs[q][1]].name);', replace: "", mustFail: LC },

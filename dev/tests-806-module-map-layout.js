@@ -65,7 +65,7 @@ test('a sheet: its ground, a way at the edge for each way, each thing toward a d
   assert.deepEqual(marsh.features.map(f => f.name), ['reed villages', 'raised causeways', 'Reedglass Keep', 'The Willow Mother\'s Bower'], 'its things, then the places that lie in it');
   assert.equal(feat(marsh, 'Reedglass Keep').id, id(bp, 'Reedglass Keep'), 'a place inside is a mark under the place\'s own id');
   assert.deepEqual(marsh.exits.map(e => [e.to, e.bearing]), [['The Boundary Clearing', 'W']], 'and is not led to: the way to a place inside is not an exit at the edge');
-  const keep = sh('Reedglass Keep'); assert.equal(keep.generator, 'interior'); assert.deepEqual(keep.exits.map(e => [e.to, e.bearing]), [['The Twilight Marsh', null]], 'a place inside open country has a sheet of its own and the way back out');
+  const keep = sh('Reedglass Keep'); assert.equal(keep.generator, 'interior'); assert.deepEqual(keep.exits.map(e => e.to), ['The Twilight Marsh'], 'a place inside open country has a sheet of its own and the way back out');
   assert.equal(sh('The Willow Mother\'s Bower').ground, 'marsh');
   for (const n of ['The Iron Cells', 'The Counterfeit Workshop']) assert.equal(sh(n).skipped, 'a chamber of "The Down Below": drawn on that sheet', n);
   const mine = sh('The Down Below'); assert.ok(feat(mine, 'The Iron Cells') && feat(mine, 'The Counterfeit Workshop'), 'a place inside a cave is a chamber of its parent');
@@ -180,10 +180,58 @@ test('what the joins do not reach is routed, never dropped: a spare chamber by d
   assert.deepEqual(sh.params.site.keyed.entrances.map(e => e.name), ['cart entrance', 'forest ventilation stair']); assert.deepEqual(sh.listed, ['marsh drainage culvert']);
   assert.ok(p.notes.some(n => /"marsh drainage culvert" in "The Down Below" is an entrance that joins nothing\. It is not drawn; join it to a chamber\./.test(n)), 'and it is said');
   const doc = L.draw(p, mine); assert.ok(doc.features.some(f => f.name === 'old shaft'), 'the loose thing is on the drawing'); assert.equal(doc.portals.length, 2);
-  const plain = fresh(); plain.moduleMap.things.forEach(t => { if (t.place === mine) { delete t.entrance; delete t.joins; t.src = author; } });
+  const plain = fresh(); plain.moduleMap.things.forEach(t => { if (t.place === mine) { delete t.entrance; delete t.leads; delete t.joins; t.src = author; } });
   const ps = L.plan(plain).sheets[mine]; assert.ok(!ps.keyed, 'a cave that states no joined entrance is today\'s one-mouth cave'); assert.equal(ps.generator, 'dungeon'); assert.ok(ps.params.site.story && ps.params.site.portals, 'drawn by the game\'s own recipe, its mouth the way to the mine road');
   const hall = fresh(), keep = id(hall, 'Reedglass Keep'); thing(hall, 'hall of translucent reeds').joins = [thing(hall, 'dry prison rooms').id]; thing(hall, 'hall of translucent reeds').src = author;
   const ph = L.plan(hall); assert.equal(ph.sheets[keep].generator, 'interior'); assert.ok(ph.notes.some(n => /"Reedglass Keep" is a building whose rooms are joined\. A joined building is not built yet: it is drawn as a plain one\./.test(n)), 'a joined building is said, not silently flattened');
+});
+
+// THE GAME SIDE, step 0 (DOC/DESIGN_806_module_maps_in_play.md, section 9): the map is the authority in play, the positions
+// the layout chose included. So a way the text gives no direction must leave each sheet where the region drew it.
+test('a way with no stated direction leaves by the direction the region drew, on both sheets, and is still drawn as not the text\'s own', () => {
+  const OPP = { N: 'S', NE: 'SW', E: 'W', SE: 'NW', S: 'N', SW: 'NE', W: 'E', NW: 'SE' };
+  const bp = fresh(), clearing = id(bp, 'The Boundary Clearing'), arch = id(bp, 'The Waystone Arch'), way = bp.moduleMap.ways.find(w => w.to === arch); delete way.bearing; way.src = author;
+  const plan = L.plan(bp), drawn = TnDMaps.geom.bearing(plan.region.spots[clearing].at, plan.region.spots[arch].at).name;
+  const out = plan.sheets[clearing].exits.find(e => e.to === 'The Waystone Arch'), back = plan.sheets[arch].exits.find(e => e.to === 'The Boundary Clearing');
+  assert.deepEqual([out.bearing, out.stated], [drawn, false], 'from the clearing: the direction of the arch on the region');
+  assert.deepEqual([back.bearing, back.stated], [OPP[drawn], false], 'and from the arch: the same way, turned round');
+  assert.equal(plan.sheets[clearing].exits.filter(e => e.stated).length, 3, 'the three ways the text states are still its own');
+  const doc = L.draw(plan, clearing), portal = doc.portals.find(p => p.id === way.id), stated = doc.portals.find(p => p.name === 'The Ironwood Heart');
+  assert.deepEqual([portal.bearing, portal.sure], [drawn, false], 'on the drawing: at that edge, and dotted'); assert.deepEqual([stated.bearing, stated.sure], ['W', true]);
+  // the answer key: the mine road's way to the mine has no stated direction, and the mine lies where the region set it
+  const key = fresh(), kp = L.plan(key), road = id(key, 'The Old Mine Road'), mine = id(key, 'The Down Below'), toMine = kp.sheets[road].exits.find(e => e.to === 'The Down Below');
+  assert.deepEqual([toMine.bearing, toMine.stated], [TnDMaps.geom.bearing(kp.region.spots[road].at, kp.region.spots[mine].at).name, false]);
+});
+
+test('the way out of a place inside open country is where its parent\'s sheet set it, turned round, whatever the order of the rows', () => {
+  const OPP = { N: 'S', NE: 'SW', E: 'W', SE: 'NW', S: 'N', SW: 'NE', W: 'E', NW: 'SE' };
+  const bp = fresh(), plan = L.plan(bp), marsh = plan.sheets[id(bp, 'The Twilight Marsh')];
+  for (const n of ['Reedglass Keep', 'The Willow Mother\'s Bower']) {
+    const mark = feat(marsh, n).bearing, ex = plan.sheets[id(bp, n)].exits;
+    assert.ok(M.BEARINGS.indexOf(mark) >= 0); assert.deepEqual(ex.map(e => [e.to, e.bearing, e.stated]), [['The Twilight Marsh', OPP[mark], false]], n + ' lies ' + mark + ' in the marsh, so its way out leads ' + OPP[mark]);
+  }
+  // the keep's door is in the wall toward the marsh
+  const want = OPP[feat(marsh, 'Reedglass Keep').bearing], walls = plan.sheets[id(bp, 'Reedglass Keep')].params.site.footprint;
+  assert.deepEqual(walls, atlasSheetFootprint(18, 17, want), 'the keep\'s walls are turned so its door stands in the wall toward ' + want);
+  assert.notDeepEqual(walls, atlasSheetFootprint(18, 17, 'S'), 'and not toward the south, where a way with no direction used to be laid');
+  // the rows in another order: the place inside written before the place it lies in
+  const turned = fresh(), ps = turned.moduleMap.places, ki = ps.findIndex(p => p.name === 'Reedglass Keep'), mi = ps.findIndex(p => p.name === 'The Twilight Marsh'), k = ps.splice(ki, 1)[0]; ps.splice(mi, 0, k);
+  assert.ok(ps.findIndex(p => p.name === 'Reedglass Keep') < ps.findIndex(p => p.name === 'The Twilight Marsh'));
+  const tp = L.plan(turned), tm = feat(tp.sheets[id(turned, 'The Twilight Marsh')], 'Reedglass Keep').bearing;
+  assert.deepEqual(tp.sheets[id(turned, 'Reedglass Keep')].exits.map(e => [e.bearing, e.stated]), [[OPP[tm], false]], 'the parent is read first, wherever its row stands');
+  // a way the author states between the marsh and the keep is the text's own, from both ends
+  const said = fresh(), inWay = said.moduleMap.ways.find(w => w.from === id(said, 'The Twilight Marsh') && w.to === id(said, 'Reedglass Keep')); inWay.bearing = 'N'; inWay.src = author;
+  const sp = L.plan(said); assert.equal(feat(sp.sheets[id(said, 'The Twilight Marsh')], 'Reedglass Keep').bearing, 'N');
+  assert.deepEqual(sp.sheets[id(said, 'Reedglass Keep')].exits.map(e => [e.bearing, e.stated]), [['S', true]]);
+});
+
+test('the game\'s sheet recipe: a way may be set at a direction and still say the direction is not the story\'s own; a way of the story\'s is read as before', () => {
+  const place0 = { id: 's/1', container: 'Ashen Forest', name: 'Ashen Forest' }, way = (o) => Object.assign({ id: 'w1', key: 'Far Hill', name: 'Far Hill', lean: null, to: null }, o);
+  const exits = w => atlasSheetRecipe(place0, [], [w], []).params.site.exits.map(e => [e.bearing, e.sure]);
+  assert.deepEqual(exits(way({ bearing: 'NE', sure: false })), [['NE', false]], 'a module\'s way the layout drew: at its direction, dotted');
+  assert.deepEqual(exits(way({ bearing: 'NE', sure: true })), [['NE', true]]);
+  assert.deepEqual(exits(way({ bearing: 'NE' })), [['NE', true]], 'a way of the story\'s with a direction: sure, as before');
+  assert.deepEqual(exits(way({ bearing: null, lean: 'S' })), [['S', false]], 'a way of the story\'s with none: laid down the sheet and dotted, as before');
 });
 
 // THE INDEPENDENT REVIEW of 2026-11-29 (audits/AUDIT_2026-11-29_806_review.md), the layout's findings: row #807.
@@ -228,7 +276,7 @@ test('review: the keyed cave says every stated join it does not draw, and why an
   assert.ok(ts.params.site.story.some(x => x.name === 'south hall'), 'the chamber it led to still takes a spare chamber');
   const ee = fresh(); thing(ee, 'cart entrance').joins.push(thing(ee, 'marsh drainage culvert').id); thing(ee, 'cart entrance').src = author;
   const ep = L.plan(ee); assert.ok(ep.notes.some(n => /1 stated join is not drawn: cart entrance to marsh drainage culvert \(two entrances are not joined to each other\)\./.test(n))); assert.equal(ep.sheets[mine].params.site.keyed.joins.length, 6, 'the six drawable joins are still drawn');
-  const none = fresh(); none.moduleMap.things.forEach(t => { if (t.place === mine) { delete t.entrance; t.src = author; } });
+  const none = fresh(); none.moduleMap.things.forEach(t => { if (t.place === mine) { delete t.entrance; delete t.leads; t.src = author; } });
   const np = L.plan(none); assert.ok(!np.sheets[mine].keyed); assert.ok(np.notes.some(n => /"The Down Below" has joined chambers and no entrance that joins one\. Its 6 stated joins are not drawn; mark a way in and join it\./.test(n)), 'joined chambers with no way in are said, not silently flattened');
   assert.ok(!L.plan(fresh()).notes.some(n => /not drawn:|does not reach|no entrance that joins/.test(n)), 'the answer key\'s mine draws every join, so nothing is said of it');
 });

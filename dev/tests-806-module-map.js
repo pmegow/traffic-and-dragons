@@ -200,7 +200,7 @@ test('the warnings: what the layout cannot set, and what the author should look 
   warning(island, /"The Down Below" has no way that leads back to the starting place/); assert.equal(r.stats.unset, 2);
   const formless = fresh(); delete place(formless, 'The Ironwood Heart').form; assert.equal(warning(formless, /is a settlement with no form/, place(formless, 'The Ironwood Heart').id).ok, true);
   const streets = fresh(); place(streets, 'The Ironwood Heart').form = 'streets'; assert.equal(warning(streets, /has streets\. That form is not built yet, so it stays story-led/).ok, true);
-  const sealed = fresh(); sealed.moduleMap.things.forEach(t => { delete t.entrance; });
+  const sealed = fresh(); sealed.moduleMap.things.forEach(t => { delete t.entrance; delete t.leads; });
   assert.equal(warning(sealed, /"The Down Below" has joined chambers and no entrance/, place(sealed, 'The Down Below').id).ok, true);
   const plain = fresh(); assert.equal(M.check(plain).warnings.filter(w => /Reedglass Keep/.test(w.text)).length, 0, 'a building with rooms and no joins needs no entrance');
   const off = fresh(), arch = place(off, 'The Waystone Arch');
@@ -210,6 +210,25 @@ test('the warnings: what the layout cannot set, and what the author should look 
   assert.equal(warning(across, /joins places that share no sheet\. It is not drawn/).ok, true);
   const renamed = fresh(); thing(renamed, 'living halls').name = 'great hall';
   assert.equal(warning(renamed, /"great hall" in "The Ironwood Heart": its quote does not hold its name/).ok, true);
+});
+
+test('a way into a cave that no entrance leads to is said: the map cannot show which way in the party came by', () => {
+  const key = fresh(); assert.equal(M.check(key).warnings.length, 0, 'the answer key: the cart entrance leads to the Old Mine Road');
+  const cart = bp => bp.moduleMap.things.find(t => t.name === 'cart entrance');
+  const blind = fresh(), mine = place(blind, 'The Down Below'); delete cart(blind).leads;
+  const r = warning(blind, /^No entrance of "The Down Below" leads to "The Old Mine Road"\. The map cannot show which way in a party from there comes by; set "leads" on that entrance\.$/, mine.id);
+  assert.equal(r.ok, true, 'a warning, never a refusal'); assert.equal(r.warnings.length, 1, 'one warning for the one way in');
+  const wrong = fresh(); cart(wrong).leads = place(wrong, 'The Twilight Marsh').id;
+  assert.equal(warning(wrong, /No entrance of "The Down Below" leads to "The Old Mine Road"/).warnings.length, 1, 'an entrance that leads elsewhere does not answer for this way');
+  // the way to a place that lies inside the cave is no way in
+  const within = fresh(); within.moduleMap.ways.push({ id: M.newId(within.moduleMap), from: place(within, 'The Down Below').id, to: place(within, 'The Iron Cells').id, src: { by: 'author' } });
+  assert.deepEqual(M.check(within).warnings, [], 'a place inside is reached by a join, not by an entrance');
+  // a cave with no entrance at all has the other warning, and not this one
+  const sealed = fresh(); sealed.moduleMap.things.forEach(t => { delete t.entrance; delete t.leads; });
+  assert.deepEqual(M.check(sealed).warnings.map(w => w.text), ['The place "The Down Below" has joined chambers and no entrance.']);
+  // a second way in from another place is asked for by name
+  const two = fresh(); two.moduleMap.ways.push({ id: M.newId(two.moduleMap), from: place(two, 'The Twilight Marsh').id, to: place(two, 'The Down Below').id, src: { by: 'author' } });
+  assert.deepEqual(M.check(two).warnings.map(w => w.text), ['No entrance of "The Down Below" leads to "The Twilight Marsh". The map cannot show which way in a party from there comes by; set "leads" on that entrance.']);
 });
 
 test('the starting place: a location inside another starts at its outermost place; a start off the map is said', () => {

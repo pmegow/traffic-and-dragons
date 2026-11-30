@@ -212,7 +212,7 @@ function atlasSheetRecipe(place,features,ways,inside){
   /* a feature that names the place a way leads to IS that way: one thing on the sheet, under the feature's own id — so its card, and a note the player wrote on it, stay with it */
   /* audit 2026-11-19, A7 (its review): a feature is "the way" only where the way is DRAWN. Past the sixteenth exit the way has
      no edge of its own, so a feature that names it keeps its pin (and its card still opens where the way leads). */
-  ways=ways.map(function(x,wi){var named=byName[atlasKnowledgeFold(x.name)];if(named&&wi<ATLAS_SHEET_EXIT_CAP)isWay[named.id]=true;return {id:named?named.id:x.id,key:x.key,name:x.name,bearing:x.bearing,lean:x.lean,to:x.to,feature:named?named.id:null};});
+  ways=ways.map(function(x,wi){var named=byName[atlasKnowledgeFold(x.name)];if(named&&wi<ATLAS_SHEET_EXIT_CAP)isWay[named.id]=true;return {id:named?named.id:x.id,key:x.key,name:x.name,bearing:x.bearing,sure:x.sure,lean:x.lean,to:x.to,feature:named?named.id:null};});
   if(draw.site){/* #771 P2: a site (a cave) — its own params from the same sorted record */
     params=draw.params(place,sorted,ways,inside,isWay,kind);
     return params?{draws:kind.draws,generator:draw.generator,terrain:null,ways:ways,inside:inside,params:params}:null;
@@ -227,7 +227,7 @@ function atlasSheetRecipe(place,features,ways,inside){
   for(i=0;i<ways.length;i++){
     w=ways[i];
     if(exits.length>=ATLAS_SHEET_EXIT_CAP){if(!w.feature)atlasSheetListAdd(list,{id:w.id,name:atlasSheetCut("The way to "+w.name,ATLAS_SHEET_LIST_NAME_MAX),mode:"observed"});continue;}/* A7: the sheet draws sixteen ways; a later one is listed */
-    e={id:w.id,name:atlasSheetCut(w.name,ATLAS_SHEET_WAY_MAX),sure:!!w.bearing,bearing:w.bearing};
+    e={id:w.id,name:atlasSheetCut(w.name,ATLAS_SHEET_WAY_MAX),sure:w.sure===false?false:!!w.bearing,bearing:w.bearing};/* #806: a module's way whose direction the layout drew is set at it and still dotted (sure: false); a way of the story's says nothing and is read as before */
     if(!e.bearing&&w.lean&&!used[w.lean])e.bearing=w.lean;/* an unstated way is laid DOWN the sheet: onward is south, the way back north, so both ends of one way agree */
     if(!e.bearing){for(j=0;j<ATLAS_JOURNEY_UNSURE_ORDER.length&&!e.bearing;j++)if(!used[ATLAS_JOURNEY_UNSURE_ORDER[j]])e.bearing=ATLAS_JOURNEY_UNSURE_ORDER[j];if(!e.bearing)e.bearing=ATLAS_JOURNEY_UNSURE_ORDER[0];}
     used[e.bearing]=true;

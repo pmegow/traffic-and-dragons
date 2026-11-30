@@ -11,7 +11,8 @@
 //
 // THE RULES
 // - The starting place is set in the middle. A place with a way that states a direction is set in that direction from
-//   its neighbour, on ground that fits it. A way with no stated direction sets it beside its neighbour (a dotted way).
+//   its neighbour, on ground that fits it. A way with no stated direction sets it beside its neighbour (a dotted way),
+//   and on both places' sheets that way leaves by the direction the region drew.
 // - A place of the world with no way back to the starting place is NOT set: no spot, no sheet. It stays story-led.
 // - A place inside open country is a mark on its parent's sheet and has a sheet of its own. A place inside a cave or a
 //   building is a chamber of its parent and has no sheet of its own.
@@ -150,6 +151,64 @@ var ModuleMapLayout=(function(){
       }
       return {keyed:K,story:story,listed:listed,nodes:nodes};
     }
+    /* THE WAYS OF A PLACE and THE DIRECTIONS OF ITS THINGS, each worked out once. A place inside open country reads where
+       its parent's sheet set it, so the parent is read first whatever the order of the rows.
+       A way with no stated direction takes THE DIRECTION THE REGION DREW (the two spots), so the sheet and the region
+       agree; the way back out of a place inside open country is where the parent's sheet set that place, turned round.
+       Such a way is not the text's own (sure: false): it is drawn dotted, at that direction. */
+    var memoWays=dict(),memoDirs=dict();
+    function waysOf(id){
+      if(memoWays[id])return memoWays[id];
+      var pl=places[id],parent=inner(pl),ways=[],back=null,backStated=false,q,wy,far,d,stated,mark;
+      for(q=0;q<map.ways.length;q++){
+        wy=map.ways[q];far=wy.from===id?wy.to:(wy.to===id?wy.from:null);if(!far)continue;
+        d=blank(wy.bearing)?null:(wy.from===id?wy.bearing:OPP[wy.bearing]);stated=d!==null;
+        if(far===parent){if(stated){back=d;backStated=true;}continue;}/* stated the other way round below: where this place lies in its parent */
+        if(inner(places[far])!==parent)continue;/* only a way to a place on this sheet's own level is an exit: a place inside this one is a mark on it, a place on another sheet is not drawn (the checker says so), and so no way is ever drawn to a place that is not set */
+        if(!stated&&parent===null&&spots[id]&&spots[far])d=T.geom.bearing(spots[id].at,spots[far].at).name;
+        ways.push({id:wy.id,key:places[far].name,name:places[far].name,bearing:d,sure:stated,lean:null,to:places[far].name});
+      }
+      if(parent!==null){
+        if(!backStated&&DRAWS[places[parent].kind]==="wild"&&spots[outermost(id)]){mark=dirsOf(parent).bearingOf[id];if(mark)back=OPP[mark];}
+        ways.unshift({id:"back-"+id,key:places[parent].name,name:places[parent].name,bearing:back,sure:backStated,lean:null,to:places[parent].name});
+      }
+      memoWays[id]=ways;return ways;
+    }
+    function dirsOf(id){
+      if(memoDirs[id])return memoDirs[id];
+      var ways=waysOf(id),things=[],byLayout=[],q,r,t,b,a,wy;
+      /* the things: what the map names here, then the places that lie directly inside it */
+      for(q=0;q<map.things.length;q++){t=map.things[q];if(t.place===id)things.push({id:t.id,name:t.name,bearing:t.bearing||null,near:t.near||null});}
+      for(q=0;q<order.length;q++){
+        if(inner(places[order[q]])!==id)continue;
+        b=null;
+        for(r=0;r<map.ways.length;r++){wy=map.ways[r];if(wy.from===id&&wy.to===order[q]&&wy.bearing)b=wy.bearing;else if(wy.to===id&&wy.from===order[q]&&wy.bearing)b=OPP[wy.bearing];}
+        things.push({id:order[q],name:places[order[q]].name,bearing:b,near:null});
+      }
+      /* a thing with no stated direction takes the least crowded one: a free direction first, then one only a way
+         uses (a way runs to the edge, a thing stands part of the way), then one another thing has. The library sets
+         two things on one direction apart, so every thing has a place; measured on a sheet of four ways and eight things.
+         THREE PASSES, so the order of the rows does not matter: what the map states; then the things that stand beside
+         nothing; then the things beside a neighbour, each once its neighbour has a direction (a thing or a place inside). */
+      var load=dict(),exitAt=dict(),bearingOf=dict(),nameOf=dict(),chose=dict(),pend=[],rest,round;
+      function cost(d){return (load[d]||0)*2+(exitAt[d]?1:0);}
+      function pick(list){var bestD=null,bestC=1e9,z;for(z=0;z<list.length;z++)if(cost(list[z])<bestC){bestC=cost(list[z]);bestD=list[z];}return bestD;}
+      function give(x,list,why){var d=pick(list);bearingOf[x.id]=d;chose[x.id]=1;load[d]=(load[d]||0)+1;byLayout.push({id:x.id,name:x.name,bearing:d,how:why});}
+      for(q=0;q<ways.length;q++)if(ways[q].bearing)exitAt[ways[q].bearing]=1;
+      for(q=0;q<things.length;q++){nameOf[things[q].id]=things[q].name;if(things[q].bearing){bearingOf[things[q].id]=things[q].bearing;load[things[q].bearing]=(load[things[q].bearing]||0)+1;}}
+      for(q=0;q<things.length;q++){t=things[q];if(bearingOf[t.id])continue;if(t.near&&nameOf[t.near]!==undefined&&t.near!==t.id)pend.push(t);else give(t,FREE,"the layout");}
+      for(round=0;round<=things.length&&pend.length;round++){
+        rest=[];
+        for(q=0;q<pend.length;q++){
+          t=pend[q];a=bearingOf[t.near];
+          if(a)give(t,[M.BEARINGS[(M.BEARINGS.indexOf(a)+1)%8],M.BEARINGS[(M.BEARINGS.indexOf(a)+7)%8]],"the layout, beside "+nameOf[t.near]);
+          else rest.push(t);
+        }
+        if(rest.length===pend.length){give(rest.shift(),FREE,"the layout");}/* things that stand beside each other in a ring: one takes a free direction and the rest follow it */
+        pend=rest;
+      }
+      memoDirs[id]={things:things,bearingOf:bearingOf,chose:chose,byLayout:byLayout};return memoDirs[id];
+    }
     function sheet(id){
       var pl=places[id],draws=DRAWS[pl.kind],parent=inner(pl),S={kind:pl.kind,draws:draws,ground:null,groundFrom:null,exits:[],placed:[],byLayout:[],listed:[]};
       if(!spots[outermost(id)])return {skipped:"it has no way back to the starting place: story-led"};
@@ -169,47 +228,8 @@ var ModuleMapLayout=(function(){
       }else if(nk&&nk.draws===draws){arg={id:map.seed+"/"+id,container:pl.name,name:pl.name};S.groundFrom="its name";}
       else arg.ground=draws;
       S.ground=ground||draws;
-      /* the ways: every way to a place on the same sheet level, and the way back out of a place that lies inside another */
-      var ways=[],back=null;
-      for(k=0;k<map.ways.length;k++){
-        w=map.ways[k];other=w.from===id?w.to:(w.to===id?w.from:null);if(!other)continue;
-        dir=blank(w.bearing)?null:(w.from===id?w.bearing:OPP[w.bearing]);
-        if(other===parent){back=dir===null?null:dir;continue;}/* stated the other way round below: where this place lies in its parent */
-        if(inner(places[other])!==parent)continue;/* only a way to a place on this sheet's own level is an exit: a place inside this one is a mark on it, a place on another sheet is not drawn (the checker says so), and so no way is ever drawn to a place that is not set */
-        ways.push({id:w.id,key:places[other].name,name:places[other].name,bearing:dir,lean:null,to:places[other].name});
-      }
-      if(parent!==null)ways.unshift({id:"back-"+id,key:places[parent].name,name:places[parent].name,bearing:back,lean:null,to:places[parent].name});
-      /* the things: what the map names here, then the places that lie directly inside it */
-      var things=[],feats=[],t,b,a,r;
-      for(k=0;k<map.things.length;k++){t=map.things[k];if(t.place===id)things.push({id:t.id,name:t.name,bearing:t.bearing||null,near:t.near||null});}
-      for(k=0;k<order.length;k++){
-        if(inner(places[order[k]])!==id)continue;
-        b=null;
-        for(r=0;r<map.ways.length;r++){w=map.ways[r];if(w.from===id&&w.to===order[k]&&w.bearing)b=w.bearing;else if(w.to===id&&w.from===order[k]&&w.bearing)b=OPP[w.bearing];}
-        things.push({id:order[k],name:places[order[k]].name,bearing:b,near:null});
-      }
-      /* a thing with no stated direction takes the least crowded one: a free direction first, then one only a way
-         uses (a way runs to the edge, a thing stands part of the way), then one another thing has. The library sets
-         two things on one direction apart, so every thing has a place; measured on a sheet of four ways and eight things.
-         THREE PASSES, so the order of the rows does not matter: what the map states; then the things that stand beside
-         nothing; then the things beside a neighbour, each once its neighbour has a direction (a thing or a place inside). */
-      var load=dict(),exitAt=dict(),bearingOf=dict(),nameOf=dict(),chose=dict(),pend=[],rest,round;
-      function cost(d){return (load[d]||0)*2+(exitAt[d]?1:0);}
-      function pick(list){var bestD=null,bestC=1e9,q;for(q=0;q<list.length;q++)if(cost(list[q])<bestC){bestC=cost(list[q]);bestD=list[q];}return bestD;}
-      function give(x,list,why){var d=pick(list);bearingOf[x.id]=d;chose[x.id]=1;load[d]=(load[d]||0)+1;S.byLayout.push({id:x.id,name:x.name,bearing:d,how:why});}
-      for(k=0;k<ways.length;k++)if(ways[k].bearing)exitAt[ways[k].bearing]=1;
-      for(k=0;k<things.length;k++){nameOf[things[k].id]=things[k].name;if(things[k].bearing){bearingOf[things[k].id]=things[k].bearing;load[things[k].bearing]=(load[things[k].bearing]||0)+1;}}
-      for(k=0;k<things.length;k++){t=things[k];if(bearingOf[t.id])continue;if(t.near&&nameOf[t.near]!==undefined&&t.near!==t.id)pend.push(t);else give(t,FREE,"the layout");}
-      for(round=0;round<=things.length&&pend.length;round++){
-        rest=[];
-        for(k=0;k<pend.length;k++){
-          t=pend[k];a=bearingOf[t.near];
-          if(a)give(t,[M.BEARINGS[(M.BEARINGS.indexOf(a)+1)%8],M.BEARINGS[(M.BEARINGS.indexOf(a)+7)%8]],"the layout, beside "+nameOf[t.near]);
-          else rest.push(t);
-        }
-        if(rest.length===pend.length){give(rest.shift(),FREE,"the layout");}/* things that stand beside each other in a ring: one takes a free direction and the rest follow it */
-        pend=rest;
-      }
+      var ways=waysOf(id),D=dirsOf(id),things=D.things,bearingOf=D.bearingOf,chose=D.chose,feats=[],round,k;
+      S.byLayout=D.byLayout;
       function build(){feats=[];for(k=0;k<things.length;k++)feats.push({id:things[k].id,label:things[k].name,bearing:bearingOf[things[k].id],mode:"observed",source:{turn:k+1}});}
       build();
       if(draws==="cave"){
@@ -258,7 +278,7 @@ var ModuleMapLayout=(function(){
       if(lost&&lost.length)notes.push("On the sheet of \""+pl.name+"\" these found no room: "+lost.join(", ")+".");
       for(k=0;k<S.byLayout.length;k++)S.byLayout[k].bearing=bearingOf[S.byLayout[k].id];
       S.generator=recipe.generator;S.params=recipe.params;
-      S.exits=ways.map(function(x){return {id:x.id,to:x.name,bearing:x.bearing};});
+      S.exits=ways.map(function(x){return {id:x.id,to:x.name,bearing:x.bearing,stated:x.sure!==false};});/* stated: false = the text gave no direction; the layout drew this one */
       S.features=feats.map(function(f){return {id:f.id,name:f.label,bearing:f.bearing};});
       return S;
     }

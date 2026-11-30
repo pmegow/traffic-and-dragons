@@ -282,6 +282,13 @@ var ModuleMap=(function(){
         if(t.entrance===true)door=true;
       }
       if(joined&&!door)warn(id,placeWhat(id)+" has joined chambers and no entrance.");
+      /* a way into a place that has entrances, and none of them leads where the way comes from: on arrival the map cannot
+         show which way in the party came by, so the GM has to reveal it */
+      if(door)for(j=0;j<lists.ways.length;j++){
+        w=lists.ways[j];if(!isObj(w)||typeof w.from!=="string"||typeof w.to!=="string"||!places[w.from]||!places[w.to])continue;
+        q=w.from===id?w.to:(w.to===id?w.from:null);if(!q||places[q].inside===id)continue;
+        if(!thingOrder.some(function(x){return things[x].place===id&&things[x].entrance===true&&things[x].leads===q;}))warn(id,"No entrance of \""+places[id].name+"\" leads to \""+places[q].name+"\". The map cannot show which way in a party from there comes by; set \"leads\" on that entrance.");
+      }
     }
     return done();
   }

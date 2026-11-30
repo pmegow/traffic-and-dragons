@@ -267,7 +267,8 @@
    "entrance": true,
    "joins": [
     "m30"
-   ]
+   ],
+   "leads": "m6"
   },
   {
    "id": "m28",
@@ -347,5 +348,5 @@
    "quote": "sunlit grass and a narrow path where forest meets marsh"
   }
  },
- "approved": "5d547dd75cec1b2b"
+ "approved": "28caf8ddbf6886df"
 }

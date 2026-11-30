@@ -45,7 +45,7 @@ var sheet = [
   { label: "an exit a feature names keeps a second id", find: "return {id:named?named.id:x.id,key:x.key,", replace: "return {id:x.id,key:x.key,", mustFail: T9 },
   { label: "a thing with no direction is dropped", find: "    if(f.bearing===\"unknown\"){atlasSheetListAdd(list,{id:f.id,name:atlasSheetCut(f.label,ATLAS_SHEET_LIST_NAME_MAX),mode:f.mode});continue;}\n    row=", replace: "    if(f.bearing===\"unknown\"){continue;}\n    row=", mustFail: T7 },
   { label: "a place inside is not listed", find: "atlasSheetListAdd(list,{id:inside[i].id,name:atlasSheetCut(inside[i].name,ATLAS_SHEET_LIST_NAME_MAX),mode:\"observed\"});\n  return {draws:\"wild\",", replace: "void 0;\n  return {draws:\"wild\",", mustFail: T7 },
-  { label: "an unstated way is drawn as stated", find: "sure:!!w.bearing,bearing:w.bearing};", replace: "sure:true,bearing:w.bearing};", mustFail: T8 },
+  { label: "an unstated way is drawn as stated", find: "sure:w.sure===false?false:!!w.bearing,bearing:w.bearing};", replace: "sure:true,bearing:w.bearing};", mustFail: T8 },
   { label: "both ends of an unstated way lie south", find: 'lean:l.a===k?"S":"N",', replace: 'lean:"S",', mustFail: T8 },
   { label: "an unstated way ignores its lean", find: "    if(!e.bearing&&w.lean&&!used[w.lean])e.bearing=w.lean;", replace: "", mustFail: T8 },
   { label: "an unstated way takes the edge a way before it already holds", find: "    used[e.bearing]=true;\n    exits.push(e);", replace: "    exits.push(e);", mustFail: T8 },
