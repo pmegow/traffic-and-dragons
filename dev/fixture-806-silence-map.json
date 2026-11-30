@@ -1,0 +1,351 @@
+{
+ "v": 1,
+ "seed": "silence-between-leaves",
+ "next": 34,
+ "places": [
+  {
+   "id": "m1",
+   "name": "The Boundary Clearing",
+   "kind": "country",
+   "src": {
+    "by": "draft",
+    "quote": "sunlit grass and a narrow path where forest meets marsh"
+   },
+   "ground": "heath"
+  },
+  {
+   "id": "m2",
+   "name": "The Ironwood Heart",
+   "kind": "settlement",
+   "src": {
+    "by": "draft",
+    "quote": "Enormous trees shelter living halls, suspended walks, and a public court beneath woven boughs"
+   },
+   "ground": "forest",
+   "form": "scattered"
+  },
+  {
+   "id": "m3",
+   "name": "The Twilight Marsh",
+   "kind": "country",
+   "src": {
+    "by": "draft",
+    "quote": "Domain of the Stillwaters, east of the boundary"
+   },
+   "ground": "marsh"
+  },
+  {
+   "id": "m4",
+   "name": "Reedglass Keep",
+   "kind": "building",
+   "src": {
+    "by": "draft",
+    "quote": "King Stillwater's castle on broad pilings within the Twilight Marsh"
+   },
+   "inside": "m3",
+   "ground": "marsh"
+  },
+  {
+   "id": "m5",
+   "name": "The Willow Mother's Bower",
+   "kind": "country",
+   "src": {
+    "by": "draft",
+    "quote": "An island of drooping branches near the western marsh causeway"
+   },
+   "inside": "m3",
+   "ground": "marsh"
+  },
+  {
+   "id": "m6",
+   "name": "The Old Mine Road",
+   "kind": "country",
+   "src": {
+    "by": "draft",
+    "quote": "A disused northern branch off the border road"
+   }
+  },
+  {
+   "id": "m7",
+   "name": "The Down Below",
+   "kind": "cave",
+   "src": {
+    "by": "draft",
+    "quote": "An abandoned common mine under the disputed border"
+   }
+  },
+  {
+   "id": "m8",
+   "name": "The Iron Cells",
+   "kind": "cave",
+   "src": {
+    "by": "draft",
+    "quote": "Two neighboring cells beyond the central haulage chamber in the Down Below"
+   },
+   "inside": "m7"
+  },
+  {
+   "id": "m9",
+   "name": "The Counterfeit Workshop",
+   "kind": "cave",
+   "src": {
+    "by": "draft",
+    "quote": "A chamber beside Grist's hall in the Down Below"
+   },
+   "inside": "m7"
+  },
+  {
+   "id": "m10",
+   "name": "The Waystone Arch",
+   "kind": "country",
+   "src": {
+    "by": "draft",
+    "quote": "A weathered stone gateway on the hill south of the Boundary Clearing"
+   },
+   "ground": "hills"
+  }
+ ],
+ "ways": [
+  {
+   "id": "m11",
+   "from": "m1",
+   "to": "m2",
+   "src": {
+    "by": "draft",
+    "quote": "Forest road west"
+   },
+   "bearing": "W"
+  },
+  {
+   "id": "m12",
+   "from": "m1",
+   "to": "m3",
+   "src": {
+    "by": "draft",
+    "quote": "marsh causeway east"
+   },
+   "bearing": "E"
+  },
+  {
+   "id": "m13",
+   "from": "m1",
+   "to": "m6",
+   "src": {
+    "by": "draft",
+    "quote": "old mine track north"
+   },
+   "bearing": "N"
+  },
+  {
+   "id": "m14",
+   "from": "m1",
+   "to": "m10",
+   "src": {
+    "by": "draft",
+    "quote": "the Waystone Arch stands on the southern hill"
+   },
+   "bearing": "S"
+  },
+  {
+   "id": "m15",
+   "from": "m6",
+   "to": "m7",
+   "src": {
+    "by": "draft",
+    "quote": "Cart ruts, lamp oil, and worked iron lead to the mine"
+   }
+  },
+  {
+   "id": "m16",
+   "from": "m3",
+   "to": "m4",
+   "src": {
+    "by": "draft",
+    "quote": "Boats, causeways, and formal petitions all offer ways to approach"
+   }
+  },
+  {
+   "id": "m17",
+   "from": "m3",
+   "to": "m5",
+   "src": {
+    "by": "draft",
+    "quote": "An island of drooping branches near the western marsh causeway"
+   }
+  }
+ ],
+ "things": [
+  {
+   "id": "m18",
+   "place": "m1",
+   "name": "Mossy stones",
+   "src": {
+    "by": "draft",
+    "quote": "Mossy stones mark the First Pact"
+   }
+  },
+  {
+   "id": "m19",
+   "place": "m2",
+   "name": "living halls",
+   "src": {
+    "by": "draft",
+    "quote": "Enormous trees shelter living halls, suspended walks, and a public court beneath woven boughs"
+   }
+  },
+  {
+   "id": "m20",
+   "place": "m2",
+   "name": "suspended walks",
+   "src": {
+    "by": "draft",
+    "quote": "Enormous trees shelter living halls, suspended walks, and a public court beneath woven boughs"
+   }
+  },
+  {
+   "id": "m21",
+   "place": "m2",
+   "name": "public court",
+   "src": {
+    "by": "draft",
+    "quote": "Enormous trees shelter living halls, suspended walks, and a public court beneath woven boughs"
+   }
+  },
+  {
+   "id": "m22",
+   "place": "m3",
+   "name": "reed villages",
+   "src": {
+    "by": "draft",
+    "quote": "Lantern blooms, reed villages, giant dragonflies, deep channels, and changing paths"
+   }
+  },
+  {
+   "id": "m23",
+   "place": "m3",
+   "name": "raised causeways",
+   "src": {
+    "by": "draft",
+    "quote": "Local boats and raised causeways offer alternatives to wading"
+   }
+  },
+  {
+   "id": "m24",
+   "place": "m4",
+   "name": "hall of translucent reeds",
+   "src": {
+    "by": "draft",
+    "quote": "A hall of translucent reeds overlooks the water"
+   }
+  },
+  {
+   "id": "m25",
+   "place": "m4",
+   "name": "dry prison rooms",
+   "src": {
+    "by": "draft",
+    "quote": "dry prison rooms occupy a lower stone island, above the flood line"
+   }
+  },
+  {
+   "id": "m26",
+   "place": "m6",
+   "name": "ivy-covered ore carts",
+   "src": {
+    "by": "draft",
+    "quote": "Goblin raiders stage false attacks among ivy-covered ore carts"
+   }
+  },
+  {
+   "id": "m27",
+   "place": "m7",
+   "name": "cart entrance",
+   "src": {
+    "by": "draft",
+    "quote": "A cart entrance, marsh drainage culvert, and forest ventilation stair connect to a central haulage chamber"
+   },
+   "entrance": true,
+   "joins": [
+    "m30"
+   ]
+  },
+  {
+   "id": "m28",
+   "place": "m7",
+   "name": "marsh drainage culvert",
+   "src": {
+    "by": "draft",
+    "quote": "A cart entrance, marsh drainage culvert, and forest ventilation stair connect to a central haulage chamber"
+   },
+   "entrance": true,
+   "joins": [
+    "m30"
+   ]
+  },
+  {
+   "id": "m29",
+   "place": "m7",
+   "name": "forest ventilation stair",
+   "src": {
+    "by": "draft",
+    "quote": "A cart entrance, marsh drainage culvert, and forest ventilation stair connect to a central haulage chamber"
+   },
+   "entrance": true,
+   "joins": [
+    "m30"
+   ]
+  },
+  {
+   "id": "m30",
+   "place": "m7",
+   "name": "central haulage chamber",
+   "src": {
+    "by": "draft",
+    "quote": "A cart entrance, marsh drainage culvert, and forest ventilation stair connect to a central haulage chamber"
+   },
+   "joins": [
+    "m8",
+    "m9",
+    "m31"
+   ]
+  },
+  {
+   "id": "m31",
+   "place": "m7",
+   "name": "Grist's hall",
+   "src": {
+    "by": "draft",
+    "quote": "short passages reach the cells, counterfeit workshop, and Grist's hall"
+   },
+   "near": "m9"
+  },
+  {
+   "id": "m32",
+   "place": "m8",
+   "name": "drain",
+   "src": {
+    "by": "draft",
+    "quote": "Auden and Willow communicate through a drain"
+   }
+  },
+  {
+   "id": "m33",
+   "place": "m8",
+   "name": "iron ward anchors",
+   "src": {
+    "by": "draft",
+    "quote": "Three iron ward anchors hidden behind false stone"
+   }
+  }
+ ],
+ "region": {
+  "landmass": "inland",
+  "relief": "low",
+  "moisture": "high",
+  "src": {
+   "by": "draft",
+   "quote": "sunlit grass and a narrow path where forest meets marsh"
+  }
+ },
+ "approved": "2d3285236bec581d"
+}
