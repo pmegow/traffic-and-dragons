@@ -125,7 +125,9 @@ const tests = []; function test(name, fn) { tests.push([name, fn]); }
       let g = await row('things', 'x.id==="' + hall.id + '"'); assert.deepEqual([g.entrance, g.leads, g.joins], [true, await idOf('The Old Mine Road'), [cart.id]]);
       await setSel('[data-mset="thing|' + hall.id + '|join:' + cart.id + '"]', false); await setSel('[data-mset="thing|' + hall.id + '|entrance"]', false);
       g = await row('things', 'x.id==="' + hall.id + '"'); assert.ok(!('entrance' in g) && !('leads' in g) && !('joins' in g), 'unticked, they leave no empty field behind');
-      assert.equal(await page.evaluate(id => !!document.querySelector('[data-mset="thing|' + id + '|entrance"]'), (await row('things', 'x.name==="Mossy stones"')).id), false, 'no entrance box outside a cave or a building');
+      assert.equal(await page.evaluate(id => !!document.querySelector('[data-mset="thing|' + id + '|entrance"]'), hall.id), true, 'a thing in a mine has the entrance box');
+      const stones = (await row('things', 'x.name==="Mossy stones"')).id; await page.evaluate(id => DesignerMap.click('open', id), clearing);
+      assert.deepEqual(await page.evaluate(id => [!!document.querySelector('[data-mset="thing|' + id + '|name"]'), !!document.querySelector('[data-mset="thing|' + id + '|entrance"]')], stones), [true, false], 'a thing in open country is shown with no entrance box');
     });
 
     test('the checker panel names each problem and warning, opens its row, and Approve waits for a map with no problem', async () => {
@@ -136,6 +138,8 @@ const tests = []; function test(name, fn) { tests.push([name, fn]); }
       let s = await st(); assert.equal(s.state, 'unapproved'); assert.equal(await page.evaluate(() => document.querySelector('[data-mop="approve"]').disabled), true, 'a map with a problem cannot be approved');
       assert.match(await page.evaluate(() => document.querySelector('#map-check .p').textContent), /"SlumberCrag" in "The Boundary Clearing" is a character, not a thing/);
       assert.match(await page.evaluate(() => document.querySelector('.map-place .map-bad').textContent), /1 problem/, 'the place\'s head counts it');
+      await page.evaluate(() => DesignerMap.click('approve')); s = await st();
+      assert.equal(s.state, 'unapproved'); assert.match(s.status, /The map has problems\. Fix them before approving\./, 'asked past the disabled button, Approve still refuses');
       await page.evaluate(id => DesignerMap.click('open', id), heart); await click('#map-check .p');
       assert.equal(await page.evaluate(() => DesignerMap.view().open), await idOf('The Boundary Clearing'), 'a click on a finding opens the place it is in');
       await setSel('[data-mset="thing|' + stones + '|name"]', 'mossy stones'); await page.evaluate(id => DesignerMap.click('open', id), heart); await setSel('[data-mset="place|' + heart + '|form"]', '');
@@ -177,6 +181,7 @@ const tests = []; function test(name, fn) { tests.push([name, fn]); }
       await setSel('[data-mset="way|' + west + '|known"]', 'arrival'); await setSel('[data-mset="thing|' + stones + '|known"]', 'common'); await page.waitForFunction(() => !!document.querySelector('#map-sheet svg'));
       a = await page.evaluate(() => document.querySelector('#map-sheet svg').textContent);
       assert.ok(a.indexOf('to The Ironwood Heart') >= 0 && a.indexOf('Mossy stones') >= 0 && a.indexOf('to The Twilight Marsh') < 0, 'a way seen on arrival and a thing commonly known show; the rest stay hidden');
+      assert.ok((await page.evaluate(() => document.querySelector('#map-region svg').textContent)).indexOf('The Ironwood Heart') < 0, 'a way the player can see does not put the place it leads to on the region: a place is drawn when visited');
       await page.screenshot({ path: path.join(shots, 'maps-tab-arrival.png') });
       await click('[data-mop="view"][data-id="gm"]'); await page.waitForFunction(() => !!document.querySelector('#map-sheet svg'));
       assert.match(await page.evaluate(() => document.querySelector('#map-sheet svg').textContent), /to The Twilight Marsh/);
