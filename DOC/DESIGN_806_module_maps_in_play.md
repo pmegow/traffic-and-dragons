@@ -1,6 +1,6 @@
 # A module's map in play (#806, the game side): design
 
-Status: **design only, 2026-11-30. Nothing here is built.** The owner ruled its two questions the same day (section 16): a declared mine is shown room by room, and a place the party has only heard of is shown where it lies. The owner asked for it ("Write the design") after the Designer side was built, reviewed and run once on a real model. The Designer side is [DESIGN_806_module_maps.md](DESIGN_806_module_maps.md). The rulings this design follows are in [the pros and cons](Research/Pregenerated_Maps_Pros_Cons.html), section 10.
+Status: **steps 0, 1 and 2 of 5 built on 2026-11-30, behind a switch that is off** (owner: "run steps 0,1,2"; game v1.1518, Designer v0.92, TnD Maps 0.30.0). Steps 3 to 5 are not built. Section 17 says what was built and where it left this design. The design itself was written the same day. The owner ruled its two questions the same day (section 16): a declared mine is shown room by room, and a place the party has only heard of is shown where it lies. The owner asked for it ("Write the design") after the Designer side was built, reviewed and run once on a real model. The Designer side is [DESIGN_806_module_maps.md](DESIGN_806_module_maps.md). The rulings this design follows are in [the pros and cons](Research/Pregenerated_Maps_Pros_Cons.html), section 10.
 
 This is drift-surface work. It touches the GM's prompt, the map's write path, the place identity layer and the save format. So this document carries its own critical review (section 12) and the proof each step owes (section 13).
 
@@ -396,3 +396,39 @@ Each is my reading. Say so if one is wrong.
 - **The GM is told where the other declared places lie:** one line of names and directions (section 5). It follows from the second ruling, and it goes one line beyond the earlier ruling "the place the party stands in and its ways out". Say so if you would rather the GM not have it; hearsay would then sometimes disagree with the region.
 
 Also owed, not a question: the look at the Maps tab that row #807 waits on.
+
+## 17. As built: steps 0 to 2 (2026-11-30)
+
+Everything is behind `MODULE_MAP_IN_PLAY` (globals.js), which is `false`. With it off, a blueprint that carries a map begins and draws exactly as one that carries none; tested on the world, the memory, the prompt, the region, the sheets and the ground ask.
+
+**Step 0**
+
+- **The map library, 0.30.0.** Not the one "hidden" option section 9 asked for. Reading the library showed why: on open country a way out is a track, and a track opens the wood along it and draws later tracks to itself. A hidden track would leave a clearing through the trees. So the library gained three smaller things. An exit may be given its place on the edge. A thing in a cave or a building may be nameless: it holds its chamber and bears no name. A place on the region may be heard of. The player's open-country sheet then simply leaves a hidden thing out, and gives each shown thing the point the whole layout gave it.
+- **The layout.** A way with no stated direction leaves both sheets where the region drew it, still dotted. The way out of a place inside open country is where its parent's sheet set that place, turned round: the keep's door now faces the marsh.
+- **The checker** warns when a way leads into a cave and no entrance leads back along it.
+- **The Designer's "the player, on arrival"** is drawn by the game's own function.
+
+**Step 1**
+
+- **The store** is `worldState.atlas.module`: the facts, the stamp, the kept spots. It has no `slips` yet; that field belongs to step 4.
+- **What lies inside what** is filed by moving the blueprint's seed under its parent's key ("The Down Below|The Iron Cells"), not by the identity layer's reparent, as section 7 proposed. The public map reads a place's parent from the shape of its key, and a reparented place keeps a key with no parent in it.
+- **The open question of section 7 is answered and tested.** A place the map puts inside another arrives where the map has it, whichever tag names it and wherever the party stands. `[LOCATION:The Iron Cells]` from the mine road ends in the mine, in the cells. From the mine itself it is entered, where today's code refuses it.
+- **The save version is not raised.** This is a decision made in the build, against section 10 and the step table. An older build can only meet a record once the switch is on, and raising the version now would move every player's save to a new version for a feature that is off. It should ride the commit that turns the switch on. Say so if it should go in sooner.
+
+**Step 2**
+
+- **`module-map-view.js`** is the player's copy: the plan and what the player knows in, what the library draws out. The Designer and the game both call it.
+- **What the player knows is read off the campaign at every draw.** Nothing is stored for it.
+- **A declared thing is recognised by its exact name, at the read.** Section 4's link in the record's private note is step 3. Until then the rule is ruling 7's fallback alone: a public record that bears a declared thing's name, in that place, is that thing.
+- **The doors.** "One file reads the store" became a list. The record, its plan and what the player knows in full are the store file's own. Other files may call twelve functions, listed in the step 2 test; a derived test holds them to the list. One of them only says whether the campaign carries a record: the public map asks it before it does any work that only such a campaign needs, so a campaign with no module map does exactly the work it did.
+- **The leak test found a leak on its first run.** The reader that hands the region its part returned a table of every declared place's filing key. It now answers for one place at a time, by a key the caller already has.
+- **A chamber of a mine** has no sheet of its own. It shows the mine's sheet with the party in that chamber, and what the party finds there is listed on that view.
+
+**Known limits until step 3**
+
+- The GM is told nothing of the module's map yet, so it states its own directions. The map's position wins on the sheet; nothing corrects the GM.
+- The line that asks the GM for a direction still owed may ask about a thing the module's map already places.
+- A thing or a way shown by an author's mark alone is drawn, and has no card until step 3 files its record.
+- In a mine with nothing shown the party's marker stands at the sheet's middle, over blank paper.
+
+**Proof.** Tests: `dev/tests-806-module-map-view.js` (11), `-play.js` (8), `-sheets.js` (8), three more in the layout suite and one in the checker's. Batteries: `dev/sabotage-806-module-map-ways.js`, `-view.js`, `-play.js`, `-sheets.js`. The library has 33 checks and a 30-clause battery of its own. To look: `node dev/draw-module-map-play.js <blueprint> <outDir>`.

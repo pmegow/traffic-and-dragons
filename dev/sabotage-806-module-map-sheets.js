@@ -11,6 +11,7 @@ var S1 = P + "turn 1: the region is the module's ground with the starting place 
   S3 = P + "a public record that bears a declared thing's name is that thing: drawn where the map has it, with the record's own card; the story's own thing stands beside",
   S4 = P + "a mine in play: nothing on entry, a chamber the story names is drawn in its chamber, and standing in the cells shows the mine with the party in that chamber",
   S5 = P + "a place only heard of: on the region at its spot as heard of, with a card and no sheet; the ground round it is not shown; a visit makes it a visited place on the same spot",
+  S6 = P + "a campaign with no module's map draws exactly as before: the same region, the same sheets, the same asks",
   S7 = P + "the leak test: a secret thing and a secret place inside, planted in the module's map, reach no player surface";
 var sheet = [
   { label: "a declared place is drawn story-led, not from the module's map", find: "    if(mm!==undefined)return mm;\n", replace: "", mustFail: S1 }
@@ -22,9 +23,12 @@ var pub = [
   { label: "a tap on a declared thing's mark finds no card", find: "var want=(sheet&&sheet.ofModule&&sheet.publicId&&sheet.publicId[target.id])||target.id;", replace: "var want=target.id;", mustFail: S3 },
   { label: "a declared thing's card stands at the sheet's middle, not at its mark", find: "var drawn=(sheet&&sheet.ofModule&&sheet.alias&&sheet.alias[f.id])||f.id;", replace: "var drawn=f.id;", mustFail: S3 },
   { label: "a declared mine is shown whole", find: "atlasRegionReveal(A):atlasPublicSheetReveal(A,zoneId);}", replace: "atlasRegionReveal(A):null;}", mustFail: S4 },
-  { label: "the campaign's fog switch does not reach a mine", find: "if(!A||A.fog===false)return null;/* the campaign's fog switch: every sheet whole */", replace: "if(!A)return null;/* the campaign's fog switch: every sheet whole */", mustFail: S4 },
+  { label: "the campaign's fog switch does not reach a mine", find: "if(!A||A.fog===false||!atlasPublicModule())return null;/* the campaign's fog switch: every sheet whole */", replace: "if(!A||!atlasPublicModule())return null;/* the campaign's fog switch: every sheet whole */", mustFail: S4 },
   { label: "a mine whose list could not be handed over is shown whole", find: "return atlasPublicSheetReveal(A,zoneId)?[]:null;", replace: "return null;", mustFail: S4 },
-  { label: "in a chamber the party is drawn at the mine's middle", find: "((sh0&&sh0.ofModule&&sh0.stand)||atlasSheetStand(atlasPublicDoc(zoneId)))", replace: "(atlasSheetStand(atlasPublicDoc(zoneId)))", mustFail: S4 }
+  { label: "in a chamber the party is drawn at the mine's middle", find: "((sh0&&sh0.ofModule&&sh0.stand)||atlasSheetStand(atlasPublicDoc(zoneId)))", replace: "(atlasSheetStand(atlasPublicDoc(zoneId)))", mustFail: S4 },
+  { label: "without a module's map the public map builds a sheet to ask about its fog", find: "if(!A||A.fog===false||!atlasPublicModule())return null;", replace: "if(!A||A.fog===false)return null;", mustFail: S6 },
+  { label: "without a module's map a fog that cannot be read hides a story-led sheet", find: "if(!atlasPublicModule())return null;try{return atlasPublicSheetReveal(A,zoneId)?[]:null;}", replace: "try{return atlasPublicSheetReveal(A,zoneId)?[]:null;}", mustFail: S6 },
+  { label: "without a module's map the party's marker builds a sheet it does not need", find: "var sh0=(place&&atlasPublicModule())?atlasPublicSheet(A,place):null;", replace: "var sh0=place?atlasPublicSheet(A,place):null;", mustFail: S6 }
 ];
 var region = [
   { label: "the region is drawn on the campaign's own ground, not the module's", find: "if(mm){P=JSON.parse(JSON.stringify(mm.params));P.story=story;return P;}", replace: "", mustFail: S1 },

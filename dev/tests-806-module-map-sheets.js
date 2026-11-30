@@ -132,7 +132,12 @@ test('a campaign with no module\'s map draws exactly as before: the same region,
   function play(bp, on) { begin(bp, on); const c = here(); tell('a standing stone', 'N'); const h = go('[LOCATION:The Ironwood Heart]'); tell('a rope bridge', 'E');
     return { region: strip(atlasPublicDoc(regionId())), start: strip(atlasPublicDoc(c)), heart: strip(atlasPublicDoc(h)), reveal: JSON.stringify(atlasPublicReveal(regionId())), owed: JSON.stringify(atlasGroundOwed()), spots: JSON.stringify(A().spots || {}), title: atlasPublicTitle(regionId()), store: moduleMapStore() }; }
   const none = play(fresh(false), false), off = play(fresh(), false), onNoMap = play(fresh(false), true);
-  assert.equal(off.store, null); assert.deepEqual(off, none, 'a blueprint with a map, the switch off: story-led, byte for byte'); assert.deepEqual(onNoMap, none, 'the switch on, a blueprint with no map: the same');
+  assert.equal(off.store, null); assert.deepEqual(off, none, 'a blueprint with a map, the switch off: story-led, byte for byte');
+  // and it does the same WORK: without a module's map the fog and the party's marker of a place sheet never build a sheet to ask
+  begin(fresh(false), false); const z = here(), real = atlasSheetOf; let built = 0; atlasSheetOf = function () { built++; return real.apply(this, arguments); };
+  try { assert.equal(atlasPublicReveal(z), null); assert.equal(atlasPublicRevealNone(z), null); built = 0; atlasPublicParty(z); const forParty = built; built = 0; atlasPublicDoc(z); atlasPublicDoc(z); assert.equal(forParty, built, 'the party\'s marker reads the drawing twice and builds no sheet of its own'); built = 0; atlasPublicReveal(z); atlasPublicRevealNone(z); assert.equal(built, 0, 'the fog of a story-led sheet builds nothing'); }
+  finally { atlasSheetOf = real; }
+  const realPlace = atlasPublicPlace; atlasPublicPlace = function () { throw new Error('unreadable'); }; try { assert.equal(atlasPublicRevealNone(z), null, 'and a read that fails leaves a story-led sheet whole, as before'); } finally { atlasPublicPlace = realPlace; } assert.deepEqual(onNoMap, none, 'the switch on, a blueprint with no map: the same');
   assert.equal(none.title, 'The region'); assert.ok(JSON.parse(none.region).places.length >= 1 && JSON.parse(none.start).generator && JSON.parse(none.heart).generator, 'the comparison is over real drawings');
   assert.equal(JSON.parse(none.owed).place, 'The Ironwood Heart', 'story-led, the story is asked what ground the heart stands on'); assert.equal(withMapOwed(), 'null', 'with the module\'s map it is not');
   const withMap = play(fresh(), true); assert.notEqual(withMap.region, none.region, 'and with a module\'s map the region is the module\'s'); assert.equal(withMap.title, 'The Tanglewood Borderlands');
@@ -165,7 +170,7 @@ test('the leak test: a secret thing and a secret place inside, planted in the mo
   see('the player\'s record', memory.map.geography); see('the map\'s own campaign store, the record aside', Object.assign({}, A(), { module: null }));
   // every reader of the store another file may call (MODULE_MAP_READERS), asked as those files ask it
   for (const r of atlasPublicPlacesList(A())) { see('the store\'s sheet of ' + r.name, moduleMapSheetOf(A(), r)); see('the store\'s spot of ' + r.name, moduleMapSpot(r.container)); see('the store\'s ground of ' + r.name, moduleMapGroundOf(r.container)); see('whether the store draws ' + r.name, moduleMapDraws(r.container)); see('the store\'s id of ' + r.name, moduleMapPlaceId(r.container)); }
-  see('the store\'s region part', moduleMapRegion(A())); see('the store\'s title', moduleMapRegionTitle()); see('a name the store resolves', [moduleMapPlaceCanon('The Iron Cells'), moduleMapPlaceCanon('Reedglass Keep'), moduleMapPlaceCanon('Somewhere')]);
+  see('the store\'s region part', moduleMapRegion(A())); see('the store\'s title', moduleMapRegionTitle()); see('whether there is a record', moduleMapActive()); see('a name the store resolves', [moduleMapPlaceCanon('The Iron Cells'), moduleMapPlaceCanon('Reedglass Keep'), moduleMapPlaceCanon('Somewhere')]);
   see('everything said in play', said.slice());
   assert.ok(surfaces.length > 60, 'the test reads the surfaces: ' + surfaces.length);
   for (const [what, v] of surfaces) for (const s of SECRETS) assert.ok(!holds(v, s), what + ' holds ' + s);
@@ -179,7 +184,7 @@ test('the leak test: a secret thing and a secret place inside, planted in the mo
 // name by design; these are the only doors out. BEGIN is Begin's and the load door's plumbing; READERS answer the public
 // map, each for a name the caller already has, and the leak test above reads every one of them.
 const MODULE_MAP_BEGIN = ['moduleMapAdmit', 'moduleMapFileInside', 'moduleMapInstall', 'moduleMapHeal'];
-const MODULE_MAP_READERS = ['moduleMapPlaceCanon', 'moduleMapSheetOf', 'moduleMapRegion', 'moduleMapRegionTitle', 'moduleMapSpot', 'moduleMapGroundOf', 'moduleMapDraws'];
+const MODULE_MAP_READERS = ['moduleMapPlaceCanon', 'moduleMapSheetOf', 'moduleMapRegion', 'moduleMapRegionTitle', 'moduleMapSpot', 'moduleMapGroundOf', 'moduleMapDraws', 'moduleMapActive'];
 test('only the listed doors lead out of the store: Begin\'s plumbing in the two files that run it, and the readers the leak test covers', () => {
   const cp = require('child_process'), tracked = cp.execFileSync('git', ['ls-files'], { cwd: ROOT, encoding: 'utf8' }).split('\n').filter(f => /^[^/]+\.js$/.test(f) && f !== 'module-map-play.js' && fs.existsSync(path.join(ROOT, f)));
   assert.ok(tracked.indexOf('game.js') >= 0 && tracked.indexOf('atlas-public-region.js') >= 0 && tracked.length > 80, 'the scan sees the game');
@@ -189,6 +194,7 @@ test('only the listed doors lead out of the store: Begin\'s plumbing in the two 
   for (const b of ['moduleMapAdmit', 'moduleMapFileInside', 'moduleMapInstall']) assert.deepEqual(used[b], ['game.js'], b + ' is Begin\'s alone');
   assert.deepEqual(used.moduleMapHeal, ['state.js']); assert.deepEqual(used.moduleMapPlaceCanon, ['identity.js']); assert.deepEqual(used.moduleMapSheetOf, ['atlas-public-sheet.js']); assert.deepEqual(used.moduleMapDraws, ['atlas-ground.js']);
   for (const r of ['moduleMapRegion', 'moduleMapRegionTitle', 'moduleMapSpot', 'moduleMapGroundOf']) assert.deepEqual(used[r], ['atlas-public-region.js'], r);
+  assert.deepEqual(used.moduleMapActive, ['atlas-public.js']);
   const leak = read('dev/tests-806-module-map-sheets.js'), body = leak.slice(leak.indexOf("test('the leak test"), leak.indexOf('// WHAT ANOTHER FILE MAY CALL'));
   for (const r of MODULE_MAP_READERS) assert.ok(body.indexOf(r + '(') >= 0, 'the leak test reads ' + r);
 });

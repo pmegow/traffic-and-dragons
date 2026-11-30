@@ -51,7 +51,7 @@ var dispatch = [
   { label: "the region's party is asked of a place", find: "if(atlasPublicRegionIs(A,zoneId))return atlasRegionParty(A);/* #771 P3 */", replace: "", mustFail: T9 },
   { label: "the region's card is asked of a place", find: "if(atlasPublicRegionIs(A,zoneId))return atlasRegionCard(A,target);/* #771 P3 */", replace: "", mustFail: T9 },
   { label: "the region is never fogged", find: "return atlasPublicRegionIs(A,zoneId)?atlasRegionReveal(A):atlasPublicSheetReveal(A,zoneId);}", replace: "return atlasPublicSheetReveal(A,zoneId);}", mustFail: T8 },
-  { label: "the region fails open", find: "if(atlasPublicRegionIs(A,zoneId))return atlasRegionRevealNone(A);try{", replace: "if(false)return atlasRegionRevealNone(A);try{", mustFail: T8 }
+  { label: "the region fails open", find: "if(atlasPublicRegionIs(A,zoneId))return atlasRegionRevealNone(A);if(!atlasPublicModule())", replace: "if(false)return atlasRegionRevealNone(A);if(!atlasPublicModule())", mustFail: T8 }
 ];
 var atlas = [
   { label: "the region is not a known sheet: the plaque's tier opens nothing", find: "(atlasPublicRegionIs(A,id)/* #771 P3: the region */||", replace: "(", mustFail: T1 },

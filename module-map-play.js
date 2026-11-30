@@ -201,6 +201,8 @@ function moduleMapPlaceId(container){
    declared, undefined = not a declared place of the world that is set) */
 function moduleMapSpot(key){var store=moduleMapStore(),id=store?moduleMapPlaceId(key):null,s=id?store.spots[id]:null;return s?[s[0],s[1]]:null;}
 function moduleMapGroundOf(key){var store=moduleMapStore(),id=store?moduleMapPlaceId(key):null,i;if(!id||!store.spots[id])return undefined;for(i=0;i<store.map.places.length;i++)if(store.map.places[i].id===id)return store.map.places[i].ground||null;return undefined;}
+/* does this campaign carry a module's map? The public map asks before it does any work that only such a campaign needs */
+function moduleMapActive(){return !!moduleMapStore();}
 /* the name on the region, or null */
 function moduleMapRegionTitle(){var s=moduleMapStore();return s?(s.title||s.name||null):null;}
 /* WHICH PUBLIC RECORDS OF A PLACE ARE DECLARED THINGS. ONE seam: every reader asks here. A record is a declared thing
