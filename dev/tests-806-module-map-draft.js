@@ -38,7 +38,8 @@ test('the request holds the module\'s words, every rule of extraction and the fi
     /A way with no stated direction is still wanted: give it with bearing null/, /must not be left with no way/, /name a way in other words than the declared place/, /entrance = true for a way in from outside/, /joins = the things of the same place, or the declared places inside it/];
   fixes.forEach(re => assert.match(r, re));
   assert.match(r, /You extract; you never invent/); assert.match(r, /A fact you cannot quote is not a fact: leave it out/); assert.match(r, /At most 8 per place/); assert.match(r, /at most 200 characters from ONE paragraph/);
-  assert.ok(!/\bknown\b|arrival|commonly|approved|seed/i.test(r.slice(0, r.indexOf('DECLARED PLACES'))), 'a draft is never asked for a mark, an approval or a seed');
+  const rules = r.slice(0, r.indexOf('\nDECLARED PLACES\n')); assert.ok(rules.indexOf('5. quote:') > 0, 'the whole of the rules is looked at');
+  assert.ok(!/\bknown\b|arrival|commonly|approved|seed/i.test(rules), 'a draft is never asked for a mark, an approval or a seed');
   assert.throws(() => D.request(Object.assign(fresh(), { locations: [] })), /no locations to map/);
   const many = fresh(); many.locations = Array.from({ length: D.MAX_PLACES + 1 }, (_, i) => ({ name: 'Place ' + i, description: 'A place.' }));
   assert.throws(() => D.request(many), new RegExp((D.MAX_PLACES + 1) + ' locations\\. A draft covers ' + D.MAX_PLACES + ' at most'));
@@ -154,6 +155,8 @@ test('an author\'s region and an author\'s place keep their own values; reading 
   assert.equal(JSON.stringify(bp), before, 'the map in the blueprint is not touched');
   assert.deepEqual(r.map.places[0], clearing, 'the author\'s correction survives the same draft'); assert.deepEqual(r.map.region, { landmass: 'coast', src: { by: 'author' } });
   assert.equal(r.counts.kept, 2);
+  const other = D.read(bp, REPLY.sonnet, SEED); assert.equal(other.ok, true); assert.ok(other.counts.changed + other.counts.added + other.counts.removed > 0, 'a different draft does change the candidate');
+  assert.equal(JSON.stringify(bp), before, 'and still nothing on the map in the blueprint');
 });
 
 test('portable: the file names nothing but ModuleMap, is plain ASCII and ES5, and loads in Node', () => {
