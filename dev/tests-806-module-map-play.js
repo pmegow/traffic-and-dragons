@@ -49,7 +49,10 @@ test('an approved map is copied into the campaign: the facts, the stamp, the kep
   assert.deepEqual([s.v, s.start, s.title, s.name, s.lib], [1, 'The Boundary Clearing', 'The Tanglewood Borderlands', 'The Silence Between Leaves', TnDMaps.VERSION]);
   assert.equal(s.stamp, ModuleMap.stamp(bp)); assert.equal(s.stamp, JSON.parse(FIXTURE).approved);
   assert.deepEqual(Object.keys(s.spots), plan.region.order, 'a kept spot for every place the layout set'); for (const k of plan.region.order) assert.deepEqual(s.spots[k], plan.region.spots[k].at);
-  assert.deepEqual(lines(), ['Map: this campaign uses the module\'s map. 6 of 10 places are on it.'], 'the one line: how many of the module\'s places are set on the region');
+  assert.deepEqual(lines(), ['Map: this campaign uses the module\'s map. All 10 of its places are on it.'], 'the one line: a place inside another is on the map with the place it lies in');
+  // a map that leaves a place of the world with no way back to the start: it and what lies inside it are named
+  { const cut = fresh(), road = idOf(cut, 'The Old Mine Road'), mineId = idOf(cut, 'The Down Below'); cut.moduleMap.ways = cut.moduleMap.ways.filter(w => w.to !== road && w.to !== mineId); cut.moduleMap.things.forEach(t => { delete t.leads; }); cut.moduleMap.approved = ModuleMap.stamp(cut);
+    assert.equal(begin(cut, true).ok, true); assert.deepEqual(lines(), ['Map: this campaign uses the module\'s map. 6 of its 10 places are on it. Not on it: The Old Mine Road, The Down Below, The Iron Cells, The Counterfeit Workshop (they stay story-led).']); begin(bp, true); }
   assert.equal(moduleMapProblem(s), '');
   // the campaign's plan is the author's plan: the same region and the same sheets
   const mine = moduleMapPlan(); assert.equal(mine.ok, true); assert.deepEqual(mine.region.params, plan.region.params);
@@ -123,8 +126,10 @@ test('the load door: a record that no longer matches its stamp is set aside with
   assert.equal(worldState.atlas.moduleJunk.reason, 'the module\'s map no longer matches its own stamp (it was changed after the campaign began)'); assert.equal(worldState.atlas.moduleJunk.store.map.things[0].name, 'Something else', 'kept as evidence');
   assert.deepEqual(lines(), ['Map: the module\'s map was set aside: the module\'s map no longer matches its own stamp (it was changed after the campaign began). The campaign plays story-led from here.']);
   assert.equal(moduleMapHeal(worldState, 'load'), null, 'once: there is no record left to set aside');
-  for (const breakIt of [s => { s.v = 2; }, s => { delete s.spots; }, s => { s.spots.m1 = ['x', 1]; }, s => { s.spots.m999 = [1, 1]; }, s => { s.map.places = 'none'; }, s => { s.start = 'The Waystone Arch'; }, s => { s.map.ways[0].to = 'm999'; }]) {
-    begin(fresh(), true); breakIt(worldState.atlas.module); assert.ok(moduleMapHeal(worldState, 'load'), 'set aside: ' + breakIt); assert.equal(moduleMapStore(), null);
+  for (const [breakIt, why] of [[s => { s.v = 2; }, /of a format this build does not know \(2\)/], [s => { delete s.spots; }, /has no spots/], [s => { s.spots.m1 = ['x', 1]; }, /a kept spot .* cannot be read/], [s => { s.spots.m999 = [1, 1]; }, /a kept spot .* cannot be read/],
+    [s => { s.map.places = 'none'; }, /is not of the format's shape/], [s => { s.start = 'The Waystone Arch'; }, /no longer matches its own stamp/], [s => { s.map.ways[0].to = 'm999'; }, /a way of the module's map does not join two of its places/],
+    [s => { s.map.things[0].place = 'm999'; }, /a thing of the module's map stands in none of its places/], [s => { delete s.lib; }, /lacks a field/]]) {
+    begin(fresh(), true); breakIt(worldState.atlas.module); assert.match(moduleMapHeal(worldState, 'load') || '', why, 'set aside for its own reason: ' + breakIt); assert.equal(moduleMapStore(), null);
   }
   begin(fresh(), true); migrateWorldState(); assert.ok(moduleMapStore(), 'the load door runs the check and passes a sound record');
   begin(fresh(), true); worldState.atlas.module.title = 'Elsewhere'; migrateWorldState(); assert.equal(moduleMapStore(), null, 'and sets aside one that is not');

@@ -52,8 +52,8 @@ var ModuleMapView=(function(){
     return X;
   }
   function world(X,id){var c=id,g=0;while(X.place[c]&&!blank(X.place[c].inside)&&g<=X.order.length){c=X.place[c].inside;g++;}return c;}
-  /* what the player knows, as lookups. `around` holds every place a visited place lies inside: to stand in the keep is to
-     know the marsh it stands in holds a keep. */
+  /* what the player knows, as lookups. `around` holds every place inside another that the party stands in or that holds a
+     place it stands in: to stand in the cells is to know the mine holds cells. */
   function read(X,know){
     var K={visited:dict(),world:dict(),around:dict(),label:dict(),when:dict(),travelled:dict(),heard:dict(),story:(know&&know.story)||{}},i,id,c,g;
     know=know||{};
@@ -72,7 +72,7 @@ var ModuleMapView=(function(){
   function thingOn(K,t){return !!(K.label[t.id]||((t.known==="arrival"||t.known==="common")&&K.visited[t.place]));}
   function placeOn(X,K,id){
     var p=X.place[id],i,w;
-    if(K.label[id]||K.visited[id]||K.around[id])return true;
+    if(K.label[id]||K.around[id])return true;/* shown by the story, or stood in (a visited place is among the places around itself), or holding a place the party stood in */
     for(i=0;i<X.map.ways.length;i++){w=X.map.ways[i];if(((w.from===p.inside&&w.to===id)||(w.to===p.inside&&w.from===id))&&wayOn(K,w))return true;}/* a place inside shows by a way the player knows (review 2026-11-29, finding 24) */
     return false;
   }
@@ -162,7 +162,7 @@ var ModuleMapView=(function(){
     var X=index(bp),K=read(X,know),T=lib(),story=(K.story&&K.story[id])||{},sThings=Array.isArray(story.things)?story.things:[],sWays=Array.isArray(story.ways)?story.ways:[];
     function declared(fid){return !!(X.thing[fid]||X.place[fid]);}
     function hidden(fid){if(X.thing[fid])return !thingOn(K,X.thing[fid]);if(X.place[fid])return !placeOn(X,K,fid);return false;}
-    function exitOn(eid){if(String(eid).indexOf("back-")===0)return true;if(X.way[eid])return wayOn(K,X.way[eid]);return true;}/* the way back out; a declared way; else the story's own (or a way that wears a public thing's id) */
+    function exitOn(eid){if(X.way[eid])return wayOn(K,X.way[eid]);return true;}/* a declared way is on the sheet when it is on the player's map; anything else is known already: the way back out of a place inside, the story's own way, a way that wears a public thing's id */
     function named(list,max){/* in place: a hidden thing loses its name, a shown one takes the name the party learned */
       for(var q=0;q<list.length;q++){if(!declared(list[q].id))continue;if(hidden(list[q].id))list[q].name=null;else list[q].name=cut(nameOf(X,K,list[q].id),max);}
     }

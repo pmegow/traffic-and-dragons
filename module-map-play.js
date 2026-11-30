@@ -70,7 +70,7 @@ function moduleMapProblem(store){
 /* ADMISSION, pure: {ok: true, store, set, unset} or {ok: false, reason, quiet}. quiet = nothing is said (no map at all,
    or admission is switched off). Never throws. */
 function moduleMapAdmit(bp){
-  var st,plan,store,i,id,names=Object.create(null);
+  var st,plan,store,i,id;
   if(!moduleMapOn())return {ok:false,quiet:true,reason:"module maps are not switched on"};
   if(!moduleMapIsRecord(bp)||bp.moduleMap===undefined||bp.moduleMap===null)return {ok:false,quiet:true,reason:"the blueprint has no map"};
   try{
@@ -84,8 +84,10 @@ function moduleMapAdmit(bp){
     store={v:MODULE_MAP_STORE_V,stamp:st.key,lib:TnDMaps.VERSION,start:typeof bp.startingLocation==="string"?bp.startingLocation:"",title:(typeof bp.startingRegion==="string"&&bp.startingRegion.trim())?bp.startingRegion:"",name:typeof bp.name==="string"?bp.name:"",map:moduleMapClone(bp.moduleMap),spots:{}};
     for(i=0;i<plan.region.order.length;i++){id=plan.region.order[i];store.spots[id]=[plan.region.spots[id].at[0],plan.region.spots[id].at[1]];}
     if(moduleMapProblem(store))return {ok:false,reason:"its map could not be copied: "+moduleMapProblem(store)};
-    for(i=0;i<store.map.places.length;i++)names[store.map.places[i].id]=store.map.places[i].name;
-    return {ok:true,store:store,set:plan.region.order.length,places:store.map.places.length,unset:plan.region.unset.map(function(x){return names[x];})};
+    /* a place is on the map when the place of the world it lies in is set; what is not on it is named */
+    var off=[],chain;
+    for(i=0;i<store.map.places.length;i++){chain=moduleMapChain(store.map,store.map.places[i].id);if(!chain.length||plan.region.unset.indexOf(chain[0].id)>=0)off.push(store.map.places[i].name);}
+    return {ok:true,store:store,on:store.map.places.length-off.length,places:store.map.places.length,unset:off};
   }catch(e){return {ok:false,reason:"its map could not be read ("+((e&&e.message)||e)+")"};}
 }
 /* a place's chain, outermost first: [the place of the world, ..., the place itself] */
@@ -132,8 +134,7 @@ function moduleMapInstall(admitted){
     if(!A||A.knowledge!==1)throw new Error("the campaign has no public map to carry it");
     if(Object.prototype.hasOwnProperty.call(A,"module"))throw new Error("the campaign already carries a module's map");
     A.module=admitted.store;_moduleMapMemo=_moduleMapKnowMemo=_moduleMapSheetMemo=null;
-    line="this campaign uses the module's map. "+admitted.set+" of "+admitted.places+" places are on it.";
-    if(admitted.unset.length)line+=" Not set on it: "+admitted.unset.join(", ")+" ("+(admitted.unset.length===1?"it stays":"they stay")+" story-led).";
+    line="this campaign uses the module's map. "+(admitted.unset.length?admitted.on+" of its "+admitted.places+" places are on it. Not on it: "+admitted.unset.join(", ")+" ("+(admitted.unset.length===1?"it stays":"they stay")+" story-led).":"All "+admitted.places+" of its places are on it.");
     moduleMapSay(line);
     return true;
   }catch(e){moduleMapSay("this module's map is not used: "+((e&&e.message)||e)+". The campaign plays story-led.");return false;}

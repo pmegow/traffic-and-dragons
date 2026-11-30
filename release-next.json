@@ -1,5 +1,5 @@
 {
-  "version": "v1.1519",
+  "version": "v1.1520",
   "actions": [
     "The suggested actions no longer offer to check on someone, and an engine-written suggestion never prints an unrevealed name.",
     "A named foe's card shows its creature's portrait and description once the GM says which creature it is; the engine asks.",
@@ -177,6 +177,7 @@
     "A module map's way with no stated direction leaves each sheet where the region drew it.",
     "Groundwork: a campaign can carry its module's approved map. It is switched off, so nothing changes in play yet.",
     "Groundwork: the map can draw a module's places hidden until the story shows them. Switched off, so nothing changes in play yet.",
-    "Groundwork for module maps: a campaign without one does no extra map work. Nothing changes in play."
+    "Groundwork for module maps: a campaign without one does no extra map work. Nothing changes in play.",
+    "Groundwork for module maps: Begin's map line counts places correctly. Nothing changes in play."
   ]
 }

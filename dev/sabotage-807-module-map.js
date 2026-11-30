@@ -78,7 +78,7 @@ if (!failed) failed = sabotage.prove({ file: "module-map-draft.js", command: DCM
 if (!failed) failed = sabotage.prove({ file: "designer-map.js", skip: !chrome.path, command: BCMD, only: B, cases: pane });
 /* finding 24 is the game's own rule now (module-map-view.js), which the Designer's arrival view calls */
 if (!failed) failed = sabotage.prove({ file: "module-map-view.js", skip: !chrome.path, command: BCMD, only: B, cases: [
-  { label: "24: on arrival an unmarked place inside is shown", find: "if(K.label[id]||K.visited[id]||K.around[id])return true;", replace: "if(K.label[id]||K.visited[id]||K.around[id]||K.visited[p.inside])return true;", mustFail: BA },
+  { label: "24: on arrival an unmarked place inside is shown", find: "if(K.label[id]||K.around[id])return true;", replace: "if(K.label[id]||K.around[id]||K.visited[p.inside])return true;", mustFail: BA },
   { label: "24: a known way does not show the place it leads to", find: "&&wayOn(K,w))return true;}/* a place inside shows by a way the player knows", replace: "&&false)return true;}/* a place inside shows by a way the player knows", mustFail: BA }
 ] });
 process.exit(failed ? 1 : 0);

@@ -141,6 +141,8 @@ test('a place inside open country is a mark on its parent\'s sheet, hidden like 
   assert.ok(!holds(m0.doc, 'Reedglass') && !holds(m0.doc, 'Bower'));
   const m1 = V.sheet(bp, plan, marsh, know({ visited: [c, marsh, keep] })), fullMarsh = L.draw(plan, marsh);
   assert.deepEqual(m1.doc.features.map(f => [f.id, f.name, f.x, f.y]), [[keep, 'Reedglass Keep', featOf(fullMarsh, keep).x, featOf(fullMarsh, keep).y]], 'entered: its mark is on the marsh, where the whole layout has it');
+  const bower = id(bp, 'The Willow Mother\'s Bower'), bs = V.sheet(bp, plan, bower, know({ visited: [bower] }));
+  assert.deepEqual([bs.draws, bs.doc.portals.map(p => p.name), bs.ways.length], ['wild', ['The Twilight Marsh'], 1], 'a place inside open country: its own sheet shows the way back out, and nothing else of the module\'s');
   const k = V.sheet(bp, plan, keep, know({ visited: [keep] }));
   assert.equal(k.draws, 'building'); assert.equal(k.reveal, null, 'a building is not fogged: its rooms are ordinary nameless rooms'); assert.equal(k.doc.portals[0].name, 'to The Twilight Marsh', 'the way out is always known');
   assert.deepEqual(k.doc.features.filter(f => f.name).length, 0); assert.ok(!holds(k.params, 'prison') && !holds(k.doc, 'translucent'), 'no name of a hidden room');

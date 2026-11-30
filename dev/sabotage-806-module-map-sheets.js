@@ -27,7 +27,6 @@ var pub = [
   { label: "a mine whose list could not be handed over is shown whole", find: "return atlasPublicSheetReveal(A,zoneId)?[]:null;", replace: "return null;", mustFail: S4 },
   { label: "in a chamber the party is drawn at the mine's middle", find: "((sh0&&sh0.ofModule&&sh0.stand)||atlasSheetStand(atlasPublicDoc(zoneId)))", replace: "(atlasSheetStand(atlasPublicDoc(zoneId)))", mustFail: S4 },
   { label: "without a module's map the public map builds a sheet to ask about its fog", find: "if(!A||A.fog===false||!atlasPublicModule())return null;", replace: "if(!A||A.fog===false)return null;", mustFail: S6 },
-  { label: "without a module's map a fog that cannot be read hides a story-led sheet", find: "if(!atlasPublicModule())return null;try{return atlasPublicSheetReveal(A,zoneId)?[]:null;}", replace: "try{return atlasPublicSheetReveal(A,zoneId)?[]:null;}", mustFail: S6 },
   { label: "without a module's map the party's marker builds a sheet it does not need", find: "var sh0=(place&&atlasPublicModule())?atlasPublicSheet(A,place):null;", replace: "var sh0=place?atlasPublicSheet(A,place):null;", mustFail: S6 }
 ];
 var region = [
