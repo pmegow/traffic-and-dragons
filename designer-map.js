@@ -159,6 +159,7 @@ var DesignerMap=(function(){
     return h+"<div class='map-actions'><button class='mini del' data-mop='remove'>Remove the map</button></div></div></div>";
   }
   function html(bp){
+    if(!H)return "";/* not handed its host yet: an empty pane, never a page that fails to start */
     /* another blueprint is open: nothing of the last one's pane carries over, least of all a draft waiting to be applied */
     if(S.doc!==H.doc()){S.doc=H.doc();S.open=S.proposal=S.refusal=S.sheet=S.cache=null;S.view="gm";S.zoom=false;}
     if(bp.moduleMap!==undefined&&bp.moduleMap!==null&&!shaped(bp.moduleMap))return unreadable(bp);
@@ -195,6 +196,7 @@ var DesignerMap=(function(){
   }
   function svg(doc,width,reveal){return TnDMaps.renderSVG(TnDMaps.scene.build(doc,"ink",reveal?{reveal:reveal}:{}),{width:width});}
   function paint(){
+    if(!H)return;
     var el=document.getElementById("map-draw"),bp=H.bp(),m=bp&&bp.moduleMap;
     if(!el||!m)return;
     var key=ModuleMap.key(m)+"|"+S.view+"|"+(S.sheet||"")+"|"+bp.startingLocation+"|"+bp.startingRegion;

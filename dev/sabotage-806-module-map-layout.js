@@ -30,7 +30,6 @@ var cases = [
   { label: "a way to a place on another sheet is drawn, a place that is not set among them", find: "if(inner(places[other])!==parent)continue;", replace: "", mustFail: L2 },
   { label: "a start inside another place is not walked out", find: "while(start&&inner(places[start])!==null&&n<=order.length){start=inner(places[start]);n++;}", replace: "", mustFail: L2 },
   { label: "on a sheet a way is read from the wrong end", find: "dir=blank(w.bearing)?null:(w.from===id?w.bearing:OPP[w.bearing]);", replace: "dir=blank(w.bearing)?null:w.bearing;", mustFail: L3 },
-  { label: "a place inside is led to as well as drawn", find: "if(inner(places[other])===id)continue;", replace: "", mustFail: L3 },
   { label: "a place inside open country has no way back out", find: 'if(parent!==null)ways.unshift({id:"back-"+id,', replace: 'if(false)ways.unshift({id:"back-"+id,', mustFail: L3 },
   { label: "a chamber of a cave gets a sheet of its own", find: "if(parent!==null&&isSite(places[parent])){", replace: "if(false){", mustFail: L3 },
   { label: "a settlement with streets is drawn scattered", find: 'if(pl.kind==="settlement"&&pl.form==="streets")return {skipped:', replace: "if(false)return {skipped:", mustFail: L3 },

@@ -175,8 +175,7 @@ var ModuleMapLayout=(function(){
         w=map.ways[k];other=w.from===id?w.to:(w.to===id?w.from:null);if(!other)continue;
         dir=blank(w.bearing)?null:(w.from===id?w.bearing:OPP[w.bearing]);
         if(other===parent){back=dir===null?null:dir;continue;}/* stated the other way round below: where this place lies in its parent */
-        if(inner(places[other])===id)continue;/* a place inside this one is drawn on it, not led to */
-        if(inner(places[other])!==parent)continue;/* a way to a place on another sheet is not drawn: the checker says so, and so no way is ever drawn to a place that is not set */
+        if(inner(places[other])!==parent)continue;/* only a way to a place on this sheet's own level is an exit: a place inside this one is a mark on it, a place on another sheet is not drawn (the checker says so), and so no way is ever drawn to a place that is not set */
         ways.push({id:w.id,key:places[other].name,name:places[other].name,bearing:dir,lean:null,to:places[other].name});
       }
       if(parent!==null)ways.unshift({id:"back-"+id,key:places[parent].name,name:places[parent].name,bearing:back,lean:null,to:places[parent].name});
