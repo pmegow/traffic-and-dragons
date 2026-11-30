@@ -1,6 +1,6 @@
 # A module's map, made in the Designer (#806): design
 
-Status: **design written 2026-11-29, nothing built.** The owner approved the feature set the same day ("Yes, write the design"). This record covers the Blueprint Designer's map section and the files it shares with the game. The game reading the map is a later design with the drift review.
+Status: **step 1 of 5 built 2026-11-29** (the format, the checker and the approval key: `module-map.js`, commit `6adaa048`). The owner approved the feature set ("Yes, write the design") and the seven defaults ("Yes, start step 1") the same day. This record covers the Blueprint Designer's map section and the files it shares with the game. The game reading the map is a later design with the drift review.
 
 Background, in order: [the pros and cons, with the owner's rulings](Research/Pregenerated_Maps_Pros_Cons.html) and [the pictures-only test](Research/Module_Map_Stage0_Pictures.html).
 
@@ -39,14 +39,16 @@ The author presses "Draft the map" in the Designer. One model request reads the 
 
 ## 1. The facts format
 
-One new field at the blueprint's root, `map`. Absent means no map. The locations keep their shape (`name`, `description`), so nothing that reads them today changes.
+One new field at the blueprint's root, `moduleMap`. Absent means no map. The locations keep their shape (`name`, `description`), so nothing that reads them today changes.
+
+The field is not called `map`: in this codebase "the map" is already the location graph, `memory.map`.
 
 ```json
-"map": {
+"moduleMap": {
   "v": 1,
   "seed": "silence-between-leaves-4c1",
   "next": 24,
-  "approved": "9f2c61d0",
+  "approved": "2d3285236bec581d",
   "region": {"landmass": "inland", "relief": "low", "moisture": "high",
              "src": {"by": "draft", "quote": "sunlit grass and a narrow path where forest meets marsh"}},
   "places": [
@@ -72,19 +74,21 @@ One new field at the blueprint's root, `map`. Absent means no map. The locations
 - **A place is a location.** `place.name` equals one `locations[].name` exactly. Ways and things point at place ids, so renaming a location changes one string.
 - **The draft speaks names; the stored map speaks ids.** A model handles names better. The apply step turns them into ids.
 - **Source.** `src.by` is `draft` (with its quote) or `author` (no quote). When the author changes a value in a drafted row, the row becomes the author's and the quote is dropped.
+- **No unknown fields.** A field the format does not list is a problem. The game will trust what it reads here, and the format number `v` is how the format grows.
+- **Where an inner place lies.** A way between a place and the place it lies inside says where the inner place lies on the parent's sheet.
 - **Kinds.** `country`, `settlement`, `cave`, `building`. A cave is anything underground, natural or dug.
 - **Ground.** The library's six (`forest`, `marsh`, `mountain`, `hills`, `heath`, `desert`) or null. A place with no ground takes the ground the region shows where it stands.
 - **Form.** For a settlement only: `streets` or `scattered`.
 - **Bearing.** One of eight compass points, or null. Null means the layout chooses.
 - **Known.** On a way or a thing only: `arrival` (seen when the party arrives at its place), `common` (known from turn 1), or null (hidden until the story reveals it). Never on a place, because "places only heard of" is still open.
 - **Sites.** In a cave or a building, a thing may be an `entrance` (optionally `leads` to the outside place it opens onto) and may list what it `joins`. A join names another thing of the same place, or a declared place inside it. Joins have no direction.
-- **Approval.** `approved` is a short key computed from the facts and the seed. Any edit changes the key, so an edited map is unapproved until the author approves again.
+- **Approval.** `approved` is a short key computed from the facts and the seed. Any edit changes the key, so an edited map is unapproved until the author approves again. The order of a row's fields and values that say nothing (null, false, an empty list) do not count. The order of rows does: the layout sets places in the order they are written.
 
 **Editions.** `BlueprintEdition.key` already counts every root field as content, so a map edit advances the blueprint's revision. That is right: the game will behave differently. An absent field changes nothing for any existing blueprint, so the edition contract and the server's copy of it need no change.
 
 ## 2. The checker
 
-One function with no model in it: `moduleMapCheck(blueprint)` gives `{ok, problems, warnings, stats}`. It is the stage 0 checker promoted to a tested file. The Designer runs it on every edit. The game will run it again at Begin.
+One function with no model in it: `ModuleMap.check(blueprint)` gives `{ok, problems, warnings, stats}`. Each finding is `{id, text}` and names its row. It is the stage 0 checker promoted to a tested file. The Designer runs it on every edit. The game will run it again at Begin. `ModuleMap.state(blueprint)` gives the four states a host shows: none, unapproved, approved, stale.
 
 **Problems (the map is not usable)**
 
@@ -99,10 +103,12 @@ One function with no model in it: `moduleMapCheck(blueprint)` gives `{ok, proble
 
 **Warnings (the map is usable, the author should look)**
 
-- **A place of the world with no way.** It will not be set before play and stays story-led. Stage 0 found this the hard way: Gemini left three of seven.
+- **A place of the world with no way back to the starting place.** It will not be set before play and stays story-led. Stage 0 found this the hard way: Gemini left three of seven.
+- A starting location that is not a place on the map. The first place is set in the middle.
 - A settlement with no form. A `streets` settlement, until that form exists: it stays story-led.
 - A thing whose quote does not hold its name. A thing that names a character.
-- A cave or building with no entrance.
+- A cave or building whose chambers are joined and which has no entrance. A plain building with rooms needs none: its door is the way in, as today.
+- A way that joins places which share no sheet. It is not drawn.
 - A location that is not a place.
 
 **What the checker cannot do.** It proves a quote exists and holds a direction word. It cannot tell which end of a way the word belongs to, and it cannot tell "forest" from "grass" when the quote holds both. The author's reading is the check for those. The table puts the quote beside the value so the author can see it.
@@ -227,7 +233,7 @@ A new section under Seeded Locations. Its logic lives in files of its own, as th
 - **The request:** holds each rule; names every character; sends no `known` mark.
 - **Reading a reply:** the three real replies saved by stage 0 are the fixtures. Sonnet's and Gemini's are accepted, Haiku's is read under the new null rule.
 - **The layout:** the same facts and seed give the same recipes, in Node and in Chrome; a place with no way has no spot; the answer key's region puts each stated direction where the text has it.
-- **No effect on the game:** a campaign started from a blueprint with a `map` field and one without gives the same prompt bytes and the same save bytes, until the game side is built.
+- **No effect on the game:** a campaign started from a blueprint with a `moduleMap` field and one without gives the same world, memory and prompt bytes, until the game side is built.
 - **The Designer, in a browser,** through its test seam with the model call intercepted: draft, refuse, apply, edit, approve, save, reload, rename a location, edit a description.
 - **Sabotage batteries** for each of the above, one subject each.
 
@@ -237,13 +243,22 @@ Each step ends with something the owner looks at.
 
 | Step | What is built | What the owner looks at |
 |---|---|---|
-| 1 | The format and the checker. The no-effect proof. A check that the catalog server keeps the new field. | A short report |
+| 1 | The format and the checker. The no-effect proof. A check that the catalog server keeps the new field. **Built 2026-11-29.** | A short report |
 | 2 | The keyed site, in the map library, vendored here | The Down Below drawn from its paragraph |
 | 3 | The layout | The region and every sheet of The Silence Between Leaves, from the answer key |
 | 4 | The Designer's Map section: draft, table, checker panel | Drafting the module's map in the Designer and correcting it |
 | 5 | The drawing, New ground, Approve, saving | An approved map in the blueprint file |
 
 After step 5: the game side, with its own design and the drift review. Then maps for the other shelf blueprints, drafted and approved by the owner.
+
+**Step 1, as built**
+
+- `module-map.js` holds `ModuleMap`: the lists, `check`, `key`, `state`, `usable`, `empty`, `newId`. It names nothing outside itself and is loaded by no page yet.
+- The stage 0 answer key, in the stored format, is the fixture (`dev/fixture-806-silence-map.json`): accepted, no warning, approved.
+- 19 tests (`dev/tests-806-module-map.js`) and 96 sabotage clauses (`dev/sabotage-806-module-map.js`), all proven.
+- **No effect on the game, tested.** With the field and without it, applying the blueprint gives the same world, the same memory and the same prompt. Normalizing keeps the map byte for byte. A map counts as content, so adding one advances the edition.
+- **A tripwire for the game side.** One test lists the files that may name the field. Today that is `module-map.js` alone. The game reading the map must add itself to that list on purpose.
+- **The catalog server keeps the field.** Both write paths store the blueprint whole as text, with no list of allowed fields (read at server 1.16.1). Its own check accepts The Silence Between Leaves with the map. The map adds 5,438 bytes to a 1 MiB budget.
 
 ## 10. Defaults I chose, and open questions
 
@@ -259,7 +274,7 @@ After step 5: the game side, with its own design and the drift review. Then maps
 
 **Open**
 
-- Whether the catalog server keeps a field it does not know. Checked in step 1.
+- **Settled in step 1:** the catalog server keeps a field it does not know.
 - How many things a sheet holds with headroom. Measured in step 3.
 - A map library release that draws a seed differently would change an approved drawing. To settle before the game side ships.
 - Places only heard of.
