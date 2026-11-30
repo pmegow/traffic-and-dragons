@@ -264,8 +264,14 @@ const tests = []; function test(name, fn) { tests.push([name, fn]); }
       await page.locator('[data-mset="thing|' + stones + '|name"]').fill('mossy cairn'); await click('[data-mop="approve"]');
       let s = await st(); assert.equal(JSON.parse(s.map).things.find(t => t.id === stones).name, 'mossy cairn', 'the name is committed');
       assert.equal(s.state, 'approved', 'and the click that took the focus away still approved the map: ' + s.status); assert.equal(s.dirty, true);
-      await page.locator('[data-mset="thing|' + stones + '|name"]').fill('mossy heap'); await page.evaluate(() => document.activeElement.blur()); await page.waitForFunction(() => !DesignerMap.view().pending);
-      assert.match(await page.evaluate(() => document.querySelector('[data-row="' + bp.moduleMap.things.find(t => t.name === 'mossy heap').id + '"] .map-src').textContent), /yours/, 'with no click on its way the pane redraws by itself: the row now reads as the author\'s');
+      const heartId = await idOf('The Ironwood Heart'); await page.evaluate(id => DesignerMap.click('open', id), heartId);
+      const halls = await page.evaluate(() => bp.moduleMap.things.find(t => t.name === 'living halls').id), walks = await page.evaluate(() => bp.moduleMap.things.find(t => t.name === 'suspended walks').id);
+      const besideList = () => page.evaluate(id => Array.from(document.querySelector('[data-mset="thing|' + id + '|near"]').options).map(o => o.textContent), walks);
+      await page.locator('[data-mset="thing|' + halls + '|name"]').fill('the high halls');
+      assert.ok((await besideList()).indexOf('the high halls') < 0, 'while a name is being typed the table is left alone, so the box keeps the focus');
+      await page.evaluate(id => { document.querySelector('[data-mset="thing|' + id + '|name"]').dispatchEvent(new Event('change', { bubbles: true })); }, halls);
+      assert.equal(await page.evaluate(() => DesignerMap.view().pending), true, 'the box has lost the focus: a redraw is owed'); await page.waitForFunction(() => !DesignerMap.view().pending);
+      assert.ok((await besideList()).indexOf('the high halls') >= 0, 'with no click on its way the pane redraws by itself: the new name is in the other rows\' lists');
       // finding 20: the mine becomes open country; its entrances and joins have no control left, so they go with the edit
       await open(true); const mine = await idOf('The Down Below'); await page.evaluate(id => DesignerMap.click('open', id), mine); await setSel('[data-mset="place|' + mine + '|kind"]', 'country');
       s = await st(); const m = JSON.parse(s.map); assert.ok(m.things.filter(t => t.place === mine).every(t => !t.entrance && !t.leads && !t.joins), 'no way in and no join is left on open country');
