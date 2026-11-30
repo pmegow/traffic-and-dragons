@@ -193,6 +193,7 @@ var SUITES = [
   "dev/tests-docs-only.js",/* a documentation-only commit skips the engine suite in the hook, and only such a commit; any doubt runs it */
   "dev/tests-806-module-map.js",/* #806 step 1: a module's map, the format, the checker and the approval key; a blueprint carrying one changes nothing in the game */
   "dev/tests-806-module-map-draft.js",/* #806 step 4: the draft of a module's map, the request and the reading of a model's reply; the three recorded replies */
+  "dev/tests-806-module-map-layout.js",/* #806 step 3: the layout of a module's map, where each place is set and what each sheet holds; the stage 0 answer key */
   "dev/tests-prove-before-push.js",/* the local proof before a push: the scan, the replays, the range's own batteries; the sweep is CI's and cannot be hidden */
   "dev/tests-suite-shards.js",/* one long suite split across processes runs every group once; a split that ran less is red with the reason */
   "dev/tests-standalone-runner.js"/* this runner itself: several at a time, output whole and in list order, one failure fails the run */

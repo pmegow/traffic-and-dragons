@@ -1,0 +1,185 @@
+// module-map-layout.js - a module's map, made before play (#806): THE LAYOUT. The facts and the seed in; what the map
+// library draws out. Design: DOC/DESIGN_806_module_maps.md, section 4. No model in it and no randomness of its own:
+// the same facts and seed give the same plan. The Designer and the game call this ONE function, so the author approves
+// the drawing the player gets.
+//
+//   ModuleMapLayout.plan(blueprint)      {ok, start, region: {params, spots, order, unset}, sheets: {<place id>: sheet}, notes}
+//       a sheet is {generator, params, ...} or {skipped: why}. Nothing is drawn yet but the region's bare ground,
+//       which the placing reads.
+//   ModuleMapLayout.draw(plan, which)    the library's drawing for "region", or for a place id; throws the library's
+//       own refusal in its words.
+//
+// THE RULES
+// - The starting place is set in the middle. A place with a way that states a direction is set in that direction from
+//   its neighbour, on ground that fits it. A way with no stated direction sets it beside its neighbour (a dotted way).
+// - A place of the world with no way back to the starting place is NOT set: no spot, no sheet. It stays story-led.
+// - A place inside open country is a mark on its parent's sheet and has a sheet of its own. A place inside a cave or a
+//   building is a chamber of its parent and has no sheet of its own.
+// - A thing with no stated direction is given a free one, beside its `near` thing when it has one. Once the author
+//   approves the map, that position is the map's.
+// - One placing rule: a sheet is built by the game's own sheet recipe (atlasSheetRecipe), the declared things first.
+//
+// It names the map library (TnDMaps), the game's sheet recipe (atlasSheetRecipe, atlasSheetNameKind) and ModuleMap, and
+// nothing of a campaign: no state of play and no page.
+var ModuleMapLayout=(function(){
+  var M=(typeof ModuleMap!=="undefined")?ModuleMap:(typeof require==="function"?require("./module-map.js"):null);
+  var OPP={N:"S",NE:"SW",E:"W",SE:"NW",S:"N",SW:"NE",W:"E",NW:"SE"};
+  var FREE=["NE","SW","NW","SE","N","S","E","W"];/* the order a thing with no stated direction is handed one */
+  var LEVEL={low:0.3,medium:0.5,high:0.7};
+  var REGION_SIZE=[1600,1100];/* the library's own region sheet, as the game's story region uses it */
+  /* what each kind of place is drawn as; a `streets` settlement is not drawn until that form is built */
+  var DRAWS={country:"wild",settlement:"wild",cave:"cave",building:"building"};
+  function blank(v){return v===undefined||v===null;}
+  function dict(){return Object.create(null);}
+  function lib(){if(typeof TnDMaps==="undefined")throw new Error("The map library is not loaded.");return TnDMaps;}
+  function recipeOf(){
+    if(typeof atlasSheetRecipe!=="function"||typeof atlasSheetNameKind!=="function")throw new Error("The game's sheet recipe is not loaded.");
+    return atlasSheetRecipe.apply(null,arguments);
+  }
+
+  function plan(bp){
+    var st=M.state(bp),notes=[];
+    if(st.state==="none")return {ok:false,why:"This blueprint has no map.",problems:[]};
+    if(!st.check.ok)return {ok:false,why:"The map has problems. Fix them before it is laid out.",problems:st.check.problems};
+    var T=lib(),map=bp.moduleMap,places=dict(),order=[],i,k,p;
+    for(i=0;i<map.places.length;i++){places[map.places[i].id]=map.places[i];order.push(map.places[i].id);}
+    function inner(pl){return blank(pl.inside)?null:pl.inside;}
+    var world=order.filter(function(id){return inner(places[id])===null;});
+
+    /* ---- the starting place: the location the module starts at, walked out to its outermost place; else the first ---- */
+    var start=null,n=0;
+    for(i=0;i<order.length;i++)if(places[order[i]].name===bp.startingLocation)start=order[i];
+    while(start&&inner(places[start])!==null&&n<=order.length){start=inner(places[start]);n++;}
+    if(!start&&world.length)start=world[0];
+    if(!start)return {ok:false,why:"The map has no place of the world to start from.",problems:[]};
+
+    /* ---- the region: the bare ground first, then each place set down on it ---- */
+    function regionParams(story){
+      var R=map.region||{},out={seed:map.seed+"/region",width:REGION_SIZE[0],height:REGION_SIZE[1],title:(typeof bp.startingRegion==="string"&&bp.startingRegion.trim())?bp.startingRegion:(bp.name||""),story:story};
+      if(!blank(R.landmass))out.landmass=R.landmass;
+      if(LEVEL[R.relief])out.relief=LEVEL[R.relief];
+      if(LEVEL[R.moisture])out.moisture=LEVEL[R.moisture];
+      return out;
+    }
+    var base=T.generate("region",regionParams({places:[],links:[]})),spots=dict(),set=[],taken=[];
+    function setDown(id,from,dir,why){
+      var hit=T.region.place(base,{ground:places[id].ground||null,from:from?spots[from].at:null,bearing:from?dir:null,taken:taken});
+      spots[id]={at:hit.at,from:from||null,bearing:dir||null,ground:places[id].ground||null,groundFound:!!hit.matched,bearingKept:from&&dir?!!hit.along:null,why:why};
+      taken.push(hit.at);set.push(id);
+    }
+    setDown(start,null,null,"the starting place: the middle of the sheet");
+    var moved=true,w,other,dir,best;
+    while(moved){
+      moved=false;
+      for(i=0;i<world.length;i++){
+        if(spots[world[i]])continue;
+        best=null;
+        for(k=0;k<map.ways.length;k++){
+          w=map.ways[k];other=w.from===world[i]?w.to:(w.to===world[i]?w.from:null);
+          if(!other||!spots[other])continue;
+          dir=blank(w.bearing)?null:(w.from===other?w.bearing:OPP[w.bearing]);
+          if(!best||(dir&&!best.dir))best={from:other,dir:dir};
+        }
+        if(best){setDown(world[i],best.from,best.dir,best.dir?"a stated direction":"a way with no stated direction: set beside");moved=true;}
+      }
+    }
+    var unset=world.filter(function(id){return !spots[id];});
+    unset.forEach(function(id){notes.push("\""+places[id].name+"\" has no way back to the starting place. It is not set before play and stays story-led.");});
+    var links=[];
+    for(k=0;k<map.ways.length;k++){w=map.ways[k];if(spots[w.from]&&spots[w.to])links.push({id:w.id,from:w.from,to:w.to,sure:!blank(w.bearing)});}
+    var story={places:set.map(function(id){var o={id:id,name:places[id].name,at:spots[id].at};if(places[id].ground)o.ground=places[id].ground;return o;}),links:links};
+    var region={params:regionParams(story),spots:spots,order:set,unset:unset};
+
+    /* ---- the sheets ---- */
+    var regionDoc=null,sheets=dict();
+    function regionGround(id){/* the ground the region shows where a place stands: the library's own reading */
+      var at=spots[id]&&spots[id].at;if(!at)return null;
+      try{if(!regionDoc)regionDoc=T.generate("region",region.params);var z=T.wild.fromRegion(regionDoc,at);return z&&z.terrain||null;}
+      catch(e){notes.push("\""+places[id].name+"\": the region gave no ground at its spot ("+e.message+").");return null;}
+    }
+    function outermost(id){var c=id,g=0;while(inner(places[c])!==null&&g<=order.length){c=inner(places[c]);g++;}return c;}
+    function isSite(pl){return M.SITE_KINDS.indexOf(pl.kind)>=0;}
+    function sheet(id){
+      var pl=places[id],draws=DRAWS[pl.kind],parent=inner(pl),S={kind:pl.kind,draws:draws,ground:null,groundFrom:null,exits:[],placed:[],byLayout:[],listed:[]};
+      if(!spots[outermost(id)])return {skipped:"it has no way back to the starting place: story-led"};
+      if(parent!==null&&isSite(places[parent]))return {skipped:"a chamber of \""+places[parent].name+"\": drawn on that sheet"};
+      if(pl.kind==="settlement"&&pl.form==="streets")return {skipped:"a settlement with streets: that form is not built yet, so it stays story-led"};
+      var nk=atlasSheetNameKind({id:pl.name,container:pl.name,name:pl.name}),arg={id:map.seed+"/"+id,container:null,name:""},ground=null;
+      if(draws==="wild"){
+        if(pl.ground){ground=pl.ground;S.groundFrom="the map";}
+        else if(nk&&nk.draws==="wild"){ground=nk.terrain;S.groundFrom="its name";}
+        else if(parent!==null&&places[parent].ground){ground=places[parent].ground;S.groundFrom="the place it lies in";}
+        else{ground=regionGround(outermost(id));if(M.GROUNDS.indexOf(ground)<0)ground=ground?"heath":null;S.groundFrom="the region where it stands";}
+        if(!ground)return {skipped:"no ground: none on the map, none in its name, none read off the region"};
+        arg.ground=ground;
+      }else if(nk&&nk.draws===draws){arg={id:map.seed+"/"+id,container:pl.name,name:pl.name};S.groundFrom="its name";}
+      else arg.ground=draws;
+      S.ground=ground||draws;
+      /* the ways: every way to a place on the same sheet level, and the way back out of a place that lies inside another */
+      var ways=[],back=null;
+      for(k=0;k<map.ways.length;k++){
+        w=map.ways[k];other=w.from===id?w.to:(w.to===id?w.from:null);if(!other)continue;
+        dir=blank(w.bearing)?null:(w.from===id?w.bearing:OPP[w.bearing]);
+        if(other===parent){back=dir===null?null:dir;continue;}/* stated the other way round below: where this place lies in its parent */
+        if(inner(places[other])===id)continue;/* a place inside this one is drawn on it, not led to */
+        if(inner(places[other])===null&&!spots[other])continue;/* a place that is not set has no way drawn to it */
+        ways.push({id:w.id,key:places[other].name,name:places[other].name,bearing:dir,lean:null,to:places[other].name});
+      }
+      if(parent!==null)ways.unshift({id:"back-"+id,key:places[parent].name,name:places[parent].name,bearing:back,lean:null,to:places[parent].name});
+      /* the things: what the map names here, then the places that lie directly inside it */
+      var things=[],feats=[],t,b,how,a,r;
+      for(k=0;k<map.things.length;k++){t=map.things[k];if(t.place===id)things.push({id:t.id,name:t.name,bearing:t.bearing||null,near:t.near||null});}
+      for(k=0;k<order.length;k++){
+        if(inner(places[order[k]])!==id)continue;
+        b=null;
+        for(r=0;r<map.ways.length;r++){w=map.ways[r];if(w.from===id&&w.to===order[k]&&w.bearing)b=w.bearing;else if(w.to===id&&w.from===order[k]&&w.bearing)b=OPP[w.bearing];}
+        things.push({id:order[k],name:places[order[k]].name,bearing:b,near:null});
+      }
+      /* a thing with no stated direction takes the least crowded one: a free direction first, then one only a way
+         uses (a way runs to the edge, a thing stands part of the way), then one another thing has. The library sets
+         two things on one direction apart, so every thing has a place; measured on a sheet of four ways and eight things. */
+      var load=dict(),exitAt=dict();
+      function cost(d){return (load[d]||0)*2+(exitAt[d]?1:0);}
+      function pick(list){var bestD=null,bestC=1e9,q;for(q=0;q<list.length;q++)if(cost(list[q])<bestC){bestC=cost(list[q]);bestD=list[q];}return bestD;}
+      for(k=0;k<ways.length;k++)if(ways[k].bearing)exitAt[ways[k].bearing]=1;
+      for(k=0;k<things.length;k++)if(things[k].bearing)load[things[k].bearing]=(load[things[k].bearing]||0)+1;
+      for(k=0;k<things.length;k++){
+        t=things[k];b=t.bearing;
+        if(!b){
+          how="the layout";a=null;
+          if(t.near)for(r=0;r<feats.length;r++)if(feats[r].id===t.near)a=feats[r];
+          if(a){var at=M.BEARINGS.indexOf(a.bearing);b=pick([M.BEARINGS[(at+1)%8],M.BEARINGS[(at+7)%8]]);how="the layout, beside "+a.label;}
+          else b=pick(FREE);
+          load[b]=(load[b]||0)+1;
+          S.byLayout.push({id:t.id,name:t.name,bearing:b,how:how});
+        }
+        feats.push({id:t.id,label:t.name,bearing:b,mode:"observed",source:{turn:k+1}});
+      }
+      var recipe;
+      try{recipe=recipeOf(arg,feats,ways,[]);}catch(e){return {skipped:"the sheet recipe refused it: "+e.message};}
+      if(!recipe)return {skipped:"there is no drawing for it"+(draws!=="wild"&&!ways.length?" (a "+draws+" needs a way in, and the map states none)":"")};
+      recipe.params.title=pl.name;
+      S.generator=recipe.generator;S.params=recipe.params;
+      S.exits=ways.map(function(x){return {id:x.id,to:x.name,bearing:x.bearing};});
+      S.features=feats.map(function(f){return {id:f.id,name:f.label,bearing:f.bearing};});
+      return S;
+    }
+    for(i=0;i<order.length;i++)sheets[order[i]]=sheet(order[i]);
+    return {ok:true,start:start,region:region,sheets:sheets,notes:notes};
+  }
+
+  function draw(pl,which){
+    if(!pl||!pl.ok)throw new Error("There is no plan to draw.");
+    var T=lib();
+    if(which==="region")return T.generate("region",pl.region.params);
+    var S=pl.sheets[which];
+    if(!S)throw new Error("The plan has no sheet for "+which+".");
+    if(S.skipped)throw new Error("This place is not drawn before play: "+S.skipped+".");
+    return T.generate(S.generator,S.params);
+  }
+  /* what found no room on a drawn sheet, by the library's own list */
+  function listed(doc){var u=(doc&&(doc.unplaced||(doc.site&&doc.site.unplaced)))||[];return u.map(function(x){return x.name;});}
+
+  return {REGION_SIZE:REGION_SIZE.slice(),plan:plan,draw:draw,listed:listed};
+})();
+if(typeof module!=="undefined"&&module.exports)module.exports=ModuleMapLayout;

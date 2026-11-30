@@ -283,7 +283,7 @@ test('portable: the file names nothing of the game or the page, is plain ASCII a
 
 // THE READERS of the blueprint's map field. A new reader is an entry here, added on purpose: the game reading the map
 // is the drift surface (a prompt block, a store, the reveal) and takes its review first (CLAUDE.md, the drift decree).
-const READERS = ['module-map.js', 'module-map-draft.js'];
+const READERS = ['module-map.js', 'module-map-draft.js', 'module-map-layout.js'];
 test('only the listed files name the field: nothing of the game or the Designer reads a module\'s map yet', () => {
   const tracked = cp.execFileSync('git', ['ls-files'], { cwd: ROOT, encoding: 'utf8' }).split('\n').filter(f => /^[^/]+\.(js|html)$/.test(f));
   assert.ok(tracked.indexOf('game.js') >= 0 && tracked.indexOf('blueprint-designer.html') >= 0 && tracked.length > 100, 'the scan sees the game and the Designer');
