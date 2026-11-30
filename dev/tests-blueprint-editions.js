@@ -3,7 +3,7 @@ const fs=require('fs'),path=require('path'),vm=require('vm'),assert=require('ass
 const root=path.resolve(__dirname,'..'),page=fs.readFileSync(path.join(root,'blueprint-designer.html'),'utf8');
 let callback,posts=0,notices=[],savedDraft;
 const buttons={'btn-publish':{addEventListener:(event,fn)=>buttons.publish=fn}};
-const ctx={BlueprintEdition:require('../blueprint-edition.js'),BP_DESIGNER_VERSION:'test',editionBaseline:null,editionSaving:false,dirty:false,
+const ctx={BlueprintEdition:require('../blueprint-edition.js'),DesignerMap:{settle(){return 0;},publishNote(){return '';}},/* v0.86: the Maps tab's two hooks in the sliced save and publish code; this suite's blueprints carry no map */BP_DESIGNER_VERSION:'test',editionBaseline:null,editionSaving:false,dirty:false,
   document:{getElementById:id=>buttons[id]||null},console,saveDraft:()=>{savedDraft=JSON.stringify({bp:ctx.bp,editionBaseline:ctx.editionBaseline,dirty:ctx.dirty});},
   setStatus:(s)=>notices.push(s),markDirty:()=>{ctx.dirty=true;},cloudReady:()=>true,designerValidate:()=>null,
   storageAdapter:{saveBlueprintToLibrary:(snapshot,cb)=>{posts++;callback=cb;}}};

@@ -193,6 +193,10 @@ jobs:
         run: node dev/tests-732-missing-portraits-browser.js
         env:
           MISSING_PORTRAIT_SCREENSHOTS: /tmp/tnd-shots/732-portraits
+      - name: Designer Maps tab (#806)
+        run: node dev/tests-806-designer-maps-browser.js
+        env:
+          MAPS_SCREENSHOTS: /tmp/tnd-shots/806-designer-maps
       - name: Designer tabs (#806)
         run: node dev/tests-806-designer-tabs-browser.js
         env:

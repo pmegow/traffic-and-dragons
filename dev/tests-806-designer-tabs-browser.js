@@ -12,7 +12,7 @@ const only = process.argv.indexOf('--only') >= 0 ? process.argv[process.argv.ind
 const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'application/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png' };
 const SILENCE = JSON.parse(fs.readFileSync(path.join(root, 'samples/the_silence_between_leaves.blueprint'), 'utf8'));
 // THE TABS, in the order the strip shows them. A new tab is a row in the page's DESIGNER_TABS and a line here.
-const TABS = [['meta', 'Main'], ['story', 'Story'], ['npcs', 'NPCs'], ['creatures', 'Creatures'], ['locs', 'Locations'], ['cclasses', 'Custom Classes'], ['avcls', 'Class Roster'], ['dt', 'World Ages'], ['rules', 'Rules']];
+const TABS = [['meta', 'Main'], ['story', 'Story'], ['npcs', 'NPCs'], ['creatures', 'Creatures'], ['locs', 'Locations'], ['maps', 'Maps'], ['cclasses', 'Custom Classes'], ['avcls', 'Class Roster'], ['dt', 'World Ages'], ['rules', 'Rules']];
 const tests = []; function test(name, fn) { tests.push([name, fn]); }
 
 (async () => {
@@ -68,7 +68,7 @@ const tests = []; function test(name, fn) { tests.push([name, fn]); }
       await load();
       await page.locator('#designer-tabs .tab[data-tab="locs"]').click();
       assert.equal(await page.evaluate(() => __bpdTest.activeTab()), 'locs'); assert.match((await panes()).find(x => !x.hidden).head, /^Seeded Locations \(\d+\)$/, 'the pane keeps its full heading');
-      assert.deepEqual(await key('ArrowRight'), { tab: 'cclasses', focus: 'cclasses' });
+      assert.deepEqual(await key('ArrowRight'), { tab: 'maps', focus: 'maps' });
       assert.deepEqual(await key('ArrowLeft'), { tab: 'locs', focus: 'locs' });
       assert.deepEqual(await key('Home'), { tab: 'meta', focus: 'meta' });
       assert.deepEqual(await key('ArrowLeft'), { tab: 'rules', focus: 'rules' }, 'left of the first is the last');

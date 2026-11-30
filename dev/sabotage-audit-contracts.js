@@ -50,7 +50,7 @@ rc |= sabotage.prove({
       find: "  // Nothing under /dev/ is in APP_SHELL, so this costs the app shell no bandwidth. Tested against\n" +
             "  // e.request.url (the FULL URL), hence the path-fragment style.\n" +
             "  if(/\\/sfx\\//.test(new URL(e.request.url).pathname)){e.respondWith(deliveryCache.fetch(e.request));return;}\n" +
-            "  if(/blueprint-designer|todo-viewer|bible_study|\\/satellite\\.css|home\\.html(?:$|[?#])|admin_console|",
+            "  if(/blueprint-designer|\\/module-map|todo-viewer|bible_study|\\/satellite\\.css|home\\.html(?:$|[?#])|admin_console|",
       /* re-anchored after audit D14 rewrote the comment above the regex (the /dev/ paragraph) — same mutation, new bytes.
          the comment quotes the REGEX FRAGMENT (home\.html), not the bare filename: that is the
          exact string the old whole-file indexOf looked for, so this mutation is the documentation
@@ -58,7 +58,7 @@ rc |= sabotage.prove({
       replace: "  // Nothing under /dev/ is in APP_SHELL (the home\\.html landing page included), so this costs the app shell no bandwidth. Tested against\n" +
             "  // e.request.url (the FULL URL), hence the path-fragment style.\n" +
             "  if(/\\/sfx\\//.test(new URL(e.request.url).pathname)){e.respondWith(deliveryCache.fetch(e.request));return;}\n" +
-            "  if(/blueprint-designer|todo-viewer|bible_study|\\/satellite\\.css|admin_console|"
+            "  if(/blueprint-designer|\\/module-map|todo-viewer|bible_study|\\/satellite\\.css|admin_console|"
     },
     {
       label: "G3 character_editor drops out of the network-first REGEX but stays named in the roster comment",
@@ -66,17 +66,17 @@ rc |= sabotage.prove({
       find: "  // Nothing under /dev/ is in APP_SHELL, so this costs the app shell no bandwidth. Tested against\n" +
             "  // e.request.url (the FULL URL), hence the path-fragment style.\n" +
             "  if(/\\/sfx\\//.test(new URL(e.request.url).pathname)){e.respondWith(deliveryCache.fetch(e.request));return;}\n" +
-            "  if(/blueprint-designer|todo-viewer|bible_study|\\/satellite\\.css|home\\.html(?:$|[?#])|admin_console|mementos|character_editor|",
+            "  if(/blueprint-designer|\\/module-map|todo-viewer|bible_study|\\/satellite\\.css|home\\.html(?:$|[?#])|admin_console|mementos|character_editor|",
       replace: "  // Nothing under /dev/ is in APP_SHELL (character_editor included), so this costs the app shell no bandwidth. Tested against\n" +
             "  // e.request.url (the FULL URL), hence the path-fragment style.\n" +
             "  if(/\\/sfx\\//.test(new URL(e.request.url).pathname)){e.respondWith(deliveryCache.fetch(e.request));return;}\n" +
-            "  if(/blueprint-designer|todo-viewer|bible_study|\\/satellite\\.css|home\\.html(?:$|[?#])|admin_console|mementos|"
+            "  if(/blueprint-designer|\\/module-map|todo-viewer|bible_study|\\/satellite\\.css|home\\.html(?:$|[?#])|admin_console|mementos|"
     },
     {
       label: "G3 the fetch handler's shape changes so the allowlist regex can no longer be located",
       mustFail: "could not locate sw.js's network-first regex",
-      find: "  if(/blueprint-designer|todo-viewer|bible_study|",
-      replace: "  if(SATELLITE_RE.test(e.request.url)){/* was: blueprint-designer|todo-viewer|bible_study|"
+      find: "  if(/blueprint-designer|\\/module-map|todo-viewer|bible_study|",
+      replace: "  if(SATELLITE_RE.test(e.request.url)){/* was: blueprint-designer|\\/module-map|todo-viewer|bible_study|"
     }
   ]
 });

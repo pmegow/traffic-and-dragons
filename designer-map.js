@@ -1,0 +1,278 @@
+// designer-map.js - the Blueprint Designer's MAPS tab (#806, Designer v0.86). A thin page shell over three tested files:
+// ModuleMap (the format and the checker), ModuleMapDraft (the request and the reading of a reply) and ModuleMapLayout
+// (what the library draws). Design: DOC/DESIGN_806_module_maps.md, section 6.
+//
+// The author presses Draft the map, reads the facts in a table with the words each came from, corrects them, looks at
+// the drawing and approves. A model drafts; only the author approves, marks a thing as seen, or picks the ground.
+//   DesignerMap.host(h)      the page hands over what this file may not name itself: the open blueprint, the model call,
+//                            the status line and its ticker, the redraw, the confirm box.
+//   DesignerMap.html(bp)     the pane, as a string. Nothing is drawn here: paint() draws after the pane is in the page.
+//   DesignerMap.paint()      the region and the open sheet, drawn from the facts and the seed; a refusal is shown in words.
+//   DesignerMap.settle(bp)   the map follows the Locations tab: a renamed location renames its place, a deleted one takes
+//                            its place, ways and things with it. Returns how many rows went.
+//   DesignerMap.wire(root)   the pane's clicks and edits, once.
+// View state lives here and in `_mid` on a location (the id of its place; stripped from every file like all `_` fields).
+var DesignerMap=(function(){
+  var H=null,S={open:null,proposal:null,refusal:null,sheet:null,view:"gm",zoom:false,busy:false,cache:null};
+  var OPP={N:"S",NE:"SW",E:"W",SE:"NW",S:"N",SW:"NE",W:"E",NW:"SE"};
+  var STATE={none:"No map yet. This module plays story-led.",unapproved:"Drafted, not approved. The game ignores it until you approve.",approved:"Approved. This is the map every campaign of this module gets.",stale:"Approved, but something changed under it. Fix the problems below, then approve again."};
+  var KNOWN_SAYS={"":"hidden until the story reveals it",arrival:"seen on arrival",common:"commonly known"};
+  var LABELS={country:"open country",settlement:"settlement",cave:"cave or mine",building:"building"};
+  function host(h){H=h;}
+  function blank(v){return v===undefined||v===null||v==="";}
+  function esc(s){return H.esc(s);}
+  function map(){var bp=H.bp();return bp&&bp.moduleMap||null;}
+  function byId(list,id){for(var i=0;i<list.length;i++)if(list[i].id===id)return list[i];return null;}
+  function isSite(p){return ModuleMap.SITE_KINDS.indexOf(p.kind)>=0;}
+  function slug(s){return String(s||"map").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40)||"map";}
+  function newSeed(){return slug(H.bp().name)+"-"+Math.floor(Math.random()*1679616).toString(36);}
+  function options(list,value,none,says){
+    var h=none===null?"":"<option value=''>"+esc(none)+"</option>",i,v,t;
+    for(i=0;i<list.length;i++){v=typeof list[i]==="string"?list[i]:list[i][0];t=typeof list[i]==="string"?(says&&says[v]||v):list[i][1];h+="<option value='"+esc(v)+"'"+(v===value?" selected":"")+">"+esc(t)+"</option>";}
+    return h;
+  }
+  function sel(kind,id,field,list,value,none,says,title){return "<select data-mset='"+kind+"|"+id+"|"+field+"' title='"+esc(title||field)+"' aria-label='"+esc(title||field)+"'>"+options(list,value,none,says)+"</select>";}
+  function source(row){return row.src&&row.src.by==="draft"?"<div class='map-src' title='the words of your module this came from'>&ldquo;"+esc(row.src.quote)+"&rdquo;</div>":"<div class='map-src mine'>yours</div>";}
+  function findings(list,id){return list.filter(function(f){return f.id===id;});}
+
+  /* ---- the map follows the Locations tab ---- */
+  function settle(bp){
+    var m=bp&&bp.moduleMap,locs,i,j,p,l,linked={},gone=0,dead={};
+    if(!m||!Array.isArray(m.places)||!Array.isArray(bp.locations))return 0;
+    locs=bp.locations;
+    for(i=0;i<locs.length;i++)if(locs[i]&&locs[i]._mid){if(byId(m.places,locs[i]._mid)&&!linked[locs[i]._mid])linked[locs[i]._mid]=locs[i];else delete locs[i]._mid;}
+    for(i=0;i<m.places.length;i++){p=m.places[i];if(linked[p.id])continue;for(j=0;j<locs.length;j++)if(locs[j]&&!locs[j]._mid&&locs[j].name===p.name){locs[j]._mid=p.id;linked[p.id]=locs[j];break;}}
+    for(i=m.places.length-1;i>=0;i--){
+      p=m.places[i];l=linked[p.id];
+      if(l){if(typeof l.name==="string"&&l.name.trim()&&l.name!==p.name)p.name=l.name;continue;}/* a renamed location renames its place */
+      dead[p.id]=1;m.places.splice(i,1);gone++;/* its location is gone */
+    }
+    if(!gone)return 0;
+    for(i=m.ways.length-1;i>=0;i--)if(dead[m.ways[i].from]||dead[m.ways[i].to]){m.ways.splice(i,1);gone++;}
+    for(i=m.things.length-1;i>=0;i--)if(dead[m.things[i].place]){dead[m.things[i].id]=1;m.things.splice(i,1);gone++;}
+    m.places.forEach(function(q){if(dead[q.inside])delete q.inside;});
+    m.things.forEach(function(t){
+      if(dead[t.near])delete t.near;if(dead[t.leads])delete t.leads;
+      if(Array.isArray(t.joins)){t.joins=t.joins.filter(function(x){return !dead[x];});if(!t.joins.length)delete t.joins;}
+    });
+    if(S.open&&dead[S.open])S.open=null;if(S.sheet&&dead[S.sheet])S.sheet=null;
+    return gone;
+  }
+
+  /* ---- the pane ---- */
+  function head(st){
+    var m=map(),ok=st.state!=="none"&&st.check.ok,h="<div class='map-head'><div class='map-state "+st.state+"' id='map-state'>"+esc(STATE[st.state])+"</div><div class='map-actions'>";
+    h+="<button class='mini' data-mop='draft'"+(S.busy?" disabled":"")+" title='One request to the model: it reads your premise and locations and writes the map facts, each with the words it came from. Nothing changes until you apply it.'>&#9998; Draft the map</button>";
+    if(m){
+      h+="<button class='mini' data-mop='ground' title='Draw the same facts on other ground. The map then needs approving again.'>&#127757; New ground</button>";
+      h+="<button class='mini' data-mop='approve'"+(ok&&st.state!=="approved"?"":" disabled")+" title='"+(ok?"Save these facts and this ground as the module&#39;s map":"Fix the problems first")+"'>&#10003; Approve</button>";
+      h+="<button class='mini del' data-mop='remove' title='Remove the map from this blueprint'>Remove the map</button>";
+    }
+    return h+"</div></div>";
+  }
+  function proposal(){
+    var h="",c,i;
+    if(S.refusal){
+      h+="<div class='map-box bad' id='map-refusal'><b>The draft was refused. Nothing changed.</b>";
+      for(i=0;i<S.refusal.length;i++)h+="<div>"+esc(S.refusal[i])+"</div>";
+      h+="<div class='map-actions'><button class='mini' data-mop='dismiss'>Dismiss</button></div></div>";
+    }
+    if(S.proposal){
+      c=S.proposal.counts;
+      h+="<div class='map-box' id='map-proposal'><b>A draft is ready. Nothing has changed yet.</b><div>"+c.added+" new, "+c.changed+" changed, "+c.removed+" no longer stated and removed, "+c.kept+" of yours kept as you wrote them, "+c.same+" the same.</div>";
+      for(i=0;i<S.proposal.notes.length;i++)h+="<div class='note'>"+esc(S.proposal.notes[i])+"</div>";
+      for(i=0;i<S.proposal.check.warnings.length;i++)h+="<div class='warn'>"+esc(S.proposal.check.warnings[i].text)+"</div>";
+      h+="<div class='map-actions'><button class='mini' data-mop='apply'>Apply the draft</button><button class='mini' data-mop='dismiss'>Discard</button></div></div>";
+    }
+    return h;
+  }
+  function wayRow(m,w,pid){
+    var out=w.from===pid,other=byId(m.places,out?w.to:w.from),dir=blank(w.bearing)?"":(out?w.bearing:OPP[w.bearing]);
+    return "<div class='map-row' data-row='"+w.id+"'><span class='map-what'>way to <b>"+esc(other?other.name:"?")+"</b></span>"
+      +sel("way",w.id,out?"bearing":"bearingBack",ModuleMap.BEARINGS,dir,"no direction: the layout chooses",null,"direction from here")
+      +sel("way",w.id,"known",ModuleMap.KNOWN,w.known||"",KNOWN_SAYS[""],KNOWN_SAYS,"what the player knows")
+      +"<button class='mini sq del' data-mop='delway' data-id='"+w.id+"' title='Remove this way'>&#215;</button>"+source(w)+"</div>";
+  }
+  function thingRow(m,t,p){
+    var others=m.things.filter(function(x){return x.place===p.id&&x.id!==t.id;}).map(function(x){return [x.id,x.name];}),inner=m.places.filter(function(x){return x.inside===p.id;}).map(function(x){return [x.id,x.name];});
+    var h="<div class='map-row' data-row='"+t.id+"'><input class='map-name' data-mset='thing|"+t.id+"|name' maxlength='"+ModuleMap.NAME_MAX+"' value='"+esc(t.name)+"' aria-label='name'>"
+      +sel("thing",t.id,"bearing",ModuleMap.BEARINGS,t.bearing||"","no direction: the layout chooses",null,"direction within the place")
+      +sel("thing",t.id,"near",others.concat(m.places.filter(function(x){return x.id!==p.id;}).map(function(x){return [x.id,x.name];})),t.near||"","beside nothing",null,"beside")
+      +sel("thing",t.id,"known",ModuleMap.KNOWN,t.known||"",KNOWN_SAYS[""],KNOWN_SAYS,"what the player knows")
+      +"<button class='mini sq del' data-mop='delthing' data-id='"+t.id+"' title='Remove this thing'>&#215;</button>";
+    if(isSite(p)){
+      h+="<div class='map-site'><label><input type='checkbox' data-mset='thing|"+t.id+"|entrance'"+(t.entrance===true?" checked":"")+"> a way in from outside</label>";
+      if(t.entrance===true)h+=sel("thing",t.id,"leads",m.places.filter(function(x){return x.id!==p.id;}).map(function(x){return [x.id,x.name];}),t.leads||"","opens onto: not stated",null,"opens onto");
+      var joinable=others.concat(inner),k;
+      if(joinable.length){h+="<span class='map-joins'>joins:";for(k=0;k<joinable.length;k++)h+=" <label><input type='checkbox' data-mset='thing|"+t.id+"|join:"+joinable[k][0]+"'"+(Array.isArray(t.joins)&&t.joins.indexOf(joinable[k][0])>=0?" checked":"")+">"+esc(joinable[k][1])+"</label>";h+="</span>";}
+      h+="</div>";
+    }
+    return h+source(t)+"</div>";
+  }
+  function placeBlock(m,p,check){
+    var bad=0,warn=0,ids=[p.id],i,open=S.open===p.id,h;
+    m.ways.forEach(function(w){if(w.from===p.id||w.to===p.id)ids.push(w.id);});m.things.forEach(function(t){if(t.place===p.id)ids.push(t.id);});
+    for(i=0;i<ids.length;i++){bad+=findings(check.problems,ids[i]).length;warn+=findings(check.warnings,ids[i]).length;}
+    h="<div class='card map-place' data-place='"+p.id+"'><div class='map-ph' data-mop='open' data-id='"+p.id+"'>"+(open?"&#9662;":"&#9656;")+" <b>"+esc(p.name)+"</b> <span class='map-sum'>"+esc(LABELS[p.kind]||p.kind||"?")+(p.ground?", "+esc(p.ground):"")+(p.form?", "+esc(p.form):"")+"</span>"
+      +(bad?" <span class='map-bad'>"+bad+" problem"+(bad===1?"":"s")+"</span>":"")+(warn?" <span class='map-warn'>"+warn+" to look at</span>":"")+"</div>";
+    if(!open)return h+"</div>";
+    h+="<div class='map-row' data-row='"+p.id+"'>"+sel("place",p.id,"kind",ModuleMap.KINDS,p.kind,null,LABELS,"what it is")
+      +sel("place",p.id,"ground",ModuleMap.GROUNDS,p.ground||"","ground: the region's, where it stands",null,"ground")
+      +(p.kind==="settlement"?sel("place",p.id,"form",ModuleMap.FORMS,p.form||"","form: not stated",null,"form"):"")
+      +sel("place",p.id,"inside",m.places.filter(function(x){return x.id!==p.id;}).map(function(x){return [x.id,x.name];}),p.inside||"","inside nothing: a place of the world",null,"lies inside")
+      +"<button class='mini' data-mop='sheet' data-id='"+p.id+"' title='Show this place&#39;s sheet in the drawing'>Show its sheet</button>"+source(p)+"</div>";
+    m.ways.forEach(function(w){if(w.from===p.id||w.to===p.id)h+=wayRow(m,w,p.id);});
+    var free=m.places.filter(function(x){return x.id!==p.id&&!m.ways.some(function(w){return (w.from===p.id&&w.to===x.id)||(w.to===p.id&&w.from===x.id);});}).map(function(x){return [x.id,x.name];});
+    if(free.length)h+="<div class='map-row add'><select id='map-addway-"+p.id+"' aria-label='a way to'>"+options(free,"",null)+"</select><button class='mini' data-mop='addway' data-id='"+p.id+"'>+ Add a way</button></div>";
+    m.things.forEach(function(t){if(t.place===p.id)h+=thingRow(m,t,p);});
+    h+="<div class='map-row add'><button class='mini' data-mop='addthing' data-id='"+p.id+"'>+ Add a thing</button></div>";
+    return h+"</div>";
+  }
+  function checker(check){
+    var h="<div class='map-check' id='map-check'>",i;
+    if(!check.problems.length&&!check.warnings.length)return h+"<div class='ok'>The checker finds nothing to fix.</div></div>";
+    for(i=0;i<check.problems.length;i++)h+="<div class='p' data-mop='goto' data-id='"+esc(check.problems[i].id||"")+"'>&#10007; "+esc(check.problems[i].text)+"</div>";
+    for(i=0;i<check.warnings.length;i++)h+="<div class='w' data-mop='goto' data-id='"+esc(check.warnings[i].id||"")+"'>&#9888; "+esc(check.warnings[i].text)+"</div>";
+    return h+"</div>";
+  }
+  function html(bp){
+    /* another blueprint is open: nothing of the last one's pane carries over, least of all a draft waiting to be applied */
+    if(S.doc!==H.doc()){S.doc=H.doc();S.open=S.proposal=S.refusal=S.sheet=S.cache=null;S.view="gm";S.zoom=false;}
+    var st=ModuleMap.state(bp),m=bp.moduleMap,h="<div id='map-pane'>"+head(st)+proposal(),i;
+    if(!m)return h+"<div class='empty'>Press <b>Draft the map</b>. The model reads your premise and your locations and writes what they state: what each place is, the ways between them, and the things in them. You then correct it and approve it. Until a map is approved, this module plays as it does today.</div></div>";
+    if(!S.open&&m.places.length)S.open=m.places[0].id;
+    var side="<div class='map-side'>"+checker(st.check)
+      +"<div class='map-view'><button class='mini"+(S.view==="gm"?" on":"")+"' data-mop='view' data-id='gm' title='Everything the map states'>The whole map</button><button class='mini"+(S.view==="arrival"?" on":"")+"' data-mop='view' data-id='arrival' title='What a player sees on arriving at the starting place: only what you marked as seen on arrival or commonly known'>The player, on arrival</button></div>"
+      +"<div class='map-draw' id='map-draw' data-mop='zoom' title='Click the drawing to enlarge it, and again to put it back beside the table'><div class='empty'>Drawing&hellip;</div></div></div>";
+    var table="<div class='map-table'>";
+    for(i=0;i<m.places.length;i++)table+=placeBlock(m,m.places[i],st.check);
+    table+="</div>";
+    /* enlarged, the drawing takes the full width above the table */
+    return h+"<div class='map-cols"+(S.zoom?" zoom":"")+"'>"+(S.zoom?side+table:table+side)+"</div></div>";
+  }
+
+  /* ---- the drawing: the region and one sheet, from the facts and the seed ---- */
+  function arrivalCopy(bp){/* the player on arrival: only the ways and things the author marked as seen */
+    var c={},k;for(k in bp)if(Object.prototype.hasOwnProperty.call(bp,k))c[k]=bp[k];
+    var m=JSON.parse(JSON.stringify(bp.moduleMap));
+    m.ways=m.ways.filter(function(w){return !blank(w.known);});m.things=m.things.filter(function(t){return !blank(t.known);});
+    m.things.forEach(function(t){delete t.near;delete t.leads;delete t.joins;});
+    c.moduleMap=m;return c;
+  }
+  function svg(doc,width,reveal){return TnDMaps.renderSVG(TnDMaps.scene.build(doc,"ink",reveal?{reveal:reveal}:{}),{width:width});}
+  function paint(){
+    var el=document.getElementById("map-draw"),bp=H.bp(),m=bp&&bp.moduleMap;
+    if(!el||!m)return;
+    var key=ModuleMap.key(m)+"|"+S.view+"|"+(S.sheet||"");
+    if(S.cache&&S.cache.key===key){el.innerHTML=S.cache.html;return;}
+    var h="",plan,full,arrival=S.view==="arrival",names={},sid,sh,at;
+    try{
+      full=ModuleMapLayout.plan(bp);
+      if(!full.ok){el.innerHTML="<div class='empty' id='map-draw-why'>"+esc(full.why)+"</div>";return;}
+      plan=arrival?ModuleMapLayout.plan(arrivalCopy(bp)):full;
+      m.places.forEach(function(p){names[p.id]=p.name;});
+      if(arrival){
+        at=full.region.spots[full.start].at;plan.region.params.story={places:[plan.region.params.story.places[0]],links:[]};plan.region.params.story.places[0].at=at;
+        h+="<div class='map-cap'>The region, on arrival: the starting place and the ground around it.</div><div class='map-svg' id='map-region'>"+svg(ModuleMapLayout.draw(plan,"region"),900,{points:[at],paths:[],radius:70})+"</div>";
+        sid=full.start;
+      }else{
+        h+="<div class='map-cap'>The region. "+full.region.order.length+" place"+(full.region.order.length===1?"":"s")+" set"+(full.region.unset.length?", "+full.region.unset.length+" left story-led":"")+".</div><div class='map-svg' id='map-region'>"+svg(ModuleMapLayout.draw(plan,"region"),900)+"</div>";
+        sid=S.sheet&&plan.sheets[S.sheet]?S.sheet:full.start;
+      }
+      sh=plan.sheets[sid];
+      h+="<div class='map-cap' id='map-sheet-cap'>"+esc(names[sid])+(arrival?", on arrival":"")+"</div>";
+      if(sh.skipped)h+="<div class='empty' id='map-sheet-why'>Not drawn before play: "+esc(sh.skipped)+".</div>";
+      else h+="<div class='map-svg' id='map-sheet'>"+svg(ModuleMapLayout.draw(plan,sid),700)+"</div>";
+    }catch(e){h+="<div class='empty' id='map-draw-why'>The map library refused: "+esc(e&&e.message||e)+"</div>";}
+    S.cache={key:key,html:h};el.innerHTML=h;
+  }
+
+  /* ---- what a click and an edit do ---- */
+  function mine(row){if(row.src&&row.src.by==="draft")row.src={by:"author"};}/* a drafted row the author changes becomes the author's, and its quote goes */
+  function put(row,field,value){if(blank(value))delete row[field];else row[field]=value;}
+  function edit(kind,id,field,el){
+    var m=map(),row,v=el.type==="checkbox"?el.checked:el.value,j;
+    if(!m)return;
+    row=byId(kind==="place"?m.places:kind==="way"?m.ways:m.things,id);if(!row)return;
+    if(field==="known"){put(row,"known",v);}/* the author's mark: the row's facts stay the draft's */
+    else if(field==="bearingBack"){put(row,"bearing",blank(v)?v:OPP[v]);mine(row);}
+    else if(field==="entrance"){if(v)row.entrance=true;else{delete row.entrance;delete row.leads;}mine(row);}
+    else if(field.indexOf("join:")===0){
+      j=field.slice(5);row.joins=Array.isArray(row.joins)?row.joins.slice():[];
+      if(v&&row.joins.indexOf(j)<0)row.joins.push(j);if(!v)row.joins=row.joins.filter(function(x){return x!==j;});
+      if(!row.joins.length)delete row.joins;mine(row);
+    }else{
+      put(row,field,field==="name"?ModuleMap.norm(v):v);
+      if(kind==="place"&&field==="kind"&&v!=="settlement")delete row.form;
+      mine(row);
+    }
+    H.changed();
+  }
+  async function draft(){
+    var bp=H.bp(),doc=H.doc(),request,ticker,reply,r;
+    if(S.busy)return;
+    try{request=ModuleMapDraft.request(bp);}catch(e){H.status(e.message,"err");return;}
+    S.busy=true;S.proposal=null;S.refusal=null;H.rerender();
+    ticker=H.ticker("Drafting the map…");
+    try{
+      reply=await H.ask(request);
+      if(H.doc()!==doc)throw new Error("another blueprint was opened while its map was being drafted. The draft was not used.");
+      r=ModuleMapDraft.read(H.bp(),reply,{seed:newSeed()});
+      ticker.stop();
+      if(r.ok){S.proposal=r;H.status("A draft of the map is ready to read. Nothing has changed yet.","ok");}
+      else{S.refusal=r.problems.map(function(p){return p.text;});H.status("The draft was refused. Nothing changed.","err");}
+    }catch(e){ticker.stop();H.status("Drafting the map failed: "+(e&&e.message||e),"err");}
+    finally{S.busy=false;H.rerender();}
+  }
+  function click(op,id,el){
+    var bp=H.bp(),m=map(),p,w,t,st,i;
+    if(op==="draft"){draft();return;}
+    if(op==="dismiss"){S.proposal=null;S.refusal=null;H.rerender();return;}
+    if(op==="apply"){if(!S.proposal)return;bp.moduleMap=S.proposal.map;S.proposal=null;settle(bp);H.changed();H.status("The draft is applied. Read it, correct it, then approve.","ok");return;}
+    if(!m)return;
+    if(op==="open"){S.open=S.open===id?null:id;H.rerender();return;}
+    if(op==="sheet"){S.sheet=id;S.view="gm";H.rerender();return;}
+    if(op==="view"){S.view=id==="arrival"?"arrival":"gm";H.rerender();return;}
+    if(op==="zoom"){S.zoom=!S.zoom;H.rerender();return;}
+    if(op==="goto"){
+      p=byId(m.places,id);w=byId(m.ways,id);t=byId(m.things,id);
+      S.open=p?p.id:w?w.from:t?t.place:S.open;H.rerender();
+      el=document.querySelector("[data-row='"+id+"']")||document.querySelector("[data-place='"+S.open+"']");if(el&&el.scrollIntoView)el.scrollIntoView({block:"center"});
+      return;
+    }
+    if(op==="ground"){m.seed=newSeed();H.changed();H.status("New ground. Look at the drawing, then approve.","");return;}
+    if(op==="approve"){
+      st=ModuleMap.state(bp);if(!st.check.ok){H.status("The map has problems. Fix them before approving.","err");return;}
+      m.approved=st.key;H.changed();H.status("The map is approved"+(st.check.stats.unset?"; "+st.check.stats.unset+" place"+(st.check.stats.unset===1?" stays":"s stay")+" story-led":"")+".","ok");return;
+    }
+    if(op==="remove"){if(!H.confirm("Remove the map from this blueprint? The module then plays story-led."))return;delete bp.moduleMap;S.open=S.sheet=S.cache=null;H.changed();return;}
+    if(op==="delway"){for(i=m.ways.length-1;i>=0;i--)if(m.ways[i].id===id)m.ways.splice(i,1);H.changed();return;}
+    if(op==="delthing"){
+      for(i=m.things.length-1;i>=0;i--)if(m.things[i].id===id)m.things.splice(i,1);
+      m.things.forEach(function(x){if(x.near===id)delete x.near;if(Array.isArray(x.joins)){x.joins=x.joins.filter(function(j){return j!==id;});if(!x.joins.length)delete x.joins;}});
+      H.changed();return;
+    }
+    if(op==="addway"){
+      el=document.getElementById("map-addway-"+id);if(!el||!el.value)return;
+      m.ways.push({id:ModuleMap.newId(m),from:id,to:el.value,src:{by:"author"}});H.changed();return;
+    }
+    if(op==="addthing"){
+      var n=1,taken={};m.things.forEach(function(x){if(x.place===id)taken[ModuleMap.fold(x.name)]=1;});
+      while(taken["new thing "+n])n++;
+      m.things.push({id:ModuleMap.newId(m),place:id,name:"new thing "+n,src:{by:"author"}});H.changed();return;
+    }
+  }
+  function wire(root){
+    root.addEventListener("click",function(e){
+      var t=e.target&&e.target.closest?e.target.closest("[data-mop]"):null;
+      if(t&&!t.disabled)click(t.getAttribute("data-mop"),t.getAttribute("data-id"),t);
+    });
+    root.addEventListener("change",function(e){
+      var a=e.target&&e.target.getAttribute?e.target.getAttribute("data-mset"):null,x;
+      if(!a)return;x=a.split("|");edit(x[0],x[1],x.slice(2).join("|"),e.target);
+    });
+  }
+  /* what publishing says of the map: nothing when it is approved */
+  function publishNote(bp){var s=ModuleMap.state(bp).state;return s==="approved"?"":s==="none"?"This module has no map and will play story-led.":"This module's map is not approved, so it will play story-led.";}
+  return {host:host,html:html,paint:paint,settle:settle,wire:wire,click:click,edit:edit,publishNote:publishNote,view:function(){return S;}};
+})();

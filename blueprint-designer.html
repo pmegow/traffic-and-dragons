@@ -55,6 +55,7 @@ body{margin:0;background:var(--bg0);color:var(--t1);font-family:var(--font);font
 #statusline.ok{color:var(--grn);}
 #statusline.warn{color:var(--wrn);}
 main{max-width:880px;margin:0 auto;padding:18px 18px 80px;}
+main.wide{max-width:1380px;}/* the Maps tab: a table beside a drawing */
 .sect{background:var(--bg1);border:1px solid var(--brd);border-radius:10px;padding:16px;margin-bottom:16px;}
 .sect h2{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--acc);margin:0 0 12px;}
 /* The tab strip (v0.85): the last row of the sticky top bar, so it stays in reach. Tabs are controls, so they may carry a rule under the one that is open. */
@@ -65,6 +66,28 @@ main{max-width:880px;margin:0 auto;padding:18px 18px 80px;}
 #designer-tabs .tab.on{color:var(--acc);border-bottom-color:var(--acc);}
 #designer-tabs .tab:focus-visible{outline:1px solid var(--acc);outline-offset:-3px;}
 #designer-tabs .tab .n{margin-left:6px;letter-spacing:0;color:var(--t2);}
+/* The Maps tab (v0.86, designer-map.js): the facts in a table on the left; the checker and the drawing on the right. */
+.map-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px;}
+.map-state{flex:1;min-width:220px;font-size:13px;color:var(--t1);}
+.map-state.approved{color:var(--grn);}.map-state.stale{color:var(--wrn);}
+.map-actions{display:flex;flex-wrap:wrap;gap:6px;}
+.map-box{border:1px solid var(--acc);border-radius:var(--r);padding:10px 12px;margin-bottom:12px;font-size:12.5px;line-height:1.5;}
+.map-box.bad{border-color:var(--red);}.map-box .note,.map-box .warn{color:var(--t2);}.map-box .map-actions{margin-top:8px;}
+.map-cols{display:flex;gap:16px;align-items:flex-start;}
+.map-table{flex:1 1 52%;min-width:0;}.map-side{flex:1 1 48%;min-width:0;position:sticky;top:150px;}
+@media(max-width:900px){.map-cols{display:block;}.map-side{position:static;margin-top:12px;}}
+.map-ph{cursor:pointer;user-select:none;font-size:13px;}.map-sum{color:var(--t2);font-size:12px;margin-left:6px;}
+.map-bad{color:var(--red);font-size:12px;margin-left:6px;}.map-warn{color:var(--wrn);font-size:12px;margin-left:6px;}
+.map-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 0 6px;border-top:1px solid var(--brd);margin-top:8px;font-size:12.5px;}
+.map-row select,.map-row input.map-name{font-family:var(--font);font-size:12.5px;background:var(--bg0);color:var(--t1);border:1px solid var(--brd2);border-radius:var(--r);padding:5px 6px;max-width:100%;width:auto;flex:0 1 auto;}
+.map-row input.map-name{flex:1 1 150px;min-width:120px;}.map-what{flex:1 1 150px;}
+.map-src{flex-basis:100%;font-size:11.5px;color:var(--t2);font-style:italic;overflow-wrap:anywhere;}.map-src.mine{font-style:normal;}
+.map-site{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:12px;color:var(--t1);}.map-joins label{margin-left:4px;white-space:nowrap;}
+.map-check{font-size:12.5px;line-height:1.5;margin-bottom:10px;}.map-check .p{color:var(--red);cursor:pointer;}.map-check .w{color:var(--wrn);cursor:pointer;}.map-check .ok{color:var(--grn);}
+.map-view{display:flex;gap:6px;margin-bottom:8px;}.map-view .mini.on{border-color:var(--acc);color:var(--acc);}
+.map-cap{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--t2);margin:10px 0 4px;}
+.map-svg{cursor:zoom-in;}.map-svg svg{display:block;width:100%;height:auto;border-radius:var(--r);}
+.map-cols.zoom{display:block;}.map-cols.zoom .map-side{position:static;margin-bottom:14px;}.map-cols.zoom .map-svg{cursor:zoom-out;}
 .cardlbl{cursor:pointer;user-select:none;}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;}
 @media(max-width:640px){.grid2{grid-template-columns:1fr;}}
@@ -185,6 +208,18 @@ textarea.bpf{resize:vertical;line-height:21px;height:65px;min-height:65px;paddin
 <script src="memory.js"></script>
 <script src="clock.js"></script>
 <script src="identity.js"></script>
+<script src="tndmaps.js"></script>
+<script src="atlas.js"></script>
+<script src="map-knowledge.js"></script>
+<script src="atlas-knowledge.js"></script>
+<script src="atlas-public-places.js"></script>
+<script src="atlas-public-journey.js"></script>
+<script src="atlas-public-landscape.js"></script>
+<script src="atlas-public-sheet.js"></script>
+<script src="atlas-ground.js"></script>
+<script src="module-map.js"></script>
+<script src="module-map-draft.js"></script>
+<script src="module-map-layout.js"></script>
 <script src="tag_table.js"></script>
 <script src="api.js"></script>
 <script src="campaign_generator.js"></script>
@@ -201,12 +236,13 @@ textarea.bpf{resize:vertical;line-height:21px;height:65px;min-height:65px;paddin
 <script src="designer-creatures.js?v=0.74"></script>
 <script src="designer-assistant.js"></script>
 <script src="designer-prose.js"></script>
+<script src="designer-map.js"></script>
 <script src="blueprint-designer-drafts.js"></script>
 <script>
 // Designer version — SEPARATE from the game's APP_VERSION (user call 2026-07-05; the designer
 // is its own tool). Bump on every designer change; the engine version rides as a suffix in the
 // header because blueprint schema compatibility tracks the ENGINE, not this page.
-var BP_DESIGNER_VERSION="v0.85";
+var BP_DESIGNER_VERSION="v0.86";
 var ARC_TYPES=["","combat","investigation","exploration","social"];
 var bp=null,dirty=false,editionBaseline=null,editionSaving=false;
 /* audit 2026-11-19, X6/X7: bpDoc counts the DOCUMENTS this page has held — it goes up when the working copy is replaced by
@@ -233,6 +269,7 @@ var DESIGNER_TABS=[
   {key:"npcs",label:"NPCs",count:function(){return bp.npcs.length;}},
   {key:"creatures",label:"Creatures",count:function(){return bp.creatures.length;}},
   {key:"locs",label:"Locations",count:function(){return bp.locations.length;}},
+  {key:"maps",label:"Maps"},
   {key:"cclasses",label:"Custom Classes",count:function(){return bp.customClasses.length;}},
   {key:"avcls",label:"Class Roster"},
   {key:"dt",label:"World Ages",count:function(){return (bp.deepTime||[]).length;}},
@@ -267,6 +304,7 @@ function stripView(obj){return JSON.parse(JSON.stringify(obj,function(kk,vv){ret
 // user request). Always re-stamped to the CURRENT version at write time (a loaded file's old
 // stamp is skipped in the copy loop, not carried forward). The engine ignores the field.
 function fileOut(){
+  DesignerMap.settle(bp);
   var o=stripView(bp),out={format:o.format,designerVersion:BP_DESIGNER_VERSION},k;
   for(k in o){if(k!=="format"&&k!=="designerVersion")out[k]=o[k];}
   var edition=BlueprintEdition.plan(out,editionBaseline);
@@ -403,6 +441,7 @@ function cardHead(tsec,i,j,label,summary,btns){
 }
 function render(){
   tabsSettle();
+  var _mapGone=DesignerMap.settle(bp);/* the map follows the Locations tab: a rename renames its place, a deleted location takes its rows */
   updateTextLimits();
   saveDraft(); // every interaction rerenders, so this keeps the draft mirroring the screen — including view-only state (collapse flags, fix selections) that never calls markDirty. Debounced, so bursts cost one write.
   var h="",i,j;
@@ -528,6 +567,10 @@ function render(){
   }
   h+="<button class='addbtn' data-op='addloc' data-i='0' data-j='0'>+ Add location</button>";
   }
+  h+="</div>";
+  // The map (#806): the facts a model drafted and the author approved, drawn before play. The pane is designer-map.js.
+  h+=secStart("maps","Maps &mdash; the module&#39;s map, made before play");
+  if(tabOn("maps")){h+=DesignerMap.html(bp);}
   h+="</div>";
   // Custom classes (#192) — campaign-specific classes carried by the file (the steampunk
   // Tinkerer that exists nowhere else). Ability-based chassis only for now: spellcasting
@@ -655,6 +698,9 @@ function render(){
   document.getElementById("app").innerHTML=h;
   renderTabs();
   updateCounts();
+  document.getElementById("app").className=tabOn("maps")?"wide":"";
+  if(tabOn("maps"))DesignerMap.paint();
+  if(_mapGone)setStatus("A location was removed, and "+_mapGone+" row"+(_mapGone===1?"":"s")+" of the map went with it.","warn");
 }
 function updateCounts(){
   updateEdition();
@@ -1727,7 +1773,7 @@ function openCatalogPublish(){
     dialog.style.cssText="background:var(--bg1);color:var(--t0);border:1px solid var(--acc);border-radius:10px;padding:22px;width:480px;max-width:calc(100vw - 32px);max-height:85vh;overflow:auto;";
     dialog.innerHTML="<h2 style='margin-top:0;font-size:19px;'>Publish to Catalog</h2><p>This publishes the current blueprint for everyone to browse and play. It does not change personal-library copies.</p>"
       +"<label for='catalog-target'>Catalog entry</label><select id='catalog-target'><option value=''>Add a new campaign</option></select>"
-      +"<p id='catalog-destination'></p><label for='catalog-blurb'>Spoiler-free description</label><textarea id='catalog-blurb' maxlength='240' rows='4'></textarea>"
+      +"<p id='catalog-destination'></p><p id='catalog-map-note' style='color:var(--wrn);font-size:13px;'>"+esc(DesignerMap.publishNote(bp))+"</p><label for='catalog-blurb'>Spoiler-free description</label><textarea id='catalog-blurb' maxlength='240' rows='4'></textarea>"
       +"<p style='font-size:12px;color:var(--t2);'>Up to 240 characters. Existing campaigns keep their place in the catalog; new ones go at the end.</p>"
       +"<p id='catalog-credit'></p><p id='catalog-publish-error' role='alert' style='color:var(--dng);'></p>"
       +"<div style='display:flex;gap:10px;'><button class='tbtn primary' id='catalog-confirm'>Publish to Catalog</button><button class='tbtn' id='catalog-cancel'>Cancel</button></div>";
@@ -1840,6 +1886,13 @@ document.getElementById("btn-library").addEventListener("click",function(){
 // halves (normalize/validate/roster assembly) live in game.js and are engine-tested; this seam
 // reaches the page's own working state and its field-routing boundary.
 function exposeDesignerTestSeam(){
+DesignerMap.host({
+  bp:function(){return bp;},doc:function(){return bpDoc;},esc:esc,
+  changed:function(){markDirty();render();},rerender:function(){render();},
+  status:setStatus,ticker:statusTicker,confirm:function(q){return window.confirm(q);},
+  ask:function(request){return callGM(request,"You extract facts from a text and reply with one JSON object.",ModuleMapDraft.MAX_TOKENS,designerModel(),{noHistory:true,kind:"map-draft"});}
+});
+DesignerMap.wire(document.getElementById("app"));
 window.__bpdTest={
   getBp:function(){return bp;},
   editionSaved:editionSaved,
