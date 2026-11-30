@@ -122,14 +122,14 @@ function atlasExtractionPrepare(source,events,state,opts){
         if(!skip&&source.payload){var ss=source.payload.segments.filter(function(z){return z.id===seg.id;})[0],sc=ss&&source.payload.scopes.filter(function(z){return z.id===ss.scope;})[0];if(sc)for(var k=0;k<sc.known.length;k++)if(sc.known[k].id===x.event.id&&folded(sc.known[k].label)===folded(e.label))skip=true;}
       }
       if(skip){skipped++;continue;}
-      if(f&&f.bearing!=="unknown"&&e.bearing!=="unknown"&&f.bearing!==e.bearing)return refuse("extraction conflicts with an established bearing");
+      if(f&&f.bearing!=="unknown"&&e.bearing!=="unknown"&&f.bearing!==e.bearing&&!atlasKnowledgeSettledByModule(f.id))return refuse("extraction conflicts with an established bearing");/* #806: where a module's map settles the record, prose that puts it elsewhere refuses nothing: the map's direction stands (the line below keeps it) */
       ev={op:"disclose",id:f?f.id:"new",label:f?f.label:e.label,proposalKind:"",bearing:f&&f.bearing!=="unknown"?f.bearing:e.bearing,mode:f&&f.mode==="observed"?"observed":e.mode,quote:e.quote};
       if(f){container=f.container;if(f.receipt.indexOf(opts.commit+":")===0){var prior=state.receipts[f.receipt].events[f.event];if(prior.quote!==e.quote)return refuse("extraction retry differs from its committed source");ev=JSON.parse(JSON.stringify(prior));}else if(f.bearing===ev.bearing&&f.mode===ev.mode){skipped++;continue;}}
       key=JSON.stringify([locResolve(container),folded(ev.label)]);if(Object.prototype.hasOwnProperty.call(seen,key)){var prev=seen[key];if(prev.bearing!==ev.bearing||prev.mode!==ev.mode)return refuse("extraction repeats a public label with conflicting attributes");skipped++;continue;}seen[key]=ev;
       group=by[container];if(!group){group={container:container,events:[]};by[container]=group;groups.push(group);}group.events.push(ev);added++;
     }
     var text=source.segments.map(function(s){return s.text;}).join("\n");
-    for(i=0;i<groups.length;i++){group=groups[i];var result=MapKnowledge.prepare(next,group.events,{channel:"gm",commit:opts.commit+":"+i,turn:opts.turn,container:group.container,text:text});if(!result.ok)return refuse(result.reason);next=result.state;}
+    for(i=0;i<groups.length;i++){group=groups[i];var result=MapKnowledge.prepare(next,(typeof moduleMapStep==="function")?moduleMapStep(next,group.container,group.events):group.events,{channel:"gm",commit:opts.commit+":"+i,turn:opts.turn,container:group.container,text:text});if(!result.ok)return refuse(result.reason);next=result.state;}
     return {ok:true,state:next,added:added,skipped:skipped};
   }catch(e){return {ok:false,reason:"extraction preparation failed: "+((e&&e.message)||e)};}
 }

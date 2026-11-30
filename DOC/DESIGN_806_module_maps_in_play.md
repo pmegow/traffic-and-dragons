@@ -1,6 +1,6 @@
 # A module's map in play (#806, the game side): design
 
-Status: **steps 0, 1 and 2 of 5 built on 2026-11-30, behind a switch that is off** (owner: "run steps 0,1,2"; game v1.1518, Designer v0.92, TnD Maps 0.30.0). Steps 3 to 5 are not built. Section 17 says what was built and where it left this design. The design itself was written the same day. The owner ruled its two questions the same day (section 16): a declared mine is shown room by room, and a place the party has only heard of is shown where it lies. The owner asked for it ("Write the design") after the Designer side was built, reviewed and run once on a real model. The Designer side is [DESIGN_806_module_maps.md](DESIGN_806_module_maps.md). The rulings this design follows are in [the pros and cons](Research/Pregenerated_Maps_Pros_Cons.html), section 10.
+Status: **steps 0 to 3 of 5 built on 2026-11-30, behind a switch that is off** (owner: "run steps 0,1,2", then "Start step 3"; game v1.1521, Designer v0.93, TnD Maps 0.30.0). Steps 4 and 5 are not built. Sections 17 and 19 say what was built and where it left this design; section 18 is step 3's review before code. The design itself was written the same day. The owner ruled its two questions the same day (section 16): a declared mine is shown room by room, and a place the party has only heard of is shown where it lies. The owner asked for it ("Write the design") after the Designer side was built, reviewed and run once on a real model. The Designer side is [DESIGN_806_module_maps.md](DESIGN_806_module_maps.md). The rulings this design follows are in [the pros and cons](Research/Pregenerated_Maps_Pros_Cons.html), section 10.
 
 This is drift-surface work. It touches the GM's prompt, the map's write path, the place identity layer and the save format. So this document carries its own critical review (section 12) and the proof each step owes (section 13).
 
@@ -423,11 +423,91 @@ Everything is behind `MODULE_MAP_IN_PLAY` (globals.js), which is `false`. With i
 - **The leak test found a leak on its first run.** The reader that hands the region its part returned a table of every declared place's filing key. It now answers for one place at a time, by a key the caller already has.
 - **A chamber of a mine** has no sheet of its own. It shows the mine's sheet with the party in that chamber, and what the party finds there is listed on that view.
 
-**Known limits until step 3**
+**Known limits after step 2** (the second and third were closed by step 3, section 19)
 
-- The GM is told nothing of the module's map yet, so it states its own directions. The map's position wins on the sheet; nothing corrects the GM.
-- The line that asks the GM for a direction still owed may ask about a thing the module's map already places.
-- A thing or a way shown by an author's mark alone is drawn, and has no card until step 3 files its record.
+- The GM is told nothing of the module's map yet, so it states its own directions. The map's position wins on the sheet; nothing corrects the GM. This waits for step 4.
+- ~~The line that asks the GM for a direction still owed may ask about a thing the module's map already places.~~ Closed by step 3.
+- ~~A thing or a way shown by an author's mark alone is drawn, and has no card until step 3 files its record.~~ Closed by step 3.
 - In a mine with nothing shown the party's marker stands at the sheet's middle, over blank paper.
 
 **Proof.** Tests: `dev/tests-806-module-map-view.js` (11), `-play.js` (8), `-sheets.js` (8), three more in the layout suite and one in the checker's. Batteries: `dev/sabotage-806-module-map-ways.js`, `-view.js`, `-play.js`, `-sheets.js`. The library has 33 checks and a 30-clause battery of its own. To look: `node dev/draw-module-map-play.js <blueprint> <outDir>`.
+
+## 18. Step 3: the review before code (2026-11-30)
+
+Step 3 is on the drift surface: it sits in front of the one writer of the player's map record. This section is the review the decree asks for, written before the code.
+
+**What is built**
+
+- **The step** (`moduleMapStep`, in the store's file). Every caller of the record's writer hands its events to the step first. Without a module's map the step returns the very array it was given.
+- **The link** is the declared id in the event's private field (`proposalKind`): `module:m21`, or `module:m21 mark` for an engine-made reveal. The record's format does not change.
+- **The read** follows the link and nothing else. Step 2's rule "a record that bears the name is the thing" moves from the read to the write: the step links a record by its exact name when it is filed.
+- **The author's marks** are filed as records after each committed turn and after the opening, for the place the party stands in. No model is called.
+- **A record that names a declared place of the world** takes the direction the region has from where the party stands.
+
+**The step's rules, for one event in one place**
+
+1. The place is not a declared one: nothing is done, except rule 8.
+2. **Which declared thing.** A module handle names it. Otherwise the record the event points at, if that record is linked. Otherwise the event's exact name, among this place's things, the places inside it and the places its ways lead to.
+3. **A handle that names nothing in this place** is dropped and said. The rest of the turn's disclosures stand. (The design said "refused, as an unknown handle is today", which refuses every disclosure of the turn. Dropping one loses less; the Console line is the same.)
+4. **Which record.** The record already linked to that thing in this place. If none, the record the event points at or would match by its label.
+5. **The direction** is the record's when it has one, else the map's, else what the event states. A thing in a joined cave has no direction on the map: its chamber is its position.
+6. **Never a wrong position.** An unlinked record that already has another direction is not linked. A handle reveal that would land on such a record is dropped and said; a reveal by name stays a thing of the story's. This is ruling 7.
+7. **A record seen is never turned into hearsay:** the event takes `observed` when its record is.
+8. **The private field cannot be forged.** Any event the step did not link itself has a `module:` field cleared.
+9. **A second name for a linked thing renames its record.** The hall revealed as "a hut", then narrated by its declared name, is one record.
+
+**What could fail in silence**
+
+| # | Failure | Guard |
+|---|---|---|
+| 1 | A caller of the writer goes round the step | A test derived from the code: every call of the writer has the step before it in the same function |
+| 2 | A campaign with no module's map changes | The step returns the same array object; the handle test and the owed test answer false before any work. The whole existing map suite runs unchanged; the replay baselines |
+| 3 | The link is lost when a record changes | A test changes a linked record through each writer (the turn's commit, the reader of the narration, the direction ask) and reads the link back |
+| 4 | Two records for one declared thing | Rules 4 and 9. Tested: reveal by handle twice, by handle then by name, by name then by handle |
+| 5 | One record for two declared things | A record that is linked keeps its link whatever name it is given (rule 2's order). Tested |
+| 6 | A record filed with a direction the map does not have | Rules 5 and 6. Tested with a disclosure that states the wrong direction, and with a story's thing of the same name elsewhere |
+| 7 | A forged link shows a hidden thing | Rule 8 at the write. At the read a link counts only when it names a thing of the place the record stands in |
+| 8 | The step's Console lines name a hidden thing | They carry the handle or the story's own label, never a declared name. The leak test reads them |
+| 9 | An author's mark writes into the story | It is filed through the writer with its own evidence, as the direction ask is. The stored turn is not touched. Tested |
+| 10 | A mark is filed every turn | It is filed only when no record is linked. Tested: the record's revision does not move on the second run |
+| 11 | The map asks the story for the direction of a thing the module places | A linked record is never owed a direction: the GM's line and the paid ask both leave it out. Tested |
+| 12 | A reveal moves something drawn | Drawn early against drawn late, in play |
+| 13 | A whole turn's disclosures are refused because the prose contradicts the map | The reader of the narration no longer refuses on a direction that differs from a linked record's: the map's stands |
+| 14 | The cached half of the prompt moves | Not touched. The one prompt change is the owed line, in the half that is not cached, and only in a campaign with a module's map |
+
+**Things that accumulate.** Nothing new is stored. The link lives in the record's existing receipts. One small "said once" list per session, bounded by the number of declared things.
+
+**Not in step 3.** The GM is still told nothing of the module's map, so handles are used only by tests until step 4. Slips are not counted or corrected until step 4.
+
+## 19. As built: step 3 (2026-11-30)
+
+Still behind `MODULE_MAP_IN_PLAY`, which is `false`. The review in section 18 was written before the code. What follows is where the build differs from it or adds to it.
+
+**What was built**
+
+- **The step** is `moduleMapStep(state, container, events)` in `module-map-play.js`. The writer has four callers: the turn's commit, the reader of the narration, the direction ask, and the author's marks. Each hands its events to the step. A test derived from the code fails on a caller that does not.
+- **The link** is the source event's private field: `module:m21`, or `module:m21 mark` when the engine filed an author's mark.
+- **The read follows the link only.** A link counts when it names a thing of the place the record stands in.
+- **The author's marks** are filed by `moduleMapMarksSettle()`, after the turn's own asks and after the opening's. "Seen on arrival" is filed as seen. "Commonly known" is filed as hearsay when the party arrives.
+- **A handle** is checked by the directive's reader as the disclosure it is. The step then says which record it means.
+- **A record the map settles is never owed a direction.** The GM's line and the paid ask both leave it out.
+
+**Where the build differs from the design**
+
+1. **A handle that names nothing in this place drops that one disclosure.** The design said it is refused "as an unknown handle is today", which would refuse every map disclosure of the turn. The Console says it by the handle, never by a declared name.
+2. **The step takes no commit token.** The review's idea of replaying a stored event was not needed: a record the event's own label finds is left for the writer to find, so the same commit run twice files the same event.
+3. **A thing in a joined mine has no direction on its record.** Its chamber is its position. The record keeps what the story stated, or "unknown".
+4. **Scenery.** A handle reveal under a word the map keeps off as scenery ("the rubble") is filed and drawn: the GM named a declared thing.
+5. **When the module's map cannot be read during a turn,** the disclosures are filed as the story's own and the Console says why. A disclosure by handle is left out, since a handle means nothing without the map.
+
+**Lines removed because no test could reach them.** A guard for a record filed under another name of its place; a "said once" list for marks; a second lookup of a way's direction. The writer refuses the first case loudly; the other two could not happen.
+
+**Known limits after step 3**
+
+- The GM is told nothing of the module's map, so in play only the exact name and the author's marks reveal a declared thing. Handles are used by tests and by the scripted pictures.
+- The GM's own direction for a declared thing is not corrected or counted. That is step 4.
+- For a chamber of a mine the Console says "position not established" when it is revealed, although the map draws it in its chamber. The wording is the story-led one.
+- A chamber only spoken of is drawn like a chamber seen.
+- The #671 test that pins the lines after a turn's commit has six characters of room left in its window. The next line added there must widen it on purpose.
+
+**Proof.** Tests: `dev/tests-806-module-map-reveal.js` (14). Battery: `dev/sabotage-806-module-map-reveal.js` (56 clauses over five files, each proven alone). The sheets suite's doors test lists the four new doors, and the leak test reads each of them: a secret revealed by its handle under another name shows that name only. Re-anchored: seven clauses in five older batteries. Unchanged: the full engine suite (3,393), the four replay baselines, and both halves of the prompt on three real saves, byte for byte. To look: `node dev/draw-module-map-reveal.js <blueprint> <outDir> --map <map json>`.

@@ -12,7 +12,7 @@ var knowledge = [
   { label: "a named place is taken for scenery", find: "if(!raw||/[A-Z]/.test(raw.slice(1)))return false;", replace: "if(!raw)return false;", mustFail: T1 },
   { label: "the first word decides, not the head noun", find: "return ATLAS_KNOWLEDGE_SCENERY.indexOf(words[words.length-1])>=0;", replace: "return ATLAS_KNOWLEDGE_SCENERY.indexOf(words[0])>=0;", mustFail: T1 },
   { label: "a floor is a place", find: 'var ATLAS_KNOWLEDGE_SCENERY=["floor","floors",', replace: 'var ATLAS_KNOWLEDGE_SCENERY=["floors",', mustFail: T1 },
-  { label: "the GM's directive files scenery", find: 'if(x.directive.indexOf("[MAP_REVEAL:")!==0||!atlasKnowledgeScenery(x.event.label))return true;', replace: "if(true)return true;", mustFail: T2 },
+  { label: "the GM's directive files scenery", find: 'if(x.directive.indexOf("[MAP_REVEAL:")!==0||!atlasKnowledgeScenery(x.event.label)||atlasKnowledgeModuleHandle(x.event.id))return true;', replace: "if(true)return true;", mustFail: T2 },
   { label: "scenery on file is shown", find: "&&!atlasKnowledgeScenery(features[i].label))out.push(features[i]);return out;}", replace: ")out.push(features[i]);return out;}", mustFail: T3 },
   { label: "a crowded sheet is never asked", find: "    out+=atlasKnowledgeCrowdedLine(k,p.features);/* #769 */", replace: "", mustFail: T5 },
   { label: "the crowding line waits one feature too long", find: "return n>=ATLAS_KNOWLEDGE_CROWDED?", replace: "return n>ATLAS_KNOWLEDGE_CROWDED?", mustFail: T5 },

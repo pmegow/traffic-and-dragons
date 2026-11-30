@@ -33,7 +33,7 @@ function atlasDirectionsOwed(skip){
   for(i=0;i<shown.length;i++){
     f=shown[i];
     if(f.bearing!=="unknown"){if(known.length<ATLAS_DIRECTIONS_KNOWN_MAX)known.push({label:f.label,bearing:f.bearing});}
-    else if(f.mode==="observed"&&!(skip&&skip(f.id,f.label))&&owed.length<ATLAS_KNOWLEDGE_OWED_CAP)owed.push({id:f.id,label:f.label});
+    else if(f.mode==="observed"&&!atlasKnowledgeSettledByModule(f.id)&&!(skip&&skip(f.id,f.label))&&owed.length<ATLAS_KNOWLEDGE_OWED_CAP)owed.push({id:f.id,label:f.label});/* #806: a thing a module's map places is never asked about */
   }
   return {container:k,place:(typeof locDisplayLeaf==="function")?locDisplayLeaf(k):String(k).split("|").pop(),owed:owed,known:known};
 }
@@ -83,7 +83,7 @@ function atlasDirectionsFile(records,token){
       g.events.push(e);placed.push({id:f.id,label:f.label,bearing:r.bearing});
     }
     for(i=0;i<groups.length;i++){
-      g=groups[i];res=MapKnowledge.prepare(s,g.events,{channel:"gm",commit:token+":"+i,turn:worldState.turn,container:g.container,text:g.events.map(function(x){return x.quote;}).join("\n")});
+      g=groups[i];res=MapKnowledge.prepare(s,(typeof moduleMapStep==="function")?moduleMapStep(s,g.container,g.events):g.events,{channel:"gm",commit:token+":"+i,turn:worldState.turn,container:g.container,text:g.events.map(function(x){return x.quote;}).join("\n")});
       if(!res.ok)return refuse(res.reason);s=res.state;
     }
     memory.map.geography=s;

@@ -46,8 +46,8 @@ var ground = [
   { label: "the story is asked what ground a declared place stands on", find: 'if(place&&typeof moduleMapDraws==="function"&&moduleMapDraws(place.container))return null;', replace: "", mustFail: S4 }
 ];
 var store = [
-  { label: "a record that bears a declared thing's name is not that thing", find: "if(k&&names[k]&&!taken[names[k]]){taken[names[k]]=true;", replace: "if(false){taken[names[k]]=true;", mustFail: S3 },
-  { label: "a record that names where a declared way leads is not that way", find: "k=moduleMapFold(byId[far].name);if(k&&!names[k])names[k]=t.id;", replace: "", mustFail: S3 },
+  { label: "a record linked to a declared thing is not that thing", find: "if(l&&T.ids[l.id]&&!taken[l.id]){taken[l.id]=true;", replace: "if(false){taken[l.id]=true;", mustFail: S3 },
+  { label: "a record that names where a declared way leads is not that way", find: "else add(t.id,byId[far].name);", replace: "else void 0;", mustFail: S3 },
   { label: "what the player knows is kept past a new disclosure", find: "if(_moduleMapKnowMemo&&_moduleMapKnowMemo.store===store&&_moduleMapKnowMemo.sig===sig)return _moduleMapKnowMemo.value;", replace: "if(_moduleMapKnowMemo&&_moduleMapKnowMemo.store===store)return _moduleMapKnowMemo.value;", mustFail: S3 },
   { label: "a sheet is kept past a new disclosure", find: "if(_moduleMapSheetMemo&&_moduleMapSheetMemo.know===K&&_moduleMapSheetMemo.id===id)return _moduleMapSheetMemo.value;", replace: "if(_moduleMapSheetMemo&&_moduleMapSheetMemo.id===id)return _moduleMapSheetMemo.value;", mustFail: S3 },
   { label: "the places the party stood in are not read", find: "know.visited.push(id);extra.zone[id]=r.id;extra.container[id]=r.container;", replace: "extra.zone[id]=r.id;extra.container[id]=r.container;", mustFail: S3 },

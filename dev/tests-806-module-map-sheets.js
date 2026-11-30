@@ -145,20 +145,28 @@ test('a campaign with no module\'s map draws exactly as before: the same region,
 });
 
 test('the leak test: a secret thing and a secret place inside, planted in the module\'s map, reach no player surface', () => {
-  const SECRETS = ['Zyxqel', 'Quorrim', 'Vharn'];
+  const SECRETS = ['Zyxqel', 'Quorrim', 'Vharn', 'Oskrell'];
   const bp = fresh(), m = bp.moduleMap, mineId = m.places.find(p => p.name === 'The Down Below').id, clearing = m.places.find(p => p.name === 'The Boundary Clearing').id, hub = m.things.find(t => t.name === 'central haulage chamber');
   bp.locations.push({ name: 'Vharn Deep', description: 'A sealed gallery below the haulage chamber.' });
   const deep = ModuleMap.newId(m); m.places.push({ id: deep, name: 'Vharn Deep', inside: mineId, kind: 'cave', src: { by: 'author' } });
   m.things.push({ id: ModuleMap.newId(m), place: clearing, name: 'Zyxqel Vault', bearing: 'SE', src: { by: 'author' } });
+  const door = ModuleMap.newId(m); m.things.push({ id: door, place: clearing, name: 'Oskrell Door', bearing: 'NW', src: { by: 'author' } });
+  Object.assign(m.things.find(t => t.name === 'Mossy stones'), { known: 'arrival', src: { by: 'author' } });
   const hoard = ModuleMap.newId(m); m.things.push({ id: hoard, place: mineId, name: 'Quorrim\'s Hoard', src: { by: 'author' } }); hub.joins = (hub.joins || []).concat([hoard, deep]); hub.src = { by: 'author' };
   delete m.approved; assert.deepEqual(ModuleMap.check(bp).problems, []); m.approved = ModuleMap.stamp(bp);
   assert.equal(begin(bp, true).ok, true); const surfaces = [];
   const see = (what, v) => surfaces.push([what, v]);
   see('what was said at Begin', said.slice());
   // play through the places, with the story showing things that are not secret
-  const c = here(); tell('Mossy stones', 'N'); tell('The Twilight Marsh', 'E', 'reported'); tell('a leaning signpost', 'SE');
+  const c = here(); see('the marks filed at the start', moduleMapMarksSettle()); tell('Mossy stones', 'N'); tell('The Twilight Marsh', 'E', 'reported'); tell('a leaning signpost', 'SE');
+  // step 3: a secret revealed by its handle under the name the party learns shows that name and never the module's (the vault beside it stays hidden); a handle of another place's secret is dropped, and what is said names nothing
+  const byHandle = atlasKnowledgeCommitResult('[MAP_REVEAL:' + door + '|a sealed door|N|observed] [MAP_REVEAL:' + hoard + '|a glint|S|observed]', null, { commit: 'leak-handles' }); assert.equal(byHandle.refusal, null); see('the turn the handles were used in', byHandle);
+  assert.ok(Object.keys(memory.map.geography.features).some(k => memory.map.geography.features[k].label === 'a sealed door') && !Object.keys(memory.map.geography.features).some(k => memory.map.geography.features[k].label === 'a glint'), 'the door is on the map under the name the party learned; the hoard of another place is not');
+  see('the step, handed a thing the story made', moduleMapStep(memory.map.geography, atlasKnowledgeContext(), [{ op: 'disclose', id: 'new', label: 'a cairn', proposalKind: '', bearing: 'W', mode: 'observed', quote: 'You see a cairn to the west.' }]));
+  see('whether a handle is one', [moduleMapHandleShape(door), moduleMapHandleShape(hoard), moduleMapHandleShape('f1')]); see('whether the map settles a record', Object.keys(memory.map.geography.features).map(k => moduleMapSettled(k)));
   const visited = [c, go('[LOCATION:The Twilight Marsh]'), go('[SUBLOCATION:Reedglass Keep]'), go('[LOCATION:The Old Mine Road]'), go('[LOCATION:The Down Below]')];
   tell('cart entrance', 'S'); tell('central haulage chamber', 'N'); tell('Grist\'s hall', 'E'); visited.push(go('[SUBLOCATION:The Iron Cells]'));
+  go('[SUBLOCATION_LEAVE]'); see('the marks filed in the mine', moduleMapMarksSettle()); go('[SUBLOCATION:The Iron Cells]');
   for (const z of visited.concat([regionId()])) {
     const doc = atlasPublicDoc(z), rev = atlasPublicReveal(z), scene = TnDMaps.scene.build(doc, 'ink', rev ? { reveal: rev } : {});
     see('the document of ' + z, doc); see('the drawing of ' + z, scene); see('the title of ' + z, atlasPublicTitle(z)); see('the party on ' + z, atlasPublicParty(z));
@@ -186,18 +194,22 @@ test('the leak test: a secret thing and a secret place inside, planted in the mo
 // map, each for a name the caller already has, and the leak test above reads every one of them.
 const MODULE_MAP_BEGIN = ['moduleMapAdmit', 'moduleMapFileInside', 'moduleMapInstall', 'moduleMapHeal'];
 const MODULE_MAP_READERS = ['moduleMapPlaceCanon', 'moduleMapSheetOf', 'moduleMapRegion', 'moduleMapRegionTitle', 'moduleMapSpot', 'moduleMapGroundOf', 'moduleMapDraws', 'moduleMapActive'];
+// step 3: the step before the record's writer, the author's marks, and the two questions the directive's reader asks
+const MODULE_MAP_REVEAL = ['moduleMapStep', 'moduleMapMarksSettle', 'moduleMapHandleShape', 'moduleMapSettled'];
 test('only the listed doors lead out of the store: Begin\'s plumbing in the two files that run it, and the readers the leak test covers', () => {
   const cp = require('child_process'), tracked = cp.execFileSync('git', ['ls-files'], { cwd: ROOT, encoding: 'utf8' }).split('\n').filter(f => /^[^/]+\.js$/.test(f) && f !== 'module-map-play.js' && fs.existsSync(path.join(ROOT, f)));
   assert.ok(tracked.indexOf('game.js') >= 0 && tracked.indexOf('atlas-public-region.js') >= 0 && tracked.length > 80, 'the scan sees the game');
   const code = f => read(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, ''), used = {};
   for (const f of tracked) for (const m of code(f).match(/\bmoduleMap[A-Z][A-Za-z]*\b/g) || []) (used[m] = used[m] || []).indexOf(f) < 0 && used[m].push(f);
-  assert.deepEqual(Object.keys(used).sort(), MODULE_MAP_BEGIN.concat(MODULE_MAP_READERS).sort(), 'no file calls a function of the store that is not on the list');
+  assert.deepEqual(Object.keys(used).sort(), MODULE_MAP_BEGIN.concat(MODULE_MAP_READERS).concat(MODULE_MAP_REVEAL).sort(), 'no file calls a function of the store that is not on the list');
   for (const b of ['moduleMapAdmit', 'moduleMapFileInside', 'moduleMapInstall']) assert.deepEqual(used[b], ['game.js'], b + ' is Begin\'s alone');
   assert.deepEqual(used.moduleMapHeal, ['state.js']); assert.deepEqual(used.moduleMapPlaceCanon, ['identity.js']); assert.deepEqual(used.moduleMapSheetOf, ['atlas-public-sheet.js']); assert.deepEqual(used.moduleMapDraws, ['atlas-ground.js']);
   for (const r of ['moduleMapRegion', 'moduleMapRegionTitle', 'moduleMapSpot', 'moduleMapGroundOf']) assert.deepEqual(used[r], ['atlas-public-region.js'], r);
   assert.deepEqual(used.moduleMapActive, ['atlas-public.js']);
+  assert.deepEqual(used.moduleMapStep, ['atlas-directions.js', 'atlas-knowledge-extract.js', 'atlas-knowledge.js'], 'the three callers of the writer outside the store'); assert.deepEqual(used.moduleMapMarksSettle, ['game.js']);
+  assert.deepEqual(used.moduleMapHandleShape, ['atlas-knowledge.js']); assert.deepEqual(used.moduleMapSettled, ['atlas-knowledge.js']);
   const leak = read('dev/tests-806-module-map-sheets.js'), body = leak.slice(leak.indexOf("test('the leak test"), leak.indexOf('// WHAT ANOTHER FILE MAY CALL'));
-  for (const r of MODULE_MAP_READERS) assert.ok(body.indexOf(r + '(') >= 0, 'the leak test reads ' + r);
+  for (const r of MODULE_MAP_READERS.concat(MODULE_MAP_REVEAL)) assert.ok(body.indexOf(r + '(') >= 0, 'the leak test reads ' + r);
 });
 
 (async function () {

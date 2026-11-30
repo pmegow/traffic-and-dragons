@@ -51,7 +51,11 @@ function atlasKnowledgeCrowdedLine(container,features){
   return n>=ATLAS_KNOWLEDGE_CROWDED?"SHEET CROWDED: "+n+" features are filed on this one place, more than its sheet can label. If the party is INSIDE a site within it (a den, a lair, a cave, ruins, a building), that site is owed its own sheet: declare it now with [SUBLOCATION:its name] and file what is inside it there.\n":"";
 }
 /* The features of one place whose direction is owed: shown, and position unknown. */
-function atlasKnowledgeOwed(container,features){var shown=atlasKnowledgeShown(container,features),out=[],i;for(i=0;i<shown.length;i++)if(shown[i].bearing==="unknown")out.push(shown[i]);return out;}
+/* #806 (the game side, step 3). In a campaign that carries a module's map: is this the shape of one of its handles, and
+   does that map settle where this record lies (then its direction is never owed). Both answer false everywhere else. */
+function atlasKnowledgeModuleHandle(id){return typeof moduleMapHandleShape==="function"&&moduleMapHandleShape(id);}
+function atlasKnowledgeSettledByModule(id){return typeof moduleMapSettled==="function"&&moduleMapSettled(id);}
+function atlasKnowledgeOwed(container,features){var shown=atlasKnowledgeShown(container,features),out=[],i;for(i=0;i<shown.length;i++)if(shown[i].bearing==="unknown"&&!atlasKnowledgeSettledByModule(shown[i].id))out.push(shown[i]);return out;}
 function atlasKnowledgeOwedLine(container,features){
   var owed=atlasKnowledgeOwed(container,features),parts=[],i;if(!owed.length)return "";
   for(i=0;i<owed.length&&i<ATLAS_KNOWLEDGE_OWED_CAP;i++)parts.push("[MAP_REVEAL:"+owed[i].id+"|"+owed[i].label+"|<bearing>|"+owed[i].mode+"]");
@@ -81,7 +85,7 @@ function atlasKnowledgeRead(raw,R){
     if(fields.length!==4&&fields.length!==5){out.reason="MAP_REVEAL needs handle, public label, bearing, and observed/reported";break;}
     fields=fields.map(function(x){return x.trim();});
     e=atlasKnowledgeFields(fields);
-    out.reason=MapKnowledge.eventProblem(e);if(out.reason)break;
+    out.reason=MapKnowledge.eventProblem(atlasKnowledgeModuleHandle(e.id)?{op:e.op,id:"new",label:e.label,proposalKind:e.proposalKind,bearing:e.bearing,mode:e.mode,quote:e.quote}:e);if(out.reason)break;/* #806: a module handle is checked as the disclosure it is; the step before the writer says which record it means */
     st=R&&typeof R.placeAt==="function"?R.placeAt(m.index):null;k=st&&st.key?st.key:atlasKnowledgeContext();
     if(k&&typeof locResolve==="function")k=locResolve(k);
     var publicFeatures=memory&&memory.map&&memory.map.geography&&memory.map.geography.features,existing,featureKeys,fi,match=null;
@@ -247,7 +251,7 @@ function atlasKnowledgeCommitResult(raw,parsed,opts){
     if(problem)return refuse("state",problem,"; existing map data was preserved");
     token=(opts&&opts.commit)||("gm:"+worldState.turn+":"+Date.now().toString(36)+":"+Math.random().toString(36).slice(2));
     items=typeof atlasKnowledgeExitSelect==="function"?atlasKnowledgeExitSelect(q.items,s,token):q.items;
-    items=items.filter(function(x){if(x.directive.indexOf("[MAP_REVEAL:")!==0||!atlasKnowledgeScenery(x.event.label))return true;if(typeof console!=="undefined")console.info("[map knowledge] #770 '"+x.event.label+"' is scenery, not a place; not filed");return false;});/* #770: skipped, never a refusal — the rest of the turn's declarations stand */
+    items=items.filter(function(x){if(x.directive.indexOf("[MAP_REVEAL:")!==0||!atlasKnowledgeScenery(x.event.label)||atlasKnowledgeModuleHandle(x.event.id))return true;if(typeof console!=="undefined")console.info("[map knowledge] #770 '"+x.event.label+"' is scenery, not a place; not filed");return false;});/* #770: skipped, never a refusal — the rest of the turn's declarations stand */
     if(!items.length)return result;
     for(i=0;i<items.length;i++){
       item=items[i];
@@ -256,7 +260,7 @@ function atlasKnowledgeCommitResult(raw,parsed,opts){
     }
     out=atlasKnowledgePublish(raw,items);visible=cleanTxt(out);/* #775: the receipts at their directives are the EVIDENCE the core checks (a directive inside another tag has none in public text); they are no longer the stored turn */
     for(j=0;j<groups.length;j++){
-      group=groups[j];r=MapKnowledge.prepare(s,group.events,{channel:"gm",commit:token+":"+j,turn:worldState.turn,container:group.container,text:visible});
+      group=groups[j];r=MapKnowledge.prepare(s,(typeof moduleMapStep==="function")?moduleMapStep(s,group.container,group.events):group.events,{channel:"gm",commit:token+":"+j,turn:worldState.turn,container:group.container,text:visible});/* #806: the step before the one door */
       if(!r.ok)return refuse("state",r.reason,"; these map declarations were not filed");s=r.state;
     }
     problem=atlasKnowledgeCollision(s,groups,s0);if(problem)return refuse("state",problem,"; these map declarations were not filed");

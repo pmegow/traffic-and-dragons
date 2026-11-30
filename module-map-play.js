@@ -206,30 +206,70 @@ function moduleMapGroundOf(key){var store=moduleMapStore(),id=store?moduleMapPla
 function moduleMapActive(){return !!moduleMapStore();}
 /* the name on the region, or null */
 function moduleMapRegionTitle(){var s=moduleMapStore();return s?(s.title||s.name||null):null;}
-/* WHICH PUBLIC RECORDS OF A PLACE ARE DECLARED THINGS. ONE seam: every reader asks here. A record is a declared thing
-   of this place when it bears that thing's name exactly (case, a leading article and punctuation folded, as the map's
-   names are): this place only, nothing looser (owner ruling 7). A record that bears the name of the place a declared
-   way leads to is that way, as on every public sheet. {shown: [{id, name, as, turn}], story: [the rest]} */
+/* A NAME, FOLDED as the map's names are: case, a leading article and punctuation. An exact name, in its own place and
+   nothing looser, is how a disclosure with no handle names a declared thing (owner ruling 7). Since step 3 the name is
+   read at the WRITE (moduleMapStep links the record); every read follows the link. */
 function moduleMapFold(s){return atlasKnowledgeFold(String(s==null?"":s).replace(/^\s*(?:a|an)\s+/i,""));}
-function moduleMapClaims(store,placeId,features){
-  var names=Object.create(null),taken=Object.create(null),byId=Object.create(null),out={shown:[],story:[]},i,k,f,t,far;
-  for(i=0;i<store.map.things.length;i++){t=store.map.things[i];if(t.place===placeId){k=moduleMapFold(t.name);if(k&&!names[k])names[k]=t.id;}}
-  for(i=0;i<store.map.places.length;i++){t=store.map.places[i];byId[t.id]=t;if(t.inside===placeId){k=moduleMapFold(t.name);if(k&&!names[k])names[k]=t.id;}}
+/* WHAT A PLACE HOLDS THAT A RECORD CAN BE: its things, the places directly inside it, and its ways (a way is the
+   record that names the place it leads to; a way to a place inside this one is that place's own mark).
+   {ids: {<declared id>: 1}, byName: {<folded name>: id}, handle: {<any handle the map has for it>: id}, name: {id: the
+   map's name for it}}. The first of two things with one name has the name. Once per record and place a session. */
+var _moduleMapTargetMemo=null;
+function moduleMapTargets(store,placeId){
+  var T,byId=Object.create(null),i,t,far,k;
+  if(_moduleMapTargetMemo&&_moduleMapTargetMemo.stamp===store.stamp&&_moduleMapTargetMemo.by[placeId])return _moduleMapTargetMemo.by[placeId];
+  T={ids:Object.create(null),byName:Object.create(null),handle:Object.create(null),name:Object.create(null)};
+  function add(id,name){T.ids[id]=1;T.handle[id]=id;T.name[id]=name;k=moduleMapFold(name);if(k&&!T.byName[k])T.byName[k]=id;}
+  for(i=0;i<store.map.things.length;i++){t=store.map.things[i];if(t.place===placeId)add(t.id,t.name);}
+  for(i=0;i<store.map.places.length;i++){t=store.map.places[i];byId[t.id]=t;if(t.inside===placeId)add(t.id,t.name);}
   for(i=0;i<store.map.ways.length;i++){
     t=store.map.ways[i];far=t.from===placeId?t.to:(t.to===placeId?t.from:null);
-    if(!far||!byId[far]||byId[far].inside===placeId)continue;/* a place inside this one is its mark, above */
-    k=moduleMapFold(byId[far].name);if(k&&!names[k])names[k]=t.id;
+    if(!far||!byId[far])continue;
+    if(byId[far].inside===placeId)T.handle[t.id]=far;/* the way in is the mark of the place inside */
+    else add(t.id,byId[far].name);
   }
-  for(i=0;i<features.length;i++){
-    f=features[i];k=moduleMapFold(f.label);
-    if(k&&names[k]&&!taken[names[k]]){taken[names[k]]=true;out.shown.push({id:names[k],name:f.label,as:f.id,turn:(f.source&&typeof f.source.turn==="number")?f.source.turn:undefined});}
-    else out.story.push(f);
+  if(!_moduleMapTargetMemo||_moduleMapTargetMemo.stamp!==store.stamp)_moduleMapTargetMemo={stamp:store.stamp,by:Object.create(null)};
+  _moduleMapTargetMemo.by[placeId]=T;
+  return T;
+}
+/* THE LINK (step 3). A record of the player's map that is a declared thing says so in ITS OWN private provenance: the
+   source event's proposalKind is "module:<declared id>", or "module:<declared id> mark" when the engine filed it for an
+   author's mark. There is no second table: a checkpoint, a failed save or a rewind cannot part the record from its
+   link. The player never sees that field. {<record id>: {id, mark}} for one record store, once per revision. */
+var MODULE_MAP_LINK=/^module:(m[1-9][0-9]*)( mark)?$/;
+var MODULE_MAP_HANDLE=/^m[1-9][0-9]*$/;
+var MODULE_MAP_BEARINGS={N:1,NE:1,E:1,SE:1,S:1,SW:1,W:1,NW:1};
+var MODULE_MAP_OPP={N:"S",NE:"SW",E:"W",SE:"NW",S:"N",SW:"NE",W:"E",NW:"SE"};
+var _moduleMapLinkMemo=null;
+function moduleMapLinks(s){
+  var out=Object.create(null),ks,i,f,r,e,m;
+  if(!s||!moduleMapIsRecord(s.features)||!moduleMapIsRecord(s.receipts))return out;
+  if(_moduleMapLinkMemo&&_moduleMapLinkMemo.s===s&&_moduleMapLinkMemo.revision===s.revision)return _moduleMapLinkMemo.links;
+  ks=Object.keys(s.features);
+  for(i=0;i<ks.length;i++){
+    f=s.features[ks[i]];r=f?s.receipts[f.receipt]:null;e=(r&&Array.isArray(r.events))?r.events[f.event]:null;
+    m=(e&&typeof e.proposalKind==="string")?MODULE_MAP_LINK.exec(e.proposalKind):null;
+    if(m)out[f.id]={id:m[1],mark:!!m[2]};
+  }
+  _moduleMapLinkMemo={s:s,revision:s.revision,links:out};
+  return out;
+}
+/* WHICH PUBLIC RECORDS OF A PLACE ARE DECLARED THINGS: those whose link names a thing of THIS place (a link to anything
+   else counts for nothing), the first record for each. The rest are the story's own, as the sheet shows them.
+   {shown: [{id, name, as, turn}], story: [the rest]} */
+function moduleMapRecordsOf(store,placeId,all,keep,links){
+  var T=moduleMapTargets(store,placeId),kept=Object.create(null),taken=Object.create(null),out={shown:[],story:[]},i,f,l;
+  for(i=0;i<keep.length;i++)kept[keep[i].id]=1;
+  for(i=0;i<all.length;i++){
+    f=all[i];l=links[f.id];
+    if(l&&T.ids[l.id]&&!taken[l.id]){taken[l.id]=true;out.shown.push({id:l.id,name:f.label,as:f.id,turn:(f.source&&typeof f.source.turn==="number")?f.source.turn:undefined});}
+    else if(kept[f.id])out.story.push(f);
   }
   return out;
 }
 /* WHAT THE PLAYER KNOWS, read off the campaign at every draw (nothing is stored): the declared places the party has
    stood in (the public places registry), the declared ways it has travelled (the location graph), the public records
-   that are declared things, the places of the world a public record names, and the story's own things and ways on each
+   that are declared things (by their link, step 3), the places of the world a public record names, and the story's own things and ways on each
    declared sheet. {know, extra: {zone: {<place id>: sheet id}, container, alias: {<place id>: {<public id>: declared
    id}}}, keyOf: {<place id>: filing key}}, or null without a record. */
 function moduleMapKnowSignature(A,store){
@@ -240,7 +280,7 @@ function moduleMapKnow(A){
   var store=moduleMapStore(),know={visited:[],shown:[],travelled:[],heard:[],story:{}},extra={zone:Object.create(null),container:Object.create(null),alias:Object.create(null)},sig;
   if(!store||!A)return null;
   sig=moduleMapKnowSignature(A,store);if(_moduleMapKnowMemo&&_moduleMapKnowMemo.store===store&&_moduleMapKnowMemo.sig===sig)return _moduleMapKnowMemo.value;
-  var rows=atlasPublicPlacesList(A),map=store.map,byId=Object.create(null),keyOf=Object.create(null),i,j,id,r,w,a,b,feats,claims,ways,legs,places,geo,fk,f,worldName=Object.create(null);
+  var rows=atlasPublicPlacesList(A),map=store.map,byId=Object.create(null),keyOf=Object.create(null),i,j,id,r,w,a,b,feats,all,claims,ways,legs,places,geo,fk,f,worldName=Object.create(null),links=moduleMapLinks((typeof memory!=="undefined"&&memory&&memory.map)?memory.map.geography:null);
   function res(k){return (typeof locResolve==="function")?locResolve(k):k;}
   function none(v){return v===undefined||v===null;}
   for(i=0;i<map.places.length;i++){byId[map.places[i].id]=map.places[i];keyOf[map.places[i].id]=res(moduleMapPlaceKey(map,map.places[i].id));}
@@ -260,9 +300,9 @@ function moduleMapKnow(A){
   /* each visited declared place: which of its public records are declared things, and what is the story's own */
   for(i=0;i<know.visited.length;i++){
     id=know.visited[i];
-    try{feats=atlasKnowledgeShown(extra.container[id],atlasKnowledgeProjection(extra.container[id]).features);}
-    catch(e){feats=[];moduleMapSayOnce("the map's record of "+byId[id].name+" could not be read: "+((e&&e.message)||e));}
-    claims=moduleMapClaims(store,id,feats);extra.alias[id]=Object.create(null);
+    try{all=atlasKnowledgeProjection(extra.container[id]).features;feats=atlasKnowledgeShown(extra.container[id],all);}
+    catch(e){all=[];feats=[];moduleMapSayOnce("the map's record of "+byId[id].name+" could not be read: "+((e&&e.message)||e));}
+    claims=moduleMapRecordsOf(store,id,all,feats,links);extra.alias[id]=Object.create(null);
     for(j=0;j<claims.shown.length;j++){know.shown.push({id:claims.shown[j].id,name:claims.shown[j].name,turn:claims.shown[j].turn});extra.alias[id][claims.shown[j].as]=claims.shown[j].id;}
     know.story[id]={things:claims.story.map(function(x){return {id:x.id,label:x.label,bearing:x.bearing,mode:x.mode};}),ways:moduleMapStoryWays(A,store,id,byId,keyOf,extra)};
   }
@@ -365,4 +405,175 @@ function moduleMapRegion(A){
     out.ways.push({id:w.id,a:K.keyOf[w.from],b:K.keyOf[w.to],stated:!(w.bearing===undefined||w.bearing===null),travelled:K.know.travelled.indexOf(w.id)>=0});
   }
   return out;
+}
+
+/* ---- HOW A DECLARED THING IS REVEALED (step 3). THE STEP BEFORE THE ONE DOOR: every caller of the player's map
+   record's writer (MapKnowledge.prepare) hands its events to moduleMapStep first; a test derived from the code fails on
+   a call that goes round it. The writer itself is unchanged. Design: section 18. ---- */
+/* is this the shape of a module handle, in a campaign that has a module's map? The directive's reader asks before it
+   tells the GM that the handle is not one. */
+function moduleMapHandleShape(id){return !!moduleMapStore()&&typeof id==="string"&&MODULE_MAP_HANDLE.test(id);}
+/* THE MAP'S DIRECTION of a declared thing, a place inside or a way, from the place it is in; null where the map has
+   none (a chamber of a joined cave: its chamber is its position). A way the text gives no direction has the direction
+   the region drew, as on the sheets (module-map-layout.js, waysOf). */
+function moduleMapBearingOf(store,plan,placeId,id){
+  var S=(plan&&plan.sheets)?plan.sheets[placeId]:null,i,w,far,b;
+  if(S&&Array.isArray(S.features))for(i=0;i<S.features.length;i++)if(S.features[i].id===id&&MODULE_MAP_BEARINGS[S.features[i].bearing])return S.features[i].bearing;
+  for(i=0;i<store.map.ways.length;i++){
+    w=store.map.ways[i];if(w.id!==id)continue;
+    far=w.from===placeId?w.to:w.from;
+    if(MODULE_MAP_BEARINGS[w.bearing])return w.from===placeId?w.bearing:MODULE_MAP_OPP[w.bearing];
+    if(store.spots[placeId]&&store.spots[far]){b=TnDMaps.geom.bearing(store.spots[placeId],store.spots[far]).name;return MODULE_MAP_BEARINGS[b]?b:null;}
+  }
+  return null;
+}
+/* a label that names ANOTHER declared place of the world, from a declared place: the direction the region has from
+   the place of the world the party stands in. So what an innkeeper says and what the region shows agree. null when the
+   label names no such place or either end is not set. */
+function moduleMapFarBearing(store,placeId,label){
+  var chain=moduleMapChain(store.map,placeId),from=chain.length?chain[0].id:null,k=atlasKnowledgeFold(label),i,p,b;
+  if(!k||!from||!store.spots[from])return null;
+  for(i=0;i<store.map.places.length;i++){
+    p=store.map.places[i];
+    if(!(p.inside===undefined||p.inside===null)||p.id===from||!store.spots[p.id]||atlasKnowledgeFold(p.name)!==k)continue;
+    b=TnDMaps.geom.bearing(store.spots[from],store.spots[p.id]).name;return MODULE_MAP_BEARINGS[b]?b:null;
+  }
+  return null;
+}
+/* a detached copy of an event, with any "module:" claim it came with cleared: the link is written by the step alone */
+function moduleMapUnclaimed(e){
+  var c={},k;for(k in e)if(Object.prototype.hasOwnProperty.call(e,k))c[k]=e[k];
+  if(typeof c.proposalKind==="string"&&/^\s*module:/i.test(c.proposalKind))c.proposalKind="";
+  return c;
+}
+/* THE STEP. `state` is the record store the events are about to be filed into, `container` the place they belong to.
+   Returns the events to file: the SAME ARRAY when the campaign has no module's map, else detached copies (the caller's
+   events are never written on). opts: {mark: the engine files an author's mark}. The rules, for one event (design,
+   section 18):
+   - a module handle, the link of the record the event points at, or the event's exact name in THIS place says which
+     declared thing it is; a handle that names nothing here is dropped and said, and the rest stand;
+   - it is filed on the record already linked to that thing, else on the record the event points at;
+   - the direction is the record's, else the map's, else what the event states; the name is the story's;
+   - NEVER A WRONG POSITION: an unlinked record that already has another direction is not taken up (a handle reveal is
+     dropped and said; a reveal by name stays the story's own thing);
+   - a record seen is never turned into hearsay;
+   - the link is written on every change; a "module:" field the step did not write itself is cleared;
+   - only the first event for one declared thing in a group is filed.
+   A failure inside is said, and the disclosures are filed as the story's own (a module handle cannot be: it is left out). */
+function moduleMapStep(state,container,events,opts){
+  var store=moduleMapStore();
+  if(!store||!Array.isArray(events)||!events.length)return events;
+  try{return moduleMapStepRun(store,state,container,events,opts||{});}
+  catch(e){
+    moduleMapSay("these disclosures could not be read against the module's map ("+((e&&e.message)||e)+"); they are filed as the story's own");
+    return events.filter(function(x){return !(x&&MODULE_MAP_HANDLE.test(String(x.id)));}).map(moduleMapUnclaimed);
+  }
+}
+function moduleMapStepRun(store,state,container,events,opts){
+  var here=(typeof locResolve==="function")?locResolve(container):container,P=moduleMapPlaceId(container),T=P?moduleMapTargets(store,P):null,links=moduleMapLinks(state),plan=null;
+  var local=[],byD=Object.create(null),done=Object.create(null),out=[],ks,i,f,l,c,handle,own,D,rec,target,mapB,b;
+  function fold(s){return String(s).replace(/\s+/g," ").toLowerCase();}/* the record store's own fold of a label */
+  function byLabel(label){var k=fold(label),q;for(q=0;q<local.length;q++)if(fold(local[q].label)===k)return local[q];return null;}
+  function byId(id){var q;for(q=0;q<local.length;q++)if(local[q].id===id)return local[q];return null;}
+  function linkOf(x){var k=x?links[x.id]:null;return (T&&k&&T.ids[k.id])?k.id:null;}
+  function nothing(id){moduleMapSay("the map handle "+id+" names nothing in this place; that disclosure was not filed");}
+  ks=Object.keys(state.features).sort(function(x,y){return Number(x.slice(1))-Number(y.slice(1));});
+  for(i=0;i<ks.length;i++){
+    f=state.features[ks[i]];if(((typeof locResolve==="function")?locResolve(f.container):f.container)!==here)continue;
+    local.push(f);l=links[f.id];if(T&&l&&T.ids[l.id]&&!byD[l.id])byD[l.id]=f;
+  }
+  for(i=0;i<events.length;i++){
+    c=moduleMapUnclaimed(events[i]);handle=MODULE_MAP_HANDLE.test(c.id);
+    if(!T){
+      if(handle){nothing(c.id);continue;}
+      out.push(c);continue;
+    }
+    own=(handle||c.id==="new")?byLabel(c.label):byId(c.id);
+    if(!handle&&c.id!=="new"&&!own){out.push(c);continue;}/* a record's handle that is not of this place: the writer refuses it, as it always did */
+    D=handle?(T.handle[c.id]||null):(linkOf(own)||T.byName[moduleMapFold(c.label)]||null);
+    if(handle&&!D){nothing(c.id);continue;}
+    if(!D){
+      /* the story's own thing. One that names another declared place of the world takes the region's direction */
+      b=moduleMapFarBearing(store,P,c.label);if(b)c.bearing=b;
+      out.push(c);continue;
+    }
+    if(done[D]!==undefined){
+      if(done[D]!==fold(c.label))moduleMapSay("one thing of the module's map was disclosed twice in one turn; the first name stands");
+      continue;
+    }
+    rec=byD[D]||null;
+    if((rec&&own&&own.id!==rec.id)||(!rec&&own&&linkOf(own)&&linkOf(own)!==D)){
+      /* the name is another record's here */
+      if(handle){moduleMapSay("\""+c.label+"\" is already another thing on the player's map here; the disclosure by the handle "+c.id+" was not filed");continue;}
+      out.push(c);continue;
+    }
+    target=rec||own;
+    if(!plan)plan=moduleMapPlan();
+    mapB=moduleMapBearingOf(store,plan,P,D);
+    if(target){
+      if(!rec&&target.bearing!=="unknown"&&mapB&&target.bearing!==mapB){
+        /* never a wrong position: the record stands somewhere the map does not have this thing */
+        if(handle){moduleMapSay("\""+c.label+"\" is already on the player's map here, in another spot; the disclosure by the handle "+c.id+" was not filed");continue;}
+        out.push(c);continue;
+      }
+      /* a record the event's own label finds is left for the writer to find by that label, as on the turn it was made:
+         the same commit run again then files the very event it filed, and the writer sees a duplicate, not a change */
+      c.id=(target===own&&(handle||c.id==="new"))?"new":target.id;
+      if(target.bearing!=="unknown")c.bearing=target.bearing;else if(mapB)c.bearing=mapB;
+      if(target.mode==="observed")c.mode="observed";
+    }else{c.id="new";if(mapB)c.bearing=mapB;}
+    c.proposalKind="module:"+D+(opts.mark?" mark":"");
+    done[D]=fold(c.label);out.push(c);
+  }
+  return out;
+}
+/* does the module's map settle where this record lies? Then its direction is never owed: not on the GM's line, not by
+   the paid ask, and prose that puts it elsewhere refuses nothing. A linked record, and a record of a declared place
+   that names another declared place of the world. */
+function moduleMapSettled(recordId){
+  var store=moduleMapStore(),s,f,P,l;
+  if(!store)return false;
+  try{
+    s=(typeof memory!=="undefined"&&memory&&memory.map)?memory.map.geography:null;
+    f=(s&&moduleMapIsRecord(s.features)&&Object.prototype.hasOwnProperty.call(s.features,recordId))?s.features[recordId]:null;
+    if(!f||typeof f.container!=="string")return false;
+    P=moduleMapPlaceId(f.container);if(!P)return false;
+    l=moduleMapLinks(s)[f.id];
+    if(l&&moduleMapTargets(store,P).ids[l.id])return true;
+    return !!moduleMapFarBearing(store,P,f.label);
+  }catch(e){moduleMapSayOnce("the module's map could not be read: "+((e&&e.message)||e));return false;}
+}
+/* THE AUTHOR'S MARKS, filed as records: after a turn commits and after the opening, for the place the party stands in.
+   A thing or a way marked "seen on arrival" is filed as seen, one marked "commonly known" as hearsay the party now
+   stands beside; each under the map's own name (the author said it is known), with the map's direction, marked as the
+   engine's in private provenance. Filed once: a thing that has a record is left alone. No model is called and nothing
+   is written into the story; the Console says what the map gained. Never throws. Returns what was filed. */
+var MODULE_MAP_MARK_MODE={arrival:"observed",common:"reported"};
+function moduleMapMarksSettle(){
+  var store=moduleMapStore(),placed=[],container,P,T,s,links,have=Object.create(null),want=Object.create(null),events=[],byId=Object.create(null),ks,i,f,l,t,far,stepped,r,here;
+  function mark(handle,name,known){
+    var D=T.handle[handle],label=String(name==null?"":name).replace(/\s+/g," ").trim().slice(0,120).trim();
+    if(!D||!label||have[D]||want[D]||!MODULE_MAP_MARK_MODE[known])return;
+    want[D]=1;events.push({op:"disclose",id:handle,label:label,proposalKind:"",bearing:"unknown",mode:MODULE_MAP_MARK_MODE[known],quote:""});
+  }
+  if(!store)return placed;
+  try{
+    container=atlasKnowledgeContext();P=container?moduleMapPlaceId(container):null;if(!P)return placed;
+    T=moduleMapTargets(store,P);s=memory.map.geography;
+    links=moduleMapLinks(s);here=(typeof locResolve==="function")?locResolve(container):container;ks=Object.keys(s.features);
+    for(i=0;i<ks.length;i++){f=s.features[ks[i]];l=links[f.id];if(l&&T.ids[l.id]&&((typeof locResolve==="function")?locResolve(f.container):f.container)===here)have[l.id]=1;}
+    for(i=0;i<store.map.places.length;i++)byId[store.map.places[i].id]=store.map.places[i];
+    for(i=0;i<store.map.things.length;i++){t=store.map.things[i];mark(t.id,t.name,t.known);}/* a thing of another place has no handle here */
+    for(i=0;i<store.map.ways.length;i++){t=store.map.ways[i];far=t.from===P?t.to:(t.to===P?t.from:null);if(far&&byId[far])mark(t.id,byId[far].name,t.known);}
+    if(!events.length)return placed;
+    stepped=moduleMapStep(s,container,events,{mark:true});
+    for(i=0;i<stepped.length;i++)stepped[i].quote=atlasKnowledgeReceipt(stepped[i]);
+    r=MapKnowledge.prepare(s,stepped,{channel:"gm",commit:"module-marks:"+worldState.turn+":"+Date.now().toString(36)+":"+Math.random().toString(36).slice(2),turn:worldState.turn,container:container,text:stepped.map(function(x){return x.quote;}).join("\n")});
+    if(!r.ok)throw new Error(r.reason);
+    memory.map.geography=r.state;
+    for(i=0;i<stepped.length;i++)placed.push({label:stepped[i].label,bearing:stepped[i].bearing,mode:stepped[i].mode});
+    atlasKnowledgeNews(s,r.state);
+    if(typeof saveAll==="function")saveAll();
+    return placed;
+  }catch(e){moduleMapSayOnce("the author's marks could not be filed: "+((e&&e.message)||e)+". They are tried again next turn.");return [];}
 }
