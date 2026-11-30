@@ -1,5 +1,5 @@
 {
-  "version": "v1.1514",
+  "version": "v1.1515",
   "actions": [
     "The suggested actions no longer offer to check on someone, and an engine-written suggestion never prints an unrevealed name.",
     "A named foe's card shows its creature's portrait and description once the GM says which creature it is; the engine asks.",
@@ -172,6 +172,7 @@
     "A suggested action no longer prints the name of a character the story has not named, however often the GM slips.",
     "Voice Settings gains a Character voices checkbox: unchecked, the narrator reads every line.",
     "The Blueprint Designer's sections are tabs, and a Maps tab drafts a module's map for its author to correct and approve.",
-    "The map library can draw a mine or cave with several ways in and chambers joined as a module states; nothing drawn before changes."
+    "The map library can draw a mine or cave with several ways in and chambers joined as a module states; nothing drawn before changes.",
+    "The map library can hold a place for a thing not yet shown, and draw a place the party has only heard of."
   ]
 }

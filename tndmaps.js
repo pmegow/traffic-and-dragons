@@ -1,11 +1,11 @@
-/* TnD Maps 0.29.0 — assembled from src/ by dev/bundle.js; edit src/, not this file. */
+/* TnD Maps 0.30.0 — assembled from src/ by dev/bundle.js; edit src/, not this file. */
 /* ───── 00-core.js ───── */
 /* 00-core.js — the TnDMaps namespace, version marker, loud failure, seeded PRNG, hashing, base64 and small utilities.
    Every module attaches to root.TnDMaps; nothing here touches the DOM. ES5.1 only (dev/check-es5.js). */
 (function (root) {
   "use strict";
   var NS = root.TnDMaps = root.TnDMaps || {};
-  NS.VERSION = "0.29.0";
+  NS.VERSION = "0.30.0";
   NS.DOC_FORMAT = "tndmap";
   NS.DOC_VER = 6;
 
@@ -1247,7 +1247,7 @@
      dotted (the order of travel, never a direction). A place whose `ground` the land under it does not show gets a few
      marks of that ground around it; nothing else the seed drew moves, and a later place never moves an earlier one. The
      sheet states no distance (frame.precision "schematic"). */
-  var STORY_KEYS = { places: 1, links: 1 }, STORY_PLACE_KEYS = { id: 1, name: 1, at: 1, ground: 1 }, STORY_LINK_KEYS = { id: 1, from: 1, to: 1, sure: 1 }, STORY_MAX_PLACES = 256, STORY_MAX_LINKS = 512, STORY_MAX_ID = 80, STORY_MAX_NAME = 80;
+  var STORY_KEYS = { places: 1, links: 1 }, STORY_PLACE_KEYS = { id: 1, name: 1, at: 1, ground: 1, mode: 1 }, STORY_LINK_KEYS = { id: 1, from: 1, to: 1, sure: 1, mode: 1 }, STORY_MODES = { observed: 1, reported: 1 }, STORY_MAX_PLACES = 256, STORY_MAX_LINKS = 512, STORY_MAX_ID = 80, STORY_MAX_NAME = 80;
   var STORY_GROUNDS = {
     forest: { biomes: [B.FOREST], glyph: "tree" }, marsh: { biomes: [B.MARSH], glyph: "reed" }, mountain: { biomes: [B.MOUNTAIN], glyph: "mtn" },
     hills: { biomes: [B.HILLS], glyph: "hill" }, heath: { biomes: [B.PLAIN, B.SCRUB], glyph: null }, desert: { biomes: [B.SCRUB], glyph: "scrub" }
@@ -1269,6 +1269,7 @@
       NS.assert(typeof p.name === "string" && p.name.trim().length > 0 && p.name.length <= STORY_MAX_NAME, "story.places[" + i + "] needs a name of 1–" + STORY_MAX_NAME + " characters", { place: p });
       NS.assert(Array.isArray(p.at) && p.at.length === 2 && U.isNum(p.at[0]) && U.isNum(p.at[1]) && p.at[0] >= 0 && p.at[1] >= 0 && p.at[0] <= P.width && p.at[1] <= P.height, "story.places[" + i + "] needs at: [x, y] inside the map frame", { at: p.at });
       NS.assert(p.ground === undefined || p.ground === null || NS.own(STORY_GROUNDS, p.ground), "story.places[" + i + "].ground must be one of " + Object.keys(STORY_GROUNDS).join("|") + ", or null", { ground: p.ground });
+      NS.assert(p.mode === undefined || NS.own(STORY_MODES, p.mode), "story.places[" + i + "].mode must be observed (the party has been there) or reported (v0.30.0: it has only heard of it)", { mode: p.mode });
     });
     NS.assert(S.links === undefined || (Array.isArray(S.links) && S.links.length <= STORY_MAX_LINKS), "story.links must be a list of at most " + STORY_MAX_LINKS + " ways", { links: S.links });
     (S.links || []).forEach(function (l, i) {
@@ -1277,6 +1278,7 @@
       NS.assert(typeof l.id === "string" && l.id.length > 0 && l.id.length <= STORY_MAX_ID && !lids[l.id], "story.links[" + i + "] needs an id of its own", { link: l }); lids[l.id] = true;
       NS.assert(ids[l.from] && ids[l.to] && l.from !== l.to, "story.links[" + i + "] joins two different places of story.places by id", { link: l });
       NS.assert(typeof l.sure === "boolean", "story.links[" + i + "].sure must be true (its direction is the story's) or false (only the order of travel is)", { link: l });
+      NS.assert(l.mode === undefined || NS.own(STORY_MODES, l.mode), "story.links[" + i + "].mode must be observed (travelled) or reported (v0.30.0: only heard of)", { mode: l.mode });
     });
     P.settlements = 0; P.caves = 0;
   }
@@ -1299,12 +1301,14 @@
         }
       }
       var p = { id: sp.id, name: sp.name, kind: "site", capital: false, x: x, y: y, score: 0, pinned: false, authored: true, story: true, ground: sp.ground || null, matched: matched, site: site };
+      if (sp.mode === "reported") p.mode = "reported";   /* v0.30.0: only a place heard of says so — a document without one is what it always was */
       places.push(p); byId[p.id] = p;
     });
     (P.story.links || []).forEach(function (l) {
       var a = byId[l.from], b = byId[l.to], dx = b.x - a.x, dy = b.y - a.y, len = Math.sqrt(dx * dx + dy * dy) || 1, n = Math.max(2, Math.round(len / (g.dx * 1.5))), pts = [], k, t, off;
       for (k = 0; k <= n; k++) { t = k / n; off = (k === 0 || k === n) ? 0 : wob.noise2((a.x + dx * t) / (3 * g.dx), (a.y + dy * t) / (3 * g.dx)) * g.dx * 0.55 * Math.sin(Math.PI * t); pts.push([a.x + dx * t - dy / len * off, a.y + dy * t + dx / len * off]); }
       ways.push({ id: l.id, from: l.from, to: l.to, sure: l.sure, pts: roundPts(G.smooth(pts, 1, false).map(function (q, i, all) { return i === 0 ? [a.x, a.y] : i === all.length - 1 ? [b.x, b.y] : q; })) });
+      if (l.mode === "reported") ways[ways.length - 1].mode = "reported";
     });
     return { places: places, ways: ways, glyphs: gl };
   }
@@ -3211,11 +3215,11 @@
         var at = "site keyed " + what + "[" + i + "]";
         NS.assert(t && typeof t === "object" && typeof t.id === "string" && t.id.length > 0 && t.id.length <= 40 && !GENERATED_ID.test(t.id) && !PASSAGE_ID.test(t.id) && !(t.id in Object.prototype), at + " needs a string id of 1–40 characters that does not look like a generated one (kind-n, p<n>) and is no built-in name (constructor, toString, __proto__ …)", { thing: t });   /* a room and a portal carry these ids, and the document's readers key plain tables by them */
         NS.assert(!ids["#" + t.id], at + ": the id " + t.id + " is used twice", { id: t.id });
-        NS.assert(typeof t.name === "string" && t.name.trim().length > 0 && t.name.length <= nameMax, at + " needs a name of 1–" + nameMax + " characters", { thing: t });
+        NS.assert(t.name === null || (typeof t.name === "string" && t.name.trim().length > 0 && t.name.length <= nameMax), at + " needs a name of 1–" + nameMax + " characters, or null (v0.30.0, nameless: it holds its place and bears no name)", { thing: t });
         NS.assert(t.bearing === undefined || t.bearing === null || BEARINGS.indexOf(t.bearing) >= 0, at + ": bearing must be one of " + BEARINGS.join("|") + ", or null (the layout chooses)", { thing: t });
         NS.assert(!withMode || t.mode === undefined || NS.own(STORY_MODES, t.mode) === 1, at + ": mode must be observed or reported", { thing: t });
         ids["#" + t.id] = what; adj["#" + t.id] = [];
-        return withMode ? { id: t.id, name: t.name, bearing: t.bearing || null, mode: t.mode || "observed" } : { id: t.id, name: t.name, bearing: t.bearing || null };
+        return withMode ? { id: t.id, name: t.name === null ? "" : t.name, bearing: t.bearing || null, mode: t.mode || "observed" } : { id: t.id, name: t.name === null ? "" : t.name, bearing: t.bearing || null };
       });
     }
     entrances = listOf("entrances", 1, MAX_WAY_NAME, false); chambers = listOf("chambers", 1, MAX_STORY_NAME, true);
@@ -3240,11 +3244,11 @@
     spare = K.spare === undefined ? KEYED_SPARE : K.spare;
     NS.assert(U.isNum(spare) && spare >= 0 && spare <= KEYED_MAX.spare && spare === Math.floor(spare), "site keyed spare must be a whole number of nameless chambers, 0 to " + KEYED_MAX.spare, { spare: K.spare });
     /* one cave: every entrance opens into a chamber, and the joins lead from the first chamber to every other thing */
-    entrances.forEach(function (e) { NS.assert(adj["#" + e.id].length, "site keyed: the entrance " + e.name + " joins nothing — say which chamber it opens into", { id: e.id }); });
+    entrances.forEach(function (e) { NS.assert(adj["#" + e.id].length, "site keyed: the entrance " + keyedWord(e) + " joins nothing — say which chamber it opens into", { id: e.id }); });
     queue = [chambers[0].id]; seen["#" + chambers[0].id] = true; at = 0;
     while (at < queue.length) { cur = queue[at++]; adj["#" + cur].forEach(function (o) { if (!seen["#" + o]) { seen["#" + o] = true; queue.push(o); } }); }
     lost = entrances.concat(chambers).filter(function (t) { return !seen["#" + t.id]; });
-    NS.assert(!lost.length, "site keyed: no chain of joins leads from " + chambers[0].name + " to " + (lost.length ? lost[0].name : "") + (lost.length > 1 ? " (and " + (lost.length - 1) + " more)" : "") + " — the joins must make one cave; a thing with no stated join belongs to site.story (by its bearing) or site.unplaced", { apart: lost.map(function (t) { return t.id; }) });
+    NS.assert(!lost.length, "site keyed: no chain of joins leads from " + keyedWord(chambers[0]) + " to " + (lost.length ? keyedWord(lost[0]) : "") + (lost.length > 1 ? " (and " + (lost.length - 1) + " more)" : "") + " — the joins must make one cave; a thing with no stated join belongs to site.story (by its bearing) or site.unplaced", { apart: lost.map(function (t) { return t.id; }) });
     return { entrances: entrances, chambers: chambers, joins: joins, beside: beside, spare: spare };
   }
 
@@ -3302,9 +3306,9 @@
       var seenS = {}; S.portals.forEach(function (p) { seenS[p.id] = true; });
       if (S.keyed) S.keyed.entrances.concat(S.keyed.chambers).forEach(function (t) { seenS[t.id] = true; });
       NS.assert(SITE.natural, "the story's sheet (site.story) is drawn for a natural site: " + Object.keys(SITES).filter(function (k) { return SITES[k].natural; }).join("|"), { kind: S.kind });
-      NS.assert(Array.isArray(S.story) && S.story.length <= MAX_STORY && S.story.every(function (f) { var ok = f && typeof f === "object" && typeof f.id === "string" && f.id.length > 0 && f.id.length <= 40 && !seenS[f.id] && !GENERATED_ID.test(f.id) && typeof f.name === "string" && f.name.trim().length > 0 && f.name.length <= MAX_STORY_NAME && BEARINGS.indexOf(f.bearing) >= 0 && NS.own(STORY_MODES, f.mode) === 1; if (ok) seenS[f.id] = true; return ok; }), "site story must be a list of at most " + MAX_STORY + " {id, name (1–" + MAX_STORY_NAME + " characters), bearing: " + BEARINGS.join("|") + ", mode: observed|reported}, each id once, none a way in's and none like a generated one (kind-n)", { story: S.story });
+      NS.assert(Array.isArray(S.story) && S.story.length <= MAX_STORY && S.story.every(function (f) { var ok = f && typeof f === "object" && typeof f.id === "string" && f.id.length > 0 && f.id.length <= 40 && !seenS[f.id] && !GENERATED_ID.test(f.id) && (f.name === null || (typeof f.name === "string" && f.name.trim().length > 0 && f.name.length <= MAX_STORY_NAME)) && BEARINGS.indexOf(f.bearing) >= 0 && NS.own(STORY_MODES, f.mode) === 1; if (ok) seenS[f.id] = true; return ok; }), "site story must be a list of at most " + MAX_STORY + " {id, name (1–" + MAX_STORY_NAME + " characters), bearing: " + BEARINGS.join("|") + ", mode: observed|reported}, each id once, none a way in's and none like a generated one (kind-n)", { story: S.story });
       NS.assert(!Object.keys(P.rooms).length && !P.edits.length, "give the chambers by the story (site.story) or by the author's rooms and edits, not both", { rooms: P.rooms, edits: P.edits.length });
-      S.story = S.story.map(function (f) { return { id: f.id, name: f.name, bearing: f.bearing, mode: f.mode }; });
+      S.story = S.story.map(function (f) { return { id: f.id, name: f.name === null ? "" : f.name, bearing: f.bearing, mode: f.mode }; });   /* v0.30.0: null is a nameless thing — it takes its chamber and bears no name */
     }
     if (S.unplaced !== undefined) {
       NS.assert(S.story !== undefined, "site unplaced belongs to the story's sheet (give site.story, an empty list too)", { unplaced: S.unplaced });
@@ -3585,7 +3589,7 @@
      KEYED_BESIDE how much rock (in KEYED_ROCKs) two things that stand beside one another may have between them. */
   var KEYED_EDGE = 60, KEYED_TOP = 140, KEYED_RING = { min: 52, max: 118 }, KEYED_ROCK = 14, KEYED_CLEAR = 9, KEYED_GAP = 24, KEYED_NECK = 14, KEYED_REACH = 1.2, KEYED_LANDING = 13, KEYED_TOL = 22.5, KEYED_AIM = 22, KEYED_FORK = 15, KEYED_TRIES = 40, KEYED_HUB_ROOM = 8, KEYED_LEAN = 0.3, KEYED_BESIDE = 2;
   function segSegDist(a, b, c, d) { return M.segIntersect(a, b, c, d) ? 0 : Math.min(G.pointSegDist(a, c, d), G.pointSegDist(b, c, d), G.pointSegDist(c, a, b), G.pointSegDist(d, a, b)); }
-  function keyedWord(t) { return t.name || "a spare chamber"; }
+  function keyedWord(t) { return t.name || (t.id && !GENERATED_ID.test(t.id) ? "the nameless " + t.id : "a spare chamber"); }   /* v0.30.0: a nameless thing of the caller's is said by its id */
   /* the tree: the things (chambers in the caller's order, the entrances, then `spare` nameless chambers), the hub, who
      hangs from whom, and the LINKS — every stated join and every spare's passage, the lines of the drawing */
   function keyedTree(K, spare) {
@@ -3665,7 +3669,7 @@
     }
     units = ordered(hub).map(packUnit);
     units.forEach(function (u, m) { var k, w; u.want = null; u.n = m; for (k = 0; k < u.length && u.want === null; k++) { w = wanted(u[k]); if (w !== null) u.want = norm(w - u[k].off); } total += u.hi - u.lo; (u.want === null ? free : anchored).push(u); });
-    if (total > TAU) return { why: "more is joined to " + hub.name + " than there is room for round it" };
+    if (total > TAU) return { why: "more is joined to " + keyedWord(hub) + " than there is room for round it" };
     function spread(count) { var out = [], s = 0, m; for (m = 0; m < count; m++) { out.push(0.7 + 0.6 * rng.float()); s += out[m]; } return out.map(function (v) { return v / s; }); }   /* the room that is left, shared out a little unevenly */
     function room(m) { return anchored[(m + 1) % n].at - anchored[m].at + (m === n - 1 ? TAU : 0) - (anchored[m].hi - anchored[(m + 1) % n].lo); }   /* the free angle between one anchored unit and the next round */
     if (!anchored.length) {
@@ -3681,7 +3685,7 @@
         if (!moved) break;
       }
       gaps = anchored.map(function (u, m) { return { from: u.at + u.hi, size: room(m), used: 0, items: [] }; });
-      free.forEach(function (u) { var g = null; gaps.forEach(function (x) { if (!g || x.size - x.used > g.size - g.used + 1e-9) g = x; }); if (g.size - g.used < u.hi - u.lo) no("there is no room round " + hub.name + " for " + keyedWord(u[0]) + " beside what states a bearing"); g.items.push(u); g.used += u.hi - u.lo; });
+      free.forEach(function (u) { var g = null; gaps.forEach(function (x) { if (!g || x.size - x.used > g.size - g.used + 1e-9) g = x; }); if (g.size - g.used < u.hi - u.lo) no("there is no room round " + keyedWord(hub) + " for " + keyedWord(u[0]) + " beside what states a bearing"); g.items.push(u); g.used += u.hi - u.lo; });
       gaps.forEach(function (g) { var left = g.size - g.used, ps = spread(g.items.length + 1), c = g.from + left * ps[0]; g.items.forEach(function (u, m) { u.at = c - u.lo; c = u.at + u.hi + left * ps[m + 1]; }); });
     }
     function place(t, ang) { t.ang = ang; t.at = [U.round(F.hub[0] + Math.sin(ang) * t.rad, 1), U.round(F.hub[1] - Math.cos(ang) * t.rad, 1)]; t.kids.forEach(function (k) { place(k, ang + k.off); }); }
@@ -3703,7 +3707,7 @@
     things.forEach(function (t) {
       if (!t.bearing) return;
       var off = Math.abs(((G.bearing(t === hub ? F.mid : hub.at, t.at).deg - BEARINGS.indexOf(t.bearing) * 45) % 360 + 540) % 360 - 180);
-      if (off > KEYED_AIM) no(t.name + " cannot lie " + t.bearing + " of " + (t === hub ? "the middle of the sheet" : hub.name) + " with the joins as stated (it would lie " + Math.round(off) + "° off)");
+      if (off > KEYED_AIM) no(keyedWord(t) + " cannot lie " + t.bearing + " of " + (t === hub ? "the middle of the sheet" : keyedWord(hub)) + " with the joins as stated (it would lie " + Math.round(off) + "° off)");
     });
     return { why: why };
   }
@@ -3713,7 +3717,7 @@
     for (spare = K.spare; spare >= 0 && !done; spare--) {
       T = keyedTree(K, spare); maxLevel = 0; T.things.forEach(function (t) { maxLevel = Math.max(maxLevel, t.level); });
       lean = T.hub.bearing ? KEYED_LEAN : 0; ring = Math.min(KEYED_RING.max, Rf / (maxLevel + lean)); scale = Math.max(0.5, ring / KEYED_RING.max);
-      if (ring < KEYED_RING.min) { why = "the joins run " + Math.ceil(maxLevel) + " passages out from " + T.hub.name + ", and a sheet of " + W + " × " + H + " holds " + Math.max(0, Math.floor(Rf / KEYED_RING.min - lean)); continue; }
+      if (ring < KEYED_RING.min) { why = "the joins run " + Math.ceil(maxLevel) + " passages out from " + keyedWord(T.hub) + ", and a sheet of " + W + " × " + H + " holds " + Math.max(0, Math.floor(Rf / KEYED_RING.min - lean)); continue; }
       /* every chamber its own size, the hub the greatest; every passage its own width, the hub's the widest */
       T.things.forEach(function (t) { u = rng.float(); t.r = t.type === "entrance" ? 0 : (t === T.hub ? 30 + 8 * u : t.type === "spare" ? 15 + 6 * u : 21 + 8 * u) * scale; t.reach = t.type === "entrance" ? KEYED_LANDING : t.r * KEYED_REACH; });
       T.links.forEach(function (L) { u = rng.float(); L.kind = L.join && (L.a === T.hub || L.b === T.hub) ? "main" : "side"; L.w = Math.round((L.kind === "main" ? 10 + 3 * u : L.join ? 8 + 3 * u : 7 + 2 * u) * Math.max(0.75, scale) * 2) / 2; });
@@ -4337,7 +4341,7 @@
           if (off > STORY_REACH) return;
           if (off < bestOff - 1e-9 || (Math.abs(off - bestOff) <= 1e-9 && d < bestD)) { best = r; bestOff = off; bestD = d; }
         });
-        if (!best) { if (story.unplaced.length < MAX_UNPLACED) story.unplaced.push({ id: f.id, name: f.name, mode: f.mode }); else warnings.push("story " + f.id + ": no free chamber toward " + f.bearing + " and the list is full — not shown"); return; }
+        if (!best) { if (!f.name) warnings.push("story " + f.id + ": no free chamber toward " + f.bearing + " — a nameless thing is not listed"); else if (story.unplaced.length < MAX_UNPLACED) story.unplaced.push({ id: f.id, name: f.name, mode: f.mode }); else warnings.push("story " + f.id + ": no free chamber toward " + f.bearing + " and the list is full — not shown"); return; }
         taken[best.id] = true;
         story.features.push({ id: f.id, kind: "story", name: f.name, room: best.id, x: best.x, y: best.y, bearing: f.bearing, mode: f.mode, reported: f.mode === "reported" });
       });
@@ -4383,7 +4387,7 @@
       doc.keyed = {
         hub: KT.hub.id,
         joins: KT.links.filter(function (L) { return L.join; }).map(function (L) { return { a: L.a.id, b: L.b.id, passage: L.passage }; }),
-        beside: S.keyed.beside.map(function (j) { var a = KT.byId["#" + j[0]], b = KT.byId["#" + j[1]], kept = G.dist(a.at, b.at) - a.reach - b.reach <= KEYED_BESIDE * KEYED_ROCK; if (!kept) warnings.push(a.name + " could not be set beside " + b.name + ": the joins put them apart"); return { a: a.id, b: b.id, kept: kept }; }),
+        beside: S.keyed.beside.map(function (j) { var a = KT.byId["#" + j[0]], b = KT.byId["#" + j[1]], kept = G.dist(a.at, b.at) - a.reach - b.reach <= KEYED_BESIDE * KEYED_ROCK; if (!kept) warnings.push(keyedWord(a) + " could not be set beside " + keyedWord(b) + ": the joins put them apart"); return { a: a.id, b: b.id, kept: kept }; }),
         spares: KT.links.filter(function (L) { return !L.join; }).map(function (L) { return { room: L.b.room.id, off: L.a.id, passage: L.passage }; })
       };
     }
@@ -4548,7 +4552,7 @@
     doc.rooms.forEach(function (r, i) { NS.assert(r.id && !ids[r.id] && r.kind && typeof r.word === "string" && typeof r.name === "string" && Array.isArray(r.poly) && r.poly.length >= 3 && isFinite(r.x) && isFinite(r.y) && SHAPES[r.shape] && (r.door === null || DOOR_STATES[r.door]) && (r.note === undefined || typeof r.note === "string"), "room " + i + " is malformed or its id is not unique", { room: r }); ids[r.id] = true; });
     if (doc.site && doc.site.story) {
       NS.assert(doc.frame.precision === "schematic" && Array.isArray(doc.features) && Array.isArray(doc.unplaced) && doc.story && ids[doc.story.room] && Array.isArray(doc.story.at), "a story sheet carries its features, its unplaced list and where the party is drawn", { story: doc.story });
-      doc.features.forEach(function (f, i) { NS.assert(f && typeof f.id === "string" && !ids[f.id] && typeof f.name === "string" && f.name.length > 0 && ids[f.room] && isFinite(f.x) && isFinite(f.y) && NS.own(STORY_MODES, f.mode) === 1, "story feature " + i + " is malformed, or stands in no chamber", { feature: f }); });
+      doc.features.forEach(function (f, i) { NS.assert(f && typeof f.id === "string" && !ids[f.id] && typeof f.name === "string" && ids[f.room] && isFinite(f.x) && isFinite(f.y) && NS.own(STORY_MODES, f.mode) === 1, "story feature " + i + " is malformed, or stands in no chamber", { feature: f }); });
     }
     if (doc.keyed) {   /* v0.29.0: a keyed sheet's joins are each one passage between the chambers of its two things */
       var K = doc.keyed, roomOf = {}, byRoom = {}, byPassage = {};
@@ -4832,11 +4836,11 @@
       NS.assert(S.exit === undefined || (S.exit && typeof S.exit === "object" && typeof S.exit.id === "string" && S.exit.id.length > 0 && S.exit.id.length <= 40 && typeof S.exit.name === "string" && S.exit.name.trim().length > 0 && S.exit.name.length <= MAX_EXIT_NAME), "site exit must be {id, name (1–" + MAX_EXIT_NAME + " characters)}: what the front door is called for where it leads", { exit: S.exit });
       if (S.exit) { S.exit = { id: S.exit.id, name: S.exit.name }; seenS[S.exit.id] = true; }
       seenS["door-front"] = true;
-      NS.assert(Array.isArray(S.story) && S.story.length <= MAX_STORY && S.story.every(function (f) { var ok = f && typeof f === "object" && typeof f.id === "string" && f.id.length > 0 && f.id.length <= 40 && !seenS[f.id] && !GENERATED_ID.test(f.id) && typeof f.name === "string" && f.name.trim().length > 0 && f.name.length <= MAX_STORY_NAME && BEARINGS.indexOf(f.bearing) >= 0 && NS.own(STORY_MODES, f.mode) === 1; if (ok) seenS[f.id] = true; return ok; }), "site story must be a list of at most " + MAX_STORY + " {id, name (1–" + MAX_STORY_NAME + " characters), bearing: " + BEARINGS.join("|") + ", mode: observed|reported}, each id once, none the door's and none like a generated one (kind-n)", { story: S.story });
+      NS.assert(Array.isArray(S.story) && S.story.length <= MAX_STORY && S.story.every(function (f) { var ok = f && typeof f === "object" && typeof f.id === "string" && f.id.length > 0 && f.id.length <= 40 && !seenS[f.id] && !GENERATED_ID.test(f.id) && (f.name === null || (typeof f.name === "string" && f.name.trim().length > 0 && f.name.length <= MAX_STORY_NAME)) && BEARINGS.indexOf(f.bearing) >= 0 && NS.own(STORY_MODES, f.mode) === 1; if (ok) seenS[f.id] = true; return ok; }), "site story must be a list of at most " + MAX_STORY + " {id, name (1–" + MAX_STORY_NAME + " characters), bearing: " + BEARINGS.join("|") + ", mode: observed|reported}, each id once, none the door's and none like a generated one (kind-n)", { story: S.story });
       NS.assert(!Object.keys(P.rooms).length && !P.edits.length, "give the rooms by the story (site.story) or by the author's rooms and edits, not both", { rooms: P.rooms, edits: P.edits.length });
       NS.assert(P.floors === null && P.cellar === null, "the story's sheet is one floor: leave floors and cellar unset", { floors: P.floors, cellar: P.cellar });
       NS.assert(S.where === undefined || S.where === null || (typeof S.where === "string" && S.where.length <= MAX_WHERE), "site where must be a string of at most " + MAX_WHERE + " characters (where the building stands, in the story's words)", { where: S.where });
-      S.story = S.story.map(function (f) { return { id: f.id, name: f.name, bearing: f.bearing, mode: f.mode }; });
+      S.story = S.story.map(function (f) { return { id: f.id, name: f.name === null ? "" : f.name, bearing: f.bearing, mode: f.mode }; });   /* v0.30.0: null is a nameless thing — it takes its room and bears no name */
     } else NS.assert(S.exit === undefined && S.where === undefined, "site exit and site where belong to the story's sheet (give site.story, an empty list too)", { exit: S.exit, where: S.where });
     if (S.unplaced !== undefined) {
       NS.assert(S.story !== undefined, "site unplaced belongs to the story's sheet (give site.story, an empty list too)", { unplaced: S.unplaced });
@@ -5470,7 +5474,7 @@
           if (off > STORY_REACH) return;
           if (off < bestOff - 1e-9 || (Math.abs(off - bestOff) <= 1e-9 && d < bestD)) { best = r; bestOff = off; bestD = d; }
         });
-        if (!best) { if (story.unplaced.length < MAX_UNPLACED) story.unplaced.push({ id: f.id, name: f.name, mode: f.mode }); else warnings.push("story " + f.id + ": no free room toward " + f.bearing + " and the list is full — not shown"); return; }
+        if (!best) { if (!f.name) warnings.push("story " + f.id + ": no free room toward " + f.bearing + " — a nameless thing is not listed"); else if (story.unplaced.length < MAX_UNPLACED) story.unplaced.push({ id: f.id, name: f.name, mode: f.mode }); else warnings.push("story " + f.id + ": no free room toward " + f.bearing + " and the list is full — not shown"); return; }
         taken[best.id] = true;
         story.features.push({ id: f.id, kind: "story", name: f.name, room: best.id, x: best.x, y: best.y, bearing: f.bearing, mode: f.mode, reported: f.mode === "reported" });
       });
@@ -5570,7 +5574,7 @@
     doc.stairs.forEach(function (s, i) { NS.assert(s.id && Array.isArray(s.rooms) && ids[s.rooms[0]] && ids[s.rooms[1]] && levels[s.from] && levels[s.to], "stair " + i + " is malformed", { stair: s }); });
     if (doc.site && doc.site.story) {
       NS.assert(doc.frame.precision === "schematic" && Array.isArray(doc.features) && Array.isArray(doc.unplaced) && doc.story && ids[doc.story.room] && Array.isArray(doc.story.at), "a story sheet carries its features, its unplaced list and where the party is drawn", { story: doc.story });
-      doc.features.forEach(function (f, i) { NS.assert(f && typeof f.id === "string" && !ids[f.id] && typeof f.name === "string" && f.name.length > 0 && ids[f.room] && isFinite(f.x) && isFinite(f.y) && NS.own(STORY_MODES, f.mode) === 1, "story feature " + i + " is malformed, or stands in no room", { feature: f }); });
+      doc.features.forEach(function (f, i) { NS.assert(f && typeof f.id === "string" && !ids[f.id] && typeof f.name === "string" && ids[f.room] && isFinite(f.x) && isFinite(f.y) && NS.own(STORY_MODES, f.mode) === 1, "story feature " + i + " is malformed, or stands in no room", { feature: f }); });
       doc.rooms.forEach(function (r) { NS.assert(r.name === "" && r.furniture.length === 0, "a story sheet's rooms are nameless and bare", { room: r.id }); });
     }
     var pids = {};
@@ -5769,7 +5773,10 @@
        moves nothing that was drawn. */
     if (S.exits !== undefined) {
       var seenX = {};
-      NS.assert(Array.isArray(S.exits) && S.exits.length <= MAX_EXITS && S.exits.every(function (e) { var ok = e && typeof e === "object" && typeof e.id === "string" && e.id.length > 0 && e.id.length <= 40 && !seenX[e.id] && BEARINGS.indexOf(e.bearing) >= 0 && typeof e.name === "string" && e.name.trim().length > 0 && e.name.length <= MAX_WAY_NAME && (e.sure === undefined || typeof e.sure === "boolean"); if (ok) seenX[e.id] = true; return ok; }), "site exits must be a list of at most " + MAX_EXITS + " {id, bearing: " + BEARINGS.join("|") + ", name, sure}, each id once", { exits: S.exits });
+      NS.assert(Array.isArray(S.exits) && S.exits.length <= MAX_EXITS && S.exits.every(function (e) { var ok = e && typeof e === "object" && typeof e.id === "string" && e.id.length > 0 && e.id.length <= 40 && !seenX[e.id] && BEARINGS.indexOf(e.bearing) >= 0 && typeof e.name === "string" && e.name.trim().length > 0 && e.name.length <= MAX_WAY_NAME && (e.sure === undefined || typeof e.sure === "boolean"); if (ok) seenX[e.id] = true; return ok; }), "site exits must be a list of at most " + MAX_EXITS + " {id, bearing: " + BEARINGS.join("|") + ", name, sure, at?}, each id once", { exits: S.exits });
+      /* v0.30.0: an exit may be given its place (at: a point on the sheet's edge). A caller that lays a sheet out before it shows
+         every way hands each shown way the place the whole layout gave it, so a way shown later moves none shown before. */
+      S.exits.forEach(function (e, i) { if (e.at === undefined || e.at === null) return; NS.assert(Array.isArray(e.at) && e.at.length === 2 && U.isNum(e.at[0]) && U.isNum(e.at[1]) && e.at[0] >= -0.5 && e.at[1] >= -0.5 && e.at[0] <= P.width + 0.5 && e.at[1] <= P.height + 0.5 && (Math.abs(e.at[0]) <= 0.5 || Math.abs(e.at[0] - P.width) <= 0.5 || Math.abs(e.at[1]) <= 0.5 || Math.abs(e.at[1] - P.height) <= 0.5), "site exits[" + i + "].at must be a point [x, y] on the edge of the sheet", { at: e.at, width: P.width, height: P.height }); });
       NS.assert(!S.road && !(S.roads && S.roads.length) && !S.zone, "give the ways out by the story's exits (site.exits) or by a road, not both", { road: S.road, roads: S.roads });
     }
     if (S.unplaced !== undefined) NS.assert(Array.isArray(S.unplaced) && S.unplaced.length <= MAX_UNPLACED && S.unplaced.every(function (u) { return u && typeof u === "object" && typeof u.id === "string" && u.id.length > 0 && u.id.length <= 40 && typeof u.name === "string" && u.name.trim().length > 0 && u.name.length <= 200 && (u.mode === "observed" || u.mode === "reported"); }), "site unplaced must be a list of at most " + MAX_UNPLACED + " {id, name, mode: observed|reported}", { unplaced: S.unplaced });
@@ -5922,19 +5929,23 @@
        diagonal's point sits clamped off the corner, so the outward slide lands on it again — it takes the first slide of a
        fixed list that stands clear (EXIT_GAP of the frame's short side). The first on a bearing never moves, and neither
        does any that stood clear before. */
-    var siteExits = S.exits || null, exitN = {}, exitAt = {}, EXIT_GAP = 0.05;
+    var siteExits = S.exits || null, exitN = {}, exitAt = {}, exitFixed = [], EXIT_GAP = 0.05;
+    /* v0.30.0: a stated place, snapped onto the edge it lies on; the ways that take a slide stand clear of it */
+    function exitGiven(at) { var x = U.clamp(at[0], 0, W), y = U.clamp(at[1], 0, H), d = [y, W - x, H - y, x], k = d.indexOf(Math.min.apply(null, d)), p = k === 0 ? [x, 0] : k === 1 ? [W, y] : k === 2 ? [x, H] : [0, y]; exitFixed.push(p); return p; }
+    if (siteExits) siteExits.forEach(function (e) { if (e.at) e.given = exitGiven(e.at); });
     function exitPoint(bearing, k) {
       var slides = [k === 1 ? 0 : (k % 2 ? -1 : 1) * 0.5 * Math.floor(k / 2)], taken = exitAt[bearing] || (exitAt[bearing] = []), gap = Math.min(W, H) * EXIT_GAP, m, i, j, p, clear;
       for (m = 1; m <= 9; m++) { slides.push(-m / 3); slides.push(m / 3); }
       for (i = 0; i < slides.length; i++) {
         p = edgePoint(W, H, bearing, slides[i]); clear = true;
         for (j = 0; j < taken.length && clear; j++) if (Math.abs(p[0] - taken[j][0]) + Math.abs(p[1] - taken[j][1]) < gap) clear = false;
+        for (j = 0; j < exitFixed.length && clear; j++) if (Math.abs(p[0] - exitFixed[j][0]) + Math.abs(p[1] - exitFixed[j][1]) < gap) clear = false;
         if (clear) break;
       }
       if (!clear) p = edgePoint(W, H, bearing, slides[0]);   /* more ways on one bearing than the edge has room for: the old place, said by the cap on exits */
       taken.push(p); return p;
     }
-    if (siteExits) siteExits.forEach(function (e) { var k = exitN[e.bearing] = (exitN[e.bearing] || 0) + 1, a = exitPoint(e.bearing, k); ways.push({ kind: T.path || "track", a: a, b: [W / 2, H / 2], from: edgeOf(a, W, H), to: null, joinA: false, joinB: true, towards: { from: e.name, to: null }, roadsA: null, roadsB: null, fixed: true, exit: e }); });
+    if (siteExits) siteExits.forEach(function (e) { var a; if (e.given) { a = e.given; delete e.given; } else { exitN[e.bearing] = (exitN[e.bearing] || 0) + 1; a = exitPoint(e.bearing, exitN[e.bearing]); } ways.push({ kind: T.path || "track", a: a, b: [W / 2, H / 2], from: edgeOf(a, W, H), to: null, joinA: false, joinB: true, towards: { from: e.name, to: null }, roadsA: null, roadsB: null, fixed: true, exit: e }); });
     /* the valley line: a pass follows the river, else the road, else a seeded way across */
     var RL = T.relief, valley = null;
     if (RL.valley) { valley = riverXY ? riverXY : S.road ? acrossLine(W, H, S.road.from, S.road.to, rng, 0.12) : !siteExits && ways.length && G.dist(ways[0].a, ways[0].b) > 60 ? bendLine(ways[0].a, ways[0].b, rng, 0.12) : acrossLine(W, H, rng.pick(["W", "N", "SW", "NW"]), rng.pick(["E", "S", "SE", "NE"]), rng, 0.12); }
@@ -6767,17 +6778,17 @@
   function buildKeyed(doc) {
     var K = doc.keyed, facts = [], lines = [], names = {}, rooms = {}, mid = doc.story.at, SITE = NS.dungeon.SITES[doc.kind], hubName, others, spares = {}, kept;
     doc.features.forEach(function (f) { names["#" + f.id] = f.name; rooms["#" + f.room] = f; }); doc.portals.forEach(function (p) { names["#" + p.id] = p.name; });
-    function nameOf(id) { return names["#" + id] || id; }
+    function nameOf(id) { return names["#" + id] || "a nameless chamber"; }   /* v0.30.0 */
     function toward(p) { return G.dist(mid, [p.x, p.y]) < 1 ? null : G.bearing(mid, [p.x, p.y]).name; }
     K.spares.forEach(function (s) { spares["#" + s.room] = s; });
-    hubName = nameOf(K.hub); others = doc.features.filter(function (f) { return f.id !== K.hub && !spares["#" + f.room]; });
+    hubName = nameOf(K.hub); others = doc.features.filter(function (f) { return f.id !== K.hub && !spares["#" + f.room] && f.name !== ""; });
     lines.push(doc.title.name + (doc.site.where ? " — " + doc.site.where : "") + ": " + doc.portals.length + (doc.portals.length === 1 ? " way in" : " ways in") + ", " + (others.length + 1) + " named chamber" + (others.length ? "s" : "") + " and " + K.spares.length + " unnamed, joined as stated below. Not to scale.");
-    lines.push((doc.portals.length === 1 ? "The way in is " : "The ways in are ") + list(doc.portals.map(function (p) { return p.name + " (" + toward(p) + " of " + hubName + ")"; })) + ".");
+    lines.push((doc.portals.length === 1 ? "The way in is " : "The ways in are ") + list(doc.portals.map(function (p) { return (p.name || "a nameless way in") + " (" + toward(p) + " of " + hubName + ")"; })) + ".");
     lines.push(hubName + " stands in the middle." + (others.length ? " Round it: " + list(others.map(function (f) { return f.name + " (" + toward(f) + ")"; })) + "." : ""));
     lines.push("One passage joins " + K.joins.map(function (j) { return nameOf(j.a) + " and " + nameOf(j.b); }).join("; ") + ". Nothing else that is named is joined.");
     kept = K.beside.filter(function (b) { return b.kept; });
     if (kept.length) lines.push(kept.map(function (b) { return nameOf(b.a) + " stands beside " + nameOf(b.b); }).join("; ") + ".");
-    if (K.spares.length) lines.push("Unnamed chambers: " + list(K.spares.map(function (s) { return "one off " + nameOf(s.off) + (rooms["#" + s.room] ? ", where " + rooms["#" + s.room].name + " is" : ""); })) + ".");
+    if (K.spares.length) lines.push("Unnamed chambers: " + list(K.spares.map(function (s) { return "one off " + nameOf(s.off) + (rooms["#" + s.room] && rooms["#" + s.room].name ? ", where " + rooms["#" + s.room].name + " is" : ""); })) + ".");
     if (doc.unplaced.length) lines.push("Somewhere in it, the place not known: " + list(doc.unplaced.map(function (u) { return u.name; })) + ".");
     if (doc.warnings.length) lines.push("", "Notes: " + doc.warnings.join("; ") + ".");
     facts.push({ kind: "dungeon", name: doc.title.name, site: doc.kind, depth: doc.depth, town: doc.site.town.name, above: doc.site.above, portals: doc.portals.length, rooms: doc.rooms.length, keyed: true, hub: K.hub, word: SITE.word });
@@ -7199,12 +7210,14 @@
         track: { stroke: ink, width: 0.75, dash: [1.5, 3], cap: "round" },
         way: { stroke: ink, width: 1.3, dash: [5, 3], cap: "round", join: "round" },   /* v0.28.0: a way of the story on its region */
         wayUnsure: { stroke: ink, width: 1.1, dash: [0.6, 4.2], cap: "round", join: "round", alpha: 0.75 },
+        wayHeard: { stroke: soft, width: 1, dash: [0.6, 5.4], cap: "round", join: "round", alpha: 0.7 },   /* v0.30.0: a way the party has only heard of */
         bridge: { stroke: ink, width: 1.3, cap: "round" },
         glyph: { fill: land, stroke: ink, width: 0.9, join: "round" },
         glyphLine: { stroke: ink, width: 0.65, cap: "round" },
         glyphThin: { stroke: ink, width: 0.5, cap: "round" },
         placeDot: { fill: ink },
         placeRing: { fill: land, stroke: ink, width: 1.4 },
+        placeRingHeard: { fill: paper, stroke: soft, width: 1.2, dash: [2.2, 1.8] },   /* v0.30.0: a place only heard of — an open, broken ring */
         placeRingThin: { stroke: ink, width: 0.8 },
         caveMouth: { fill: ink, stroke: ink, width: 0.8, join: "round" },
         caveMouthLine: { stroke: ink, width: 0.9, cap: "round" },
@@ -7328,6 +7341,7 @@
         /* back: { shape: banner | plaque | plain, s: the slip's path key } — the parchment drawn under the name */
         labelCity: { font: SERIF, size: 15, weight: "bold", letterSpacing: 1.6, transform: "uppercase", fill: ink, halo: land, haloWidth: 3.5, back: { shape: "banner", s: "slip" } },
         labelTown: { font: SERIF, size: 12.5, letterSpacing: 1, fill: ink, halo: land, haloWidth: 3, back: { shape: "plaque", s: "slip" } },
+        labelHeard: { font: SERIF, size: 11.5, style: "italic", letterSpacing: 0.6, fill: soft, halo: paper, haloWidth: 3, back: { shape: "plain", s: "slip" } },   /* v0.30.0 */
         labelVillage: { font: SERIF, size: 10.5, fill: ink, halo: land, haloWidth: 3, back: { shape: "plaque", s: "slip" } },
         labelCave: { font: SERIF, size: 9.5, style: "italic", letterSpacing: 0.4, fill: soft, halo: land, haloWidth: 2.6, back: { shape: "plaque", s: "slip" } },
         labelSea: { font: SERIF, size: 17, style: "italic", letterSpacing: 5, fill: soft, halo: sea, haloWidth: 3, back: { shape: "plain", s: "slipSea" } },
@@ -7579,6 +7593,9 @@
   /* ── place markers ── */
   function placeMarker(p, out, hits) {
     var r = p.kind === "city" ? 5.2 : (p.kind === "town" || p.kind === "site") ? 3.6 : 2.3;   /* v0.28.0: a place of the story wears the ring */
+    /* v0.30.0: a place the party has only HEARD OF is an open ring in soft ink, and it shows over the fog (`over`) — the
+       ground round it stays blank paper: the party knows the name and where it lies, nothing of the land */
+    if (p.mode === "reported") { out.push({ t: "circle", x: p.x, y: p.y, r: r, s: "placeRingHeard", over: true }); hits.push({ t: "hit", kind: "place", id: p.id, x: p.x, y: p.y, r: Math.max(9, r + 5), over: true }); return r; }
     if (p.kind === "village") out.push({ t: "circle", x: p.x, y: p.y, r: r, s: "placeDot" });
     else {
       out.push({ t: "circle", x: p.x, y: p.y, r: r, s: "placeRing" });
@@ -7862,7 +7879,7 @@
       });
     });
     /* v0.28.0, the story's ways: a way whose direction the story stated is a track; one known only by the order of travel is dotted */
-    (doc.ways || []).forEach(function (w) { roads.push({ t: "path", pts: w.pts, closed: false, s: w.sure ? "way" : "wayUnsure", meta: { id: w.id } }); });
+    (doc.ways || []).forEach(function (w) { var it = { t: "path", pts: w.pts, closed: false, s: w.mode === "reported" ? "wayHeard" : w.sure ? "way" : "wayUnsure", meta: { id: w.id } }; if (w.mode === "reported") it.over = true; /* v0.30.0: a way only heard of, over the fog */ roads.push(it); });
     var places = layer("places"), radii = {};
     doc.places.forEach(function (pl) { radii[pl.id] = placeMarker(pl, places, hits); lay.block(pl.x, pl.y, radii[pl.id] * 2 + 6, radii[pl.id] * 2 + 6); });
     (doc.caves || []).forEach(function (cv) { var r = caveMarker(cv, places, hits); lay.block(cv.x, cv.y, r * 2 + 6, r * 2 + 6); });
@@ -7874,14 +7891,14 @@
 
     var order = { city: 0, town: 1, site: 1, village: 2 };
     doc.places.slice().sort(function (a, b) { return order[a.kind] - order[b.kind] || b.score - a.score; }).forEach(function (pl) {
-      var r = radii[pl.id] + 3, key = pl.kind === "city" ? "labelCity" : (pl.kind === "town" || pl.kind === "site") ? "labelTown" : "labelVillage", sz = style.text[key].size;
+      var r = radii[pl.id] + 3, key = pl.mode === "reported" ? "labelHeard" : pl.kind === "city" ? "labelCity" : (pl.kind === "town" || pl.kind === "site") ? "labelTown" : "labelVillage", sz = style.text[key].size;
       var cands = [
         { x: pl.x + r + 2, y: pl.y + sz * 0.36, anchor: "start" }, { x: pl.x - r - 2, y: pl.y + sz * 0.36, anchor: "end" },
         { x: pl.x, y: pl.y - r - 4 - sz * 0.4, anchor: "middle" }, { x: pl.x, y: pl.y + r + 4 + sz * 0.95, anchor: "middle" },
         { x: pl.x + r, y: pl.y - r - 2 - sz * 0.4, anchor: "start" }, { x: pl.x - r, y: pl.y + r + 4 + sz * 0.95, anchor: "end" },
         { x: pl.x + r + 2, y: pl.y + r + sz * 1.3, anchor: "start" }, { x: pl.x - r - 2, y: pl.y - r - sz * 0.5, anchor: "end" }
       ];
-      var cmd = lay.place(pl.name, key, cands, { kind: "place", id: pl.id }); if (cmd) { labels.push(cmd); hitBox(hits, "place", pl.id, cmd.box); }
+      var cmd = lay.place(pl.name, key, cands, { kind: "place", id: pl.id }); if (cmd) { if (pl.mode === "reported") cmd.over = true; labels.push(cmd); hitBox(hits, "place", pl.id, cmd.box); }
     });
     /* the caves after the places: a mouth's name on a small plaque with the cave icon, a click target like a place's */
     (doc.caves || []).forEach(function (cv) {
@@ -8242,7 +8259,7 @@
         dist: function (u) { var m = Math.round(u * doc.frame.mPerUnit / 10) * 10; return { value: m, unit: "m", text: m + " m" }; } };
     },
     dungeon: function (doc) {
-      return { points: doc.rooms.filter(function (r) { return r.name !== ""; }).map(function (r) { return { name: r.name, x: r.x, y: r.y, at: "in" }; }).concat((doc.features || []).map(function (f) { return { name: f.name, x: f.x, y: f.y, at: "in" }; })) /* v0.25.0: a story cave's chambers have no names; its things do */, closeUnits: 12 / doc.frame.mPerUnit,
+      return { points: doc.rooms.filter(function (r) { return r.name !== ""; }).map(function (r) { return { name: r.name, x: r.x, y: r.y, at: "in" }; }).concat((doc.features || []).filter(function (f) { return f.name !== ""; }).map(function (f) { return { name: f.name, x: f.x, y: f.y, at: "in" }; })) /* v0.25.0: a story cave's chambers have no names; its things do */, closeUnits: 12 / doc.frame.mPerUnit,
         dist: function (u) { if (doc.frame.precision === "schematic") return { value: null, unit: "", text: "" };   /* a story sheet states no distance */
           var m = Math.round(u * doc.frame.mPerUnit / 5) * 5; return { value: m, unit: "m", text: m + " m" }; } };
     },
@@ -8254,7 +8271,7 @@
     },
     /* an interior: a pin is in a room (the floors lie side by side on the sheet, so the nearest room centre is its room) */
     interior: function (doc) {
-      return { points: doc.rooms.filter(function (r) { return r.name !== ""; }).map(function (r) { return { name: r.name + " (" + NS.interior.floorName(r.floor).toLowerCase() + ")", x: r.x, y: r.y, at: "in" }; }).concat((doc.features || []).map(function (f) { return { name: f.name, x: f.x, y: f.y, at: "in" }; })) /* v0.26.0: a story building's rooms have no names; its things do */, closeUnits: 4 / doc.frame.mPerUnit,
+      return { points: doc.rooms.filter(function (r) { return r.name !== ""; }).map(function (r) { return { name: r.name + " (" + NS.interior.floorName(r.floor).toLowerCase() + ")", x: r.x, y: r.y, at: "in" }; }).concat((doc.features || []).filter(function (f) { return f.name !== ""; }).map(function (f) { return { name: f.name, x: f.x, y: f.y, at: "in" }; })) /* v0.26.0: a story building's rooms have no names; its things do */, closeUnits: 4 / doc.frame.mPerUnit,
         dist: function (u) { if (doc.frame.precision === "schematic") return { value: null, unit: "", text: "" };   /* a story sheet states no distance */
           var m = Math.round(u * doc.frame.mPerUnit); return { value: m, unit: "m", text: m + " m" }; } };
     }
@@ -8558,7 +8575,7 @@
     vis.rooms.forEach(function (r) {
       if (r.portal && !downRoom[r.id]) return;   /* a landing is clicked as its way up; a pinned stair down is a room */
       var bb = G.bbox(r.poly), told = null, q;
-      if (doc.story) { for (q = 0; q < doc.features.length; q++) if (doc.features[q].room === r.id) told = doc.features[q]; if (!told) return; }   /* v0.25.0, the story's sheet: a chamber is clicked as the thing the story put in it; a nameless chamber is rock and floor, nothing to open */
+      if (doc.story) { for (q = 0; q < doc.features.length; q++) if (doc.features[q].room === r.id) told = doc.features[q]; if (!told || !told.name) return; }   /* v0.25.0, the story's sheet: a chamber is clicked as the thing the story put in it; a nameless chamber is rock and floor, nothing to open */
       hits.push({ t: "hit", kind: told ? "feature" : "room", id: told ? told.id : r.id, x: r.x, y: r.y, r: Math.max(7, Math.min(bb[2] - bb[0], bb[3] - bb[1]) * 0.45) });
     });
 
@@ -8597,6 +8614,7 @@
     /* v0.25.0, the story's sheet: the story's things, each on the chamber it took — the only names on the plan but the way in's */
     if (doc.story) lay.block(doc.story.at[0] + 72, doc.story.at[1] + 2, 136, 20);   /* where the party's marker and its name are drawn: no thing's name is laid under them */
     (doc.features || []).forEach(function (f) {
+      if (!f.name) return;   /* v0.30.0: a nameless thing holds its chamber and bears no name */
       var r = null, j; for (j = 0; j < vis.rooms.length; j++) if (vis.rooms[j].id === f.room) r = vis.rooms[j];
       if (!r) return;
       var face = f.reported ? "storyHeard" : "storyFeature", fs = style.text[face].size, bb = G.bbox(r.poly), hw = (bb[2] - bb[0]) / 2, hh = (bb[3] - bb[1]) / 2;
@@ -8725,7 +8743,7 @@
     /* hits: the doors out first (a click on the threshold is the way out), then the rooms */
     portals.forEach(function (p) { hits.push({ t: "hit", kind: "portal", id: p.id, x: p.x, y: p.y, r: 0.9 * K }); });
     rooms.forEach(function (r) { var bb = G.bbox(r.floorPoly), told = null, q;
-      if (doc.story) { for (q = 0; q < doc.features.length; q++) if (doc.features[q].room === r.id) told = doc.features[q]; if (!told) return; }   /* v0.26.0, the story's sheet: a room is clicked as the thing the story put in it; a nameless room is walls and floor, nothing to open */
+      if (doc.story) { for (q = 0; q < doc.features.length; q++) if (doc.features[q].room === r.id) told = doc.features[q]; if (!told || !told.name) return; }   /* v0.26.0, the story's sheet: a room is clicked as the thing the story put in it; a nameless room is walls and floor, nothing to open */
       hits.push({ t: "hit", kind: told ? "feature" : "room", id: told ? told.id : r.id, x: r.x, y: r.y, r: Math.max(0.6 * K, Math.min(bb[2] - bb[0], bb[3] - bb[1]) * 0.45) }); });
 
     /* furniture of the sheet, the floor captions, the labels */
@@ -8757,6 +8775,7 @@
     /* v0.26.0, the story's sheet: the story's things, each on the room it took — the only names on the plan but the door's */
     if (doc.story) lay.block(doc.story.at[0] + 72, doc.story.at[1] + 2, 136, 20);   /* where the party's marker and its name are drawn */
     (doc.features || []).forEach(function (f) {
+      if (!f.name) return;   /* v0.30.0: a nameless thing holds its room and bears no name */
       var r = shown[f.room] ? byId[f.room] : null; if (!r) return;
       var face = f.reported ? "storyHeard" : "storyFeature", fs = style.text[face].size, bb = G.bbox(r.floorPoly), hw = (bb[2] - bb[0]) / 2, hh = (bb[3] - bb[1]) / 2;
       var cands = [{ x: r.x, y: r.y + fs * 0.36 }, { x: r.x, y: r.y - hh * 0.5 }, { x: r.x, y: r.y + hh * 0.5 + fs * 0.36 }, { x: r.x, y: r.y + hh + fs * 0.95 }, { x: r.x, y: r.y - hh - fs * 0.35 }, { x: r.x + hw + 1.5, y: r.y + fs * 0.36, anchor: "start" }, { x: r.x - hw - 1.5, y: r.y + fs * 0.36, anchor: "end" },
@@ -9063,14 +9082,19 @@
     scene.layers.forEach(function (L) { if (L.name === "hits") L.items.forEach(function (h) { hitAt[h.kind + "/" + h.id] = h; }); });
     function labelShown(c) {
       var h = c.meta && hitAt[c.meta.kind + "/" + c.meta.id];
-      if (h) return shown(h.x, h.y);
+      if (h) return !!h.over || shown(h.x, h.y);
       if (c.box) return shown((c.box[0] + c.box[2]) / 2, (c.box[1] + c.box[3]) / 2);
       return shown(c.x, c.y);
     }
-    scene.layers.forEach(function (L) { if (L.name === "hits") L.items.forEach(function (h) { if (shown(h.x, h.y)) kept[h.kind + "/" + h.id] = true; }); });
-    scene.layers.forEach(function (L) {
+    scene.layers.forEach(function (L) { if (L.name === "hits") L.items.forEach(function (h) { if (h.over || shown(h.x, h.y)) kept[h.kind + "/" + h.id] = true; }); });
+    /* v0.30.0: what is drawn OVER the fog (`over`: a place only heard of, a way to it) — lifted out of the ground's layers
+       into one of its own above the paper; the ground beneath it stays fogged */
+    var lifted = [], frameAt = -1; scene.layers.forEach(function (L, i) { if (L.name === "frame" && frameAt < 0) frameAt = i; });
+    scene.layers.forEach(function (L, i) { if (i < frameAt) L.items.forEach(function (it) { if (it.over) lifted.push(it); }); });
+    scene.layers.forEach(function (L, li) {
       var items = L.items;
-      if (L.name === "frame") { layers.push({ name: "fog", items: fog }); placed = true; }
+      if (L.name === "frame") { layers.push({ name: "fog", items: fog }); if (lifted.length) layers.push({ name: "heard", items: lifted }); placed = true; }
+      if (li < frameAt && lifted.length) items = items.filter(function (it) { return !it.over; });
       if (L.name === "hits") items = items.filter(function (h) { return kept[h.kind + "/" + h.id]; });
       else if (L.name === "tips") items = items.filter(function (c) { return c.meta && kept[c.meta.kind + "/" + c.meta.id]; });
       else if (NS.own(LABEL_LAYERS, L.name)) items = items.filter(labelShown);
