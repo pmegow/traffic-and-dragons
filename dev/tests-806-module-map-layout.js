@@ -47,6 +47,8 @@ test('a place of the world with no way back to the start is not set: no spot, no
   for (const n of ['The Old Mine Road', 'The Down Below', 'The Iron Cells', 'The Counterfeit Workshop']) assert.match(plan.sheets[id(bp, n)].skipped, /no way back to the starting place: story-led/, n + ' has no sheet, and what lies inside it has none');
   assert.equal(plan.notes.length, 2); assert.match(plan.notes[0], /"The Old Mine Road" has no way back to the starting place\. It is not set before play and stays story-led\./);
   assert.deepEqual(plan.sheets[plan.start].exits.map(e => e.bearing).sort(), ['E', 'S', 'W'], 'and the start has no way drawn to a place that is not set');
+  const side = cutOff(fresh()); side.moduleMap.ways.push({ id: M.newId(side.moduleMap), from: id(side, 'Reedglass Keep'), to: id(side, 'The Old Mine Road'), src: author });
+  assert.deepEqual(L.plan(side).sheets[id(side, 'Reedglass Keep')].exits.map(e => e.to), ['The Twilight Marsh'], 'a way from a place inside another to a place that is not set is not drawn either');
   const far = fresh(); far.startingLocation = 'Reedglass Keep';
   assert.equal(L.plan(far).start, id(far, 'The Twilight Marsh'), 'a start that lies inside another place starts at its outermost place');
 });
@@ -165,6 +167,11 @@ test('a mine whose things are joined is the keyed cave: its entrances, its chamb
 test('what the joins do not reach is routed, never dropped: a spare chamber by direction, an entrance listed and said, the one-mouth cave, a plain building', () => {
   const loose = fresh(), mine = id(loose, 'The Down Below');
   loose.moduleMap.things.push({ id: M.newId(loose.moduleMap), place: mine, name: 'old shaft', src: author });
+  // two loose things: handed NE and SW as they come, the first finds no spare chamber that way and must be turned
+  const two = fresh(); for (const n of ['old shaft', 'air vent']) two.moduleMap.things.push({ id: M.newId(two.moduleMap), place: mine, name: n, src: author });
+  const tp = L.plan(two), td = L.draw(tp, mine);
+  assert.deepEqual(L.listed(td), [], 'every loose thing ends in a chamber'); assert.ok(['old shaft', 'air vent'].every(n => td.features.some(f => f.name === n)));
+  assert.equal(tp.sheets[mine].params.site.keyed.spare, 4, 'a spare chamber for each loose thing beside the two of headroom');
   delete thing(loose, 'marsh drainage culvert').joins; thing(loose, 'marsh drainage culvert').src = author;
   const p = L.plan(loose), sh = p.sheets[mine];
   assert.equal(sh.keyed, true); assert.deepEqual(sh.params.site.story.map(x => [x.name, x.mode]), [['old shaft', 'observed']], 'a thing no join reaches takes a spare chamber');
