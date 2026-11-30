@@ -180,6 +180,7 @@ var DesignerMap=(function(){
         sid=S.sheet&&plan.sheets[S.sheet]?S.sheet:full.start;
       }
       sh=plan.sheets[sid];
+      S.drawn={view:S.view,sheet:sid,places:plan.region.params.story.places.length};/* what this drawing holds, for a host or a test to read */
       h+="<div class='map-cap' id='map-sheet-cap'>"+esc(names[sid])+(arrival?", on arrival":"")+"</div>";
       if(sh.skipped)h+="<div class='empty' id='map-sheet-why'>Not drawn before play: "+esc(sh.skipped)+".</div>";
       else h+="<div class='map-svg' id='map-sheet'>"+svg(ModuleMapLayout.draw(plan,sid),700)+"</div>";

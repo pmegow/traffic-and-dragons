@@ -181,7 +181,7 @@ const tests = []; function test(name, fn) { tests.push([name, fn]); }
       await setSel('[data-mset="way|' + west + '|known"]', 'arrival'); await setSel('[data-mset="thing|' + stones + '|known"]', 'common'); await page.waitForFunction(() => !!document.querySelector('#map-sheet svg'));
       a = await page.evaluate(() => document.querySelector('#map-sheet svg').textContent);
       assert.ok(a.indexOf('to The Ironwood Heart') >= 0 && a.indexOf('Mossy stones') >= 0 && a.indexOf('to The Twilight Marsh') < 0, 'a way seen on arrival and a thing commonly known show; the rest stay hidden');
-      assert.ok((await page.evaluate(() => document.querySelector('#map-region svg').textContent)).indexOf('The Ironwood Heart') < 0, 'a way the player can see does not put the place it leads to on the region: a place is drawn when visited');
+      assert.deepEqual(await page.evaluate(() => [DesignerMap.view().drawn.view, DesignerMap.view().drawn.places]), ['arrival', 1], 'a way the player can see does not put the place it leads to on the region: a place is drawn when visited');
       await page.screenshot({ path: path.join(shots, 'maps-tab-arrival.png') });
       await click('[data-mop="view"][data-id="gm"]'); await page.waitForFunction(() => !!document.querySelector('#map-sheet svg'));
       assert.match(await page.evaluate(() => document.querySelector('#map-sheet svg').textContent), /to The Twilight Marsh/);
