@@ -207,6 +207,55 @@ const tests = []; function test(name, fn) { tests.push([name, fn]); }
       const gone = await st(); assert.equal(gone.map, null); assert.equal(gone.state, 'none'); assert.ok(!('moduleMap' in (await page.evaluate(() => __bpdTest.out()))), 'a removed map leaves no field in the file');
     });
 
+    // THE INDEPENDENT REVIEW of 2026-11-29 found each of these by running the page; every one saved wrong data or lost work.
+    test('review: a removed map leaves no link behind, and a review fix that renames a location keeps its place', async () => {
+      await open(true); await page.evaluate(() => { window.confirm = function () { return true; }; }); await click('[data-mop="remove"]');
+      assert.ok(await page.evaluate(() => bp.locations.every(l => !('_mid' in l))), 'with the map gone no location keeps a link to a place');
+      await page.evaluate(() => { const l = bp.locations; const t = l[1]; l[1] = l[2]; l[2] = t; __bpdTest.rerender(); });/* the Marsh moves above the Heart */
+      await click('[data-mop="draft"]'); await settled(); await click('[data-mop="apply"]');
+      const facts = await page.evaluate(() => bp.moduleMap.places.filter(p => /Marsh$|Heart$/.test(p.name)).map(p => [p.name, p.kind, p.ground || null]).sort());
+      assert.deepEqual(facts, [['The Ironwood Heart', 'settlement', null], ['The Twilight Marsh', 'country', 'marsh']], 'the applied draft is the one that was read: no place takes another\'s facts');
+      await page.evaluate(({ bp: b, map }) => { const x = Object.assign({}, b, { moduleMap: map }); x.review = { findings: [{ section: 'locations', issue: 'The name of the mine is vague.', fixes: ['Rename The Down Below to Grist\'s Deep.'] }] }; __bpdTest.load(x); __bpdTest.tab('maps'); }, { bp: SILENCE, map: KEY });
+      await page.evaluate(() => { window.llmReady = function () { return true; }; const loc = JSON.parse(JSON.stringify(bp.locations.find(l => l.name === 'The Down Below'), (k, v) => k.charAt(0) === '_' ? undefined : v)); loc.name = "Grist's Deep"; window.callGM = function () { return Promise.resolve(JSON.stringify({ patches: [{ section: 'locations', name: 'The Down Below', item: loc }], note: 'renamed' })); }; });
+      await page.evaluate(() => __bpdTest.applyFinding(0)); await page.waitForFunction(() => bp.locations.some(l => l.name === "Grist's Deep"));
+      await page.evaluate(() => __bpdTest.rerender());
+      const after = await page.evaluate(() => ({ n: [bp.moduleMap.places.length, bp.moduleMap.ways.length, bp.moduleMap.things.length], mine: bp.moduleMap.places[6].name }));
+      assert.deepEqual(after, { n: [10, 7, 16], mine: "Grist's Deep" }, 'the place is renamed with its location, and every row stays');
+    });
+
+    test('review: a waiting draft is applied onto the map as it is now; a map this page cannot read builds no table', async () => {
+      await open(true, GEMINI); await click('[data-mop="draft"]'); await settled(); assert.equal(await page.evaluate(() => !!document.getElementById('map-proposal')), true);
+      const clearing = await idOf('The Boundary Clearing'); await click('[data-mop="addthing"][data-id="' + clearing + '"]');
+      const mine = await page.evaluate(() => bp.moduleMap.things.find(t => t.name === 'new thing 1').id); await setSel('[data-mset="thing|' + mine + '|name"]', 'the hanging tree');
+      await click('[data-mop="apply"]');
+      assert.ok(await page.evaluate(() => bp.moduleMap.things.some(t => t.name === 'the hanging tree' && t.src.by === 'author')), 'what the author added while the draft waited is still there');
+      assert.match((await st()).status, /The draft is applied\./);
+      for (const junk of ['junk', {}, { v: 1, seed: 's', next: 3, places: [null], ways: [], things: [] }, { v: 1, seed: 's', next: 3, places: [{ id: "m2'><img src=x onerror=\"window.__xss=1\">", name: 'The Boundary Clearing', kind: 'country', src: { by: 'author' } }], ways: [], things: [{ id: "m1' onmouseover='window.__xss=2", place: 'm2', name: 'x', src: { by: 'author' } }] }]) {
+        await page.evaluate(b => { window.__xss = 0; __bpdTest.load(b); __bpdTest.tab('maps'); }, Object.assign({}, SILENCE, { moduleMap: junk })); await page.waitForTimeout(150);
+        const seen = await page.evaluate(() => ({ box: !!document.getElementById('map-unreadable'), rows: document.querySelectorAll('.map-place, #map-pane img, #map-pane [onmouseover], #map-pane [onerror]').length, xss: window.__xss, ops: Array.from(document.querySelectorAll('#map-pane [data-mop]')).map(b => b.getAttribute('data-mop')), name: bp.name }));
+        assert.deepEqual(seen, { box: true, rows: 0, xss: 0, ops: ['remove'], name: SILENCE.name }, 'nothing of it is built into the page, and the only way on is to remove it: ' + JSON.stringify(junk).slice(0, 50));
+      }
+      await page.evaluate(() => { window.confirm = function () { return true; }; }); await click('[data-mop="remove"]'); assert.equal((await st()).state, 'none', 'and Remove works on it');
+    });
+
+    test('review: rows that go with a deleted location are said whatever ran first; a place that never had a location is kept; the layout\'s words are shown', async () => {
+      await open(true); await page.evaluate(() => { window.confirm = function () { return true; }; __bpdTest.tab('locs'); });
+      await page.evaluate(() => { document.querySelectorAll('#app [data-op="delloc"]')[2].click(); });/* the page's own delete button on The Twilight Marsh */
+      const s = await page.evaluate(() => ({ status: document.getElementById('statusline').textContent, places: bp.moduleMap.places.length }));
+      assert.equal(s.places, 9); assert.match(s.status, /A location was removed, and 6 rows of the map went with it\./, 'said after the button, not only after a bare redraw: ' + s.status);
+      const cased = JSON.parse(JSON.stringify(SILENCE)); cased.locations[9].name = 'The waystone Arch';
+      await page.evaluate(b => { __bpdTest.load(b); __bpdTest.tab('maps'); }, Object.assign(cased, { moduleMap: KEY }));
+      const kept = await page.evaluate(() => ({ n: [bp.moduleMap.places.length, bp.moduleMap.ways.length, bp.moduleMap.things.length], dirty: dirty, check: document.getElementById('map-check').textContent }));
+      assert.deepEqual(kept.n, [10, 7, 16], 'a file whose location name does not match loses nothing on loading'); assert.equal(kept.dirty, false); assert.match(kept.check, /"The Waystone Arch" is not a location of this blueprint/, 'the checker names it instead');
+      await open(true); await page.evaluate(() => { const t = bp.moduleMap.things.find(x => x.name === 'marsh drainage culvert'); delete t.joins; t.src = { by: 'author' }; DesignerMap.click('sheet', bp.moduleMap.places[6].id); });
+      await page.waitForFunction(() => !!document.getElementById('map-notes'));
+      assert.match(await page.evaluate(() => document.getElementById('map-notes').textContent), /"marsh drainage culvert" in "The Down Below" is an entrance that joins nothing\. It is not drawn; join it to a chamber\./, 'what the layout says is on the page');
+      await page.evaluate(() => DesignerMap.click('sheet', bp.moduleMap.places[3].id)); await page.waitForFunction(() => !!document.getElementById('map-lost'));
+      assert.match(await page.evaluate(() => document.getElementById('map-lost').textContent), /Found no room on this sheet: dry prison rooms\./, 'and so is what the library found no room for');
+      const before = await page.evaluate(() => document.querySelector('#map-region svg').outerHTML); await page.evaluate(() => { bp.startingLocation = 'The Waystone Arch'; __bpdTest.rerender(); }); await page.waitForTimeout(200);
+      assert.notEqual(await page.evaluate(() => document.querySelector('#map-region svg').outerHTML), before, 'a changed starting location redraws the region');
+    });
+
     for (const [name, fn] of tests) {
       if (only && name !== only) continue;
       const seen = errors.length;

@@ -159,6 +159,18 @@ test('an author\'s region and an author\'s place keep their own values; reading 
   assert.equal(JSON.stringify(bp), before, 'and still nothing on the map in the blueprint');
 });
 
+test('a reply that would make the reader throw is refused in words, and nothing is written', () => {
+  // review 2026-11-29, finding 22: a reply is a stranger's text; an object where a name belongs made read() throw
+  const bp = fresh(), before = JSON.stringify(bp), hostile = { toString: 1 };
+  for (const change of [d => { d.places[2].inside = hostile; }, d => { d.ways[0].from = hostile; }, d => { d.things[0].place = hostile; }, d => { d.things[3].near = hostile; }, d => { d.things[2].joins = [hostile]; }, d => { d.things[0].leads = hostile; }]) {
+    let r; assert.doesNotThrow(() => { r = D.read(bp, keyed(change), SEED); });
+    assert.equal(typeof r.ok, 'boolean'); if (!r.ok) { assert.equal(r.map, null); assert.ok(r.problems.length && typeof r.problems[0].text === 'string'); }
+  }
+  const broken = fresh(); broken.moduleMap = { v: 1, seed: 's', next: 'two', places: [null], ways: [], things: [] };
+  let r; assert.doesNotThrow(() => { r = D.read(broken, keyed(), SEED); }); assert.equal(r.ok, false); assert.match(r.problems[0].text, /The draft could not be read: /, 'a present map the reader cannot merge onto refuses the draft in words');
+  assert.equal(JSON.stringify(bp), before);
+});
+
 test('portable: the file names nothing but ModuleMap, is plain ASCII and ES5, and loads in Node', () => {
   const src = read('module-map-draft.js');
   assert.equal(src.match(/\b(worldState|memory|sessionLog|document|window|localStorage|callGM|TnDMaps|showToast|atlas[A-Z]\w*|normalizeBlueprint)\b/g), null);

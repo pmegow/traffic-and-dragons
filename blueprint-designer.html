@@ -85,6 +85,7 @@ main.wide{max-width:1380px;}/* the Maps tab: a table beside a drawing */
 .map-site{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:12px;color:var(--t1);}.map-joins label{margin-left:4px;white-space:nowrap;}
 .map-check{font-size:12.5px;line-height:1.5;margin-bottom:10px;}.map-check .p{color:var(--red);cursor:pointer;}.map-check .w{color:var(--wrn);cursor:pointer;}.map-check .ok{color:var(--grn);}
 .map-view{display:flex;gap:6px;margin-bottom:8px;}.map-view .mini.on{border-color:var(--acc);color:var(--acc);}
+.map-note{font-size:12px;color:var(--wrn);margin-top:6px;line-height:1.5;}
 .map-cap{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--t2);margin:10px 0 4px;}
 .map-svg{cursor:zoom-in;}.map-svg svg{display:block;width:100%;height:auto;border-radius:var(--r);}
 .map-cols.zoom{display:block;}.map-cols.zoom .map-side{position:static;margin-bottom:14px;}.map-cols.zoom .map-svg{cursor:zoom-out;}
@@ -242,7 +243,7 @@ textarea.bpf{resize:vertical;line-height:21px;height:65px;min-height:65px;paddin
 // Designer version — SEPARATE from the game's APP_VERSION (user call 2026-07-05; the designer
 // is its own tool). Bump on every designer change; the engine version rides as a suffix in the
 // header because blueprint schema compatibility tracks the ENGINE, not this page.
-var BP_DESIGNER_VERSION="v0.86";
+var BP_DESIGNER_VERSION="v0.87";
 var ARC_TYPES=["","combat","investigation","exploration","social"];
 var bp=null,dirty=false,editionBaseline=null,editionSaving=false;
 /* audit 2026-11-19, X6/X7: bpDoc counts the DOCUMENTS this page has held — it goes up when the working copy is replaced by
@@ -441,7 +442,7 @@ function cardHead(tsec,i,j,label,summary,btns){
 }
 function render(){
   tabsSettle();
-  var _mapGone=DesignerMap.settle(bp);/* the map follows the Locations tab: a rename renames its place, a deleted location takes its rows */
+  DesignerMap.settle(bp);/* the map follows the Locations tab: a rename renames its place, a deleted location takes its rows */
   updateTextLimits();
   saveDraft(); // every interaction rerenders, so this keeps the draft mirroring the screen — including view-only state (collapse flags, fix selections) that never calls markDirty. Debounced, so bursts cost one write.
   var h="",i,j;
@@ -700,6 +701,7 @@ function render(){
   updateCounts();
   document.getElementById("app").className=tabOn("maps")?"wide":"";
   if(tabOn("maps"))DesignerMap.paint();
+  var _mapGone=DesignerMap.gone();/* counted wherever the rows went: this render, a save, or the edition check a delete button runs first */
   if(_mapGone)setStatus("A location was removed, and "+_mapGone+" row"+(_mapGone===1?"":"s")+" of the map went with it.","warn");
 }
 function updateCounts(){
@@ -1533,7 +1535,12 @@ function applyPatches(bp,patches,deletedContext){
       }else{
         if(!p.item||typeof p.item!=="object")throw new Error(sec+" patch missing an item object");
         if(_patchOwn(_PATCH_PRESERVE,sec))p.item=_PATCH_PRESERVE[sec](ai>=0?bp[sec][ai]:null,p.item);
-        if(ai>=0){bp[sec][ai]=p.item;labels.push(sec+": "+nm);}
+        if(ai>=0){
+          /* view state rides a replaced entry: a card's fold, and a location's link to its place on the map. Without it a review fix that renamed a location took its place, ways and things off the map (review 2026-11-29, finding 2). */
+          var _old=bp[sec][ai],_vk;
+          if(_old&&typeof _old==="object")for(_vk in _old)if(_vk.charAt(0)==="_"&&Object.prototype.hasOwnProperty.call(_old,_vk)&&!(_vk in p.item))p.item[_vk]=_old[_vk];
+          bp[sec][ai]=p.item;labels.push(sec+": "+nm);
+        }
         else if(deletedBefore[_delKey(sec,nm)])labels.push(sec+": skipped "+nm+" (removed earlier this run)");
         else{bp[sec].push(p.item);labels.push(sec+": "+nm+" (new)");}
       }

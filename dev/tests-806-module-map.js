@@ -271,6 +271,24 @@ test('a read writes nothing, and the lists cannot be changed from outside', () =
   assert.deepEqual([M.V, M.NAME_MAX, M.QUOTE_MAX, M.THINGS_MAX], [1, 40, 200, 8]);
 });
 
+test('a reference is the id of a row, as text: a list, a number or an object is a problem, never a throw and never an alias', () => {
+  // review 2026-11-29, finding 22: ["m1"] read as "m1" through a property lookup, and {toString:1} made the checker throw
+  const clearing = fresh().moduleMap.places[0].id, hostile = { toString: 1 };
+  refused(bp => { way(bp, 'The Boundary Clearing', 'The Ironwood Heart').to = [bp.moduleMap.places[1].id]; }, /does not join two places/);
+  refused(bp => { bp.moduleMap.ways[0].from = hostile; }, /does not join two places/);
+  refused(bp => { place(bp, 'Reedglass Keep').inside = [place(bp, 'The Twilight Marsh').id]; }, /lies inside something that is not a place/);
+  refused(bp => { place(bp, 'Reedglass Keep').inside = hostile; }, /lies inside something that is not a place/);
+  refused(bp => { thing(bp, 'Mossy stones').place = [clearing]; }, /is in something that is not a place/);
+  refused(bp => { thing(bp, 'Mossy stones').place = hostile; }, /is in something that is not a place/);
+  refused(bp => { thing(bp, 'Mossy stones').near = [clearing]; }, /is near something that is neither a thing of its place nor a place/);
+  refused(bp => { thing(bp, 'Mossy stones').near = hostile; }, /is near something/);
+  refused(bp => { const t = thing(bp, 'cart entrance'); t.leads = [place(bp, 'The Old Mine Road').id]; }, /leads to something that is not a place/);
+  refused(bp => { thing(bp, 'cart entrance').leads = 7; }, /leads to something that is not a place/);
+  refused(bp => { thing(bp, 'cart entrance').joins = [hostile]; }, /neither a thing of its place nor a place inside it/);
+  const b = fresh(); b.moduleMap.places.push(null); b.moduleMap.things.push(7); b.moduleMap.ways.push('m1');
+  assert.equal(M.check(b).ok, false, 'a row that is no object is a problem, not a crash'); assert.equal(M.usable(b), false); assert.equal(typeof M.key(b.moduleMap), 'string');
+});
+
 test('portable: the file names nothing of the game or the page, is plain ASCII and ES5, and loads in Node', () => {
   const src = read('module-map.js');
   const named = src.match(/\b(worldState|memory|sessionLog|document|window|localStorage|callGM|TnDMaps|showToast|atlas[A-Z]\w*|normalizeBlueprint)\b/g);

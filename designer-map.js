@@ -13,7 +13,20 @@
 //   DesignerMap.wire(root)   the pane's clicks and edits, once.
 // View state lives here and in `_mid` on a location (the id of its place; stripped from every file like all `_` fields).
 var DesignerMap=(function(){
-  var H=null,S={open:null,proposal:null,refusal:null,sheet:null,view:"gm",zoom:false,busy:false,cache:null};
+  var H=null,S={open:null,proposal:null,refusal:null,sheet:null,view:"gm",zoom:false,busy:false,cache:null,linked:{},gone:0,sdoc:null};
+  var ROW_ID=/^m[1-9][0-9]{0,8}$/;
+  /* A MAP THIS PAGE CAN SHOW (review 2026-11-29, findings 4 and 21): three lists of rows, each row an object under an id of
+     the format's own shape. Anything else came from a damaged or hostile file. An id goes into the page's markup, so
+     the page builds no table from such a map and offers only to remove it. */
+  function shaped(m){
+    var lists=["places","ways","things"],i,j,r;
+    if(!m||typeof m!=="object"||Array.isArray(m))return false;
+    for(i=0;i<lists.length;i++){
+      if(!Array.isArray(m[lists[i]]))return false;
+      for(j=0;j<m[lists[i]].length;j++){r=m[lists[i]][j];if(!r||typeof r!=="object"||Array.isArray(r)||typeof r.id!=="string"||!ROW_ID.test(r.id))return false;}
+    }
+    return true;
+  }
   var OPP={N:"S",NE:"SW",E:"W",SE:"NW",S:"N",SW:"NE",W:"E",NW:"SE"};
   var STATE={none:"No map yet. This module plays story-led.",unapproved:"Drafted, not approved. The game ignores it until you approve.",approved:"Approved. This is the map every campaign of this module gets.",stale:"Approved, but something changed under it. Fix the problems below, then approve again."};
   var KNOWN_SAYS={"":"hidden until the story reveals it",arrival:"seen on arrival",common:"commonly known"};
@@ -37,15 +50,19 @@ var DesignerMap=(function(){
 
   /* ---- the map follows the Locations tab ---- */
   function settle(bp){
-    var m=bp&&bp.moduleMap,locs,i,j,p,l,linked={},gone=0,dead={};
-    if(!m||!Array.isArray(m.places)||!Array.isArray(bp.locations))return 0;
-    locs=bp.locations;
+    var m=bp&&bp.moduleMap,locs=bp&&Array.isArray(bp.locations)?bp.locations:[],i,j,p,l,linked={},gone=0,dead={};
+    if(H&&S.sdoc!==H.doc()){S.sdoc=H.doc();S.linked={};}/* another blueprint: what was linked in the last one says nothing here */
+    if(!shaped(m)){/* no map, or one this page cannot read: no link outlives it (a new map starts its ids again at m1; review finding 1) */
+      for(i=0;i<locs.length;i++)if(locs[i]&&locs[i]._mid)delete locs[i]._mid;
+      S.linked={};return 0;
+    }
     for(i=0;i<locs.length;i++)if(locs[i]&&locs[i]._mid){if(byId(m.places,locs[i]._mid)&&!linked[locs[i]._mid])linked[locs[i]._mid]=locs[i];else delete locs[i]._mid;}
     for(i=0;i<m.places.length;i++){p=m.places[i];if(linked[p.id])continue;for(j=0;j<locs.length;j++)if(locs[j]&&!locs[j]._mid&&locs[j].name===p.name){locs[j]._mid=p.id;linked[p.id]=locs[j];break;}}
     for(i=m.places.length-1;i>=0;i--){
       p=m.places[i];l=linked[p.id];
-      if(l){if(typeof l.name==="string"&&l.name.trim()&&l.name!==p.name)p.name=l.name;continue;}/* a renamed location renames its place */
-      dead[p.id]=1;m.places.splice(i,1);gone++;/* its location is gone */
+      if(l){S.linked[p.id]=1;if(typeof l.name==="string"&&l.name.trim()&&l.name!==p.name)p.name=l.name;continue;}/* a renamed location renames its place */
+      if(!S.linked[p.id])continue;/* it never had a location in this session (a file whose names do not match): the checker names it, and nothing is deleted (review finding 6) */
+      delete S.linked[p.id];dead[p.id]=1;m.places.splice(i,1);gone++;/* its location was here and is gone */
     }
     if(!gone)return 0;
     for(i=m.ways.length-1;i>=0;i--)if(dead[m.ways[i].from]||dead[m.ways[i].to]){m.ways.splice(i,1);gone++;}
@@ -56,7 +73,7 @@ var DesignerMap=(function(){
       if(Array.isArray(t.joins)){t.joins=t.joins.filter(function(x){return !dead[x];});if(!t.joins.length)delete t.joins;}
     });
     if(S.open&&dead[S.open])S.open=null;if(S.sheet&&dead[S.sheet])S.sheet=null;
-    return gone;
+    S.gone+=gone;return gone;/* counted for the page to say, wherever the rows went: a render, a save, an edition check (review finding 5) */
   }
 
   /* ---- the pane ---- */
@@ -78,10 +95,10 @@ var DesignerMap=(function(){
       h+="<div class='map-actions'><button class='mini' data-mop='dismiss'>Dismiss</button></div></div>";
     }
     if(S.proposal){
-      c=S.proposal.counts;
+      c=S.proposal.read.counts;
       h+="<div class='map-box' id='map-proposal'><b>A draft is ready. Nothing has changed yet.</b><div>"+c.added+" new, "+c.changed+" changed, "+c.removed+" no longer stated and removed, "+c.kept+" of yours kept as you wrote them, "+c.same+" the same.</div>";
-      for(i=0;i<S.proposal.notes.length;i++)h+="<div class='note'>"+esc(S.proposal.notes[i])+"</div>";
-      for(i=0;i<S.proposal.check.warnings.length;i++)h+="<div class='warn'>"+esc(S.proposal.check.warnings[i].text)+"</div>";
+      for(i=0;i<S.proposal.read.notes.length;i++)h+="<div class='note'>"+esc(S.proposal.read.notes[i])+"</div>";
+      for(i=0;i<S.proposal.read.check.warnings.length;i++)h+="<div class='warn'>"+esc(S.proposal.read.check.warnings[i].text)+"</div>";
       h+="<div class='map-actions'><button class='mini' data-mop='apply'>Apply the draft</button><button class='mini' data-mop='dismiss'>Discard</button></div></div>";
     }
     return h;
@@ -135,9 +152,16 @@ var DesignerMap=(function(){
     for(i=0;i<check.warnings.length;i++)h+="<div class='w' data-mop='goto' data-id='"+esc(check.warnings[i].id||"")+"'>&#9888; "+esc(check.warnings[i].text)+"</div>";
     return h+"</div>";
   }
+  function unreadable(bp){
+    var h="<div id='map-pane'><div class='map-box bad' id='map-unreadable'><b>This blueprint carries a map this Designer cannot read.</b><div>Its rows are damaged, or were not written by the Designer. Nothing of it is shown. Remove it, then draft the map again.</div>",c=null,i;
+    try{c=ModuleMap.check(bp);}catch(e){c=null;}
+    if(c)for(i=0;i<c.problems.length&&i<8;i++)h+="<div>"+esc(c.problems[i].text)+"</div>";
+    return h+"<div class='map-actions'><button class='mini del' data-mop='remove'>Remove the map</button></div></div></div>";
+  }
   function html(bp){
     /* another blueprint is open: nothing of the last one's pane carries over, least of all a draft waiting to be applied */
     if(S.doc!==H.doc()){S.doc=H.doc();S.open=S.proposal=S.refusal=S.sheet=S.cache=null;S.view="gm";S.zoom=false;}
+    if(bp.moduleMap!==undefined&&bp.moduleMap!==null&&!shaped(bp.moduleMap))return unreadable(bp);
     var st=ModuleMap.state(bp),m=bp.moduleMap,h="<div id='map-pane'>"+head(st)+proposal(),i;
     if(!m)return h+"<div class='empty'>Press <b>Draft the map</b>. The model reads your premise and your locations and writes what they state: what each place is, the ways between them, and the things in them. You then correct it and approve it. Until a map is approved, this module plays as it does today.</div></div>";
     if(!S.open&&m.places.length)S.open=m.places[0].id;
@@ -163,7 +187,7 @@ var DesignerMap=(function(){
   function paint(){
     var el=document.getElementById("map-draw"),bp=H.bp(),m=bp&&bp.moduleMap;
     if(!el||!m)return;
-    var key=ModuleMap.key(m)+"|"+S.view+"|"+(S.sheet||"");
+    var key=ModuleMap.key(m)+"|"+S.view+"|"+(S.sheet||"")+"|"+bp.startingLocation+"|"+bp.startingRegion;
     if(S.cache&&S.cache.key===key){el.innerHTML=S.cache.html;return;}
     var h="",plan,full,arrival=S.view==="arrival",names={},sid,sh,at;
     try{
@@ -183,7 +207,13 @@ var DesignerMap=(function(){
       S.drawn={view:S.view,sheet:sid,places:plan.region.params.story.places.length};/* what this drawing holds, for a host or a test to read */
       h+="<div class='map-cap' id='map-sheet-cap'>"+esc(names[sid])+(arrival?", on arrival":"")+"</div>";
       if(sh.skipped)h+="<div class='empty' id='map-sheet-why'>Not drawn before play: "+esc(sh.skipped)+".</div>";
-      else h+="<div class='map-svg' id='map-sheet'>"+svg(ModuleMapLayout.draw(plan,sid),700)+"</div>";
+      else{
+        var sdoc=ModuleMapLayout.draw(plan,sid),lost=ModuleMapLayout.listed(sdoc),ni;
+        h+="<div class='map-svg' id='map-sheet'>"+svg(sdoc,700)+"</div>";
+        if(lost.length)h+="<div class='map-note' id='map-lost'>Found no room on this sheet: "+esc(lost.join(", "))+".</div>";
+      }
+      /* what the layout says is shown, not kept to itself (review finding 9) */
+      if(plan.notes.length){h+="<div class='map-note' id='map-notes'>";for(ni=0;ni<plan.notes.length;ni++)h+="<div>"+esc(plan.notes[ni])+"</div>";h+="</div>";}
     }catch(e){h+="<div class='empty' id='map-draw-why'>The map library refused: "+esc(e&&e.message||e)+"</div>";}
     S.cache={key:key,html:h};el.innerHTML=h;
   }
@@ -220,7 +250,7 @@ var DesignerMap=(function(){
       if(H.doc()!==doc)throw new Error("another blueprint was opened while its map was being drafted. The draft was not used.");
       r=ModuleMapDraft.read(H.bp(),reply,{seed:newSeed()});
       ticker.stop();
-      if(r.ok){S.proposal=r;H.status("A draft of the map is ready to read. Nothing has changed yet.","ok");}
+      if(r.ok){S.proposal={reply:reply,read:r};H.status("A draft of the map is ready to read. Nothing has changed yet.","ok");}
       else{S.refusal=r.problems.map(function(p){return p.text;});H.status("The draft was refused. Nothing changed.","err");}
     }catch(e){ticker.stop();H.status("Drafting the map failed: "+(e&&e.message||e),"err");}
     finally{S.busy=false;H.rerender();}
@@ -229,7 +259,13 @@ var DesignerMap=(function(){
     var bp=H.bp(),m=map(),p,w,t,st,i;
     if(op==="draft"){draft();return;}
     if(op==="dismiss"){S.proposal=null;S.refusal=null;H.rerender();return;}
-    if(op==="apply"){if(!S.proposal)return;bp.moduleMap=S.proposal.map;S.proposal=null;settle(bp);H.changed();H.status("The draft is applied. Read it, correct it, then approve.","ok");return;}
+    if(op==="apply"){
+      if(!S.proposal)return;
+      /* the reply is read again, onto the map as it is NOW: what the author did while the draft waited is kept (review finding 3) */
+      var again=ModuleMapDraft.read(bp,S.proposal.reply,{seed:S.proposal.read.map.seed});S.proposal=null;
+      if(!again.ok){S.refusal=again.problems.map(function(x){return x.text;});H.rerender();H.status("The map changed while the draft waited, and the draft no longer fits it. Nothing changed.","err");return;}
+      bp.moduleMap=again.map;settle(bp);H.changed();H.status("The draft is applied. Read it, correct it, then approve.","ok");return;
+    }
     if(!m)return;
     if(op==="open"){S.open=S.open===id?null:id;H.rerender();return;}
     if(op==="sheet"){S.sheet=id;S.view="gm";H.rerender();return;}
@@ -275,5 +311,5 @@ var DesignerMap=(function(){
   }
   /* what publishing says of the map: nothing when it is approved */
   function publishNote(bp){var s=ModuleMap.state(bp).state;return s==="approved"?"":s==="none"?"This module has no map and will play story-led.":"This module's map is not approved, so it will play story-led.";}
-  return {host:host,html:html,paint:paint,settle:settle,wire:wire,click:click,edit:edit,publishNote:publishNote,view:function(){return S;}};
+  return {host:host,html:html,paint:paint,settle:settle,gone:function(){var g=S.gone;S.gone=0;return g;},wire:wire,click:click,edit:edit,publishNote:publishNote,view:function(){return S;}};
 })();

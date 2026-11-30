@@ -96,7 +96,7 @@ var ModuleMapDraft=(function(){
   function same(a,b){var x=copy(a),y=copy(b);delete x.id;delete y.id;return M.key({v:1,seed:"-",places:[x]})===M.key({v:1,seed:"-",places:[y]});}/* two rows say the same thing, whatever their ids */
   function authored(row){return !!(row&&row.src&&row.src.by==="author");}
 
-  function read(bp,reply,opts){
+  function readInner(bp,reply,opts){
     var problems=[],notes=[],counts={added:0,changed:0,removed:0,kept:0,same:0};
     function bad(text){problems.push({id:null,text:text});}
     function refused(check){return {ok:false,map:null,problems:problems,notes:notes,counts:counts,check:check||null};}
@@ -250,6 +250,11 @@ var ModuleMapDraft=(function(){
     return {ok:true,map:map,problems:[],notes:notes,counts:counts,check:check};
   }
 
+  /* a reply is a stranger's text: whatever it holds, the reader refuses in words and never throws (review 2026-11-29, finding 22) */
+  function read(bp,reply,opts){
+    try{return readInner(bp,reply,opts);}
+    catch(e){return {ok:false,map:null,problems:[{id:null,text:"The draft could not be read: "+(e&&e.message||e)}],notes:[],counts:{added:0,changed:0,removed:0,kept:0,same:0},check:null};}
+  }
   return {MAX_PLACES:MAX_PLACES,MAX_TOKENS:MAX_TOKENS,request:request,parse:parse,read:read};
 })();
 if(typeof module!=="undefined"&&module.exports)module.exports=ModuleMapDraft;

@@ -175,7 +175,7 @@ var ModuleMap=(function(){
       id=placeOrder[i];p=places[id];
       if(blank(p.inside))continue;
       if(p.inside===id){bad(id,placeWhat(id)+" lies inside itself.");continue;}
-      if(!places[p.inside]){bad(id,placeWhat(id)+" lies inside something that is not a place.");continue;}
+      if(typeof p.inside!=="string"||!places[p.inside]){bad(id,placeWhat(id)+" lies inside something that is not a place.");continue;}
       var c=id,n=0;
       while(places[c]&&!blank(places[c].inside)&&places[places[c].inside]&&n<=placeOrder.length){c=places[c].inside;n++;}
       if(n>placeOrder.length)bad(id,placeWhat(id)+" lies inside itself through a chain.");
@@ -190,7 +190,7 @@ var ModuleMap=(function(){
       if(!isObj(w)){bad(null,what+" is not an object.");continue;}
       fields(w,"way",typeof w.id==="string"?w.id:null,what);
       id=claim(w,what);if(!id)continue;
-      a=places[w.from];b=places[w.to];
+      a=typeof w.from==="string"?places[w.from]:null;b=typeof w.to==="string"?places[w.to]:null;
       if(!a||!b){bad(id,what+" does not join two places.");continue;}
       what="The way from \""+a.name+"\" to \""+b.name+"\"";
       if(w.from===w.to){bad(id,what+" joins a place to itself.");continue;}
@@ -227,7 +227,7 @@ var ModuleMap=(function(){
       if(!isObj(t)){bad(null,what+" is not an object.");continue;}
       fields(t,"thing",typeof t.id==="string"?t.id:null,what);
       id=claim(t,what);if(!id)continue;
-      pl=places[t.place];
+      pl=typeof t.place==="string"?places[t.place]:null;
       if(!pl){bad(id,what+" is in something that is not a place.");continue;}
       if(typeof t.name!=="string"||!norm(t.name)||t.name.length>NAME_MAX){bad(id,what+" in \""+pl.name+"\" needs a name of 1 to "+NAME_MAX+" characters.");continue;}
       what="The thing \""+t.name+"\" in \""+pl.name+"\"";f=fold(t.name);
@@ -243,7 +243,7 @@ var ModuleMap=(function(){
       if(t.entrance===true&&!site)bad(id,what+" is an entrance, and its place is not a cave or a building.");
       if(!blank(t.leads)){
         if(t.entrance!==true)bad(id,what+" leads somewhere and is not an entrance.");
-        else if(!places[t.leads])bad(id,what+" leads to something that is not a place.");
+        else if(typeof t.leads!=="string"||!places[t.leads])bad(id,what+" leads to something that is not a place.");
         else if(t.leads===t.place)bad(id,what+" leads to its own place.");
       }
       q=src(t,id,what,true);bearing(t,id,what,q);
@@ -253,7 +253,7 @@ var ModuleMap=(function(){
       id=thingOrder[i];t=things[id];what=whatOf[id];site=has(SITE_KINDS,places[t.place].kind);
       if(!blank(t.near)){
         if(t.near===id)bad(id,what+" is near itself.");
-        else if(!(things[t.near]&&things[t.near].place===t.place)&&!places[t.near])bad(id,what+" is near something that is neither a thing of its place nor a place.");
+        else if(typeof t.near!=="string"||(!(things[t.near]&&things[t.near].place===t.place)&&!places[t.near]))bad(id,what+" is near something that is neither a thing of its place nor a place.");
       }
       if(blank(t.joins))continue;
       if(!Array.isArray(t.joins)){bad(id,what+": what it joins must be a list.");continue;}
