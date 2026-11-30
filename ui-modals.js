@@ -151,6 +151,7 @@ function applyTheme(dark){
   var meta=document.querySelector("meta[name='theme-color']"),acc=(getComputedStyle(document.documentElement).getPropertyValue("--acc")||"").trim();
   if(meta&&acc)meta.setAttribute("content",acc);/* the browser chrome follows the accent of the palette in force */
   eachMenuEl("dark-cb",function(el){el.checked=dark;});
+  if(typeof atlasPaneRestyle==="function")atlasPaneRestyle();/* #808: an open map follows the scheme at once */
 }
 function loadTheme(){applyTheme(store.get(THEME_KEY)!=="light");}
 if(typeof window!=="undefined"&&window.addEventListener)window.addEventListener("storage",function(e){if(!e||e.key===null||e.key===THEME_KEY)loadTheme();});

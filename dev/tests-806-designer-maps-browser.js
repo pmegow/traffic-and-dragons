@@ -339,7 +339,12 @@ const tests = []; function test(name, fn) { tests.push([name, fn]); }
       await open(true); const look = () => page.evaluate(() => ({ theme: document.documentElement.getAttribute('data-theme'), kept: localStorage.getItem('tnd_theme_v1'), label: document.getElementById('btn-dark-mode').textContent, bg: getComputedStyle(document.body).backgroundColor }));
       await page.evaluate(() => { localStorage.removeItem('tnd_theme_v1'); }); await page.reload(); await page.waitForFunction(() => window.__bpdTest);
       const dark = await look(); assert.deepEqual([dark.theme, dark.kept, dark.label], ['dark', null, 'Dark mode: on'], 'dark unless the player chose light, as in the game');
+      // the drawing wears the page's scheme: the map library's night style on the dark page, ink on parchment on the light one
+      const sheet = () => page.evaluate(() => { const svg = document.querySelector('#map-region svg').outerHTML.toLowerCase(), P = TnDMaps.style.PALETTES; return { style: DesignerMap.view().drawn.style, night: svg.indexOf(P.night.paper) >= 0, ink: svg.indexOf(P.ink.paper) >= 0 }; });
+      await page.evaluate(() => __bpdTest.tab('maps')); await page.waitForFunction(() => !!document.querySelector('#map-region svg'));
+      assert.deepEqual(await sheet(), { style: 'night', night: true, ink: false }, 'on the dark page the region is drawn on dark paper');
       await page.evaluate(() => document.getElementById('btn-dark-mode').click()); const light = await look();
+      await page.waitForFunction(() => DesignerMap.view().drawn.style === 'ink'); assert.deepEqual(await sheet(), { style: 'ink', night: false, ink: true }, 'the switch redraws it at once, ink on parchment');
       assert.deepEqual([light.theme, light.kept, light.label], ['light', 'light', 'Dark mode: off']); assert.notEqual(light.bg, dark.bg, 'the page really changes colour');
       await page.reload(); await page.waitForFunction(() => window.__bpdTest); assert.deepEqual([(await look()).theme, (await look()).label], ['light', 'Dark mode: off'], 'the choice outlives a reload');
       await page.evaluate(() => document.getElementById('btn-dark-mode').click()); const back = await look(); assert.deepEqual([back.theme, back.kept, back.label, back.bg], ['dark', 'dark', 'Dark mode: on', dark.bg]);

@@ -41,6 +41,8 @@ async function check(name,fn){try{await fn();console.log('PASS '+name);}catch(e)
  const ctx=await browser.newContext({viewport:{width:1280,height:800},serviceWorkers:'block'});
  await ctx.route('**/*',async r=>{const u=new URL(r.request().url());if(u.hostname!=='atlas.test')return r.abort();const f=path.resolve(root,'.'+decodeURIComponent(u.pathname));if(!f.startsWith(root+path.sep))return r.abort();try{return r.fulfill({status:200,contentType:TYPES[path.extname(f)]||'application/octet-stream',body:fs.readFileSync(f)});}catch(e){return r.fulfill({status:404,body:''});}});
  await ctx.addInitScript(()=>localStorage.setItem('tnd_ambient_enabled_v1','0'));
+ /* #808: the map wears the page's scheme, and the page is dark unless the player chose light. The checks below read ink on parchment off the canvas (dark pixels are ink, #d9d0bd is the backdrop), so this suite runs on the LIGHT page; check ⑱ switches the scheme and reads the night sheet. Set once, so ⑱'s switch is not undone by a reload. */
+ await ctx.addInitScript(()=>{if(!sessionStorage.getItem('scheme-set')){sessionStorage.setItem('scheme-set','1');localStorage.setItem('tnd_theme_v1','light');}});
  const page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('http://atlas.test/index.html');await page.waitForFunction(()=>typeof showAtlas==='function'&&typeof atlasCreate==='function'&&typeof syncUI==='function'&&typeof TnDMaps==='object');
  await page.evaluate(f=>{worldState=f.world;memory=f.memory;sessionLog=[];document.getElementById('api-screen').style.display='none';showGame();syncUI();window.__toasts=[];const _t=showToast;showToast=function(m,ms){__toasts.push(String(m));return _t.apply(this,arguments);};},fx);
@@ -432,8 +434,23 @@ async function check(name,fn){try{await fn();console.log('PASS '+name);}catch(e)
    await page.evaluate(()=>{atlasPaneClose();});
  });
 
+ await check('⑱ the map wears the page\'s scheme (#808, owner 2026-11-30: dark mode covers the drawings): parchment on a light page; the Dark mode setting restyles the OPEN pane at once and moves nothing; a pane opened on a dark page is made dark',async()=>{
+   const read=()=>page.evaluate(()=>{const c=document.getElementById('atlas-canvas'),g=c.getContext('2d'),d=g.getImageData(0,0,c.width,c.height).data,hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)],P=TnDMaps.style.PALETTES,flat={ink:[P.ink.land,P.ink.sea,P.ink.paper].map(hex),night:[P.night.land,P.night.sea,P.night.paper].map(hex)},out={ink:0,night:0,n:0};for(let i=0;i<d.length;i+=16){out.n++;for(const k of ['ink','night'])if(flat[k].some(q=>d[i]===q[0]&&d[i+1]===q[1]&&d[i+2]===q[2]))out[k]++;}return {ink:out.ink/out.n,night:out.night/out.n,style:atlasPaneStyle(),theme:document.documentElement.getAttribute('data-theme'),kept:localStorage.getItem('tnd_theme_v1'),T:JSON.stringify(_atlasPane.view.transform()),zone:__atlasTest.pane().zone};});
+   await page.evaluate(()=>{atlasPaneClose();worldState.atlas.fog=false;showAtlasFull('campaign-1');});await settle();await settle();
+   const light=await read();assert.deepEqual([light.theme,light.style],['light','ink']);assert.ok(light.ink>0.3&&light.night===0,'on the light page the sheet is ink on parchment: '+JSON.stringify(light));
+   await page.evaluate(()=>{toggleDarkMode();});await settle();await settle();
+   const dark=await read();assert.deepEqual([dark.theme,dark.kept,dark.style],['dark','dark','night'],'the setting switched the page and the map\'s style');
+   assert.ok(dark.night>0.3&&dark.ink===0,'the open pane was redrawn on dark paper, with no parchment left: '+JSON.stringify(dark));assert.deepEqual([dark.T,dark.zone],[light.T,light.zone],'the same sheet at the same zoom and place: only the colours changed');
+   await page.screenshot({path:path.join(SHOTS,'atlas-night.png')});
+   await page.evaluate(()=>{atlasPaneClose();showAtlasFull('campaign-1');});await settle();await settle();
+   const again=await read();assert.ok(again.style==='night'&&again.night>0.3&&again.ink===0,'a pane opened on the dark page is made dark: '+JSON.stringify(again));
+   await page.evaluate(()=>{toggleDarkMode();});await settle();await settle();
+   const back=await read();assert.ok(back.style==='ink'&&back.ink>0.3&&back.night===0,'and back: '+JSON.stringify(back));
+   await page.evaluate(()=>{delete worldState.atlas.fog;atlasPaneClose();});
+ });
+
  assert.deepEqual(errors,[],'page errors: '+errors.join(' | '));
- console.log('screenshots: '+SHOTS+' (atlas-dock.png, atlas-region.png, atlas-town.png, atlas-phone-dock.png, atlas-phone.png, atlas-fog-dock.png, atlas-fog-town.png, atlas-fog-realm.png, atlas-fog-sewer.png, atlas-keyboard.png)');
+ console.log('screenshots: '+SHOTS+' (atlas-night.png, atlas-dock.png, atlas-region.png, atlas-town.png, atlas-phone-dock.png, atlas-phone.png, atlas-fog-dock.png, atlas-fog-town.png, atlas-fog-realm.png, atlas-fog-sewer.png, atlas-keyboard.png)');
 }finally{await browser.close();}
 console.log(failed?'FAILED — '+failed:'ALL GREEN — the atlas pane (#684)');process.exit(failed?1:0);
 })().catch(e=>{console.error(e);process.exit(1);});

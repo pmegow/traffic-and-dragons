@@ -61,7 +61,7 @@ var pane = [
   { label: "a click on the drawing does not enlarge it", find: 'if(op==="zoom"){S.zoom=!S.zoom;H.rerender();return;}', replace: 'if(op==="zoom"){H.rerender();return;}', mustFail: M6 },
   { label: "on arrival the whole sheet is shown, not the player's", find: "v=ModuleMapView.sheet(bp,plan,sid,know);", replace: "v={doc:ModuleMapLayout.draw(plan,sid),reveal:null};", mustFail: M7 },
   { label: "on arrival the whole region is shown, not the player's", find: 'rdoc=TnDMaps.generate("region",rp);', replace: 'rdoc=ModuleMapLayout.draw(plan,"region");', mustFail: M7 },
-  { label: "on arrival the places heard of are not counted", find: 'S.drawn={view:S.view,active:"region",sheet:null,places:rp.story.places.length,heard:heard.length};', replace: 'S.drawn={view:S.view,active:"region",sheet:null,places:1,heard:0};', mustFail: M7 },
+  { label: "on arrival the places heard of are not counted", find: 'S.drawn={view:S.view,active:"region",sheet:null,places:rp.story.places.length,heard:heard.length,style:mapStyle()};', replace: 'S.drawn={view:S.view,active:"region",sheet:null,places:1,heard:0,style:mapStyle()};', mustFail: M7 },
   { label: "the arrival view cannot be left", find: 'if(op==="view"){S.view=id==="arrival"?"arrival":"gm";H.rerender();return;}', replace: 'if(op==="view"){S.view="arrival";H.rerender();return;}', mustFail: M7 },
   { label: "a renamed location leaves its place under the old name", find: 'if(typeof l.name==="string"&&l.name.trim()&&l.name!==p.name)p.name=l.name;continue;}', replace: "continue;}", mustFail: M8 },
   { label: "a deleted location leaves its things behind", find: "for(i=m.things.length-1;i>=0;i--)if(dead[m.things[i].place]){dead[m.things[i].id]=1;m.things.splice(i,1);gone++;}", replace: "", mustFail: M8 },
@@ -109,5 +109,12 @@ var failed = sabotage.prove({ file: "designer-map.js", skip: !chrome.path, comma
 if (!failed) failed = sabotage.prove({ file: "designer-map.js", skip: !chrome.path, command: CMD, only: P, cases: sections });
 if (!failed) failed = sabotage.prove({ file: "blueprint-designer.html", skip: !chrome.path, command: CMD, only: P, cases: sectionStyle });
 if (!failed) failed = sabotage.prove({ file: "designer-menu.js", skip: !chrome.path, command: CMD, only: P, cases: theme });
+// the drawing wears the page's scheme (owner 2026-11-30: dark mode covers the drawings)
+var scheme = [
+  { label: "the drawing is ink on parchment whatever the page", find: 'function mapStyle(){return document.documentElement.getAttribute("data-theme")==="light"?"ink":"night";}', replace: 'function mapStyle(){return "ink";}', mustFail: M10 },
+  { label: "the drawing is not drawn again when Dark mode is switched", find: 'document.addEventListener("tnd:theme",function(){paint();});', replace: "", mustFail: M10 },
+  { label: "a drawing kept from the other scheme is shown again", find: '+bp.startingRegion+"|"+mapStyle();', replace: "+bp.startingRegion;", mustFail: M10 }
+];
+if (!failed) failed = sabotage.prove({ file: "designer-map.js", skip: !chrome.path, command: CMD, only: P, cases: scheme });
 if (!failed) failed = sabotage.prove({ file: "blueprint-designer.html", skip: !chrome.path, command: CMD, only: P, cases: page });
 process.exit(failed ? 1 : 0);

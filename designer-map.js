@@ -187,12 +187,14 @@ var DesignerMap=(function(){
   }
 
   /* ---- the drawing: the selected section, from the facts and the seed ---- */
-  function svg(doc,width,reveal){return TnDMaps.renderSVG(TnDMaps.scene.build(doc,"ink",reveal?{reveal:reveal}:{}),{width:width});}
+  /* the drawing wears the page's scheme (owner 2026-11-30): the library's night style on a dark page, ink on a light one */
+  function mapStyle(){return document.documentElement.getAttribute("data-theme")==="light"?"ink":"night";}
+  function svg(doc,width,reveal){return TnDMaps.renderSVG(TnDMaps.scene.build(doc,mapStyle(),reveal?{reveal:reveal}:{}),{width:width});}
   function paint(){
     if(!H)return;
     var el=document.getElementById("map-draw"),bp=H.bp(),m=bp&&bp.moduleMap;
     if(!el||!m)return;
-    var key=ModuleMap.key(m)+"|"+S.view+"|"+S.active+"|"+bp.startingLocation+"|"+bp.startingRegion;
+    var key=ModuleMap.key(m)+"|"+S.view+"|"+S.active+"|"+bp.startingLocation+"|"+bp.startingRegion+"|"+mapStyle();
     if(S.cache&&S.cache.key===key){el.innerHTML=S.cache.html;return;}
     var h="",plan,arrival=S.view==="arrival",names={},sid,sh,at,know,first,rp,rdoc,heard,v,sdoc=null,lost,ni;
     try{
@@ -209,22 +211,22 @@ var DesignerMap=(function(){
         if(!sid){
           rp=ModuleMapView.region(bp,plan,know);rdoc=TnDMaps.generate("region",rp);heard=ModuleMapView.heard(bp,plan,know);
           at=plan.region.spots[plan.start].at;
-          S.drawn={view:S.view,active:"region",sheet:null,places:rp.story.places.length,heard:heard.length};/* what this drawing holds, for a host or a test to read */
+          S.drawn={view:S.view,active:"region",sheet:null,places:rp.story.places.length,heard:heard.length,style:mapStyle()};/* what this drawing holds, for a host or a test to read */
           h+="<div class='map-cap'>The region, on arrival: the starting place and the ground around it"+(heard.length?", and "+heard.length+" place"+(heard.length===1?"":"s")+" the party has heard of":"")+".</div><div class='map-svg' id='map-region'>"+svg(rdoc,900,{points:[at],paths:[],radius:70})+"</div>";
         }else{
           if(sid!==first)know={visited:[sid],shown:[],travelled:[],heard:[],story:{}};
           v=ModuleMapView.sheet(bp,plan,sid,know);
-          S.drawn={view:S.view,active:sid,sheet:sid};
+          S.drawn={view:S.view,active:sid,sheet:sid,style:mapStyle()};
           h+="<div class='map-cap' id='map-sheet-cap'>"+esc(names[sid])+(sid===first?", on arrival":", as the player first sees it")+"</div>";
           if(v.skipped)h+="<div class='empty' id='map-sheet-why'>Not drawn before play: "+esc(v.skipped)+".</div>";
           else{sdoc=v.doc;h+="<div class='map-svg' id='map-sheet'>"+svg(sdoc,700,v.reveal)+"</div>";}
         }
       }else if(!sid){
-        S.drawn={view:S.view,active:"region",sheet:null,places:plan.region.params.story.places.length};
+        S.drawn={view:S.view,active:"region",sheet:null,places:plan.region.params.story.places.length,style:mapStyle()};
         h+="<div class='map-cap'>The region. "+plan.region.order.length+" place"+(plan.region.order.length===1?"":"s")+" set"+(plan.region.unset.length?", "+plan.region.unset.length+" left story-led":"")+".</div><div class='map-svg' id='map-region'>"+svg(ModuleMapLayout.draw(plan,"region"),900)+"</div>";
       }else{
         sh=plan.sheets[sid];
-        S.drawn={view:S.view,active:sid,sheet:sid};
+        S.drawn={view:S.view,active:sid,sheet:sid,style:mapStyle()};
         h+="<div class='map-cap' id='map-sheet-cap'>"+esc(names[sid])+"</div>";
         if(sh.skipped)h+="<div class='empty' id='map-sheet-why'>Not drawn before play: "+esc(sh.skipped)+".</div>";
         else{sdoc=ModuleMapLayout.draw(plan,sid);h+="<div class='map-svg' id='map-sheet'>"+svg(sdoc,700)+"</div>";}
@@ -348,6 +350,7 @@ var DesignerMap=(function(){
       var t=e.target&&e.target.closest?e.target.closest("[data-mop]"):null;
       if(t&&!t.disabled)click(t.getAttribute("data-mop"),t.getAttribute("data-id"),t);
     });
+    document.addEventListener("tnd:theme",function(){paint();});/* Dark mode switched: the drawing is drawn again in the other style */
     root.addEventListener("keydown",function(e){/* a title bar is a button: Enter and Space press it */
       var t=(e.key==="Enter"||e.key===" ")&&e.target&&e.target.classList&&e.target.classList.contains("map-ph")?e.target:null;
       if(t){e.preventDefault();click(t.getAttribute("data-mop"),t.getAttribute("data-id"),t);}

@@ -21,7 +21,7 @@ var pane = [
   { label: "finding 5: rows that went at a save are not counted", find: "S.gone+=gone;return gone;", replace: "return gone;", mustFail: R3 },
   { label: "finding 9: what the layout says is not shown", find: "if(plan.notes.length){h+=\"<div class='map-note' id='map-notes'>\";", replace: "if(false){h+=\"<div class='map-note' id='map-notes'>\";", mustFail: R3 },
   { label: "finding 9: what found no room on a sheet is not shown", find: "if(lost.length)h+=\"<div class='map-note' id='map-lost'>", replace: "if(false)h+=\"<div class='map-note' id='map-lost'>", mustFail: R3 },
-  { label: "finding 7: a changed starting location keeps the old picture", find: '+"|"+bp.startingLocation+"|"+bp.startingRegion;', replace: ";", mustFail: R3 }
+  { label: "finding 7: a changed starting location keeps the old picture", find: '+"|"+bp.startingLocation+"|"+bp.startingRegion+"|"+mapStyle();', replace: '+"|"+mapStyle();', mustFail: R3 }
 ];
 var page = [
   { label: "finding 2: a review fix drops a location's link to its place", find: "&&!(_vk in p.item))p.item[_vk]=_old[_vk];", replace: "&&false)p.item[_vk]=_old[_vk];", mustFail: R1 },

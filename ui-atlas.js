@@ -195,7 +195,7 @@ function atlasPaneBuild(container,host){
 function atlasPaneWire(host){
   var A=atlasLive(),canvas=document.getElementById("atlas-canvas"),el;
   try{
-    _atlasPane={view:TnDMaps.view(canvas,atlasDoc(A.at||A.seed),{style:"ink",hud:true,bounds:true,fit:atlasKnowledgeActive()?"content":"sheet",unplaced:atlasKnowledgeActive()?"list":"sheet",unplacedHost:atlasKnowledgeActive()?document.getElementById("atlas-list"):null}),zone:null,target:null,host:host,size:null,frame:null};
+    _atlasPane={view:TnDMaps.view(canvas,atlasDoc(A.at||A.seed),{style:atlasPaneStyle(),hud:true,bounds:true,fit:atlasKnowledgeActive()?"content":"sheet",unplaced:atlasKnowledgeActive()?"list":"sheet",unplacedHost:atlasKnowledgeActive()?document.getElementById("atlas-list"):null}),zone:null,target:null,host:host,size:null,frame:null};
   }catch(e){_atlasPane=null;atlasProblem("opening the map",e);return false;}
   _atlasPane.view.on("mapclick",function(pt,hit){atlasPaneTap(atlasPaneTargetOf(pt,hit));});
   _atlasPane.view.on("hudclick",function(m){var B=atlasLive();if(m&&m.key!=null&&B&&atlasZoneKnown(B,m.key))atlasPaneShow(m.key,true);});/* a tier of the plaque's trail: that sheet framed on the party at ATLAS_HOME_ZOOM — every tier is the party's chain, so the party is on each (a sheet above shows it at the way down); going UP once fell to the whole-sheet fit (owner 2026-11-09) */
@@ -266,6 +266,16 @@ function atlasPaneSay(text){
    more map on the wider axis); else the party at ATLAS_HOME_ZOOM times the sheet's fit; the bounds keep the sheet filling
    the stage either way */
 var ATLAS_SHEET_LABEL_PX=14;/* the smallest a drawn sheet's feature label opens at, in CSS px */
+/* #808 (owner 2026-11-30: dark mode covers the drawings). THE MAP WEARS THE PAGE'S SCHEME: the library's "night" style on
+   a dark page, "ink" (parchment) on a light one. One function says which; the pane is made in it, and a change of the
+   Dark mode setting restyles the open pane (applyTheme, ui-modals.js). The two styles differ in colour alone, so every
+   size read off a style below is the same in both. With no page (the headless suite) the style is ink. */
+function atlasPaneStyle(){return (typeof document!=="undefined"&&document.documentElement&&document.documentElement.getAttribute("data-theme")==="light")?"ink":(typeof document!=="undefined"&&document.documentElement?"night":"ink");}
+function atlasPaneRestyle(){
+  if(!_atlasPane||!_atlasPane.view)return false;
+  try{_atlasPane.view.setStyle(atlasPaneStyle());return true;}
+  catch(e){atlasProblem("restyling the map",e);return false;}
+}
 function atlasPaneLabelSize(){var s=TnDMaps.style.get("ink").text;return Math.min(s.storyFeature.size,s.storyHeard.size);}/* the smaller of the two faces a drawn sheet labels its things in: seen, and only heard of */
 function atlasPaneRegionLabelSize(){var s=TnDMaps.style.get("ink").text;return Math.min(s.labelTown.size,s.labelMarker.size);}/* #771 P3: the smaller of the two faces the region is read in: a place of the story, and the party's marker */
 function atlasPaneDrawn(doc){return atlasSheetDrawn(doc);}/* #771 P2: open ground, or a site in its own rock */

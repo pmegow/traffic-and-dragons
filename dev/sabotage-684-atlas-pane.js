@@ -95,8 +95,8 @@ rc |= sabotage.prove({ file: "ui-atlas.js", command: BROWSER, cases: [
     replace: "  return showAtlasFull(zoneId);",
     mustFail: "FAIL ② with an atlas the name is a button and opens the DOCK" },
   { label: "the HUD is off: the legend pans and zooms with the map, the scale bar means the sheet's own scale",
-    find: "{style:\"ink\",hud:true,bounds:true,fit:atlasKnowledgeActive()?\"content\":\"sheet\",unplaced:atlasKnowledgeActive()?\"list\":\"sheet\",unplacedHost:atlasKnowledgeActive()?document.getElementById(\"atlas-list\"):null}",
-    replace: "{style:\"ink\",bounds:true}",
+    find: "{style:atlasPaneStyle(),hud:true,bounds:true,fit:atlasKnowledgeActive()?\"content\":\"sheet\",unplaced:atlasKnowledgeActive()?\"list\":\"sheet\",unplacedHost:atlasKnowledgeActive()?document.getElementById(\"atlas-list\"):null}",
+    replace: "{style:atlasPaneStyle(),bounds:true}",
     mustFail: "FAIL ② with an atlas the name is a button and opens the DOCK" },
   { label: "the enlarge button leaves the dock's pane alive beside the full one: two views, two canvases, one seam",
     find: "  if(_atlasPane)atlasPaneClose();\n  modal=modalShell(",
@@ -119,8 +119,8 @@ rc |= sabotage.prove({ file: "ui-atlas.js", command: BROWSER, cases: [
     replace: "  if(how.party&&!atlasKnowledgeActive()){P.view.center(how.party.x,how.party.y);}",
     mustFail: "FAIL ⑭ the framing" },
   { label: "the view is created without the bounds: the party is centred with paper beside the sheet, and a drag can lose the sheet",
-    find: "{style:\"ink\",hud:true,bounds:true,fit:atlasKnowledgeActive()?\"content\":\"sheet\",unplaced:atlasKnowledgeActive()?\"list\":\"sheet\",unplacedHost:atlasKnowledgeActive()?document.getElementById(\"atlas-list\"):null}",
-    replace: "{style:\"ink\",hud:true}",
+    find: "{style:atlasPaneStyle(),hud:true,bounds:true,fit:atlasKnowledgeActive()?\"content\":\"sheet\",unplaced:atlasKnowledgeActive()?\"list\":\"sheet\",unplacedHost:atlasKnowledgeActive()?document.getElementById(\"atlas-list\"):null}",
+    replace: "{style:atlasPaneStyle(),hud:true}",
     mustFail: "FAIL ⑭ the framing" },
   { label: "full screen fits afresh instead of carrying the dock's point and zoom",
     find: "  atlasPaneShow(z,true,(memo&&memo.zone===z)?memo:null);",
@@ -206,6 +206,18 @@ rc |= sabotage.prove({ file: "ui-atlas.js", command: BROWSER, cases: [
     find: "<canvas id='atlas-canvas' tabindex='0' role='application' ",
     replace: "<canvas id='atlas-canvas' role='application' ",
     mustFail: "FAIL ⑰ the keyboard picks a place (#696)" }
+] });
+
+// #808 (owner 2026-11-30: dark mode covers the drawings): the map wears the page's scheme
+var SCHEME = "FAIL ⑱ the map wears the page's scheme (#808";
+rc |= sabotage.prove({ file: "ui-atlas.js", command: BROWSER, cases: [
+  { label: "#808: the pane is made in ink whatever the page", find: "{style:atlasPaneStyle(),hud:true,bounds:true,", replace: '{style:"ink",hud:true,bounds:true,', mustFail: SCHEME },
+  { label: "#808: a dark page draws parchment", find: 'document.documentElement?"night":"ink");}', replace: 'document.documentElement?"ink":"ink");}', mustFail: SCHEME },
+  { label: "#808: a light page draws the night sheet", find: 'getAttribute("data-theme")==="light")?"ink":(typeof document', replace: 'getAttribute("data-theme")==="light")?"night":(typeof document', mustFail: SCHEME },
+  { label: "#808: restyling the open pane changes nothing", find: "try{_atlasPane.view.setStyle(atlasPaneStyle());return true;}", replace: "try{return true;}", mustFail: SCHEME }
+] });
+rc |= sabotage.prove({ file: "ui-modals.js", command: BROWSER, cases: [
+  { label: "#808: the Dark mode setting leaves the open map as it was", find: 'if(typeof atlasPaneRestyle==="function")atlasPaneRestyle();', replace: "", mustFail: SCHEME }
 ] });
 
 process.exit(rc);

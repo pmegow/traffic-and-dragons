@@ -1,11 +1,11 @@
-/* TnD Maps 0.30.0 — assembled from src/ by dev/bundle.js; edit src/, not this file. */
+/* TnD Maps 0.31.0 — assembled from src/ by dev/bundle.js; edit src/, not this file. */
 /* ───── 00-core.js ───── */
 /* 00-core.js — the TnDMaps namespace, version marker, loud failure, seeded PRNG, hashing, base64 and small utilities.
    Every module attaches to root.TnDMaps; nothing here touches the DOM. ES5.1 only (dev/check-es5.js). */
 (function (root) {
   "use strict";
   var NS = root.TnDMaps = root.TnDMaps || {};
-  NS.VERSION = "0.30.0";
+  NS.VERSION = "0.31.0";
   NS.DOC_FORMAT = "tndmap";
   NS.DOC_VER = 6;
 
@@ -7193,10 +7193,19 @@
   var NS = root.TnDMaps;
   var SERIF = "Georgia, 'Palatino Linotype', 'Book Antiqua', 'Times New Roman', serif";
 
-  function inkStyle() {
-    var ink = "#2a2219", paper = "#f2e8d3", sea = "#e8dcc0", land = "#f6efdc", soft = "#5a4a38", ward = "#e4d8bc", house = "#d3c4a4", stone = "#bfae8c", pond = "#d9cba8", red = "#8a2e1e";
+  /* THE PALETTES (v0.31.0). A style is ONE shape of keys, widths and faces, filled from a palette: every colour a
+     drawing wears is one of these sixteen names, so a second palette is a second style and nothing else differs.
+     backdrop is what the view paints outside the sheet; mark is the view's own selection line, as "r, g, b". */
+  var PALETTES = {
+    ink: { ink: "#2a2219", paper: "#f2e8d3", sea: "#e8dcc0", land: "#f6efdc", soft: "#5a4a38", ward: "#e4d8bc", house: "#d3c4a4", stone: "#bfae8c", pond: "#d9cba8", red: "#8a2e1e", wood: "#e8ddc0", thicket: "#dccfae", rock: "#cdbf9e", snow: "#fbf7ee", backdrop: "#d9d0bd", mark: "160, 60, 30" },
+    /* night: the same map on dark paper, for a dark page. Water is the darkest tone, land a step above the paper, and
+       the ink is a warm light grey (13:1 on the paper). */
+    night: { ink: "#dcd6c6", paper: "#191c25", sea: "#10131a", land: "#20242f", soft: "#a39b88", ward: "#2a2f3c", house: "#3b4152", stone: "#4c5365", pond: "#141922", red: "#e08a72", wood: "#1f2b2a", thicket: "#1a2424", rock: "#3a404d", snow: "#3a4250", backdrop: "#0c0d11", mark: "236, 150, 110" }
+  };
+  function styleOf(name) {
+    var P = PALETTES[name], ink = P.ink, paper = P.paper, sea = P.sea, land = P.land, soft = P.soft, ward = P.ward, house = P.house, stone = P.stone, pond = P.pond, red = P.red;
     return {
-      name: "ink", paper: paper, ink: ink,
+      name: name, paper: paper, ink: ink, backdrop: P.backdrop, mark: P.mark,
       ui: { unplaced: { background: paper, color: ink, border: soft, divider: house, selected: ward, status: soft, font: SERIF, size: 14 } },
       paths: {
         sea: { fill: sea },
@@ -7299,15 +7308,15 @@
         /* the wild: form lines, the cover (a wood's tint under its dotted edge, stone for crags and outcrops, bog dashes,
            snow), the brooks, a track's dashes and a trail's dots, a causeway's cross ticks, the marks of its features */
         formLine: { stroke: ink, width: 0.45, alpha: 0.3, join: "round" },
-        woodFill: { fill: "#e8ddc0", fillRule: "evenodd" },
-        thicketFill: { fill: "#dccfae", fillRule: "evenodd" },
+        woodFill: { fill: P.wood, fillRule: "evenodd" },
+        thicketFill: { fill: P.thicket, fillRule: "evenodd" },
         woodEdge: { stroke: ink, width: 0.55, alpha: 0.6, dash: [1.4, 2.2], join: "round" },
         crag: { fill: stone, stroke: ink, width: 0.9, fillRule: "evenodd", join: "round" },
-        rockFill: { fill: "#cdbf9e", stroke: ink, width: 0.7, fillRule: "evenodd", join: "round" },
+        rockFill: { fill: P.rock, stroke: ink, width: 0.7, fillRule: "evenodd", join: "round" },
         wildHachure: { stroke: ink, width: 0.5, alpha: 0.7, cap: "round" },
         bogEdge: { stroke: ink, width: 0.45, alpha: 0.4, dash: [1, 2.6], fillRule: "evenodd", join: "round" },
         bogHatch: { stroke: ink, width: 0.45, alpha: 0.45, dash: [3.5, 6] },
-        snow: { fill: "#fbf7ee", stroke: ink, width: 0.5, alpha: 0.9, dash: [1, 2.4], fillRule: "evenodd", join: "round" },
+        snow: { fill: P.snow, stroke: ink, width: 0.5, alpha: 0.9, dash: [1, 2.4], fillRule: "evenodd", join: "round" },
         streamBand: { fill: pond, stroke: ink, width: 0.55, join: "round" },
         pool: { fill: pond, stroke: ink, width: 0.7, fillRule: "evenodd", join: "round" },
         wildTrack: { stroke: ink, width: 1.0, dash: [4.5, 3], cap: "round", join: "round" },
@@ -7403,7 +7412,7 @@
   };
   var ADV = {}; Object.keys(ADVANCES).forEach(function (k) { ADV[k] = ADVANCES[k].split(",").map(Number); });
 
-  var STYLES = { ink: inkStyle() };
+  var STYLES = { ink: styleOf("ink"), night: styleOf("night") };
 
   function get(name) {
     var s = NS.own(STYLES, name || "ink");
@@ -7423,7 +7432,7 @@
     return w * ts.size / 1000 + Math.max(0, t.length - 1) * (ts.letterSpacing || 0);
   }
 
-  NS.style = { STYLES: STYLES, ADVANCES: ADVANCES, get: get, textWidth: textWidth, names: function () { return Object.keys(STYLES); } };
+  NS.style = { STYLES: STYLES, PALETTES: PALETTES, ADVANCES: ADVANCES, get: get, textWidth: textWidth, names: function () { return Object.keys(STYLES); } };
 })(typeof self !== "undefined" ? self : typeof global !== "undefined" ? global : this);
 
 /* ───── 61-icons.js ───── */
@@ -9749,7 +9758,7 @@
       resize();
       var bctx = base.getContext("2d");
       bctx.setTransform(1, 0, 0, 1, 0, 0);
-      bctx.fillStyle = opts.background || "#d9d0bd"; bctx.fillRect(0, 0, base.width, base.height);
+      bctx.fillStyle = opts.background || NS.style.get(styleName).backdrop; bctx.fillRect(0, 0, base.width, base.height);
       bctx.setTransform(T.k * dpr, 0, 0, T.k * dpr, (T.x + baseM.x) * dpr, (T.y + baseM.y) * dpr);
       NS.renderCanvas(bctx, scene, { layers: hud ? U.extend({}, layers, { furniture: false }) : layers });
       baseT = { x: T.x, y: T.y, k: T.k, mx: baseM.x, my: baseM.y }; baseDirty = false;
@@ -9762,7 +9771,7 @@
       if (!baseDirty && !covered()) { var now = Date.now(); if (now - lastMidRender > 120) { baseDirty = true; lastMidRender = now; } }   /* the gesture ran past the margin: redraw now rather than show background */
       if (baseDirty) renderBase();
       ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.fillStyle = opts.background || "#d9d0bd"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = opts.background || NS.style.get(styleName).backdrop; ctx.fillRect(0, 0, canvas.width, canvas.height);
       var s = T.k / baseT.k, ox = (T.x - (baseT.x + baseT.mx) * s) * dpr, oy = (T.y - (baseT.y + baseT.my) * s) * dpr;
       ctx.setTransform(s, 0, 0, s, ox, oy);
       ctx.drawImage(base, 0, 0);
@@ -9811,15 +9820,15 @@
       ctx.setTransform(T.k * dpr, 0, 0, T.k * dpr, T.x * dpr, T.y * dpr);
       overlay.forEach(function (o) {
         var i; ctx.beginPath(); for (i = 0; i < o.pts.length; i++) { if (i) ctx.lineTo(o.pts[i][0], o.pts[i][1]); else ctx.moveTo(o.pts[i][0], o.pts[i][1]); } if (o.closed) ctx.closePath();
-        ctx.setLineDash(o.dash ? [6 / T.k, 4 / T.k] : []); ctx.strokeStyle = "rgba(160, 60, 30, 0.95)"; ctx.lineWidth = 2.2 / T.k;
-        if (o.closed) { ctx.fillStyle = "rgba(160, 60, 30, 0.12)"; ctx.fill(); }
+        ctx.setLineDash(o.dash ? [6 / T.k, 4 / T.k] : []); ctx.strokeStyle = "rgba(" + NS.style.get(styleName).mark + ", 0.95)"; ctx.lineWidth = 2.2 / T.k;
+        if (o.closed) { ctx.fillStyle = "rgba(" + NS.style.get(styleName).mark + ", 0.12)"; ctx.fill(); }
         ctx.stroke();
       });
       ctx.setLineDash([]);
     }
     function ring(h, strong) {
       ctx.setTransform(T.k * dpr, 0, 0, T.k * dpr, T.x * dpr, T.y * dpr);
-      ctx.strokeStyle = strong ? "rgba(160, 60, 30, 1)" : "rgba(160, 60, 30, 0.9)"; ctx.lineWidth = (strong ? 2.6 : 2) / T.k;
+      ctx.strokeStyle = "rgba(" + NS.style.get(styleName).mark + (strong ? ", 1)" : ", 0.9)"); ctx.lineWidth = (strong ? 2.6 : 2) / T.k;
       ctx.beginPath(); ctx.arc(h.x, h.y, h.r + 2, 0, Math.PI * 2); ctx.stroke();   /* the dot only; a box around the name is too busy */
     }
     function findHit(kind, id) { var i; for (i = 0; i < hits.length; i++) if (hits[i].kind === kind && hits[i].id === id) return hits[i]; return null; }
