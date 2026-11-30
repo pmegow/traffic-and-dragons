@@ -28,7 +28,8 @@ test('the region: the start in the middle, each stated direction where the text 
   assert.ok(at('The Old Mine Road')[1] < c[1] - 50, 'north is up the sheet'); assert.ok(at('The Waystone Arch')[1] > c[1] + 50, 'south');
   for (const n of ['The Ironwood Heart', 'The Twilight Marsh', 'The Old Mine Road', 'The Waystone Arch']) assert.equal(s[id(bp, n)].bearingKept, true, n + ': the library kept the stated direction');
   const mine = s[id(bp, 'The Down Below')]; assert.deepEqual([mine.from, mine.bearing, mine.why], [id(bp, 'The Old Mine Road'), null, 'a way with no stated direction: set beside']);
-  assert.deepEqual(plan.region.unset, []); assert.deepEqual(plan.notes, []);
+  assert.deepEqual(plan.region.unset, []);
+  assert.deepEqual(plan.notes, ['"drain" is in "The Iron Cells", a chamber of "The Down Below". A chamber\'s own things are not drawn.', '"iron ward anchors" is in "The Iron Cells", a chamber of "The Down Below". A chamber\'s own things are not drawn.'], 'the only things the answer key\'s map cannot draw are said (review finding 10)');
   const story = plan.region.params.story;
   assert.deepEqual(story.places.map(p => [p.id, p.name]), plan.region.order.map(x => [x, bp.moduleMap.places.find(p => p.id === x).name]), 'the region\'s places carry the map\'s ids');
   assert.deepEqual(story.links.map(l => l.sure), [true, true, true, true, false], 'a stated direction is a sure way, an unstated one a dotted way');
@@ -183,6 +184,53 @@ test('what the joins do not reach is routed, never dropped: a spare chamber by d
   const ps = L.plan(plain).sheets[mine]; assert.ok(!ps.keyed, 'a cave that states no joined entrance is today\'s one-mouth cave'); assert.equal(ps.generator, 'dungeon'); assert.ok(ps.params.site.story && ps.params.site.portals, 'drawn by the game\'s own recipe, its mouth the way to the mine road');
   const hall = fresh(), keep = id(hall, 'Reedglass Keep'); thing(hall, 'hall of translucent reeds').joins = [thing(hall, 'dry prison rooms').id]; thing(hall, 'hall of translucent reeds').src = author;
   const ph = L.plan(hall); assert.equal(ph.sheets[keep].generator, 'interior'); assert.ok(ph.notes.some(n => /"Reedglass Keep" is a building whose rooms are joined\. A joined building is not built yet: it is drawn as a plain one\./.test(n)), 'a joined building is said, not silently flattened');
+});
+
+// THE INDEPENDENT REVIEW of 2026-11-29 (audits/AUDIT_2026-11-29_806_review.md), the layout's findings: row #807.
+test('review: a building\'s things each get a room, or it is said; a stated room is never moved', () => {
+  // finding 8: directions chosen for open ground were used for rooms, and what found none was kept quiet
+  const bp = fresh(), keep = id(bp, 'Reedglass Keep'), plan = L.plan(bp), doc = L.draw(plan, keep), lost = L.listed(doc);
+  assert.deepEqual(lost, [], 'both of the keep\'s rooms find a room once the layout turns the one it placed'); assert.ok(['hall of translucent reeds', 'dry prison rooms'].every(n => doc.features.some(f => f.name === n)));
+  assert.ok(!plan.notes.some(n => /found no room/.test(n)), 'and nothing is said of a sheet that holds everything');
+  const full = fresh(); for (let i = 2; i < 8; i++) full.moduleMap.things.push({ id: M.newId(full.moduleMap), place: keep, name: 'room ' + i, src: author });
+  const fp = L.plan(full), fl = L.listed(L.draw(fp, keep)); assert.ok(fl.length >= 1 && fl.length <= 3, 'eight rooms are more than this keep has: ' + fl);
+  assert.deepEqual(fp.notes.filter(n => /On the sheet of "Reedglass Keep" these found no room: /.test(n)), ['On the sheet of "Reedglass Keep" these found no room: ' + fl.join(', ') + '.'], 'what found no room is said, by name');
+  const stated = fresh(); thing(stated, 'dry prison rooms').bearing = 'SW'; thing(stated, 'dry prison rooms').src = author;
+  assert.equal(feat(L.plan(stated).sheets[keep], 'dry prison rooms').bearing, 'SW', 'a direction the map states is not turned to find a room');
+  assert.ok(plan.sheets[keep].byLayout.every(b => b.bearing === feat(plan.sheets[keep], b.name).bearing), 'the plan lists where the layout ended up putting each thing');
+});
+
+test('review: a direction the region could not keep, a way across sheets, and beside whatever order the rows come in', () => {
+  // finding 12: eight places each north of the last run off the region's edge
+  const chain = fresh(); chain.moduleMap = M.empty('edge'); chain.locations = []; let prev = null;
+  for (let i = 0; i < 8; i++) { const n = 'North ' + i, pid = M.newId(chain.moduleMap); chain.locations.push({ name: n, description: 'A place.' }); chain.moduleMap.places.push({ id: pid, name: n, kind: 'country', src: author }); if (prev) chain.moduleMap.ways.push({ id: M.newId(chain.moduleMap), from: prev, to: pid, bearing: 'N', src: author }); prev = pid; }
+  chain.startingLocation = 'North 0'; const cp = L.plan(chain), off = Object.keys(cp.region.spots).filter(k => cp.region.spots[k].bearingKept === false);
+  assert.ok(off.length >= 1, 'the chain does run out of room'); assert.equal(cp.notes.filter(n => /is stated N of "North \d", and the region had no room that way\. It is set elsewhere\./.test(n)).length, off.length, 'each direction that was not kept is said');
+  // finding 14: the checker says a way across sheets is not drawn
+  const cross = fresh(); cross.moduleMap.ways.push({ id: M.newId(cross.moduleMap), from: id(cross, 'Reedglass Keep'), to: id(cross, 'The Waystone Arch'), bearing: 'S', src: author });
+  const xp = L.plan(cross); assert.deepEqual(xp.sheets[id(cross, 'Reedglass Keep')].exits.map(e => e.to), ['The Twilight Marsh']); assert.deepEqual(xp.sheets[id(cross, 'The Waystone Arch')].exits.map(e => e.to), ['The Boundary Clearing'], 'and the layout agrees with it on both sheets');
+  // finding 13: `near` did nothing when the near row came later, or was a place inside
+  const order = fresh(), heart = id(order, 'The Ironwood Heart'); thing(order, 'living halls').near = thing(order, 'public court').id; thing(order, 'living halls').src = author; thing(order, 'public court').bearing = 'S'; thing(order, 'public court').src = author;
+  const hs = L.plan(order).sheets[heart]; assert.ok(['SE', 'SW'].indexOf(feat(hs, 'living halls').bearing) >= 0, 'a thing beside a later row is set beside it: ' + feat(hs, 'living halls').bearing); assert.match(hs.byLayout.find(b => b.name === 'living halls').how, /beside public court/);
+  const inner = fresh(), marsh = id(inner, 'The Twilight Marsh'); inner.moduleMap.ways.find(w => w.to === id(inner, 'Reedglass Keep')).bearing = 'W'; inner.moduleMap.ways.find(w => w.to === id(inner, 'Reedglass Keep')).src = author; thing(inner, 'reed villages').near = id(inner, 'Reedglass Keep'); thing(inner, 'reed villages').src = author;
+  const ms = L.plan(inner).sheets[marsh]; assert.ok(['NW', 'SW'].indexOf(feat(ms, 'reed villages').bearing) >= 0, 'and beside a place that lies inside: ' + feat(ms, 'reed villages').bearing);
+  const ring = fresh(); thing(ring, 'living halls').near = thing(ring, 'public court').id; thing(ring, 'public court').near = thing(ring, 'living halls').id; for (const n of ['living halls', 'public court']) thing(ring, n).src = author;
+  const rs = L.plan(ring).sheets[id(ring, 'The Ironwood Heart')]; assert.ok(rs.features.every(f => M.BEARINGS.indexOf(f.bearing) >= 0), 'two things each beside the other still both get a place');
+});
+
+test('review: the keyed cave says every stated join it does not draw, and why an entrance is left out', () => {
+  // finding 11: a second cave in one place, a join between two entrances, joined chambers with no joined entrance
+  const two = fresh(), mine = id(two, 'The Down Below'), add = (bp, name, extra) => { const t = Object.assign({ id: M.newId(bp.moduleMap), place: mine, name: name, src: author }, extra || {}); bp.moduleMap.things.push(t); return t; };
+  const hall = add(two, 'south hall'); add(two, 'south gate', { entrance: true, joins: [hall.id] });
+  const tp = L.plan(two), ts = tp.sheets[mine];
+  assert.deepEqual(ts.listed, ['south gate']); assert.ok(tp.notes.some(n => /"south gate" in "The Down Below" is an entrance to chambers that "cart entrance" does not reach\. A second cave in one place is not drawn/.test(n)), 'an entrance to a second cave is not called an entrance that joins nothing');
+  assert.ok(tp.notes.some(n => /In "The Down Below" 1 stated join is not drawn: south gate to south hall\./.test(n)), 'and the join it would have drawn is named');
+  assert.ok(ts.params.site.story.some(x => x.name === 'south hall'), 'the chamber it led to still takes a spare chamber');
+  const ee = fresh(); thing(ee, 'cart entrance').joins.push(thing(ee, 'marsh drainage culvert').id); thing(ee, 'cart entrance').src = author;
+  const ep = L.plan(ee); assert.ok(ep.notes.some(n => /1 stated join is not drawn: cart entrance to marsh drainage culvert \(two entrances are not joined to each other\)\./.test(n))); assert.equal(ep.sheets[mine].params.site.keyed.joins.length, 6, 'the six drawable joins are still drawn');
+  const none = fresh(); none.moduleMap.things.forEach(t => { if (t.place === mine) { delete t.entrance; t.src = author; } });
+  const np = L.plan(none); assert.ok(!np.sheets[mine].keyed); assert.ok(np.notes.some(n => /"The Down Below" has joined chambers and no entrance that joins one\. Its 6 stated joins are not drawn; mark a way in and join it\./.test(n)), 'joined chambers with no way in are said, not silently flattened');
+  assert.ok(!L.plan(fresh()).notes.some(n => /not drawn:|does not reach|no entrance that joins/.test(n)), 'the answer key\'s mine draws every join, so nothing is said of it');
 });
 
 (async function () {

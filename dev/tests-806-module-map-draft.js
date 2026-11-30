@@ -119,7 +119,7 @@ test('a draft onto an existing map: ids stay, an author\'s row is never replaced
   const bp = fresh(), first = D.read(bp, REPLY.sonnet, SEED).map; bp.moduleMap = first;
   const again = D.read(bp, REPLY.sonnet, SEED);
   assert.deepEqual(again.counts, { added: 0, changed: 0, removed: 0, kept: 0, same: 23 }, 'the same draft changes nothing'); assert.equal(JSON.stringify(again.map), JSON.stringify(first), 'not even an id');
-  first.approved = M.key(first); assert.equal(M.state(Object.assign(fresh(), { moduleMap: D.read(bp, REPLY.sonnet, SEED).map })).state, 'approved', 'so an approval the draft did not touch still stands');
+  first.approved = M.stamp(bp); assert.equal(M.state(Object.assign(fresh(), { moduleMap: D.read(bp, REPLY.sonnet, SEED).map })).state, 'approved', 'so an approval the draft did not touch still stands');
   // the author takes a way and marks a thing; Gemini's draft then arrives over Sonnet's
   const way = first.ways.find(w => w.bearing === 'W'); way.bearing = 'NW'; way.src = { by: 'author' };
   const stones = first.things.find(t => /stones/i.test(t.name)); stones.known = 'arrival';
@@ -169,6 +169,61 @@ test('a reply that would make the reader throw is refused in words, and nothing 
   const broken = fresh(); broken.moduleMap = { v: 1, seed: 's', next: 'two', places: [null], ways: [], things: [] };
   let r; assert.doesNotThrow(() => { r = D.read(broken, keyed(), SEED); }); assert.equal(r.ok, false); assert.match(r.problems[0].text, /The draft could not be read: /, 'a present map the reader cannot merge onto refuses the draft in words');
   assert.equal(JSON.stringify(bp), before);
+});
+
+// THE INDEPENDENT REVIEW of 2026-11-29 (audits/AUDIT_2026-11-29_806_review.md), the draft's findings: row #807.
+test('review: the request asks for nothing the reader refuses, and a place may be named as a person would write it', () => {
+  const bp = fresh(), r = D.request(bp), text = r.indexOf("THE MODULE'S TEXT");
+  assert.match(r, /A declared place whose paragraph is empty, or holds nothing you can quote, is left out\./);
+  assert.ok(r.indexOf('CAMPAIGN: ') > 0 && r.indexOf('CAMPAIGN: ') < text && r.indexOf('The story starts at: ') < text, 'what cannot be quoted stands above the text');
+  assert.match(r, /Each line that begins with ## is a label saying whose paragraph follows\. A label is never quoted, and neither is anything above this heading\./);
+  assert.ok(r.indexOf('## Premise\n' + bp.premise) > text, 'the text itself follows');
+  const loose = D.read(bp, keyed(d => { d.places[0].name = 'the old mine road'; d.places[2].inside = 'Down Below'; d.ways[0].from = 'Old Mine Road'; d.ways[0].to = 'the down below'; d.things[0].place = 'THE DOWN BELOW'; }), SEED);
+  assert.equal(loose.ok, true, JSON.stringify(loose.problems));
+  assert.deepEqual(loose.map.places.map(p => p.name), ['The Old Mine Road', 'The Down Below', 'The Iron Cells', 'The Counterfeit Workshop'], 'each is filed under its location\'s exact name');
+  assert.equal(row(loose.map, 'places', 'The Iron Cells').inside, row(loose.map, 'places', 'The Down Below').id); assert.equal(row(loose.map, 'things', 'cart entrance').place, row(loose.map, 'places', 'The Down Below').id);
+  const spaced = fresh(); spaced.locations[9].name = 'The Waystone Arch '; const sr = D.read(spaced, REPLY.sonnet, SEED);
+  assert.equal(sr.ok, true, JSON.stringify(sr.problems)); assert.ok(sr.map.places.some(p => p.name === 'The Waystone Arch '), 'a location typed with a stray space is still the place the reply means');
+  const empty = fresh(); empty.locations.push({ name: 'The Blank Moor', description: '' }); const er = D.read(empty, REPLY.sonnet, SEED);
+  assert.equal(er.ok, true, 'a location with nothing to quote may be left out of a draft'); assert.ok(er.check.warnings.some(w => /The location "The Blank Moor" is not on the map/.test(w.text)), 'and the checker says it is not on the map');
+  assert.equal(D.read(bp, keyed(d => { d.places[0].name = 'The Hidden Vale'; }), SEED).ok, false, 'a name that reads like no location is still refused');
+});
+
+test('review: a draft never edits an author\'s row, and what the author\'s map cannot take is left out and said', () => {
+  const Qm = 'An abandoned common mine under the disputed border', eight = d => { for (let i = 0; i < 4; i++) d.things.push({ place: 'The Down Below', name: 'gallery ' + i, bearing: null, near: null, entrance: false, leads: null, joins: [], quote: Qm }); };
+  // 16: the author states the join from the hall's end; the draft states it from the hub's
+  const bp = fresh(); bp.moduleMap = D.read(bp, keyed(), SEED).map;
+  const hub = row(bp.moduleMap, 'things', 'central haulage chamber'), hall = row(bp.moduleMap, 'things', 'Grist\'s hall');
+  hall.src = { by: 'author' }; hall.joins = [hub.id]; hall.known = 'arrival'; hub.joins = hub.joins.filter(j => j !== hall.id);
+  const before = JSON.stringify(hall), r = D.read(bp, keyed(), SEED);
+  assert.equal(r.ok, true); assert.equal(JSON.stringify(row(r.map, 'things', 'Grist\'s hall')), before, 'the author\'s row is as the author left it');
+  assert.ok(row(r.map, 'things', 'central haulage chamber').joins.indexOf(hall.id) < 0, 'the copy of the join that goes is the draft\'s');
+  // 17: the author renames a thing in a full place; the draft states it again under its old name
+  const full = fresh(); full.moduleMap = D.read(full, keyed(eight), SEED).map; const g0 = row(full.moduleMap, 'things', 'gallery 0'); g0.name = 'the long gallery'; g0.src = { by: 'author' };
+  const fr = D.read(full, keyed(eight), SEED), mine = row(fr.map, 'places', 'The Down Below').id;
+  assert.equal(fr.ok, true, 'the redraft is not refused: ' + JSON.stringify(fr.problems)); assert.equal(fr.map.things.filter(t => t.place === mine).length, M.THINGS_MAX);
+  assert.ok(fr.map.things.some(t => t.name === 'the long gallery') && !fr.map.things.some(t => t.name === 'gallery 0'), 'the author\'s name stays and the old one does not come back');
+  assert.ok(fr.notes.some(n => /Left out: "gallery 0"\. Its place already holds 8 things\./.test(n)), 'and that is said');
+  // 17: the author makes the mine open country; the draft still calls its things ways in and joins them
+  const flat = fresh(); flat.moduleMap = D.read(flat, keyed(), SEED).map; const pm = row(flat.moduleMap, 'places', 'The Down Below'); pm.kind = 'country'; pm.src = { by: 'author' };
+  flat.moduleMap.things.forEach(t => { delete t.entrance; delete t.leads; delete t.joins; });
+  const lr = D.read(flat, keyed(), SEED);
+  assert.equal(lr.ok, true, JSON.stringify(lr.problems)); assert.equal(row(lr.map, 'places', 'The Down Below').kind, 'country');
+  assert.ok(lr.map.things.every(t => !t.entrance && !t.leads && !t.joins), 'no way in and no join is put on a place that is not a cave'); assert.equal(lr.notes.filter(n => /is drafted as a way in or as joined, and its place is not a cave or a building on your map/.test(n)).length, 3);
+});
+
+test('review: the proposal counts what will be saved; a new order is said; a draft with no region removes a drafted one', () => {
+  const bp = fresh(); bp.moduleMap = D.read(bp, keyed(), SEED).map;
+  const again = D.read(bp, keyed(), SEED); assert.deepEqual(again.counts, { added: 0, changed: 0, removed: 0, kept: 0, same: 9 }, 'the same draft read twice changes nothing, pointers and all'); assert.equal(M.key(again.map), M.key(bp.moduleMap));
+  const g = fresh(); g.moduleMap = D.read(g, REPLY.gemini, SEED).map; assert.equal(D.read(g, REPLY.gemini, SEED).counts.changed, 0, 'Gemini\'s own reply over itself too');
+  const first = D.read(fresh(), keyed(), SEED); assert.deepEqual([first.counts.added, first.counts.same, first.counts.changed], [9, 0, 0], 'a first draft is all new');
+  const moved = fresh(); moved.moduleMap = D.read(moved, REPLY.sonnet, SEED).map; const l = moved.locations, t = l[1]; l[1] = l[2]; l[2] = t;
+  const mr = D.read(moved, REPLY.sonnet, SEED); assert.notEqual(M.key(mr.map), M.key(moved.moduleMap)); assert.ok(mr.notes.some(n => /The places now follow the order of the Locations tab, so the map needs approving again\./.test(n)), 'a map that will need approving again says why');
+  assert.ok(!again.notes.some(n => /follow the order/.test(n)), 'and says nothing when the order is the same');
+  const rg = fresh(); rg.moduleMap = D.read(rg, REPLY.sonnet, SEED).map; assert.ok(rg.moduleMap.region, 'Sonnet stated a region');
+  for (const none of [null, { landmass: null, relief: null, moisture: null, quote: null }]) { const d = D.parse(REPLY.sonnet).draft; d.region = none; const rn = D.read(rg, JSON.stringify(d), SEED); assert.ok(!('region' in rn.map), 'a draft that states no region removes a drafted one'); assert.equal(rn.counts.removed, 1); }
+  rg.moduleMap.region = { landmass: 'coast', src: { by: 'author' } }; const d2 = D.parse(REPLY.sonnet).draft; d2.region = null;
+  assert.deepEqual(D.read(rg, JSON.stringify(d2), SEED).map.region, { landmass: 'coast', src: { by: 'author' } }, 'the author\'s region is kept');
 });
 
 test('portable: the file names nothing but ModuleMap, is plain ASCII and ES5, and loads in Node', () => {

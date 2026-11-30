@@ -134,7 +134,7 @@ const tests = []; function test(name, fn) { tests.push([name, fn]); }
       await open(true); assert.match(await page.evaluate(() => document.getElementById('map-check').textContent), /The checker finds nothing to fix\./);
       assert.equal(await page.evaluate(() => document.querySelector('[data-mop="approve"]').disabled), true, 'an approved map has nothing to approve');
       const stones = await page.evaluate(() => bp.moduleMap.things.find(t => t.name === 'Mossy stones').id), heart = await idOf('The Ironwood Heart');
-      await setSel('[data-mset="thing|' + stones + '|name"]', 'SlumberCrag');
+      await setSel('[data-mset="thing|' + stones + '|name"]', 'SlumberCrag'); await page.waitForFunction(() => !DesignerMap.view().pending);/* a typed name redraws the pane a moment later, so a click on its way is not lost */
       let s = await st(); assert.equal(s.state, 'unapproved'); assert.equal(await page.evaluate(() => document.querySelector('[data-mop="approve"]').disabled), true, 'a map with a problem cannot be approved');
       assert.match(await page.evaluate(() => document.querySelector('#map-check .p').textContent), /"SlumberCrag" in "The Boundary Clearing" is a character, not a thing/);
       assert.match(await page.evaluate(() => document.querySelector('.map-place .map-bad').textContent), /1 problem/, 'the place\'s head counts it');
@@ -146,7 +146,7 @@ const tests = []; function test(name, fn) { tests.push([name, fn]); }
       assert.match(await page.evaluate(() => document.querySelector('#map-check .w').textContent), /"The Ironwood Heart" is a settlement with no form/);
       assert.equal(await page.evaluate(() => document.querySelector('[data-mop="approve"]').disabled), false, 'a warning does not stand in the way');
       await click('[data-mop="approve"]'); s = await st(); assert.equal(s.state, 'approved'); assert.match(s.words, /^Approved\./); assert.match(s.status, /The map is approved\./);
-      assert.equal(JSON.parse(s.map).approved, await page.evaluate(() => ModuleMap.key(bp.moduleMap)));
+      assert.equal(JSON.parse(s.map).approved, await page.evaluate(() => ModuleMap.stamp(bp)));
       await page.evaluate(() => { const l = bp.locations[0]; l.description = l.description.replace('Forest road west', 'A forest road leads away'); __bpdTest.rerender(); });
       s = await st(); assert.equal(s.state, 'stale'); assert.match(s.words, /Approved, but something changed under it/);
       assert.match(await page.evaluate(() => document.querySelector('#map-check .p').textContent), /its quote is not in the module's text/, 'a location\'s text edited under the map names the row whose words are gone');
@@ -250,10 +250,36 @@ const tests = []; function test(name, fn) { tests.push([name, fn]); }
       await open(true); await page.evaluate(() => { const t = bp.moduleMap.things.find(x => x.name === 'marsh drainage culvert'); delete t.joins; t.src = { by: 'author' }; DesignerMap.click('sheet', bp.moduleMap.places[6].id); });
       await page.waitForFunction(() => !!document.getElementById('map-notes'));
       assert.match(await page.evaluate(() => document.getElementById('map-notes').textContent), /"marsh drainage culvert" in "The Down Below" is an entrance that joins nothing\. It is not drawn; join it to a chamber\./, 'what the layout says is on the page');
-      await page.evaluate(() => DesignerMap.click('sheet', bp.moduleMap.places[3].id)); await page.waitForFunction(() => !!document.getElementById('map-lost'));
-      assert.match(await page.evaluate(() => document.getElementById('map-lost').textContent), /Found no room on this sheet: dry prison rooms\./, 'and so is what the library found no room for');
+      await page.evaluate(() => DesignerMap.click('sheet', bp.moduleMap.places[3].id)); await page.waitForFunction(() => document.getElementById('map-sheet-cap').textContent === 'Reedglass Keep');
+      assert.deepEqual(await page.evaluate(() => [/dry prison rooms/.test(document.querySelector('#map-sheet svg').textContent), !!document.getElementById('map-lost')]), [true, false], 'both of the keep\'s rooms are drawn (review finding 8), and nothing is listed as lost');
+      await page.evaluate(() => { const k = bp.moduleMap.places[3].id; for (let i = 2; i < 8; i++) bp.moduleMap.things.push({ id: ModuleMap.newId(bp.moduleMap), place: k, name: 'room ' + i, src: { by: 'author' } }); __bpdTest.rerender(); }); await page.waitForFunction(() => !!document.getElementById('map-lost'));
+      assert.match(await page.evaluate(() => document.getElementById('map-lost').textContent), /Found no room on this sheet: room 6, room 7\./, 'and what a full building has no room for is said');
       const before = await page.evaluate(() => document.querySelector('#map-region svg').outerHTML); await page.evaluate(() => { bp.startingLocation = 'The Waystone Arch'; __bpdTest.rerender(); }); await page.waitForTimeout(200);
       assert.notEqual(await page.evaluate(() => document.querySelector('#map-region svg').outerHTML), before, 'a changed starting location redraws the region');
+    });
+
+    test('review (row 807): a click after typing a name lands; an edit takes what no longer applies; on arrival a place inside shows only by a known way', async () => {
+      // finding 19: real typing, then one real click. The change fires as the box loses the focus, between mouse down and up.
+      await open(true); const stones = await page.evaluate(() => bp.moduleMap.things.find(t => t.name === 'Mossy stones').id);
+      await page.locator('[data-mset="thing|' + stones + '|name"]').fill('mossy cairn'); await click('[data-mop="approve"]');
+      let s = await st(); assert.equal(JSON.parse(s.map).things.find(t => t.id === stones).name, 'mossy cairn', 'the name is committed');
+      assert.equal(s.state, 'approved', 'and the click that took the focus away still approved the map: ' + s.status); assert.equal(s.dirty, true);
+      await page.locator('[data-mset="thing|' + stones + '|name"]').fill('mossy heap'); await page.evaluate(() => document.activeElement.blur()); await page.waitForFunction(() => !DesignerMap.view().pending);
+      assert.match(await page.evaluate(() => document.querySelector('[data-row="' + bp.moduleMap.things.find(t => t.name === 'mossy heap').id + '"] .map-src').textContent), /yours/, 'with no click on its way the pane redraws by itself: the row now reads as the author\'s');
+      // finding 20: the mine becomes open country; its entrances and joins have no control left, so they go with the edit
+      await open(true); const mine = await idOf('The Down Below'); await page.evaluate(id => DesignerMap.click('open', id), mine); await setSel('[data-mset="place|' + mine + '|kind"]', 'country');
+      s = await st(); const m = JSON.parse(s.map); assert.ok(m.things.filter(t => t.place === mine).every(t => !t.entrance && !t.leads && !t.joins), 'no way in and no join is left on open country');
+      assert.match(s.status, /4 things lost a way in or a join that no longer applies\./, s.status); assert.equal(await page.evaluate(() => ModuleMap.check(bp).problems.filter(p => /entrance|joins/.test(p.text)).length), 0, 'so the edit leaves no problem the table cannot fix');
+      await open(true); const cells = await idOf('The Iron Cells'); await page.evaluate(id => DesignerMap.click('open', id), cells); await setSel('[data-mset="place|' + cells + '|inside"]', '');
+      s = await st(); assert.ok(JSON.parse(s.map).things.every(t => !t.joins || t.joins.indexOf(cells) < 0), 'a place moved out of the mine is no longer joined to its chambers'); assert.match(s.status, /1 thing lost a way in or a join that no longer applies\./);
+      // finding 24: the story starts in the marsh; the keep inside it shows on arrival only when a way the player knows leads to it
+      await open(true); await page.evaluate(() => { bp.startingLocation = 'The Twilight Marsh'; __bpdTest.rerender(); }); await click('[data-mop="view"][data-id="arrival"]'); await page.waitForFunction(() => !!document.querySelector('#map-sheet svg'));
+      let a = await page.evaluate(() => ({ cap: document.getElementById('map-sheet-cap').textContent, text: document.querySelector('#map-sheet svg').textContent }));
+      assert.equal(a.cap, 'The Twilight Marsh, on arrival'); assert.ok(a.text.indexOf('Reedglass Keep') < 0 && a.text.indexOf('Bower') < 0, 'an unmarked place inside is not shown');
+      const marsh = await idOf('The Twilight Marsh'), toKeep = await page.evaluate(() => bp.moduleMap.ways.find(w => w.to === bp.moduleMap.places.find(p => p.name === 'Reedglass Keep').id).id);
+      await page.evaluate(id => DesignerMap.click('open', id), marsh); await setSel('[data-mset="way|' + toKeep + '|known"]', 'arrival'); await page.waitForFunction(() => /Reedglass Keep/.test((document.querySelector('#map-sheet svg') || {}).textContent || ''));
+      assert.ok((await page.evaluate(() => document.querySelector('#map-sheet svg').textContent)).indexOf('Bower') < 0, 'the keep shows by its known way; the bower still does not');
+      await page.evaluate(() => { bp.startingLocation = 'Reedglass Keep'; __bpdTest.rerender(); }); await page.waitForFunction(() => document.getElementById('map-sheet-cap').textContent === 'Reedglass Keep, on arrival');
     });
 
     for (const [name, fn] of tests) {

@@ -224,7 +224,7 @@ test('the starting place: a location inside another starts at its outermost plac
 
 test('the key: field order and values that say nothing do not count; a fact, the seed and the order of rows do', () => {
   const base = fresh(), k = M.key(base.moduleMap);
-  assert.match(k, /^[0-9a-f]{16}$/); assert.equal(k, base.moduleMap.approved, 'the fixture is approved under this key');
+  assert.match(k, /^[0-9a-f]{16}$/); assert.equal(M.stamp(base), base.moduleMap.approved, 'the fixture is approved under the stamp of its facts, its seed, the start and the region\'s name'); assert.notEqual(M.stamp(base), k, 'the stamp is not the bare key');
   const flipped = fresh(); flipped.moduleMap.things = flipped.moduleMap.things.map(t => { const o = {}; Object.keys(t).reverse().forEach(f => { o[f] = t[f]; }); return o; });
   assert.equal(M.key(flipped.moduleMap), k, 'the order of a row\'s fields');
   const padded = fresh(); padded.moduleMap.things.forEach(t => { if (!t.near) t.near = null; if (!t.joins) t.joins = []; if (!t.entrance) t.entrance = false; if (!t.bearing) t.bearing = null; t.known = null; });
@@ -257,10 +257,36 @@ test('state: none, unapproved, approved, and stale when the module\'s text chang
   assert.ok(s.check.problems.some(p => p.id === way(stale, 'The Boundary Clearing', 'The Ironwood Heart').id && /its quote is not in the module's text/.test(p.text)), 'the row whose words are gone is named');
   way(stale, 'The Boundary Clearing', 'The Ironwood Heart').src = { by: 'author' };
   assert.equal(M.state(stale).state, 'unapproved', 'taking the row as the author\'s clears the problem and asks for approval again');
-  const warned = fresh(); delete place(warned, 'The Ironwood Heart').form; warned.moduleMap.approved = M.key(warned.moduleMap);
+  const warned = fresh(); delete place(warned, 'The Ironwood Heart').form; warned.moduleMap.approved = M.stamp(warned);
   assert.equal(M.state(warned).state, 'approved', 'a warning does not stand in the way of approval');
-  const broken = fresh(); place(broken, 'The Ironwood Heart').kind = 'town'; broken.moduleMap.approved = M.key(broken.moduleMap);
+  const broken = fresh(); place(broken, 'The Ironwood Heart').kind = 'town'; broken.moduleMap.approved = M.stamp(broken);
   assert.equal(M.state(broken).state, 'stale', 'a key that matches a map with a problem is not approved');
+});
+
+test('the approval covers where the module starts and the name on the region: change either and it must be given again', () => {
+  // review 2026-11-29, finding 7: the layout sets the starting place in the middle and titles the sheet, so both move the drawing
+  const base = fresh(); assert.equal(M.state(base).state, 'approved');
+  const moved = fresh(); moved.startingLocation = 'The Waystone Arch'; assert.equal(M.state(moved).state, 'unapproved', 'another starting place is another drawing');
+  const titled = fresh(); titled.startingRegion = 'The Far Marches'; assert.equal(M.state(titled).state, 'unapproved', 'another name on the region\'s sheet too');
+  const spaced = fresh(); spaced.startingLocation = '  The  Boundary Clearing '; assert.equal(M.stamp(spaced), M.stamp(base), 'loose white space is not a change');
+  const untitled = fresh(); untitled.startingRegion = ''; const named = fresh(); named.startingRegion = ''; named.name = 'Another Name';
+  assert.notEqual(M.stamp(untitled), M.stamp(named), 'with no region named the sheet bears the module\'s name, so that name counts');
+  const other = fresh(); other.premise += ' More.'; other.npcs.push({ name: 'A newcomer' }); assert.equal(M.state(other).state, 'approved', 'nothing else in the blueprint touches the approval');
+  assert.equal(M.stamp({}), ''); assert.equal(M.stamp(null), '');
+});
+
+test('the map library\'s limits are the checker\'s: a place\'s name, a chamber\'s name, the chambers of one cave', () => {
+  // review 2026-11-29, findings 23 and 25: the checker accepted what the library then refused to draw
+  const long = n => 'The ' + 'x'.repeat(n - 4), rename = (bp, from, to) => { place(bp, from).name = to; loc(bp, from).name = to; };
+  refused(bp => { rename(bp, 'The Waystone Arch', long(M.PLACE_MAX + 1)); }, /a place's name holds 80 characters on the map, and this one has 81/);
+  const edge = fresh(); rename(edge, 'The Waystone Arch', long(M.PLACE_MAX)); assert.equal(M.check(edge).ok, true, 'exactly the limit is accepted');
+  refused(bp => { rename(bp, 'The Iron Cells', long(M.NAME_MAX + 1)); }, /lies inside a cave or a building, where a name holds 40 characters; this one has 41/);
+  const outside = fresh(); rename(outside, 'Reedglass Keep', long(M.NAME_MAX + 1)); assert.equal(M.check(outside).ok, true, 'a place inside open country is not a chamber');
+  const crowd = fresh(), mine = place(crowd, 'The Down Below');
+  for (let i = 0; i < M.CHAMBERS_MAX - 7; i++) { crowd.locations.push({ name: 'Gallery ' + i, description: 'A dug gallery.' }); crowd.moduleMap.places.push({ id: M.newId(crowd.moduleMap), name: 'Gallery ' + i, kind: 'cave', inside: mine.id, src: author }); }
+  assert.equal(M.check(crowd).ok, true, 'five things and nineteen places inside: twenty-four chambers fit');
+  crowd.locations.push({ name: 'One more', description: 'A gallery.' }); crowd.moduleMap.places.push({ id: M.newId(crowd.moduleMap), name: 'One more', kind: 'cave', inside: mine.id, src: author });
+  problem(crowd, /"The Down Below" has 25 things and places inside it\. A cave or a building holds 24\./, mine.id);
 });
 
 test('a read writes nothing, and the lists cannot be changed from outside', () => {

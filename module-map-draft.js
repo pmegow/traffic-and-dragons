@@ -47,7 +47,7 @@ var ModuleMapDraft=(function(){
     L.push("}");
     L.push("");
     L.push("RULES");
-    L.push("1. places: every DECLARED PLACE appears exactly once, under its exact name. No other place may appear.");
+    L.push("1. places: every DECLARED PLACE appears exactly once, under its exact name. No other place may appear. A declared place whose paragraph is empty, or holds nothing you can quote, is left out.");
     L.push("   - inside: the declared place it lies within, in or under, ONLY when the text says so. Otherwise null.");
     L.push("   - kind: country = open ground, a road, an island, a hill; settlement = a seat, court, town or village where people live; cave = anything underground, natural or dug (a mine, cells in a mine); building = one roofed structure (a castle, a house, a workshop).");
     L.push("   - ground: the land it stands on or among, read from how the text describes it: trees or woods = forest; reeds, bog or fen = marsh; peaks or crags = mountain; a hill or downs = hills; grass, a meadow, a moor or an open clearing = heath; sand or dunes = desert. null when the text does not describe its ground.");
@@ -73,9 +73,11 @@ var ModuleMapDraft=(function(){
     L.push("DECLARED PLACES");
     for(i=0;i<locs.length;i++)L.push("- "+locs[i].name);
     L.push("");
-    L.push("THE MODULE'S TEXT");
     L.push("CAMPAIGN: "+(typeof bp.name==="string"?bp.name:""));
     if(typeof bp.startingLocation==="string"&&bp.startingLocation.trim())L.push("The story starts at: "+bp.startingLocation);
+    L.push("");
+    L.push("THE MODULE'S TEXT");
+    L.push("Each line that begins with ## is a label saying whose paragraph follows. A label is never quoted, and neither is anything above this heading.");
     L.push("");
     L.push("## Premise");
     L.push(typeof bp.premise==="string"?bp.premise:"");
@@ -97,7 +99,7 @@ var ModuleMapDraft=(function(){
   function authored(row){return !!(row&&row.src&&row.src.by==="author");}
 
   function readInner(bp,reply,opts){
-    var problems=[],notes=[],counts={added:0,changed:0,removed:0,kept:0,same:0};
+    var problems=[],notes=[],counts={added:0,changed:0,removed:0,kept:0,same:0},fresh=[];
     function bad(text){problems.push({id:null,text:text});}
     function refused(check){return {ok:false,map:null,problems:problems,notes:notes,counts:counts,check:check||null};}
     if(!isObj(bp)){bad("There is no blueprint.");return refused();}
@@ -112,35 +114,35 @@ var ModuleMapDraft=(function(){
     function src(q){return {by:"draft",quote:typeof q==="string"?q:""};}
     function put(list,old,row,what){/* one row of the draft onto the map: an author's row stays, a drafted row is replaced, a new one takes a new id */
       if(old){
-        if(authored(old)){if(!same(old,row))counts.kept++;else counts.same++;return old;}
+        if(authored(old)){if(!same(old,row))counts.kept++;return old;}
         row.id=old.id;if(!blank(old.known)&&blank(row.known))row.known=old.known;/* the author's mark rides a redraft */
-        if(same(old,row))counts.same++;else counts.changed++;
         list[list.indexOf(old)]=row;return row;
       }
-      row.id=M.newId(map);counts.added++;list.push(row);return row;
+      row.id=M.newId(map);fresh.push(row.id);list.push(row);return row;
     }
     function drop(list,keep,what){
-      for(var n=list.length-1;n>=0;n--)if(!authored(list[n])&&keep.indexOf(list[n])<0){counts.removed++;list.splice(n,1);}
+      for(var n=list.length-1;n>=0;n--)if(!authored(list[n])&&keep.indexOf(list[n])<0)list.splice(n,1);
     }
 
-    /* ---- the region ---- */
-    if(!blank(D.region)){
-      if(!isObj(D.region))bad("The draft's region is not an object.");
-      else if(!authored(map.region)){
-        var R={},any=false;
-        ["landmass","relief","moisture"].forEach(function(f){if(!blank(D.region[f])){R[f]=D.region[f];any=true;}});
-        if(any){R.src=src(D.region.quote);if(!map.region||!same(map.region,R)){if(map.region)counts.changed++;else counts.added++;}else counts.same++;map.region=R;}
-        else if(map.region){delete map.region;counts.removed++;}
-      }else counts.kept++;
+    /* ---- the region: a draft that states nothing of it (null too) removes a drafted region; the author's is kept ---- */
+    if(!blank(D.region)&&!isObj(D.region))bad("The draft's region is not an object.");
+    else if(authored(map.region)){if(isObj(D.region))counts.kept++;}
+    else{
+      var DR=isObj(D.region)?D.region:{},R={},any=false;
+      ["landmass","relief","moisture"].forEach(function(f){if(!blank(DR[f])){R[f]=DR[f];any=true;}});
+      if(any){R.src=src(DR.quote);map.region=R;}else if(map.region)delete map.region;
     }
 
     /* ---- places: only the blueprint's locations, each once; a place is never removed by a draft ---- */
     var locSet=dict(),drafted=dict(),placeId=dict();
     locs.forEach(function(l){locSet[l.name]=1;});
+    var locFold=dict();locs.forEach(function(l){if(!locFold[M.fold(l.name)])locFold[M.fold(l.name)]=l.name;});
+    function canonLoc(name){return typeof name!=="string"?null:(locSet[name]?name:(locFold[M.fold(name)]||null));}/* the location a reply means: its exact name, else the one that reads the same (case, a leading "the", curled quotes, stray spaces) */
     map.places.forEach(function(p){if(p&&typeof p.name==="string")placeId[p.name]=p.id;});
     for(i=0;i<lists.places.length;i++){
       var dp=lists.places[i];
       if(!isObj(dp)||typeof dp.name!=="string"){bad("The draft's place "+(i+1)+" has no name.");continue;}
+      dp.name=canonLoc(dp.name)||dp.name;
       if(!locSet[dp.name]){bad("The draft names a place that is not a location: \""+dp.name+"\".");continue;}
       if(drafted[dp.name]){bad("The draft states the place \""+dp.name+"\" twice.");continue;}
       drafted[dp.name]=dp;
@@ -153,12 +155,13 @@ var ModuleMapDraft=(function(){
       var row={name:l.name,kind:d.kind,src:src(d.quote)},old=null;
       if(!blank(d.ground))row.ground=d.ground;if(!blank(d.form))row.form=d.form;
       if(!blank(d.inside)){/* inside: a name in the draft, an id in the map */
+        d.inside=canonLoc(d.inside)||d.inside;
         if(!placeId[d.inside]){bad("The draft puts \""+l.name+"\" inside \""+d.inside+"\", which is not a place on the map.");return;}
         row.inside=placeId[d.inside];
       }
       for(k=0;k<map.places.length;k++)if(map.places[k].name===l.name)old=map.places[k];
       if(old)put(map.places,old,row,"place");
-      else{row.id=reserved[l.name];counts.added++;map.places.push(row);}
+      else{row.id=reserved[l.name];map.places.push(row);}
     });
     /* the order of the Locations tab, whatever order the rows arrived in */
     var order=dict();locs.forEach(function(l,n){order[l.name]=n;});
@@ -170,6 +173,7 @@ var ModuleMapDraft=(function(){
     for(i=0;i<lists.ways.length;i++){
       var dw=lists.ways[i];
       if(!isObj(dw)){bad("The draft's way "+(i+1)+" is not an object.");continue;}
+      dw.from=canonLoc(dw.from)||dw.from;dw.to=canonLoc(dw.to)||dw.to;
       if(!placeId[dw.from]||!placeId[dw.to]){bad("The draft's way from \""+dw.from+"\" to \""+dw.to+"\" does not join two places on the map.");continue;}
       var pk=pairKey(placeId[dw.from],placeId[dw.to]);
       if(pair[pk]){bad("The draft states the way between \""+dw.from+"\" and \""+dw.to+"\" twice.");continue;}
@@ -186,6 +190,7 @@ var ModuleMapDraft=(function(){
     for(i=0;i<lists.things.length;i++){
       var dt=lists.things[i];
       if(!isObj(dt)||typeof dt.name!=="string"||!M.norm(dt.name)){bad("The draft's thing "+(i+1)+" has no name.");continue;}
+      dt.place=canonLoc(dt.place)||dt.place;
       if(!placeId[dt.place]){bad("The draft puts the thing \""+dt.name+"\" in \""+dt.place+"\", which is not a place on the map.");continue;}
       var tk=placeId[dt.place]+"|"+M.fold(dt.name);
       if(thingKey[tk]){bad("The draft states the thing \""+dt.name+"\" in \""+dt.place+"\" twice.");continue;}
@@ -230,8 +235,9 @@ var ModuleMapDraft=(function(){
     });
     /* a join stated from both ends is one join: keep the first */
     var joined=dict();
+    map.things.forEach(function(t){if(authored(t)&&Array.isArray(t.joins))t.joins.forEach(function(jid){joined[pairKey(t.id,jid)]=1;});});/* the author's joins stand as written */
     map.things.forEach(function(t){
-      if(!Array.isArray(t.joins))return;
+      if(authored(t)||!Array.isArray(t.joins))return;
       t.joins=t.joins.filter(function(jid){var jk=pairKey(t.id,jid);if(joined[jk])return false;joined[jk]=1;return true;});
       if(!t.joins.length)delete t.joins;
     });
@@ -242,6 +248,35 @@ var ModuleMapDraft=(function(){
       if(Array.isArray(t.joins)){var was=t.joins.length;t.joins=t.joins.filter(function(jid){return !!live[jid];});if(t.joins.length!==was)notes.push("\""+t.name+"\" joined a thing this draft no longer states. That was dropped.");if(!t.joins.length)delete t.joins;}
     });
 
+    /* WHAT THE AUTHOR'S MAP CANNOT TAKE is left out and said, never a reason to refuse the whole draft (review finding 17):
+       a drafted way in or join in a place the author has made open country, and a newly drafted thing past what a sheet holds
+       (the author renamed a thing; the draft states it again under its old name). */
+    var kindOf=dict(),per=dict(),gone=dict(),th;
+    map.places.forEach(function(q){kindOf[q.id]=q.kind;});
+    map.things.forEach(function(t){
+      if(authored(t)||M.SITE_KINDS.indexOf(kindOf[t.place])>=0)return;
+      if(t.entrance===true||!blank(t.leads)||(Array.isArray(t.joins)&&t.joins.length)){delete t.entrance;delete t.leads;delete t.joins;notes.push("Left out: \""+t.name+"\" is drafted as a way in or as joined, and its place is not a cave or a building on your map.");}
+    });
+    map.things.forEach(function(t){per[t.place]=(per[t.place]||0)+1;});
+    for(i=map.things.length-1;i>=0;i--){
+      th=map.things[i];
+      if(per[th.place]>M.THINGS_MAX&&fresh.indexOf(th.id)>=0){per[th.place]--;gone[th.id]=1;map.things.splice(i,1);notes.push("Left out: \""+th.name+"\". Its place already holds "+M.THINGS_MAX+" things.");}
+    }
+    map.things.forEach(function(t){
+      if(gone[t.near])delete t.near;
+      if(Array.isArray(t.joins)){t.joins=t.joins.filter(function(x){return !gone[x];});if(!t.joins.length)delete t.joins;}
+    });
+    /* THE COUNTS, from the finished map against the one the author has (review finding 15): a row is compared as it will be
+       saved, its pointers resolved, so the same draft read twice changes nothing and says so. */
+    var was=isObj(bp.moduleMap)?bp.moduleMap:{},oldBy=dict(),newBy=dict();
+    ["places","ways","things"].forEach(function(n){
+      (Array.isArray(was[n])?was[n]:[]).forEach(function(r){if(isObj(r)&&typeof r.id==="string")oldBy[r.id]=r;});
+      map[n].forEach(function(r){newBy[r.id]=r;if(!oldBy[r.id])counts.added++;else if(same(oldBy[r.id],r))counts.same++;else counts.changed++;});
+    });
+    Object.keys(oldBy).forEach(function(rid){if(!newBy[rid])counts.removed++;});
+    if(map.region&&!isObj(was.region))counts.added++;else if(!map.region&&isObj(was.region))counts.removed++;else if(map.region){if(same(was.region,map.region))counts.same++;else counts.changed++;}
+    var orderWas=(Array.isArray(was.places)?was.places:[]).filter(function(r){return isObj(r)&&newBy[r.id];}).map(function(r){return r.id;}).join(","),orderNow=map.places.filter(function(r){return oldBy[r.id];}).map(function(r){return r.id;}).join(",");
+    if(orderWas!==orderNow)notes.push("The places now follow the order of the Locations tab, so the map needs approving again.");
     if(problems.length)return refused();
     var probe={};for(k in bp)if(Object.prototype.hasOwnProperty.call(bp,k))probe[k]=bp[k];
     probe.moduleMap=map;

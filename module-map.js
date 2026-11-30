@@ -17,7 +17,7 @@
 // none | unapproved | approved | stale (approved, and the blueprint changed under it). Nothing here writes anything
 // but ModuleMap.newId, which advances the counter of the map it is handed.
 var ModuleMap=(function(){
-  var V=1,NAME_MAX=40,QUOTE_MAX=200,THINGS_MAX=8,SEED_MAX=80,NUL=String.fromCharCode(0),SEP=" "+NUL+" ";
+  var V=1,NAME_MAX=40,PLACE_MAX=80,CHAMBERS_MAX=24,QUOTE_MAX=200,THINGS_MAX=8,SEED_MAX=80,NUL=String.fromCharCode(0),SEP=" "+NUL+" ";
   var KINDS=["country","settlement","cave","building"];
   var GROUNDS=["forest","marsh","mountain","hills","heath","desert"];
   var FORMS=["streets","scattered"];
@@ -160,6 +160,7 @@ var ModuleMap=(function(){
       id=claim(p,what);if(!id)continue;
       if(typeof p.name!=="string"||!locs[p.name]){bad(id,what+" is not a location of this blueprint.");continue;}
       if(byName[p.name]){bad(id,what+" appears twice.");continue;}
+      if(p.name.length>PLACE_MAX)bad(id,what+": a place's name holds "+PLACE_MAX+" characters on the map, and this one has "+p.name.length+".");
       byName[p.name]=id;places[id]=p;placeOrder.push(id);stats.places++;
       if(!has(KINDS,p.kind))bad(id,what+": its kind must be one of "+KINDS.join(", ")+".");
       if(!blank(p.ground)&&!has(GROUNDS,p.ground))bad(id,what+": its ground must be one of "+GROUNDS.join(", ")+".");
@@ -179,6 +180,7 @@ var ModuleMap=(function(){
       var c=id,n=0;
       while(places[c]&&!blank(places[c].inside)&&places[places[c].inside]&&n<=placeOrder.length){c=places[c].inside;n++;}
       if(n>placeOrder.length)bad(id,placeWhat(id)+" lies inside itself through a chain.");
+      if(has(SITE_KINDS,places[p.inside].kind)&&p.name.length>NAME_MAX)bad(id,placeWhat(id)+" lies inside a cave or a building, where a name holds "+NAME_MAX+" characters; this one has "+p.name.length+".");
     }
     for(i=0;i<locOrder.length;i++)if(!byName[locOrder[i]])warn(null,"The location \""+locOrder[i]+"\" is not on the map.");
 
@@ -271,6 +273,8 @@ var ModuleMap=(function(){
       id=placeOrder[i];
       if(perPlace[id]>THINGS_MAX)bad(id,placeWhat(id)+" has "+perPlace[id]+" things. A sheet holds "+THINGS_MAX+".");
       if(!has(SITE_KINDS,places[id].kind))continue;
+      var chambers=(perPlace[id]||0)+placeOrder.filter(function(x){return places[x].inside===id;}).length;
+      if(chambers>CHAMBERS_MAX)bad(id,placeWhat(id)+" has "+chambers+" things and places inside it. A cave or a building holds "+CHAMBERS_MAX+".");
       var joined=false,door=false;
       for(j=0;j<thingOrder.length;j++){
         t=things[thingOrder[j]];if(t.place!==id)continue;
@@ -314,10 +318,18 @@ var ModuleMap=(function(){
     return hash(JSON.stringify(c===undefined?null:c));
   }
 
-  /* what a host shows and what the game may use: approved means the key matches AND the checker finds no problem */
+  /* THE APPROVAL STAMP (review 2026-11-29, finding 7): the key of the facts and the seed, and the two words of the
+     blueprint the drawing also follows: where the module starts (the place set in the middle of the region) and the
+     name on the region's sheet. Change either and the drawing changes, so the approval must be given again. */
+  function stamp(bp){
+    if(!isObj(bp)||!isObj(bp.moduleMap))return "";
+    var start=typeof bp.startingLocation==="string"?norm(bp.startingLocation):"",title=typeof bp.startingRegion==="string"&&bp.startingRegion.trim()?norm(bp.startingRegion):(typeof bp.name==="string"?norm(bp.name):"");
+    return hash(key(bp.moduleMap)+NUL+start+NUL+title);
+  }
+  /* what a host shows and what the game may use: approved means the stamp matches AND the checker finds no problem */
   function state(bp){
     if(!isObj(bp)||blank(bp.moduleMap))return {state:"none",check:null,key:""};
-    var c=check(bp),k=key(bp.moduleMap),kept=k!==""&&typeof bp.moduleMap.approved==="string"&&bp.moduleMap.approved===k;
+    var c=check(bp),k=stamp(bp),kept=k!==""&&typeof bp.moduleMap.approved==="string"&&bp.moduleMap.approved===k;
     return {state:kept?(c.ok?"approved":"stale"):"unapproved",check:c,key:k};
   }
   function usable(bp){return state(bp).state==="approved";}
@@ -328,11 +340,11 @@ var ModuleMap=(function(){
   }
   function list(a){return Object.freeze(a.slice());}
   return {
-    V:V,NAME_MAX:NAME_MAX,QUOTE_MAX:QUOTE_MAX,THINGS_MAX:THINGS_MAX,SEED_MAX:SEED_MAX,
+    V:V,NAME_MAX:NAME_MAX,PLACE_MAX:PLACE_MAX,CHAMBERS_MAX:CHAMBERS_MAX,QUOTE_MAX:QUOTE_MAX,THINGS_MAX:THINGS_MAX,SEED_MAX:SEED_MAX,
     KINDS:list(KINDS),GROUNDS:list(GROUNDS),FORMS:list(FORMS),BEARINGS:list(BEARINGS),KNOWN:list(KNOWN),
     LANDMASS:list(LANDMASS),LEVELS:list(LEVELS),SITE_KINDS:list(SITE_KINDS),
     norm:norm,fold:fold,source:source,statesBearing:statesBearing,
-    check:check,key:key,state:state,usable:usable,empty:empty,newId:newId
+    check:check,key:key,stamp:stamp,state:state,usable:usable,empty:empty,newId:newId
   };
 })();
 if(typeof module!=="undefined"&&module.exports)module.exports=ModuleMap;

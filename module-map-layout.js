@@ -70,6 +70,7 @@ var ModuleMapLayout=(function(){
       var hit=T.region.place(base,{ground:places[id].ground||null,from:from?spots[from].at:null,bearing:from?dir:null,taken:taken});
       spots[id]={at:hit.at,from:from||null,bearing:dir||null,ground:places[id].ground||null,groundFound:!!hit.matched,bearingKept:from&&dir?!!hit.along:null,why:why};
       taken.push(hit.at);set.push(id);
+      if(from&&dir&&!hit.along)notes.push("\""+places[id].name+"\" is stated "+dir+" of \""+places[from].name+"\", and the region had no room that way. It is set elsewhere. Try New ground, or state the way from another place.");
     }
     setDown(start,null,null,"the starting place: the middle of the sheet");
     var moved=true,w,other,dir,best;
@@ -107,7 +108,7 @@ var ModuleMapLayout=(function(){
        library's site.keyed takes them. null when the cave states no entrance that joins a chamber: it is then today's
        one-mouth cave. Only what the joins reach from the first joined entrance is one cave; the rest is routed, never dropped. */
     function keyedCave(id){
-      var nodes=[],by=dict(),adj=dict(),pairs=[],seen=dict(),t,q,j,a,b2,key;
+      var nodes=[],by=dict(),adj=dict(),pairs=[],seen=dict(),undrawn=[],t,q,j,a,b2,key;
       function node(nid,name,bearing,entrance,near){var n={id:nid,name:name,bearing:bearing||null,entrance:!!entrance,near:near||null};nodes.push(n);by[nid]=n;adj[nid]=[];}
       for(q=0;q<map.things.length;q++){t=map.things[q];if(t.place===id)node(t.id,t.name,t.bearing,t.entrance===true,t.near);}
       for(q=0;q<order.length;q++)if(inner(places[order[q]])===id)node(order[q],places[order[q]].name,null,false,null);
@@ -115,23 +116,34 @@ var ModuleMapLayout=(function(){
         t=map.things[q];if(t.place!==id||!Array.isArray(t.joins))continue;
         for(j=0;j<t.joins.length;j++){
           a=t.id;b2=t.joins[j];key=a<b2?a+"|"+b2:b2+"|"+a;
-          if(!by[b2]||seen[key]||(by[a].entrance&&by[b2].entrance))continue;/* a join stated from both ends is one; two entrances are not joined */
+          if(!by[b2]||seen[key])continue;/* a join stated from both ends is one */
+          if(by[a].entrance&&by[b2].entrance){seen[key]=1;undrawn.push(by[a].name+" to "+by[b2].name+" (two entrances are not joined to each other)");continue;}
           seen[key]=1;pairs.push([a,b2]);adj[a].push(b2);adj[b2].push(a);
         }
       }
       var first=null;for(q=0;q<nodes.length&&!first;q++)if(nodes[q].entrance&&adj[nodes[q].id].length)first=nodes[q].id;
-      if(!first)return null;
+      if(!first){
+        if(pairs.length)notes.push("\""+places[id].name+"\" has joined chambers and no entrance that joins one. Its "+pairs.length+" stated join"+(pairs.length===1?" is":"s are")+" not drawn; mark a way in and join it.");
+        return null;
+      }
       var reach=dict(),queue=[first],cur;reach[first]=1;
       while(queue.length){cur=queue.shift();for(q=0;q<adj[cur].length;q++)if(!reach[adj[cur][q]]){reach[adj[cur][q]]=1;queue.push(adj[cur][q]);}}
       var K={entrances:[],chambers:[],joins:pairs.filter(function(x){return reach[x[0]]&&reach[x[1]];}),beside:[],spare:2},story=[],listed=[],load=dict(),o,d;
       for(q=0;q<nodes.length;q++){
         o={id:nodes[q].id,name:nodes[q].name};if(nodes[q].bearing)o.bearing=nodes[q].bearing;
         if(reach[nodes[q].id]){(nodes[q].entrance?K.entrances:K.chambers).push(o);continue;}
-        if(nodes[q].entrance){listed.push(nodes[q].name);notes.push("\""+nodes[q].name+"\" in \""+places[id].name+"\" is an entrance that joins nothing. It is not drawn; join it to a chamber.");continue;}
+        if(nodes[q].entrance){
+          listed.push(nodes[q].name);
+          notes.push(adj[nodes[q].id].length?"\""+nodes[q].name+"\" in \""+places[id].name+"\" is an entrance to chambers that \""+by[first].name+"\" does not reach. A second cave in one place is not drawn; join the two, or make it a place of its own."
+            :"\""+nodes[q].name+"\" in \""+places[id].name+"\" is an entrance that joins nothing. It is not drawn; join it to a chamber.");
+          continue;
+        }
         d=nodes[q].bearing;if(!d){d=FREE[0];for(j=0;j<FREE.length;j++)if((load[FREE[j]]||0)<(load[d]||0))d=FREE[j];}
         load[d]=(load[d]||0)+1;story.push({id:nodes[q].id,name:nodes[q].name,bearing:d,mode:"observed"});
       }
       if(!K.chambers.length)return null;
+      for(q=0;q<pairs.length;q++)if(!(reach[pairs[q][0]]&&reach[pairs[q][1]]))undrawn.push(by[pairs[q][0]].name+" to "+by[pairs[q][1]].name);
+      if(undrawn.length)notes.push("In \""+places[id].name+"\" "+undrawn.length+" stated join"+(undrawn.length===1?" is":"s are")+" not drawn: "+undrawn.join("; ")+".");
       for(q=0;q<nodes.length;q++){
         a=nodes[q];if(!a.near||!reach[a.id]||!reach[a.near]||a.entrance||by[a.near].entrance)continue;
         key=a.id<a.near?a.id+"|"+a.near:a.near+"|"+a.id;if(seen["b"+key])continue;seen["b"+key]=1;K.beside.push([a.id,a.near]);
@@ -141,7 +153,10 @@ var ModuleMapLayout=(function(){
     function sheet(id){
       var pl=places[id],draws=DRAWS[pl.kind],parent=inner(pl),S={kind:pl.kind,draws:draws,ground:null,groundFrom:null,exits:[],placed:[],byLayout:[],listed:[]};
       if(!spots[outermost(id)])return {skipped:"it has no way back to the starting place: story-led"};
-      if(parent!==null&&isSite(places[parent]))return {skipped:"a chamber of \""+places[parent].name+"\": drawn on that sheet"};
+      if(parent!==null&&isSite(places[parent])){
+        for(k=0;k<map.things.length;k++)if(map.things[k].place===id)notes.push("\""+map.things[k].name+"\" is in \""+pl.name+"\", a chamber of \""+places[parent].name+"\". A chamber's own things are not drawn.");
+        return {skipped:"a chamber of \""+places[parent].name+"\": drawn on that sheet"};
+      }
       if(pl.kind==="settlement"&&pl.form==="streets")return {skipped:"a settlement with streets: that form is not built yet, so it stays story-led"};
       var nk=atlasSheetNameKind({id:pl.name,container:pl.name,name:pl.name}),arg={id:map.seed+"/"+id,container:null,name:""},ground=null;
       if(draws==="wild"){
@@ -161,12 +176,12 @@ var ModuleMapLayout=(function(){
         dir=blank(w.bearing)?null:(w.from===id?w.bearing:OPP[w.bearing]);
         if(other===parent){back=dir===null?null:dir;continue;}/* stated the other way round below: where this place lies in its parent */
         if(inner(places[other])===id)continue;/* a place inside this one is drawn on it, not led to */
-        if(inner(places[other])===null&&!spots[other])continue;/* a place that is not set has no way drawn to it */
+        if(inner(places[other])!==parent)continue;/* a way to a place on another sheet is not drawn: the checker says so, and so no way is ever drawn to a place that is not set */
         ways.push({id:w.id,key:places[other].name,name:places[other].name,bearing:dir,lean:null,to:places[other].name});
       }
       if(parent!==null)ways.unshift({id:"back-"+id,key:places[parent].name,name:places[parent].name,bearing:back,lean:null,to:places[parent].name});
       /* the things: what the map names here, then the places that lie directly inside it */
-      var things=[],feats=[],t,b,how,a,r;
+      var things=[],feats=[],t,b,a,r;
       for(k=0;k<map.things.length;k++){t=map.things[k];if(t.place===id)things.push({id:t.id,name:t.name,bearing:t.bearing||null,near:t.near||null});}
       for(k=0;k<order.length;k++){
         if(inner(places[order[k]])!==id)continue;
@@ -176,24 +191,28 @@ var ModuleMapLayout=(function(){
       }
       /* a thing with no stated direction takes the least crowded one: a free direction first, then one only a way
          uses (a way runs to the edge, a thing stands part of the way), then one another thing has. The library sets
-         two things on one direction apart, so every thing has a place; measured on a sheet of four ways and eight things. */
-      var load=dict(),exitAt=dict();
+         two things on one direction apart, so every thing has a place; measured on a sheet of four ways and eight things.
+         THREE PASSES, so the order of the rows does not matter: what the map states; then the things that stand beside
+         nothing; then the things beside a neighbour, each once its neighbour has a direction (a thing or a place inside). */
+      var load=dict(),exitAt=dict(),bearingOf=dict(),nameOf=dict(),chose=dict(),pend=[],rest,round;
       function cost(d){return (load[d]||0)*2+(exitAt[d]?1:0);}
       function pick(list){var bestD=null,bestC=1e9,q;for(q=0;q<list.length;q++)if(cost(list[q])<bestC){bestC=cost(list[q]);bestD=list[q];}return bestD;}
+      function give(x,list,why){var d=pick(list);bearingOf[x.id]=d;chose[x.id]=1;load[d]=(load[d]||0)+1;S.byLayout.push({id:x.id,name:x.name,bearing:d,how:why});}
       for(k=0;k<ways.length;k++)if(ways[k].bearing)exitAt[ways[k].bearing]=1;
-      for(k=0;k<things.length;k++)if(things[k].bearing)load[things[k].bearing]=(load[things[k].bearing]||0)+1;
-      for(k=0;k<things.length;k++){
-        t=things[k];b=t.bearing;
-        if(!b){
-          how="the layout";a=null;
-          if(t.near)for(r=0;r<feats.length;r++)if(feats[r].id===t.near)a=feats[r];
-          if(a){var at=M.BEARINGS.indexOf(a.bearing);b=pick([M.BEARINGS[(at+1)%8],M.BEARINGS[(at+7)%8]]);how="the layout, beside "+a.label;}
-          else b=pick(FREE);
-          load[b]=(load[b]||0)+1;
-          S.byLayout.push({id:t.id,name:t.name,bearing:b,how:how});
+      for(k=0;k<things.length;k++){nameOf[things[k].id]=things[k].name;if(things[k].bearing){bearingOf[things[k].id]=things[k].bearing;load[things[k].bearing]=(load[things[k].bearing]||0)+1;}}
+      for(k=0;k<things.length;k++){t=things[k];if(bearingOf[t.id])continue;if(t.near&&nameOf[t.near]!==undefined&&t.near!==t.id)pend.push(t);else give(t,FREE,"the layout");}
+      for(round=0;round<=things.length&&pend.length;round++){
+        rest=[];
+        for(k=0;k<pend.length;k++){
+          t=pend[k];a=bearingOf[t.near];
+          if(a)give(t,[M.BEARINGS[(M.BEARINGS.indexOf(a)+1)%8],M.BEARINGS[(M.BEARINGS.indexOf(a)+7)%8]],"the layout, beside "+nameOf[t.near]);
+          else rest.push(t);
         }
-        feats.push({id:t.id,label:t.name,bearing:b,mode:"observed",source:{turn:k+1}});
+        if(rest.length===pend.length){give(rest.shift(),FREE,"the layout");}/* things that stand beside each other in a ring: one takes a free direction and the rest follow it */
+        pend=rest;
       }
+      function build(){feats=[];for(k=0;k<things.length;k++)feats.push({id:things[k].id,label:things[k].name,bearing:bearingOf[things[k].id],mode:"observed",source:{turn:k+1}});}
+      build();
       if(draws==="cave"){
         var kc=keyedCave(id);
         if(kc){
@@ -221,10 +240,24 @@ var ModuleMapLayout=(function(){
         }
       }
       if(draws==="building"&&things.length&&map.things.some(function(x){return x.place===id&&Array.isArray(x.joins)&&x.joins.length;}))notes.push("\""+pl.name+"\" is a building whose rooms are joined. A joined building is not built yet: it is drawn as a plain one.");
-      var recipe;
-      try{recipe=recipeOf(arg,feats,ways,[]);}catch(e){return {skipped:"the sheet recipe refused it: "+e.message};}
+      var recipe,probe,lost,z3,moved3;
+      function make(){try{var rc=recipeOf(arg,feats,ways,[]);if(rc)rc.params.title=pl.name;return rc;}catch(e){return {refused:e.message};}}
+      recipe=make();
+      if(recipe&&recipe.refused)return {skipped:"the sheet recipe refused it: "+recipe.refused};
       if(!recipe)return {skipped:"there is no drawing for it"+(draws!=="wild"&&!ways.length?" (a "+draws+" needs a way in, and the map states none)":"")};
-      recipe.params.title=pl.name;
+      /* a building or a one-mouth cave sets a thing in the room toward its direction, and where the rooms fall is the
+         library's to say. So the layout asks, and turns a thing it placed itself until it has a room. A thing whose
+         direction the map states is never turned. What still has no room is said (review 2026-11-29, finding 8). */
+      for(round=0;round<FREE.length;round++){
+        try{probe=T.generate(recipe.generator,recipe.params);}catch(e){break;}/* a refusal is said when the sheet is drawn */
+        lost=listed(probe);moved3=false;
+        if(!lost.length||draws==="wild")break;
+        for(z3=0;z3<things.length;z3++)if(lost.indexOf(things[z3].name)>=0&&chose[things[z3].id]){bearingOf[things[z3].id]=FREE[(FREE.indexOf(bearingOf[things[z3].id])+1)%FREE.length];moved3=true;}
+        if(!moved3)break;
+        build();recipe=make();if(!recipe||recipe.refused)return {skipped:"the sheet recipe refused it"+(recipe&&recipe.refused?": "+recipe.refused:"")};
+      }
+      if(lost&&lost.length)notes.push("On the sheet of \""+pl.name+"\" these found no room: "+lost.join(", ")+".");
+      for(k=0;k<S.byLayout.length;k++)S.byLayout[k].bearing=bearingOf[S.byLayout[k].id];
       S.generator=recipe.generator;S.params=recipe.params;
       S.exits=ways.map(function(x){return {id:x.id,to:x.name,bearing:x.bearing};});
       S.features=feats.map(function(f){return {id:f.id,name:f.label,bearing:f.bearing};});

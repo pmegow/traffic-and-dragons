@@ -177,9 +177,19 @@ var DesignerMap=(function(){
 
   /* ---- the drawing: the region and one sheet, from the facts and the seed ---- */
   function arrivalCopy(bp){/* the player on arrival: only the ways and things the author marked as seen */
-    var c={},k;for(k in bp)if(Object.prototype.hasOwnProperty.call(bp,k))c[k]=bp[k];
+    var c={},k,keep={},hidden={},startId=null,cur,g=0,more=true;for(k in bp)if(Object.prototype.hasOwnProperty.call(bp,k))c[k]=bp[k];
     var m=JSON.parse(JSON.stringify(bp.moduleMap));
-    m.ways=m.ways.filter(function(w){return !blank(w.known);});m.things=m.things.filter(function(t){return !blank(t.known);});
+    m.ways=m.ways.filter(function(w){return !blank(w.known);});
+    m.things=m.things.filter(function(t){return !blank(t.known);});
+    /* a place that lies inside another shows on arrival only when a way the player knows leads to it; where the story starts,
+       and what that lies inside, is always there (review 2026-11-29, finding 24) */
+    m.places.forEach(function(q){if(q.name===bp.startingLocation)startId=q.id;});
+    cur=startId;while(cur&&g<=m.places.length){keep[cur]=1;cur=(byId(m.places,cur)||{}).inside||null;g++;}
+    m.places.forEach(function(q){if(q.inside&&!keep[q.id]&&!m.ways.some(function(w){return (w.from===q.id&&w.to===q.inside)||(w.to===q.id&&w.from===q.inside);}))hidden[q.id]=1;});
+    while(more){more=false;m.places.forEach(function(q){if(q.inside&&hidden[q.inside]&&!hidden[q.id]){hidden[q.id]=1;more=true;}});}
+    m.places=m.places.filter(function(q){return !hidden[q.id];});
+    m.ways=m.ways.filter(function(w){return !hidden[w.from]&&!hidden[w.to];});
+    m.things=m.things.filter(function(t){return !hidden[t.place];});
     m.things.forEach(function(t){delete t.near;delete t.leads;delete t.joins;});
     c.moduleMap=m;return c;
   }
@@ -199,6 +209,7 @@ var DesignerMap=(function(){
         at=full.region.spots[full.start].at;plan.region.params.story={places:[plan.region.params.story.places[0]],links:[]};plan.region.params.story.places[0].at=at;
         h+="<div class='map-cap'>The region, on arrival: the starting place and the ground around it.</div><div class='map-svg' id='map-region'>"+svg(ModuleMapLayout.draw(plan,"region"),900,{points:[at],paths:[],radius:70})+"</div>";
         sid=full.start;
+        m.places.forEach(function(q){if(q.name===bp.startingLocation&&plan.sheets[q.id]&&!plan.sheets[q.id].skipped)sid=q.id;});/* the place the story starts in, when it has a sheet of its own */
       }else{
         h+="<div class='map-cap'>The region. "+full.region.order.length+" place"+(full.region.order.length===1?"":"s")+" set"+(full.region.unset.length?", "+full.region.unset.length+" left story-led":"")+".</div><div class='map-svg' id='map-region'>"+svg(ModuleMapLayout.draw(plan,"region"),900)+"</div>";
         sid=S.sheet&&plan.sheets[S.sheet]?S.sheet:full.start;
@@ -221,7 +232,12 @@ var DesignerMap=(function(){
   /* ---- what a click and an edit do ---- */
   function mine(row){if(row.src&&row.src.by==="draft")row.src={by:"author"};}/* a drafted row the author changes becomes the author's, and its quote goes */
   function put(row,field,value){if(blank(value))delete row[field];else row[field]=value;}
-  function edit(kind,id,field,el){
+  /* the head (the state and its buttons) and the checker panel, redrawn in place: the table is not touched */
+  function refreshHead(){
+    var st=ModuleMap.state(H.bp()),h=document.querySelector("#map-pane .map-head"),c=document.getElementById("map-check");
+    if(h)h.outerHTML=head(st);if(c)c.outerHTML=checker(st.check);
+  }
+  function edit(kind,id,field,el,live){
     var m=map(),row,v=el.type==="checkbox"?el.checked:el.value,j;
     if(!m)return;
     row=byId(kind==="place"?m.places:kind==="way"?m.ways:m.things,id);if(!row)return;
@@ -236,6 +252,26 @@ var DesignerMap=(function(){
       put(row,field,field==="name"?ModuleMap.norm(v):v);
       if(kind==="place"&&field==="kind"&&v!=="settlement")delete row.form;
       mine(row);
+      /* what no longer applies goes with the edit that ended it, and is said: the table has no control left to undo it
+         with (review 2026-11-29, finding 20) */
+      var off=0;
+      if(kind==="place"&&field==="kind"&&!isSite(row))m.things.forEach(function(t){
+        if(t.place!==row.id||!(t.entrance===true||!blank(t.leads)||(Array.isArray(t.joins)&&t.joins.length)))return;
+        delete t.entrance;delete t.leads;delete t.joins;mine(t);off++;
+      });
+      if(kind==="place"&&field==="inside")m.things.forEach(function(t){
+        if(!Array.isArray(t.joins)||t.joins.indexOf(row.id)<0||t.place===row.inside)return;
+        t.joins=t.joins.filter(function(x){return x!==row.id;});if(!t.joins.length)delete t.joins;mine(t);off++;
+      });
+      if(off){H.changed();H.status(off+" thing"+(off===1?"":"s")+" lost a way in or a join that no longer applies.","warn");return;}
+      if(el.tagName==="INPUT"&&el.type!=="checkbox"){
+        /* a typed name is committed when the box loses the focus, and the click that took the focus is still on its
+           way: a redraw now would swallow it. The draft is marked unsaved at once; the pane is redrawn by that click,
+           or a moment later when there was none (review 2026-11-29, finding 19). */
+        H.dirty();refreshHead();/* the state and Approve follow each keystroke, so the button a click is heading for is the true one */
+        if(!live){S.pending=true;window.setTimeout(function(){if(S.pending){S.pending=false;H.rerender();}},250);}
+        return;
+      }
     }
     H.changed();
   }
@@ -257,6 +293,7 @@ var DesignerMap=(function(){
   }
   function click(op,id,el){
     var bp=H.bp(),m=map(),p,w,t,st,i;
+    S.pending=false;/* this click redraws the pane itself */
     if(op==="draft"){draft();return;}
     if(op==="dismiss"){S.proposal=null;S.refusal=null;H.rerender();return;}
     if(op==="apply"){
@@ -303,6 +340,10 @@ var DesignerMap=(function(){
     root.addEventListener("click",function(e){
       var t=e.target&&e.target.closest?e.target.closest("[data-mop]"):null;
       if(t&&!t.disabled)click(t.getAttribute("data-mop"),t.getAttribute("data-id"),t);
+    });
+    root.addEventListener("input",function(e){/* a name, as it is typed */
+      var a=e.target&&e.target.tagName==="INPUT"&&e.target.type!=="checkbox"&&e.target.getAttribute?e.target.getAttribute("data-mset"):null,x;
+      if(!a)return;x=a.split("|");edit(x[0],x[1],x.slice(2).join("|"),e.target,true);
     });
     root.addEventListener("change",function(e){
       var a=e.target&&e.target.getAttribute?e.target.getAttribute("data-mset"):null,x;

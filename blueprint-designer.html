@@ -243,7 +243,7 @@ textarea.bpf{resize:vertical;line-height:21px;height:65px;min-height:65px;paddin
 // Designer version — SEPARATE from the game's APP_VERSION (user call 2026-07-05; the designer
 // is its own tool). Bump on every designer change; the engine version rides as a suffix in the
 // header because blueprint schema compatibility tracks the ENGINE, not this page.
-var BP_DESIGNER_VERSION="v0.87";
+var BP_DESIGNER_VERSION="v0.88";
 var ARC_TYPES=["","combat","investigation","exploration","social"];
 var bp=null,dirty=false,editionBaseline=null,editionSaving=false;
 /* audit 2026-11-19, X6/X7: bpDoc counts the DOCUMENTS this page has held — it goes up when the working copy is replaced by
@@ -1895,7 +1895,7 @@ document.getElementById("btn-library").addEventListener("click",function(){
 function exposeDesignerTestSeam(){
 DesignerMap.host({
   bp:function(){return bp;},doc:function(){return bpDoc;},esc:esc,
-  changed:function(){markDirty();render();},rerender:function(){render();},
+  changed:function(){markDirty();render();},dirty:function(){markDirty();},rerender:function(){render();},
   status:setStatus,ticker:statusTicker,confirm:function(q){return window.confirm(q);},
   ask:function(request){return callGM(request,"You extract facts from a text and reply with one JSON object.",ModuleMapDraft.MAX_TOKENS,designerModel(),{noHistory:true,kind:"map-draft"});}
 });
