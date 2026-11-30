@@ -1,6 +1,6 @@
 # A module's map, made in the Designer (#806): design
 
-Status: **step 1 of 5 built 2026-11-29** (the format, the checker and the approval key: `module-map.js`, commit `6adaa048`). The owner approved the feature set ("Yes, write the design") and the seven defaults ("Yes, start step 1") the same day. This record covers the Blueprint Designer's map section and the files it shares with the game. The game reading the map is a later design with the drift review.
+Status: **all five steps built 2026-11-29**, with the Designer's panes turned into tabs on the way (Designer v0.86, game v1.1514, TnD Maps 0.29.0). The owner approved the feature set ("Yes, write the design"), the seven defaults ("Yes, start step 1") and the rest ("Just keep going do the remaining steps") the same day. **Not built: the game reading the map.** That is the next design, with the drift review. Owed by the owner: one live draft on a real model, and a look at the pictures.
 
 Background, in order: [the pros and cons, with the owner's rulings](Research/Pregenerated_Maps_Pros_Cons.html) and [the pictures-only test](Research/Module_Map_Stage0_Pictures.html).
 
@@ -278,3 +278,29 @@ After step 5: the game side, with its own design and the drift review. Then maps
 - How many things a sheet holds with headroom. Measured in step 3.
 - A map library release that draws a seed differently would change an approved drawing. To settle before the game side ships.
 - Places only heard of.
+
+## 11. As built: steps 2 to 5, and what changed from this design
+
+**The Designer's panes are tabs** (owner 2026-11-29, with a sketch; asked which names, the owner chose one tab per pane with short names). Main, Story, NPCs, Creatures, Locations, **Maps**, Custom Classes, Class Roster, World Ages, Rules, and Review when there is one. One pane shows at a time and only that one is built. So the map is a tab, not a section under Seeded Locations.
+
+**Step 2, the keyed site.** TnD Maps 0.29.0, vendored: `site.keyed` on a cave takes entrances, chambers, joins, beside pairs and spare chambers. Every stated join is one passage, the most joined chamber is at the middle, each entrance is a way in under the map's own id. The Down Below draws as its paragraph describes it. **A keyed building is not built**; a building whose rooms are joined is drawn as a plain one, and the layout says so.
+
+**Step 3, the layout** (`module-map-layout.js`). As designed, with three findings:
+
+- **A sheet holds eight things.** Measured on a sheet of four ways and eight things: the library sets two things on one direction apart, and a thing may stand toward a way's direction. So a thing takes the least crowded direction, and the cap of eight stands.
+- **What the joins do not reach is routed.** A thing no join reaches takes a spare chamber toward a direction; the layout asks the library where the spares fall and turns the thing until it has one. An entrance that joins nothing is listed and said. A cave with no joined entrance is today's one-mouth cave.
+- **The sheet's seed follows the place's id,** so a renamed place keeps its drawing.
+
+**Step 4, the draft** (`module-map-draft.js`) **and step 5, the Maps tab** (`designer-map.js`). As designed, with these differences:
+
+- A draft is shown as a proposal with its counts and warnings, and applied or discarded whole. There is no row-by-row acceptance.
+- A row keeps its id across drafts. A draft never removes a place: a place is a location, and the draft does not own the Locations tab.
+- A name the draft points at that matches nothing (a near, a lead, a join) is left out and said. It does not refuse the draft.
+- An unchanged redraft leaves an approval standing, because the key did not change. Any changed fact drops it.
+- The pane starts clean for each document. A draft waiting to be applied does not follow the author into another blueprint; the first tests caught that it did.
+- "The player, on arrival" shows the starting place with only what the author marked. It is a preview of the marks, drawn by the Designer; the game's own reveal is not built.
+- The three `module-map` files are network-first in the service worker, so a Designer-only change is never served stale.
+
+**The live check.** `dev/draft-module-map.js <blueprint> [model] --out <dir>` sends the Designer's request to a real model on a key held in the shell, reads the reply with the same reader, and draws the result. The new request has only been read against the three replies recorded in the pictures-only test, which were answers to the first request.
+
+**Proof.** Tests: `dev/tests-806-module-map.js` (19), `-draft.js` (8), `-layout.js` (10), `tests-806-designer-tabs-browser.js` (6), `tests-806-designer-maps-browser.js` (8). Sabotage batteries, every clause proven: the checker 96, the draft 46, the layout 52, the tabs 26, the Maps tab 59. The map library has its own tests and a 31-clause battery.
