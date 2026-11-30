@@ -1,0 +1,41 @@
+{
+  "region": {
+    "landmass": "inland",
+    "relief": "low",
+    "moisture": "high",
+    "quote": "The starting place: sunlit grass and a narrow path where forest meets marsh."
+  },
+  "places": [
+    {"name": "The Boundary Clearing", "inside": null, "kind": "country", "ground": "forest", "form": null, "quote": "The starting place: sunlit grass and a narrow path where forest meets marsh."},
+    {"name": "The Ironwood Heart", "inside": null, "kind": "settlement", "ground": "forest", "form": "scattered", "quote": "Seat of Glimmerveil and the Forest King, reached westward from the clearing. Enormous trees shelter living halls, suspended walks, and a public court beneath woven boughs."},
+    {"name": "The Twilight Marsh", "inside": null, "kind": "country", "ground": "marsh", "form": null, "quote": "Domain of the Stillwaters, east of the boundary. Lantern blooms, reed villages, giant dragonflies, deep channels, and changing paths make it wondrous and dangerous."},
+    {"name": "Reedglass Keep", "inside": "The Twilight Marsh", "kind": "building", "ground": "marsh", "form": null, "quote": "King Stillwater's castle on broad pilings within the Twilight Marsh."},
+    {"name": "The Willow Mother's Bower", "inside": null, "kind": "country", "ground": "marsh", "form": null, "quote": "An island of drooping branches near the western marsh causeway."},
+    {"name": "The Old Mine Road", "inside": null, "kind": "country", "ground": null, "form": null, "quote": "A disused northern branch off the border road."},
+    {"name": "The Down Below", "inside": null, "kind": "cave", "ground": null, "form": null, "quote": "An abandoned common mine under the disputed border, outside either court's territory. King Grist has made it his seat."},
+    {"name": "The Iron Cells", "inside": "The Down Below", "kind": "cave", "ground": null, "form": null, "quote": "Two neighboring cells beyond the central haulage chamber in the Down Below."},
+    {"name": "The Counterfeit Workshop", "inside": "The Down Below", "kind": "cave", "ground": null, "form": null, "quote": "A chamber beside Grist's hall in the Down Below."},
+    {"name": "The Waystone Arch", "inside": null, "kind": "country", "ground": "hills", "form": null, "quote": "A weathered stone gateway on the hill south of the Boundary Clearing"}
+  ],
+  "ways": [
+    {"from": "The Boundary Clearing", "to": "The Ironwood Heart", "bearing": "W", "quote": "Forest road west, marsh causeway east, old mine track north; the Waystone Arch stands on the southern hill."},
+    {"from": "The Boundary Clearing", "to": "The Twilight Marsh", "bearing": "E", "quote": "Forest road west, marsh causeway east, old mine track north; the Waystone Arch stands on the southern hill."},
+    {"from": "The Boundary Clearing", "to": "The Waystone Arch", "bearing": "S", "quote": "Forest road west, marsh causeway east, old mine track north; the Waystone Arch stands on the southern hill."}
+  ],
+  "things": [
+    {"place": "The Boundary Clearing", "name": "Mossy stones", "bearing": null, "near": null, "quote": "Mossy stones mark the First Pact; a brief thinning of the boundary admitted the mortal."},
+    {"place": "The Ironwood Heart", "name": "living halls", "bearing": null, "near": null, "quote": "Enormous trees shelter living halls, suspended walks, and a public court beneath woven boughs."},
+    {"place": "The Ironwood Heart", "name": "suspended walks", "bearing": null, "near": null, "quote": "Enormous trees shelter living halls, suspended walks, and a public court beneath woven boughs."},
+    {"place": "The Ironwood Heart", "name": "a public court", "bearing": null, "near": null, "quote": "Enormous trees shelter living halls, suspended walks, and a public court beneath woven boughs."},
+    {"place": "Reedglass Keep", "name": "A hall of translucent reeds", "bearing": null, "near": null, "quote": "A hall of translucent reeds overlooks the water; dry prison rooms occupy a lower stone island, above the flood line."},
+    {"place": "Reedglass Keep", "name": "dry prison rooms", "bearing": null, "near": null, "quote": "A hall of translucent reeds overlooks the water; dry prison rooms occupy a lower stone island, above the flood line."},
+    {"place": "Reedglass Keep", "name": "The named cell", "bearing": null, "near": null, "quote": "The named cell has a planted cloth scrap and undisturbed bedding, while the maintenance ledger contradicts the accusation."},
+    {"place": "The Down Below", "name": "A cart entrance", "bearing": null, "near": "a central haulage chamber", "quote": "A cart entrance, marsh drainage culvert, and forest ventilation stair connect to a central haulage chamber."},
+    {"place": "The Down Below", "name": "marsh drainage culvert", "bearing": null, "near": "a central haulage chamber", "quote": "A cart entrance, marsh drainage culvert, and forest ventilation stair connect to a central haulage chamber."},
+    {"place": "The Down Below", "name": "forest ventilation stair", "bearing": null, "near": "a central haulage chamber", "quote": "A cart entrance, marsh drainage culvert, and forest ventilation stair connect to a central haulage chamber."},
+    {"place": "The Down Below", "name": "a central haulage chamber", "bearing": null, "near": null, "quote": "A cart entrance, marsh drainage culvert, and forest ventilation stair connect to a central haulage chamber."},
+    {"place": "The Down Below", "name": "Grist's hall", "bearing": null, "near": "a central haulage chamber", "quote": "From there, short passages reach the cells, counterfeit workshop, and Grist's hall."},
+    {"place": "The Iron Cells", "name": "A drain", "bearing": null, "near": null, "quote": "Auden and Willow communicate through a drain."},
+    {"place": "The Iron Cells", "name": "Three iron ward anchors", "bearing": null, "near": null, "quote": "Three iron ward anchors hidden behind false stone cut their bonds to their realms"}
+  ]
+}
