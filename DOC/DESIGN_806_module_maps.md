@@ -1,6 +1,6 @@
 # A module's map, made in the Designer (#806): design
 
-Status: **all five steps built 2026-11-29**, with the Designer's panes turned into tabs on the way (Designer v0.86, game v1.1514, TnD Maps 0.29.0). The owner approved the feature set ("Yes, write the design"), the seven defaults ("Yes, start step 1") and the rest ("Just keep going do the remaining steps") the same day. **Not built: the game reading the map.** That is the next design, with the drift review. The owner ran the live draft on 2026-11-30 (Gemini 3.8 Flash, accepted). Owed by the owner: a look at the pictures.
+Status: **all five steps built 2026-11-29**, with the Designer's panes turned into tabs on the way (Designer v0.86, game v1.1514, TnD Maps 0.29.0). The owner approved the feature set ("Yes, write the design"), the seven defaults ("Yes, start step 1") and the rest ("Just keep going do the remaining steps") the same day. **Not built: the game reading the map.** Its design was written on 2026-11-30: [DESIGN_806_module_maps_in_play.md](DESIGN_806_module_maps_in_play.md). The owner ran the live draft on 2026-11-30 (Gemini 3.8 Flash, accepted). Owed by the owner: a look at the pictures.
 
 Background, in order: [the pros and cons, with the owner's rulings](Research/Pregenerated_Maps_Pros_Cons.html) and [the pictures-only test](Research/Module_Map_Stage0_Pictures.html).
 
@@ -276,8 +276,8 @@ After step 5: the game side, with its own design and the drift review. Then maps
 
 - **Settled in step 1:** the catalog server keeps a field it does not know.
 - How many things a sheet holds with headroom. Measured in step 3.
-- A map library release that draws a seed differently would change an approved drawing. To settle before the game side ships.
-- Places only heard of.
+- A map library release that draws a seed differently would change an approved drawing. Answered in the game-side design, section 9: a gate at vendoring time, kept spots, and it is said.
+- Places only heard of. **Ruled 2026-11-30:** a declared place is shown where it lies once heard of (the game-side design, section 3).
 
 ## 11. As built: steps 2 to 5, and what changed from this design
 

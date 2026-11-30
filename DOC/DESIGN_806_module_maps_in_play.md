@@ -1,0 +1,398 @@
+# A module's map in play (#806, the game side): design
+
+Status: **design only, 2026-11-30. Nothing here is built.** The owner ruled its two questions the same day (section 16): a declared mine is shown room by room, and a place the party has only heard of is shown where it lies. The owner asked for it ("Write the design") after the Designer side was built, reviewed and run once on a real model. The Designer side is [DESIGN_806_module_maps.md](DESIGN_806_module_maps.md). The rulings this design follows are in [the pros and cons](Research/Pregenerated_Maps_Pros_Cons.html), section 10.
+
+This is drift-surface work. It touches the GM's prompt, the map's write path, the place identity layer and the save format. So this document carries its own critical review (section 12) and the proof each step owes (section 13).
+
+## In one paragraph
+
+At Begin the game finds an approved map in the blueprint and copies it into the campaign. No model is called. The map lays out the region and every declared place before turn 1, and the player sees none of it yet. Each turn the GM is told what the map says about the place the party stands in: its ways out, its things, and where each lies. The GM narrates to that. A declared thing reaches the player's map when the story shows it, and it appears where the map has it. Anything the GM creates on its own is placed by today's rules, beside what the module declared.
+
+## What is already ruled (owner, 2026-11-29)
+
+1. **A blueprint with no approved map plays story-led, as today.** Begin never waits or fails on the map.
+2. **The module carries its seed.** Every campaign of a module gets the drawing the author approved.
+3. **Two stores, one door.** The module's map lives in its own store. The player's store stays "everything here is known". A declared thing crosses over only by a disclosure.
+4. **Hidden until the story reveals it.** The layout gives no hint: an undisclosed hall is plain forest, or an ordinary nameless house.
+5. **The GM is told the local layout only:** the place the party stands in and its ways out. Never the whole world.
+6. **The map is the authority.** The GM narrates to it. A tag that contradicts it is a GM slip: one engine note on the next turn, capped per thing, and nothing on the map moves.
+7. **Reveal by handle.** An exact name is the fallback, in this place only. A miss leaves one thing of the story's and one thing still hidden, never a wrong position.
+8. **One record, one placing rule.** Once revealed, a declared thing is an ordinary record on the player's map. Declared things take their spots first, hidden ones included.
+9. **An author's mark** ("seen on arrival", "commonly known") reveals without the GM. A drafted map never carries one.
+10. **Say it, leave room, measure.** The GM is told the list is not everything that is here. Every sheet has room for what the story adds.
+11. **New campaigns only.** A campaign already in play stays exactly as it is.
+
+Ruled on this design, 2026-11-30:
+
+12. **A declared mine or dungeon is shown room by room,** as the story shows it.
+13. **A declared place the party has only heard of is shown on the region where it lies.** This settles a question open since 2026-11-16, for declared places. A place the story creates is still drawn only when visited: nobody knows where it lies before that.
+
+## Scope
+
+**In this design**
+
+- Begin: reading the map, and what is said when it is not used.
+- The module's store in the campaign, and the save format.
+- What the player sees: the region, the sheets, what is hidden.
+- How a declared thing is revealed.
+- What the GM is told, and what happens when the GM contradicts the map.
+- Places the module puts inside other places.
+- What the map library must add.
+- The review, the tests and the order of the build.
+
+**Not in this design**
+
+- Freeform campaigns, the street form of a settlement, a keyed building.
+- Adopting a campaign in play.
+- The cached half of the prompt. The owner parked it; the local-only block stays in the half that is not cached.
+
+## 1. Begin
+
+**Where.** `applyBlueprint` (game.js) hands the blueprint to one new function before the public map is created. That function accepts the map or says why not.
+
+**The map is accepted only when all of these hold**
+
+- The format number is one this build knows.
+- `ModuleMap.state(blueprint)` says `approved`: the stamp matches the facts, the seed, the starting place and the region's name, and the checker finds no problem.
+- `ModuleMapLayout.plan(blueprint)` lays it out and the starting place is on it.
+
+**When it is accepted**
+
+- A detached copy of the facts goes into the campaign (section 2).
+- The plan is computed once. The spot of every set world place is kept.
+- What the module says is inside what is filed (section 7).
+- The Console says one line: how many places are on the map, and which are not. Example: "This campaign uses the module's map. 9 of 10 places are on it. Not on it: The Willow Mother's Bower (it stays story-led)."
+
+**When it is not accepted**
+
+- No map at all: nothing is said. This is today's game.
+- An unapproved or stale map, an unknown format, a layout that fails: the Console says which, in words, and the campaign plays story-led.
+- Any error inside the function is caught, said, and leaves a story-led campaign. Begin cannot fail on the map.
+
+**Cost.** No model request. One layout of the region (measured in step 1; expected well under a second).
+
+**A campaign keeps the map it began with.** A blueprint republished with a new map changes nothing for a campaign in play.
+
+## 2. The module's store
+
+One new record in the campaign, `worldState.atlas.module`. Absent means story-led.
+
+| Field | What it holds | Written |
+|---|---|---|
+| `v` | The store's format number | Begin |
+| `map` | The facts as approved: places, ways, things, the region, the seed. Quotes included, so the stamp can be recomputed | Begin |
+| `start`, `title` | Where the module starts, and the name on the region. Both move the drawing | Begin |
+| `stamp` | The approval stamp of what was copied | Begin |
+| `lib` | The map library's version at Begin | Begin |
+| `spots` | Where the layout set each world place on the region, by the place's id | Begin |
+| `slips` | How many times the GM was corrected about each thing, and a total | A correction |
+
+**Rules of the store**
+
+- **One file reads it.** A new file owns the record. No other file names the field. A test derived from the code fails when another does.
+- **Two kinds of export.** The GM's lines, which may hold hidden names, have exactly one caller: the GM's block. Every other export is safe for the player: it never returns the name of a hidden thing. A test plants a secret name and scans the output of every safe export.
+- **The facts never change after Begin.** Only `slips` is written in play.
+- **Whether a declared thing is on the player's map is not stored here.** It is read from the player's record itself (section 4), so the two can never disagree.
+- **Size.** The Silence Between Leaves adds about 6 KB to the campaign. It is bounded by the blueprint's own size limit and the checker's caps (8 things a place, 24 chambers a cave).
+- **Not stored:** any drawing, any recipe, any position inside a sheet. They are derived at every read, as today.
+
+**The load door.** The store joins the campaign's existing load check. A store whose stamp no longer matches its facts, or whose shape is wrong, is set aside with its reason and the campaign plays story-led from there.
+
+## 3. What the player sees
+
+The player's map keeps its three parts: the region, a sheet per visited place, and the cards. Every one of them still reads only the player's record. What changes is where a declared place or thing appears once it is known.
+
+**The region**
+
+- It is drawn from the module's seed and the module's ground (landmass, relief, moisture), and bears the module's name for it.
+- A declared place appears at the spot the layout gave it, when the party first visits it or first hears of it (see "Places the party has only heard of" below). Not before.
+- Every declared spot is reserved, shown or not. A place the story creates is never set on one.
+- A place the story creates is set by today's rule: in the direction travelled, on fitting ground, beside the last place when no direction is stated.
+- A way between two declared places has the direction the map has. It is drawn when the party has travelled it, as today.
+- The fog is today's: the ground near visited places and travelled ways.
+
+**A declared place's sheet**
+
+- It is drawn as what the module says it is: its kind, its ground, its form. Nothing is asked of the story.
+- Its exits: the ways the party has travelled, and the declared ways that are on the player's map (shown by the story, or marked as known by the author).
+- Its things: only those on the player's map.
+- **Nothing drawn ever moves.** Declared things are placed first, in the map's order, shown or hidden. The story's things come after, in the order disclosed. So a reveal changes no position, and a new thing of the story's never takes a reserved spot.
+- A hidden thing leaves no mark and no label. In a building its room is an ordinary nameless room.
+- A place the module puts inside open country (Reedglass Keep in the marsh) is a mark on the parent's sheet. It is hidden like any thing until the story shows it or the party enters it.
+
+**A declared mine or dungeon** (a keyed cave) is shown room by room (ruled 2026-11-30). A chamber or entrance is drawn once it is on the player's map, and a passage once both its ends are. On first entry with nothing revealed the sheet is the title and blank paper.
+
+**Places the party has only heard of** (ruled 2026-11-30: shown where it lies).
+
+- **What makes a declared place heard of.** One of three things. The author marked a way to it, or a thing in it, as commonly known. Or a declared way to it is on the player's map. Or a record on the player's map bears its exact name: an innkeeper spoke of it, a signpost named it.
+- **Nothing is stored for it.** Heard of is read at every draw from the facts, the player's record and the visits. It cannot fall out of step with them.
+- **On the region:** its mark and its name at its real spot, drawn as heard of, on blank paper. The ground around it is not revealed. A declared way to it that is on the player's map is drawn as heard of too.
+- **Its card** says it is heard of and not visited, and how the party came to hear of it. It has no sheet to open.
+- **When the party goes there** it becomes a visited place at the same spot. Nothing moves.
+- **Only places of the world.** A place the module puts inside another is a mark on its parent's sheet, shown like any thing.
+- **Only declared places.** A place the story creates has no position until the party travels there.
+- **Where the name is spoken from.** The record that names the place is filed where the party stands, with the direction the map has from there. So the sheet and the region agree.
+
+**Cards, notes, the plaque, the place list.** Unchanged. None of them reads the module's store.
+
+**What a player notices on turn 1, with no author's marks:** a region with the module's name and ground, and the starting place drawn as its declared kind. Nothing else.
+
+## 4. How a declared thing is revealed
+
+A declared thing, way, or place inside another reaches the player's map in one of three ways.
+
+| Way | Who | Example |
+|---|---|---|
+| By handle | The GM | `[MAP_REVEAL:m19|the public court|NW|observed]` |
+| By its exact name, in its own place | The GM's `new` disclosure, the reader of the narration, an `[EXIT:]` | `[MAP_REVEAL:new|public court|N|observed]` in The Ironwood Heart |
+| By the author's mark | The engine | "Mossy stones" marked "seen on arrival": filed when the party first stands in the clearing |
+
+**One step, before the one door.** All three pass through one new step, and then through the player's record's own writer (`MapKnowledge.prepare`), which is unchanged. Today three places call that writer: the turn's commit, the reader of the narration, and the direction ask. All three go through the step. A test derived from the code fails on a call that goes round it.
+
+**What the step does with a disclosure that names a declared thing**
+
+- **The position is the map's.** Whatever direction the disclosure states, the record is filed with the map's.
+- **The name is the story's.** A hall may be revealed as "a hut" and named later. The module's name is not put on the player's map by the engine. The exception is an author's mark: the author said the thing is known, so its declared name is used.
+- **The link is the record's own provenance.** The player's record already keeps, for every entry, a private note of who put it there. The step writes the declared thing's id into that note, and writes it again on every later change to the record. That note is never shown to the player. So there is no second table to fall out of step with the record, and a checkpoint or a failed save cannot separate them. Apart from that note the record is an ordinary one: its card, its note and its place on the sheet work as for any other.
+- **The note cannot be forged.** A directive the GM writes cannot claim to be a declared thing: the step clears that field on everything it did not link itself.
+- **The handle never changes.** The GM is always shown the declared handle (`m19`), before and after the reveal. The engine turns it into the record's own id at this step. The player's record keeps its present format, so no existing campaign's map store changes.
+
+**This place only.** A handle or a name is looked up among the things of the place the tag stands in. Nothing is looked up beside or beneath it, and no match is remembered. A handle used in the wrong place is refused and said in the Console, as an unknown handle is today.
+
+**Names are folded as the map's names already are:** case, a leading "the", "a" or "an", and punctuation. Nothing looser. "The king's court" is not "the public court": it becomes a thing of the story's, and the declared court stays hidden.
+
+**The author's marks**
+
+- **Seen on arrival:** filed as observed the first time the party stands in the thing's place. At Begin for the starting place.
+- **Commonly known:** known from turn 1, as the mark says. A commonly known way puts both its ends on the region from turn 1, as heard of. A commonly known thing puts its place there the same way; the thing itself is on its place's sheet when the party first arrives. At the starting place a commonly known thing is filed at Begin.
+- **A way seen on arrival** is shown as an exit when the party stands at either end. Its far end is then heard of.
+- An engine-made reveal is marked as the module's in the record's private provenance, as the map's own direction ask is today. It writes no line into the story. The Console says what the map gained.
+
+## 5. What the GM is told
+
+**Where.** With the map block that already rides every turn of a public-map campaign, in the half of the prompt that is not cached. Table Talk never gets it: it reads the player's block, which is a different function.
+
+**What.** Only the place the party stands in.
+
+```
+MODULE MAP (the map this module was published with). What it lists is fact, and so is where each thing lies.
+You stand in The Boundary Clearing: open country, heath.
+Ways out: m11 The Ironwood Heart, W. m12 The Twilight Marsh, E. m13 The Old Mine Road, N. m14 The Waystone Arch, S.
+Here: m16 Mossy stones, NE (not on the player's map yet).
+This is what the module declares, not everything that is here. You may still create places and things of your own.
+```
+
+In a mine it lists the ways in and what joins what:
+
+```
+You stand in The Down Below: a cave.
+Ways in: m22 cart entrance (on the player's map). m23 marsh drainage culvert. m24 forest ventilation stair.
+Inside: m25 central haulage chamber, joined to m22, m23, m24, m8 The Iron Cells, m9 The Counterfeit Workshop, m26 Grist's hall.
+```
+
+**Where the other declared places lie.** One more line, which follows from the ruling on heard-of places:
+
+```
+Elsewhere on this map, from here: The Down Below, NE.
+```
+
+It names the declared places of the world that are not a way out of this one, with the direction from here. Names and directions only, never their things. Without it an innkeeper could only guess where the marsh lies, and the region would then show it somewhere else. It is capped at the twelve nearest. This goes one line beyond "the place the party stands in and its ways out"; section 16 asks the owner to confirm it.
+
+**One handle for one thing.** Today's block lists what the player knows, each with a handle. In a GM turn of a campaign with a module map, a record that is a declared thing is left out of that list and appears in the module's list, under its declared handle, marked as on the player's map. The lines about a direction still owed and about a crowded sheet count only the story's things.
+
+**Every declared way has a direction for the GM.** Where the module's text states none, the GM is given the direction the layout drew. The owner ruled that positions the layout chose are fact once approved.
+
+**The standing rule, in a campaign with a module map.** Today's rules open with "a generated layout never overrules the story". In a campaign with a module map that sentence is replaced:
+
+```
+THE MODULE'S MAP IS THE AUTHORITY for what it lists: narrate to it, and never state another direction for a listed thing or way. For everything else the story decides, as before.
+A listed thing is not on the player's map until the story shows it. On the turn the party first sees it, or is first told of it, write [MAP_REVEAL:<its handle>|the name the party learns|<its direction>|observed], or reported for hearsay. Do not reveal what the party cannot yet know, and keep it out of the narration and the buttons until then.
+```
+
+**Size.** A cap in characters (1,600 to start), cut at a line, with the cut said in the block. The examples above are 400 to 600 characters. The rule is about 600. Both ride only campaigns that have a module map.
+
+**What does not change**
+
+- The cached half of the prompt. Byte for byte.
+- Any prompt of a campaign without a module map. Byte for byte.
+- The tag's grammar. `MAP_REVEAL` gains a second kind of handle and nothing else.
+
+**A known limit: the turn of arrival.** The GM sees a place's layout from the turn after the party arrives. The arrival itself is narrated from the module's paragraph, as today. If the GM reveals a declared thing on that turn with its own direction, the record still takes the map's, and the GM is corrected once (section 6). The owner ruled local only; this is the first thing to measure in real play.
+
+## 6. When the GM contradicts the map
+
+**What counts as a slip.** A tag that states a direction for a declared thing or way, other than the map's. `unknown` is not a slip: the map fills it in. Prose with no tag is not policed.
+
+**What happens**
+
+- The record is filed with the map's direction. Nothing moves.
+- On the next turn one engine note says so: "Map correction: you placed the public court to the north. This module's map has it to the northwest, and it stays there. Narrate to the map." It rides the channel the name-slip note uses today.
+- At most two notes for one thing. After that the Console says the GM keeps placing it elsewhere, and no more notes are sent.
+- Each slip is counted in the store. The count is how the ruling "measure" is kept: slips per campaign are read from real saves.
+
+**The story's own things are untouched.** The GM is their author, and its first statement is the fact, as today.
+
+## 7. Places the module puts inside other places
+
+**Today** every blueprint location is filed as a place of the world. The Iron Cells are filed beside the Down Below, not inside it.
+
+**With a module map,** Begin files what the map says: each place with an `inside` is moved under its parent, through the identity layer's own function for that (`locReparent`). That function already exists for the map repair tool; it records what it did.
+
+**What follows from that, with today's code**
+
+- The GM's geography lists the place under its parent.
+- `[SUBLOCATION:The Iron Cells]` from the Down Below arrives at the declared place.
+- `[LOCATION:The Iron Cells]` from the Down Below is refused as a twin, with today's note to the GM.
+
+**What must be defined and tested first:** `[LOCATION:The Iron Cells]` from somewhere else. The intended rule: the party arrives at the parent with the inner place as its sub-location. Today's behaviour for a moved place named this way is not verified. The first task of step 1 is a failing test for each declared inner place, from each neighbour. If today's code does something else, that is a finding to rule on before anything is built on it.
+
+**Finding the declared place the party stands in.** By name, through the identity layer, however the story filed it. Declared names are unique: the checker refuses a location named twice.
+
+## 8. What stops being asked
+
+| Request today | With a module map |
+|---|---|
+| The ground of the place the party stands in | Not asked for a declared place. Asked as today for a place the story creates |
+| The direction of a thing the map can only list | Never owed for a declared thing: it has the map's. Asked as today for the story's things |
+| Reading discoveries from the narration | Unchanged. It is also the second way a declared thing is revealed (section 4) |
+
+A place the module declares but the layout could not set (no way back to the start) is story-led in every respect, as the checker's warning says.
+
+## 9. The map library and the layout
+
+**The library (TnD Maps, a small release).** One addition, the same on every sheet the story draws:
+
+- **A thing may be hidden.** The caller lists ids. A hidden thing is placed like any other, so everything after it stands where it would. Then it is left out: no mark, no label, no track to a hidden exit, no entry in the document's lists. In a cave or a building its chamber stays as an ordinary nameless one.
+- **What it must give:** the document with a hidden set is the full document minus those things. Nothing else differs. That is the library's own test.
+
+- **A place on the region may be heard of.** It is drawn as heard of, and its mark and name show over the fog while the ground around it stays blank. So does a way to it.
+
+The fog by rooms that a mine needs already exists (a list of room and passage ids).
+
+**The layout (Designer side, before the game reads it)**
+
+- **A way with no stated direction takes the direction the region drew** as its exit on both places' sheets. Today it takes a default edge, which can disagree with the region. This changes some approved drawings, so it comes first, and the owner approves the module's map again after it.
+- **"The player, on arrival" in the Designer becomes the game's own function.** The author then sees what the player gets on turn 1, from the code the game runs.
+- **The checker warns for an entrance that leads nowhere stated.** With `leads`, the entrance the party came by can be shown on arrival. Without it, the GM reveals the entrance.
+
+**A library release that redraws a seed.** The open question of the first design. My answer:
+
+- **A gate at vendoring time.** A fixture module's region and sheets are fingerprinted. A library release that redraws any of them fails the suite until the change is accepted on purpose, with a line that says what moved.
+- **Places do not move.** The spots are kept at Begin, so a redrawn region keeps every place where it was.
+- **It is said.** When a campaign's library version differs and the accepted table says that release redrew module sheets, the Console says so once. The Designer says the same on an approved map and asks the author to look again.
+
+## 10. Saves and older builds
+
+- **The save version goes from 14 to 15.** An older build must refuse a campaign with a module's store. If it opened one, it would run the story-led map over a module map, and the two would disagree for good. The refusal doors already exist and are tested for the last version change.
+- **A version 14 campaign loads unchanged.** Nothing is migrated: no store means story-led.
+- **Every door a campaign comes through** gets the store's check: load, import, the cloud's pull and reconcile, a checkpoint restore.
+- **The exported save holds the module's map,** as a blueprint file does. It is not a player surface. The author's secrets in a skeleton are in every save today.
+
+## 11. Files
+
+| File | Job | New? |
+|---|---|---|
+| `module-map-play.js` | The store: Begin's admission, the load check, the link, the step before the one door, the player-safe readers | New |
+| `module-map-block.js` | The GM's lines, the standing rule, the correction note | New |
+| `module-map.js`, `module-map-layout.js` | The checker and the layout. Loaded by the game from now on | Existing |
+| `atlas-public-region.js`, `atlas-public-sheet.js`, `atlas-public.js` | Ask the store's player-safe readers for a declared place's spot, recipe and fog | Edited |
+| `atlas-knowledge.js`, `atlas-knowledge-extract.js`, `atlas-directions.js` | Call the step before the writer | Edited |
+| `game.js`, `state.js`, `identity.js` callers | Begin, the load door, filing what is inside what | Edited |
+| `tndmaps.js` | The library release with hidden things | Re-vendored |
+
+The test that lists which files may name the blueprint's map field gains the game's reader, on purpose.
+
+## 12. The critical review: what could fail in silence
+
+Each row is a way this could go wrong with no error on screen, and what catches it.
+
+| # | Silent failure | Guard |
+|---|---|---|
+| 1 | A hidden name reaches the player: a sheet, a card, the place list, the plaque, a note, Table Talk, the Console, a suggestion button | One file reads the store. A leak test plants a secret place and a secret thing, then renders every player surface and captures every prompt except the GM's turn, and searches them all |
+| 2 | The player's document holds a hidden thing even though it is not drawn | The player's recipe never carries a hidden name; the library drops hidden things from the document. The leak test searches the document too |
+| 3 | The new block changes the GM's prose: it narrates like a surveyor | The block is short and local. The standing rule already says not to recite features or directions. A prompt diff on real saves, then a live run on Gemini read against the same module without a map |
+| 4 | The cached half of the prompt moves and the cache dies | Byte identity of the cached half, with a module map and without |
+| 5 | A campaign without a module map changes | The same world, memory and prompt bytes on real saves; the replay baselines |
+| 6 | A reveal moves something already drawn | Every sheet case is drawn both ways: revealed early and revealed late. The drawings must match |
+| 7 | One thing becomes two: the GM names a declared thing in its own words | By design it becomes a thing of the story's and the declared one stays hidden. Counted in saves: things of the story's in a place that still has hidden declared things |
+| 8 | A place the module puts inside another is filed twice | A test per declared inner place, entered each way a tag can enter it |
+| 9 | An older build opens the campaign | The save version, and the existing refusal tests moved up one version |
+| 10 | The record and the link to its declared thing fall out of step | There is one copy: the link is the record's own private note. A test changes a linked record through each of the three writers and reads the link back. If a link were ever lost, the thing reads as hidden and the next reveal by handle finds the same record by its name |
+| 11 | An engine-made reveal is taken for the GM's narration | It is marked as the module's in private provenance. A prose reroll lists the turn's reveals from the record, as today |
+| 12 | The block or a hidden name enters the memory tiers | The block is in the prompt only. A test searches what the summarizer, the recap and the retrieval index are given |
+| 13 | A library release redraws an approved map | The gate at vendoring time; the kept spots; the Console line |
+| 14 | The author approved one picture and the player gets another | One layout function for both. The Designer's player view is the game's function. A test draws both from one blueprint |
+| 15 | Begin slows down or fails | No model call. The layout is timed in step 1. Every failure is caught, said, and leaves a story-led campaign |
+| 16 | The GM's buttons name a hidden thing | The rule says to keep it out of the buttons. Counted in the live run. Not enforced by the engine in this build |
+| 17 | Hearsay contradicts the map: an innkeeper says the marsh lies north | The GM is told where the other declared places lie. A record that names a declared place takes the map's direction, and a stated direction that differs is a slip like any other |
+| 18 | A heard-of place shows more than its name and where it lies | Its ground stays blank and it has no sheet. The leak test renders the region with a heard-of place that holds a secret thing |
+
+**What I considered and did not choose**
+
+- **Declared things in the player's record at Begin, with a hidden flag.** Every reader of that record would become a place a secret can leak. The record's rule today is "everything here is known".
+- **Module ids inside the player's record.** It would change that record's format for every campaign. The link in the module's store does the same job and changes nothing that exists.
+- **A full drawing with a mask over it in the pane.** The hidden names would sit in the page. The library drops them from the document instead.
+- **Telling the GM the layout of the place it is about to enter.** It would close the arrival gap, at the price of several places' worth of lines every turn. The ruling is local only. Measure first.
+
+**Things that accumulate.** The store's facts are fixed at Begin. `slips` is bounded by the number of declared things. The kept spots are bounded by the number of places. The block is bounded by its cap. One plan and one drawing are cached per session, as today. Nothing here grows with play time.
+
+## 13. Tests and proof
+
+- **Begin:** accepted, each refusal by name, an error inside, a blueprint with no map. No model request in any of them.
+- **The store:** the stamp recomputes; a tampered store is set aside; every door a campaign comes through runs the check.
+- **The readers:** derived from the code. One file names the store; the GM's lines have one caller.
+- **The leak test** of row 1, across every surface and prompt.
+- **Reveal:** by handle, by name, by each mark; in the wrong place; a second time; with a different name; with a different direction.
+- **Nothing moves:** row 6, for open country, a scattered settlement, a building and a mine.
+- **Heard of:** by each mark, by a way shown, by a name spoken; from a place with no way to it; then visited. A place the story creates is never drawn as heard of.
+- **The mine, room by room:** nothing on entry; each reveal draws its chamber; a passage only when both ends are shown.
+- **The GM's block:** each line from the fixture module; the cap and its cut; the cached half byte for byte.
+- **No effect** on a campaign without a module map: prompt bytes on real saves, and the replay baselines.
+- **Inside:** row 8.
+- **Saves:** an older build refuses; version 14 loads unchanged.
+- **Sabotage batteries** for each of the above, one subject each, every clause proven.
+- **A prompt diff** on the owner's real saves, every hunk explained.
+- **A live run** on Gemini: a scripted campaign of The Silence Between Leaves with its approved map. Read for: handles used, slips, things of the story's beside hidden declared ones, the prose against the same script without a map.
+- **One independent review** of the whole batch before it is switched on, with the owner's go. It also reads the files the game now loads from the Designer side, which the #807 fixes changed and no second reviewer has read.
+
+## 14. The order of the build
+
+Everything is built behind a switch that is off. A blueprint's map is ignored by players' campaigns until step 5 turns the switch on. Each step ends with something the owner looks at.
+
+| Step | What is built | What the owner looks at |
+|---|---|---|
+| 0 | The library's hidden things and heard-of places, vendored. The layout's change for ways with no stated direction. The Designer's player view from the game's own function. The entrance warning | The module's map in the Maps tab again. Approve it and save it; that blueprint becomes the fixture |
+| 1 | Begin, the store, the save version, the load door, filing what is inside what | A short report, and the Console's lines for an accepted and a refused map |
+| 2 | The player's region and sheets from the module, with everything hidden. The mine room by room | Pictures: turn 1, and after each place is visited, beside the full map |
+| 3 | Reveal: by handle, by name, by the author's marks. The story's things beside declared ones. Places heard of | A scripted campaign: each reveal appears where the map has it, nothing moves, and a place spoken of appears on the region |
+| 4 | The GM's block, the standing rule, the correction note. The prompt diff and the live run | The block's text on a real save. The live run's findings |
+| 5 | The leak test over everything. The independent review. The switch turned on for new campaigns | A campaign of The Silence Between Leaves, played |
+
+Steps 1, 3 and 4 are on the drift surface. Each gets its review before code and its full checks after, and is recorded in its commit.
+
+## 15. Defaults I chose
+
+Each is my reading. Say so if one is wrong.
+
+1. The player's record keeps its format. A declared thing's record there says so in its own private note, and the GM always sees the declared handle.
+2. The name on the player's map is the name the story gave. The module's name appears only by an author's mark, or when the GM uses it.
+3. Two correction notes for one thing, then the Console.
+4. A declared way with no stated direction is given to the GM with the direction the layout drew, and its exit is drawn there.
+5. A place the layout could not set is story-led in every respect.
+6. The block's cap starts at 1,600 characters.
+7. The save version rises to 15.
+8. A library release that redraws an approved map is caught at vendoring time, said in the Console and the Designer, and never moves a place.
+9. The build is behind a switch until step 5.
+
+## 16. For the owner
+
+**Ruled 2026-11-30, by the question chips**
+
+1. **A declared mine, when the party first enters:** room by room. This was my default.
+2. **Places the party has only heard of:** shown where they lie. This was not my default; I had proposed leaving them off the map in this build. The design above now carries it: section 3 (what makes a place heard of, and how it is drawn), section 4 (the marks), section 5 (the line that tells the GM where the other places lie), section 9 (the library).
+
+**To confirm with the go-ahead**
+
+- **The GM is told where the other declared places lie:** one line of names and directions (section 5). It follows from the second ruling, and it goes one line beyond the earlier ruling "the place the party stands in and its ways out". Say so if you would rather the GM not have it; hearsay would then sometimes disagree with the region.
+
+Also owed, not a question: the look at the Maps tab that row #807 waits on.
