@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The pictures-only test: a module's map before play — Traffic and Dragons</title>
+<style>
+  :root{
+    --bg:#101010; --panel:#181818; --panel2:#1f1c16;
+    --acc:#b8935a; --txt:#d8d2c8; --dim:#8a8478;
+    --good:#7aa86a; --bad:#c06a5a; --warn:#c9a24b;
+    --border:#2c2c2c;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{background:var(--bg); color:var(--txt); font-family:Georgia,'Times New Roman',serif; line-height:1.65; padding:32px 16px 80px;}
+  .wrap{max-width:900px; margin:0 auto;}
+  header{border-bottom:1px solid var(--acc); padding-bottom:18px; margin-bottom:28px;}
+  h1{font-size:1.9em; color:var(--acc); font-weight:normal; letter-spacing:.5px;}
+  .subtitle{color:var(--dim); font-style:italic; margin-top:6px; font-size:.95em;}
+  .meta{color:var(--dim); font-size:.8em; margin-top:10px; font-family:Consolas,monospace;}
+  h2{color:var(--acc); font-size:1.35em; font-weight:normal; margin:40px 0 12px; padding-bottom:6px; border-bottom:1px solid var(--border);}
+  h3{color:var(--txt); font-size:1.05em; margin:22px 0 6px;}
+  p{margin:0 0 12px;}
+  ul,ol{margin:0 0 12px 22px;}
+  li{margin:0 0 6px;}
+  strong{color:#efe8da;}
+  em{color:var(--dim);}
+  code{font-family:Consolas,monospace; font-size:.86em; color:#cdbf9f; background:#191713; padding:1px 5px; border-radius:3px;}
+  pre{font-family:Consolas,monospace; font-size:.84em; color:#cdbf9f; background:#191713; padding:10px 12px; border-radius:4px; overflow-x:auto; margin:0 0 12px;}
+  .verdict{background:var(--panel2); border:1px solid var(--acc); border-radius:10px; padding:16px 20px; margin:14px 0 22px;}
+  .vlabel{font-family:Consolas,monospace; font-size:.72em; letter-spacing:2px; text-transform:uppercase; color:var(--acc); display:block; margin-bottom:6px;}
+  .item{background:var(--panel); border:1px solid var(--border); border-left:3px solid var(--dim); border-radius:6px; padding:14px 18px; margin:0 0 12px;}
+  .item.pro{border-left-color:var(--good);}
+  .item.con{border-left-color:var(--bad);}
+  .item.note{border-left-color:var(--warn);}
+  .item h3{margin:0 0 6px;}
+  .item p:last-child, .item ul:last-child{margin-bottom:0;}
+  .lean{display:inline-block; border-radius:12px; padding:2px 10px; font-size:.78em; letter-spacing:1px; font-family:Consolas,monospace; font-weight:bold; text-transform:uppercase; color:rgba(255,255,255,.4); white-space:nowrap;}
+  .lean.good{background:#182215; border:1px solid var(--good);}
+  .lean.bad{background:#261512; border:1px solid var(--bad);}
+  .lean.warn{background:#28200f; border:1px solid var(--warn);}
+  .scroll{overflow-x:auto; margin:0 0 16px;}
+  table{border-collapse:collapse; width:100%; font-size:.92em; min-width:520px;}
+  th,td{border:1px solid var(--border); padding:8px 10px; text-align:left; vertical-align:top;}
+  th{background:var(--panel2); color:var(--acc); font-weight:normal; font-family:Consolas,monospace; font-size:.8em; letter-spacing:1px; text-transform:uppercase;}
+  .flow{display:flex; flex-wrap:wrap; gap:10px; align-items:stretch; margin:6px 0 16px;}
+  .flow .box{flex:1 1 150px; background:var(--panel); border:1px solid var(--border); border-radius:6px; padding:10px 12px; font-size:.9em;}
+  .flow .box b{display:block; color:var(--acc); font-weight:normal; font-family:Consolas,monospace; font-size:.78em; letter-spacing:1px; text-transform:uppercase; margin-bottom:4px;}
+  .small{color:var(--dim); font-size:.86em;}
+  figure{margin:0 0 22px; background:var(--panel); border:1px solid var(--border); border-radius:6px; padding:10px;}
+  figure img{display:block; width:100%; height:auto; border-radius:3px;}
+  figcaption{padding:10px 6px 2px; font-size:.93em;}
+  figcaption b{color:#efe8da; font-weight:normal; display:block; margin-bottom:4px; font-size:1.05em;}
+  .pair{display:flex; flex-wrap:wrap; gap:12px;}
+  .pair figure{flex:1 1 300px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>The pictures-only test</h1>
+  <div class="subtitle">One request turns the text of The Silence Between Leaves into map facts. The map library, as it stands, draws them. Nothing in the game was changed.</div>
+  <div class="meta">2026-11-29 · stage 0 of row #806 · corpus and scripts: audits/module-map-stage0-2026-11-29/ · design and rulings: DOC/Research/Pregenerated_Maps_Pros_Cons.html</div>
+</header>
+
+<div class="verdict">
+  <span class="vlabel">Verdict</span>
+  <p><strong>The region and the open places draw correctly from the module's own words. The mine does not.</strong></p>
+  <p><strong>Neither draft stated anything wrong. Both left things out.</strong> Every direction given was right, nothing was invented, and no character was put on the map. One draft was accepted by the checker and one was refused.</p>
+  <p><strong>The game's own model, Gemini, was not tested.</strong> No key is set on this machine and the preview is signed out. The two drafts came from Claude models standing in. One command with your key finishes that part; it is in section 5.</p>
+</div>
+
+<h2>1. What was run</h2>
+
+<div class="flow">
+  <div class="box"><b>The text</b>The premise and the ten place paragraphs, as the blueprint has them. 6,565 characters.</div>
+  <div class="box"><b>One request</b>"Extract what the text states. Quote the words for every fact." Sent whole, with no history.</div>
+  <div class="box"><b>The checker</b>No model in it. A draft with one problem is refused whole.</div>
+  <div class="box"><b>The layout</b>Sets each place by its stated direction. Chooses where the text states none.</div>
+  <div class="box"><b>The library</b>The story region, the place sheet, the cave and the building, as the game uses them today.</div>
+</div>
+
+<ul>
+  <li><strong>Two models, one request each:</strong> Sonnet and Haiku. Each was given the request file and nothing else.</li>
+  <li><strong>An answer key,</strong> written by hand from the text before either draft was read. The drafts are judged against it.</li>
+  <li><strong>One seed,</strong> chosen before any picture was drawn and never changed.</li>
+  <li><strong>The checker was proven first.</strong> It accepted the answer key, and refused a copy with five planted errors, naming each one.</li>
+</ul>
+
+<h2>2. The pictures</h2>
+
+<p>These are drawn from the accepted draft (Sonnet), except where a caption says otherwise.</p>
+
+<figure>
+  <img src="../../audits/module-map-stage0-2026-11-29/sonnet-region-gm.png" alt="The region with seven declared places">
+  <figcaption><b>The region, the GM's copy</b>The Boundary Clearing is in the middle. The Ironwood Heart is west, the Twilight Marsh east, the Old Mine Road north and the Waystone Arch south. All four are as the text states. The Down Below sits beside the mine road on a dotted way, because the text gives it no direction. <strong>One place is wrong:</strong> the Willow Mother's Bower. The draft gave it no way to anywhere, so the layout set it beside the start. The text puts it near the marsh causeway.</figcaption>
+</figure>
+
+<figure>
+  <img src="../../audits/module-map-stage0-2026-11-29/sonnet-region-player-turn1.png" alt="The same region with only the starting place shown">
+  <figcaption><b>The same region, the player's copy on turn 1</b>Hidden until revealed, as a picture. Same seed, same ground, one place shown. Nothing of the other six reaches this drawing.</figcaption>
+</figure>
+
+<figure>
+  <img src="../../audits/module-map-stage0-2026-11-29/sonnet-sheet-the-boundary-clearing.png" alt="The Boundary Clearing with four ways at its four edges">
+  <figcaption><b>The Boundary Clearing</b>Four ways at four edges, each from one sentence of the module: "Forest road west, marsh causeway east, old mine track north; the Waystone Arch stands on the southern hill." This sheet is complete before the first turn. Today it would take four stated journeys to reach the same drawing. The mossy stones are placed by the layout; the text gives them no direction.</figcaption>
+</figure>
+
+<div class="pair">
+<figure>
+  <img src="../../audits/module-map-stage0-2026-11-29/sonnet-sheet-the-ironwood-heart.png" alt="The Ironwood Heart with one named structure">
+  <figcaption><b>The Ironwood Heart, from the draft</b>The draft named one structure of three. It also left the ground empty, so the sheet took the ground of the region where the place stands. That happened to be forest.</figcaption>
+</figure>
+<figure>
+  <img src="../../audits/module-map-stage0-2026-11-29/reference-sheet-the-ironwood-heart.png" alt="The Ironwood Heart with three named structures">
+  <figcaption><b>The Ironwood Heart, from the answer key</b>What a complete draft gives: the living halls, the suspended walks and the public court, on forest, with the way back east. This is the "scattered" form as the library stands. The marks are small, and all three positions are the layout's.</figcaption>
+</figure>
+</div>
+
+<figure>
+  <img src="../../audits/module-map-stage0-2026-11-29/reference-sheet-the-twilight-marsh.png" alt="The Twilight Marsh with the keep, the villages and the bower">
+  <figcaption><b>The Twilight Marsh, from the answer key</b>The causeway comes in from the west, as stated. Reedglass Keep, the reed villages, the raised causeways and the Willow Mother's Bower are marks on the marsh. Their positions are the layout's.</figcaption>
+</figure>
+
+<div class="pair">
+<figure>
+  <img src="../../audits/module-map-stage0-2026-11-29/sonnet-sheet-reedglass-keep.png" alt="Reedglass Keep as a floor plan">
+  <figcaption><b>Reedglass Keep</b>A floor plan with one door. The "hall of translucent reeds" was given a small corner room while the large room has no name. The "lower stone island" found no room and is listed. A castle on pilings with a prison island is more than one floor of rooms.</figcaption>
+</figure>
+<figure>
+  <img src="../../audits/module-map-stage0-2026-11-29/sonnet-sheet-the-down-below.png" alt="The Down Below as a cave with named chambers">
+  <figcaption><b>The Down Below</b>It looks like a mine with named chambers. <strong>It is not the module's mine.</strong> See section 4.</figcaption>
+</figure>
+</div>
+
+<h2>3. The drafts against the text</h2>
+
+<div class="scroll">
+<table>
+  <tr><th></th><th>Sonnet</th><th>Haiku</th></tr>
+  <tr><td>The checker</td><td><span class="lean good">Accepted</span></td><td><span class="lean bad">Refused</span> It left the region's landmass and relief empty. The request gave it no way to say "not stated".</td></tr>
+  <tr><td>Stated directions, right</td><td>4 of 4</td><td>3 of 4. It missed the Waystone Arch.</td></tr>
+  <tr><td>Directions stated wrongly</td><td>0</td><td>0</td></tr>
+  <tr><td>What lies inside what</td><td>3 of 3: the keep in the marsh, the cells and the workshop in the mine</td><td>3 of 3</td></tr>
+  <tr><td>What each place is</td><td>10 of 10. The Heart is a scattered settlement.</td><td>10 of 10, but no form for the Heart</td></tr>
+  <tr><td>Ground the text states plainly</td><td>1 of 4. Missed the Heart's trees, the Arch's hill, the Clearing's grass.</td><td>2 of 4</td></tr>
+  <tr><td>Places left with no way</td><td>1: the Bower</td><td>2: the Bower and the Arch</td></tr>
+  <tr><td>Things named</td><td>7, all fixed features</td><td>24. About six are scenery: "narrow path", "broad pilings", "Cart ruts", "ordinary cell locks".</td></tr>
+  <tr><td>Characters put on the map</td><td>0</td><td>0</td></tr>
+  <tr><td>Facts invented</td><td>0</td><td>0</td></tr>
+  <tr><td>Quotes not found in the text</td><td>0</td><td>0</td></tr>
+</table>
+</div>
+
+<p class="small">The trap in this module is SlumberCrag. The text says he "rests beside the road between this court and the boundary", which reads like a landmark. He is a character. Neither draft listed him.</p>
+
+<h2>4. What the test found</h2>
+
+<div class="item pro">
+  <h3>Worked: extraction with quotes</h3>
+  <p>Seven directions were given across the two drafts and all seven were right. Nothing was invented. Every quote was in the text, character for character. The errors were all omissions.</p>
+</div>
+
+<div class="item pro">
+  <h3>Worked: the region, and a place whose ways are stated</h3>
+  <p>The region put every stated direction where the text has it. The player's copy is one more draw of the same ground. The Boundary Clearing is complete on turn 1.</p>
+</div>
+
+<div class="item con">
+  <h3>Did not work: the Down Below</h3>
+  <p>The text describes a hub: "A cart entrance, marsh drainage culvert, and forest ventilation stair connect to a central haulage chamber. From there, short passages reach the cells, counterfeit workshop, and Grist's hall." The workshop is "beside Grist's hall".</p>
+  <p>The drawing has one mouth. The "cart entrance" is a chamber away from that mouth, though it is the mouth. The haulage chamber is not central. The workshop is not beside the hall. Two causes:</p>
+  <ul>
+    <li><strong>The facts have no "connects to".</strong> The request asks for directions, and the mine's paragraph states connections.</li>
+    <li><strong>The library's cave has one way in and places chambers by direction.</strong> It cannot take three entrances or a stated connection.</li>
+  </ul>
+  <p>This needs library work: a keyed site with several ways in, whose chambers are joined as the text says. It is the largest gap the test found.</p>
+</div>
+
+<div class="item con">
+  <h3>Did not work: a left-out way misplaces a place</h3>
+  <p>A place with no way in the draft was set beside the start. That put the Bower on the wrong side of the map. <strong>Rule to add:</strong> a declared place with no way is not set before play. It stays story-led, as every place is today.</p>
+</div>
+
+<div class="item note">
+  <h3>Worth seeing: no thing inside a place has a stated direction</h3>
+  <p>The module states a direction for four ways and for nothing else. Every mark on the Heart and the Marsh was positioned by the layout. That is what you ruled (the layout decides what the text does not state), but it means those sheets are arrangements, not facts from the module.</p>
+</div>
+
+<div class="item note">
+  <h3>The checker cannot tell west from east</h3>
+  <p>It proves that a quote holds a direction word. It cannot prove which end of the way the word belongs to. All seven were right here, but a draft that swapped two ends would pass.</p>
+</div>
+
+<div class="item note">
+  <h3>Ground to fit the places was not delivered</h3>
+  <p>The library looks for fitting ground near a place. It does not draw ground for it. In the answer-key run the Arch was stated as standing on a hill, and it was set far to the south-east, where the seed happened to have hills. Drawing the ground to fit known places is library work that does not exist yet.</p>
+</div>
+
+<div class="item note">
+  <h3>The request has three defects</h3>
+  <ul>
+    <li>The region's fields cannot be left empty. That alone cost Haiku its draft.</li>
+    <li>"Ground, when the text says" was read too strictly. "Enormous trees shelter living halls" did not count as forest for Sonnet.</li>
+    <li>"Beside" and "beyond" can only be said of things. The text says them of declared places: the workshop beside the hall, the cells beyond the haulage chamber.</li>
+  </ul>
+</div>
+
+<h2>5. Not tested: Gemini</h2>
+
+<p>The game's default GM is Gemini 3.8 Flash. No key is set here, and the preview stays signed out by standing rule. A runner is ready: it sends the same request through the game's own model path, saves the reply and checks it. It was proven up to the key: with a false key the vendor answered "API key not valid".</p>
+
+<pre>cd C:\Projects\traffic-and-dragons; $env:GEMINI_API_KEY="your key"; node audits\module-map-stage0-2026-11-29\run-model.js</pre>
+
+<p class="small">Cost so far: two requests on Claude models through this session, and one refused Gemini request. Nothing was spent from the weekly allowance.</p>
+
+<h2>6. The decision you left to this test</h2>
+
+<div class="verdict">
+  <span class="vlabel">An unreviewed draft at Begin: not yet</span>
+  <p>The evidence so far is in its favour: two models, no wrong statement. A draft's failure is leaving things out, and with the rule in section 4 a left-out place simply stays story-led.</p>
+  <p>But it is one module, two stand-in models, and a request with known defects. One of the two drafts was refused. I would decide after the Gemini run with the request fixed, on three modules and not one.</p>
+</div>
+
+<h2>7. What I would do next</h2>
+
+<ol>
+  <li><strong>Run Gemini</strong> with the command above. It takes a minute.</li>
+  <li><strong>Fix the request</strong> (the three defects, plus "connects to" for a site), and rerun all models on three modules, so the request is not tuned to this one.</li>
+  <li><strong>Decide the mine.</strong> Either the library gains a keyed site before stage 1, or stage 1 ships with caves and mines left story-led.</li>
+  <li><strong>Then stage 1,</strong> with the drift review first, as ruled.</li>
+</ol>
+
+<p class="small">None of these is started.</p>
+
+</div>
+</body>
+</html>

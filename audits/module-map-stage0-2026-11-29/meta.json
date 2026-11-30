@@ -1,0 +1,30 @@
+{
+ "blueprint": "the_silence_between_leaves.blueprint",
+ "name": "The Silence Between Leaves",
+ "region": "The Tanglewood Borderlands",
+ "start": "The Boundary Clearing",
+ "places": [
+  "The Boundary Clearing",
+  "The Ironwood Heart",
+  "The Twilight Marsh",
+  "Reedglass Keep",
+  "The Willow Mother's Bower",
+  "The Old Mine Road",
+  "The Down Below",
+  "The Iron Cells",
+  "The Counterfeit Workshop",
+  "The Waystone Arch"
+ ],
+ "npcs": [
+  "Prince Auden",
+  "Princess Willow",
+  "The Willow Mother",
+  "SlumberCrag",
+  "Ebonfeather",
+  "The Forest King",
+  "King Stillwater",
+  "King Grist",
+  "The Ash-Masked Courier",
+  "Tallow"
+ ]
+}

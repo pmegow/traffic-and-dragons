@@ -1,0 +1,249 @@
+{
+ "label": "sonnet",
+ "seed": "silence-between-leaves",
+ "library": null,
+ "region": {
+  "The Boundary Clearing": {
+   "at": [
+    805,
+    545
+   ],
+   "ground": null,
+   "groundFound": true,
+   "from": null,
+   "bearing": null,
+   "bearingKept": null,
+   "why": "the starting place: the middle of the sheet"
+  },
+  "The Ironwood Heart": {
+   "at": [
+    664.2,
+    545
+   ],
+   "ground": null,
+   "groundFound": true,
+   "from": "The Boundary Clearing",
+   "bearing": "W",
+   "bearingKept": true,
+   "why": "a stated direction"
+  },
+  "The Twilight Marsh": {
+   "at": [
+    935.8,
+    555
+   ],
+   "ground": "marsh",
+   "groundFound": true,
+   "from": "The Boundary Clearing",
+   "bearing": "E",
+   "bearingKept": true,
+   "why": "a stated direction"
+  },
+  "The Old Mine Road": {
+   "at": [
+    805,
+    413.8
+   ],
+   "ground": null,
+   "groundFound": true,
+   "from": "The Boundary Clearing",
+   "bearing": "N",
+   "bearingKept": true,
+   "why": "a stated direction"
+  },
+  "The Down Below": {
+   "at": [
+    935.8,
+    444
+   ],
+   "ground": "hills",
+   "groundFound": true,
+   "from": "The Old Mine Road",
+   "bearing": null,
+   "bearingKept": null,
+   "why": "a way with no stated direction: set beside"
+  },
+  "The Waystone Arch": {
+   "at": [
+    805,
+    676.1
+   ],
+   "ground": null,
+   "groundFound": true,
+   "from": "The Boundary Clearing",
+   "bearing": "S",
+   "bearingKept": true,
+   "why": "a stated direction"
+  },
+  "The Willow Mother's Bower": {
+   "at": [
+    704.4,
+    645.9
+   ],
+   "ground": null,
+   "groundFound": true,
+   "from": "The Boundary Clearing",
+   "bearing": null,
+   "bearingKept": null,
+   "why": "NO WAY to any placed place in the facts: set beside the start"
+  }
+ },
+ "sheets": {
+  "The Boundary Clearing": {
+   "declared": "country",
+   "ground": "forest",
+   "groundFrom": "the name (the engine's table)",
+   "exits": [
+    "The Ironwood Heart (W, stated)",
+    "The Twilight Marsh (E, stated)",
+    "The Old Mine Road (N, stated)",
+    "The Waystone Arch (S, stated)"
+   ],
+   "placed": [
+    "Mossy stones (NE)"
+   ],
+   "byLayout": [
+    "Mossy stones > NE (the layout)"
+   ],
+   "listed": [],
+   "generator": "wild"
+  },
+  "The Ironwood Heart": {
+   "declared": "settlement (scattered)",
+   "ground": "forest",
+   "groundFrom": "the region where it stands",
+   "exits": [
+    "The Boundary Clearing (E, stated)"
+   ],
+   "placed": [
+    "public court (NE)"
+   ],
+   "byLayout": [
+    "public court > NE (the layout)"
+   ],
+   "listed": [],
+   "generator": "wild"
+  },
+  "The Twilight Marsh": {
+   "declared": "country",
+   "ground": "marsh",
+   "groundFrom": "the facts",
+   "exits": [
+    "The Boundary Clearing (W, stated)"
+   ],
+   "placed": [
+    "Reedglass Keep (NE)"
+   ],
+   "byLayout": [
+    "Reedglass Keep > NE (the layout)"
+   ],
+   "listed": [],
+   "generator": "wild"
+  },
+  "Reedglass Keep": {
+   "declared": "building",
+   "ground": "building",
+   "groundFrom": "the name (the engine's table)",
+   "exits": [
+    "The Twilight Marsh (no stated direction)"
+   ],
+   "placed": [
+    "hall of translucent reeds (NE)"
+   ],
+   "byLayout": [
+    "hall of translucent reeds > NE (the layout)",
+    "lower stone island > SW (the layout)"
+   ],
+   "listed": [
+    "lower stone island"
+   ],
+   "generator": "interior"
+  },
+  "The Willow Mother's Bower": {
+   "declared": "country",
+   "ground": "heath",
+   "groundFrom": "the region where it stands",
+   "exits": [],
+   "placed": [],
+   "byLayout": [],
+   "listed": [],
+   "generator": "wild"
+  },
+  "The Old Mine Road": {
+   "declared": "country",
+   "ground": "hills",
+   "groundFrom": "the region where it stands",
+   "exits": [
+    "The Boundary Clearing (S, stated)",
+    "The Down Below (no stated direction)"
+   ],
+   "placed": [],
+   "byLayout": [],
+   "listed": [],
+   "generator": "wild"
+  },
+  "The Down Below": {
+   "declared": "cave",
+   "ground": "cave",
+   "groundFrom": null,
+   "exits": [
+    "The Old Mine Road (no stated direction)"
+   ],
+   "placed": [
+    "central haulage chamber (NE)",
+    "cart entrance (SW)",
+    "Grist's hall (NW)",
+    "The Iron Cells (SE)",
+    "The Counterfeit Workshop (N)"
+   ],
+   "byLayout": [
+    "central haulage chamber > NE (the layout)",
+    "cart entrance > SW (the layout)",
+    "Grist's hall > NW (the layout)",
+    "The Iron Cells > SE (the layout)",
+    "The Counterfeit Workshop > N (the layout)"
+   ],
+   "listed": [],
+   "generator": "dungeon"
+  },
+  "The Iron Cells": {
+   "declared": "cave",
+   "ground": "cave",
+   "groundFrom": null,
+   "exits": [
+    "The Down Below (no stated direction)"
+   ],
+   "placed": [],
+   "byLayout": [],
+   "listed": [],
+   "generator": "dungeon"
+  },
+  "The Counterfeit Workshop": {
+   "declared": "cave",
+   "ground": "cave",
+   "groundFrom": null,
+   "exits": [
+    "The Down Below (no stated direction)"
+   ],
+   "placed": [],
+   "byLayout": [],
+   "listed": [],
+   "generator": "dungeon"
+  },
+  "The Waystone Arch": {
+   "declared": "country",
+   "ground": "heath",
+   "groundFrom": "the region where it stands",
+   "exits": [
+    "The Boundary Clearing (N, stated)"
+   ],
+   "placed": [],
+   "byLayout": [],
+   "listed": [],
+   "generator": "wild"
+  }
+ },
+ "notes": [
+  "The region: The Willow Mother's Bower has no way in the facts. It was set beside the starting place."
+ ]
+}
