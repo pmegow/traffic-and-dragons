@@ -56,8 +56,15 @@ body{margin:0;background:var(--bg0);color:var(--t1);font-family:var(--font);font
 #statusline.warn{color:var(--wrn);}
 main{max-width:880px;margin:0 auto;padding:18px 18px 80px;}
 .sect{background:var(--bg1);border:1px solid var(--brd);border-radius:10px;padding:16px;margin-bottom:16px;}
-.sect h2{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--acc);margin:0;cursor:pointer;user-select:none;}
-.sect h2.open{margin-bottom:12px;}
+.sect h2{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--acc);margin:0 0 12px;}
+/* The tab strip (v0.85): the last row of the sticky top bar, so it stays in reach. Tabs are controls, so they may carry a rule under the one that is open. */
+#designer-tabs{order:5;width:100%;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;border-top:1px solid var(--brd2);margin-bottom:-10px;}
+#designer-tabs .tab{flex:0 0 auto;padding:10px 12px 8px;font-family:var(--font);font-size:11px;text-transform:uppercase;letter-spacing:.08em;white-space:nowrap;background:none;border:0;border-bottom:2px solid transparent;color:var(--t2);cursor:pointer;}
+#designer-tabs::-webkit-scrollbar{display:none;}/* the row scrolls by touch, wheel and keys; the open tab is kept in view (renderTabs) */
+#designer-tabs .tab:hover{color:var(--t0);}
+#designer-tabs .tab.on{color:var(--acc);border-bottom-color:var(--acc);}
+#designer-tabs .tab:focus-visible{outline:1px solid var(--acc);outline-offset:-3px;}
+#designer-tabs .tab .n{margin-left:6px;letter-spacing:0;color:var(--t2);}
 .cardlbl{cursor:pointer;user-select:none;}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;}
 @media(max-width:640px){.grid2{grid-template-columns:1fr;}}
@@ -150,6 +157,7 @@ textarea.bpf{resize:vertical;line-height:21px;height:65px;min-height:65px;paddin
   <button class="tbtn" id="btn-review">&#128269; Review</button>
   <div id="text-limit-status" style="width:100%;font-size:12px;color:var(--wrn);" hidden></div>
   <div id="statusline"></div>
+  <nav id="designer-tabs" role="tablist" aria-label="Blueprint sections"></nav>
 </div>
 <div id="draft-state" role="status" aria-live="polite" style="width:100%;font-size:13px;overflow-wrap:anywhere;"><span id="draft-message">Opening your saved draft…</span><span id="draft-actions"></span><button class="tbtn" id="draft-backups" hidden style="margin-left:8px;">Recovery copies…</button><div id="draft-recovery" hidden></div></div>
 </div>
@@ -198,7 +206,7 @@ textarea.bpf{resize:vertical;line-height:21px;height:65px;min-height:65px;paddin
 // Designer version — SEPARATE from the game's APP_VERSION (user call 2026-07-05; the designer
 // is its own tool). Bump on every designer change; the engine version rides as a suffix in the
 // header because blueprint schema compatibility tracks the ENGINE, not this page.
-var BP_DESIGNER_VERSION="v0.84";
+var BP_DESIGNER_VERSION="v0.85";
 var ARC_TYPES=["","combat","investigation","exploration","social"];
 var bp=null,dirty=false,editionBaseline=null,editionSaving=false;
 /* audit 2026-11-19, X6/X7: bpDoc counts the DOCUMENTS this page has held — it goes up when the working copy is replaced by
@@ -210,11 +218,50 @@ var bpDoc=0;
 // The raw authoring state includes review selections, full prose originals, portraits and edition identity.
 var designerDrafts=null,designerDraftStore=null,designerDraftReady=false;
 function saveDraft(){if(designerDraftReady&&designerDrafts)designerDrafts.schedule();}
-// Collapse state (2026-07-05, "I really hate scrolling"): sections in secOpen (undefined = open),
-// cards carry a `_c` flag ON the data object so collapse travels with moves/reorders. `_c` is
-// VIEW state only — stripped from Save and Publish output by stripView(). Loading an existing
-// blueprint starts fully collapsed (scroll relief + spoiler cover); New starts open.
+// Collapse state (2026-07-05, "I really hate scrolling"): cards carry a `_c` flag ON the data object so collapse
+// travels with moves/reorders. `_c` is VIEW state only — stripped from Save and Publish output by stripView().
+// Loading an existing blueprint starts with its cards collapsed (scroll relief + spoiler cover); New starts open.
+// secOpen holds the one fold left inside a tab (the review's Completed list).
 var secOpen={};
+// TABS (v0.85, owner 2026-11-29: "convert those into tabs"): the panes that used to fold are tabs, one showing at a
+// time, and only the open one is built. ONE table: a new pane is a row here and a secStart(key, heading) block in
+// render(). `count` paints a number beside the label; `when` hides a tab that has nothing to show. activeTab is view
+// state: never saved in a file, and a blueprint that is opened, made new or generated starts on Main.
+var DESIGNER_TABS=[
+  {key:"meta",label:"Main"},
+  {key:"story",label:"Story"},
+  {key:"npcs",label:"NPCs",count:function(){return bp.npcs.length;}},
+  {key:"creatures",label:"Creatures",count:function(){return bp.creatures.length;}},
+  {key:"locs",label:"Locations",count:function(){return bp.locations.length;}},
+  {key:"cclasses",label:"Custom Classes",count:function(){return bp.customClasses.length;}},
+  {key:"avcls",label:"Class Roster"},
+  {key:"dt",label:"World Ages",count:function(){return (bp.deepTime||[]).length;}},
+  {key:"rules",label:"Rules",count:function(){return bp.rules.length;}},
+  {key:"review",label:"Review",when:function(){return !!(bp.review&&bp.review.findings&&bp.review.findings.length);},count:function(){var k,c=0;for(k=0;k<bp.review.findings.length;k++)if(!bp.review.findings[k].status)c++;return c;}}
+];
+var activeTab="meta";
+function designerTabs(){return DESIGNER_TABS.filter(function(t){return !t.when||t.when();});}
+function tabOn(key){return activeTab===key;}
+function tabsSettle(){if(!designerTabs().some(function(t){return t.key===activeTab;}))activeTab="meta";}/* a tab that went away (the last finding dismissed) hands over to Main */
+function setTab(key,focus){
+  if(!designerTabs().some(function(t){return t.key===key;}))return false;
+  if(activeTab!==key){activeTab=key;render();window.scrollTo(0,0);}
+  if(focus){var on=document.querySelector("#designer-tabs .tab.on");if(on)on.focus();}
+  return true;
+}
+function renderTabs(){
+  var el=document.getElementById("designer-tabs"),tabs=designerTabs(),h="",i,t,c;
+  for(i=0;i<tabs.length;i++){
+    t=tabs[i];c=t.count?t.count():0;
+    h+="<button type='button' role='tab' class='tab"+(tabOn(t.key)?" on":"")+"' data-tab='"+t.key+"' aria-selected='"+(tabOn(t.key)?"true":"false")+"' tabindex='"+(tabOn(t.key)?"0":"-1")+"'>"+t.label+(c?"<span class='n'>"+c+"</span>":"")+"</button>";
+  }
+  el.innerHTML=h;
+  /* keep the open tab in view when the row is wider than the screen (a phone); sideways only, the page never moves */
+  var on=el.querySelector(".tab.on");
+  if(on){var left=on.offsetLeft-el.offsetLeft,right=left+on.offsetWidth;if(left<el.scrollLeft)el.scrollLeft=left;else if(right>el.scrollLeft+el.clientWidth)el.scrollLeft=right-el.clientWidth;}
+}
+/* a pane's wrapper and heading: built only for the open tab, an empty hidden wrapper for the rest */
+function secStart(key,label){return "<div class='sect' data-pane='"+key+"'"+(tabOn(key)?"":" hidden")+">"+(tabOn(key)?"<h2>"+label+"</h2>":"");}
 function stripView(obj){return JSON.parse(JSON.stringify(obj,function(kk,vv){return kk&&kk.charAt(0)==="_"?undefined:vv;}));}
 // File output = stripView + a designerVersion provenance stamp right after "format" (v0.18,
 // user request). Always re-stamped to the CURRENT version at write time (a loaded file's old
@@ -318,7 +365,6 @@ function movBtns(op,i,j){
 }
 // Collapsible chrome: section h2s and card labels toggle. Arrow is a text node inside the
 // clickable element so e.target always carries the data-op.
-function secH(key,label){var open=secOpen[key]!==false;return "<h2 class='"+(open?"open":"")+"' data-op='togsec' data-key='"+key+"'>"+(open?"&#9662;":"&#9656;")+" "+label+"</h2>";}
 // One review finding card. Extracted (v0.24) so open findings and the collapsed Completed section
 // can both render it. i is the finding's index in bp.review.findings (data-i for the op handlers).
 function renderFindingCard(F,i){
@@ -356,6 +402,7 @@ function cardHead(tsec,i,j,label,summary,btns){
     +" "+label+(summary?" &mdash; "+esc(summary):"")+"</span>"+btns+"</div>";
 }
 function render(){
+  tabsSettle();
   updateTextLimits();
   saveDraft(); // every interaction rerenders, so this keeps the draft mirroring the screen — including view-only state (collapse flags, fix selections) that never calls markDirty. Debounced, so bursts cost one write.
   var h="",i,j;
@@ -367,8 +414,8 @@ function render(){
   // no opinion so the player's own narrator survives the import (applyBlueprint only pins non-empty).
   var nvList=(typeof TTS!=="undefined"&&TTS.voices)?TTS.voices():[],nVoiceOpts="<option value=''>(player's own narrator)</option>";
   for(i=0;i<nvList.length;i++){nVoiceOpts+="<option value='"+nvList[i].id+"'"+(bp.narratorVoice===nvList[i].id?" selected":"")+">"+esc(nvList[i].label)+"</option>";}
-  h+="<div class='sect'>"+secH("meta","Blueprint"+(bp.name?" — "+esc(bp.name):""));
-  if(secOpen.meta!==false){
+  h+=secStart("meta","Blueprint"+(bp.name?" — "+esc(bp.name):""));
+  if(tabOn("meta")){
     h+="<div style='margin-bottom:16px;'><strong id='bp-edition'></strong>"
       +"<label for='bp-release-status' style='display:block;margin-top:8px;'>Release status</label><select id='bp-release-status'>"
       +"<option value='draft'>Draft</option><option value='release-candidate'>Release Candidate</option><option value='released'>Released</option></select>"
@@ -387,8 +434,8 @@ function render(){
   }
   h+="</div>";
   // Acts
-  h+="<div class='sect'>"+secH("story","Story — Acts &amp; Arcs");
-  if(secOpen.story!==false){
+  h+=secStart("story","Story — Acts &amp; Arcs");
+  if(tabOn("story")){
   if(!bp.acts.length)h+="<div class='empty'>No acts yet. A blueprint needs at least one.</div>";
   for(i=0;i<bp.acts.length;i++){
     var a=bp.acts[i];
@@ -418,8 +465,8 @@ function render(){
   }
   h+="</div>";
   // NPCs
-  h+="<div class='sect'>"+secH("npcs","Seeded NPCs ("+bp.npcs.length+")");
-  if(secOpen.npcs!==false){
+  h+=secStart("npcs","Seeded NPCs ("+bp.npcs.length+")");
+  if(tabOn("npcs")){
   if(!bp.npcs.length)h+="<div class='empty'>None — the GM will invent everyone.</div>";
   for(i=0;i<bp.npcs.length;i++){
     var n=bp.npcs[i],npcPortrait=!n._c&&designerHasPortrait(n);
@@ -442,8 +489,8 @@ function render(){
   }
   h+="</div>";
   // Creatures (v1.176 — the campaign bestiary; monster-manual-inspired fields)
-  h+="<div class='sect'>"+secH("creatures","Seeded Creatures ("+bp.creatures.length+")");
-  if(secOpen.creatures!==false){
+  h+=secStart("creatures","Seeded Creatures ("+bp.creatures.length+")");
+  if(tabOn("creatures")){
   h+="<button class='addbtn' data-op='gencreature' data-i='0' data-j='0' style='margin-bottom:10px;'>&#10024; Generate creatures…</button>";
   if(!bp.creatures.length)h+="<div class='empty'>None — the GM will invent the wildlife.</div>";
   for(i=0;i<bp.creatures.length;i++){
@@ -467,8 +514,8 @@ function render(){
   }
   h+="</div>";
   // Locations
-  h+="<div class='sect'>"+secH("locs","Seeded Locations ("+bp.locations.length+")");
-  if(secOpen.locs!==false){
+  h+=secStart("locs","Seeded Locations ("+bp.locations.length+")");
+  if(tabOn("locs")){
   if(!bp.locations.length)h+="<div class='empty'>None — locations emerge in play.</div>";
   for(i=0;i<bp.locations.length;i++){
     var L=bp.locations[i];
@@ -485,8 +532,8 @@ function render(){
   // Custom classes (#192) — campaign-specific classes carried by the file (the steampunk
   // Tinkerer that exists nowhere else). Ability-based chassis only for now: spellcasting
   // customs need capability-bible support and arrive with the engine wiring (TODO #192).
-  h+="<div class='sect'>"+secH("cclasses","Custom Classes ("+bp.customClasses.length+")");
-  if(secOpen.cclasses!==false){
+  h+=secStart("cclasses","Custom Classes ("+bp.customClasses.length+")");
+  if(tabOn("cclasses")){
   h+="<div style='font-size:11px;color:var(--t2);margin-bottom:10px;'>Classes that exist only in this campaign. Ability-based chassis for now &mdash; spellcasting custom classes arrive with the engine's class-overlay work.</div>";
   if(!bp.customClasses.length)h+="<div class='empty'>None — the base classes cover this campaign.</div>";
   for(i=0;i<bp.customClasses.length;i++){
@@ -531,8 +578,8 @@ function render(){
   // future base class is never excluded by a file that never meant to curate.
   var clsRoster=blueprintClassList(bp),avCount=0;
   for(i=0;i<clsRoster.length;i++){if(blueprintClassAvailable(bp,clsRoster[i].name))avCount++;}
-  h+="<div class='sect'>"+secH("avcls","Available Classes ("+avCount+" of "+clsRoster.length+")");
-  if(secOpen.avcls!==false){
+  h+=secStart("avcls","Available Classes ("+avCount+" of "+clsRoster.length+")");
+  if(tabOn("avcls")){
   h+="<div style='font-size:11px;color:var(--t2);margin-bottom:10px;'>Unchecked classes are not offered at character creation in this campaign (a steampunk sky-city might exclude Druids and Rangers). Rides the .blueprint file; creation-screen enforcement lands with the engine's class-overlay work.</div>";
   h+="<div class='grid2'>";
   for(i=0;i<clsRoster.length;i++){
@@ -550,8 +597,8 @@ function render(){
   // tsec chain that falls through to bp.locations[i], so a new section routed through it would
   // read another list's flag. A rung is three short fields; collapsing it buys nothing.
   var _dt=bp.deepTime||[];
-  h+="<div class='sect'>"+secH("dt","World Ages — the age ladder ("+_dt.length+")");
-  if(secOpen.dt!==false){
+  h+=secStart("dt","World Ages — the age ladder ("+_dt.length+")");
+  if(tabOn("dt")){
   h+="<div class='empty' style='margin-bottom:8px;'>Oldest first. Rung 1 is the CEILING: nothing in this world may predate it, and the GM is held to that all campaign. Leave this empty to impose no ceiling at all.</div>";
   for(i=0;i<_dt.length;i++){
     var D=_dt[i];
@@ -564,8 +611,8 @@ function render(){
   h+="<button class='addbtn' data-op='adddt' data-i='0' data-j='0'>+ Add age</button>";
   }
   h+="</div>";
-  h+="<div class='sect'>"+secH("rules","Custom Narrative Rules ("+bp.rules.length+")");
-  if(secOpen.rules!==false){
+  h+=secStart("rules","Custom Narrative Rules ("+bp.rules.length+")");
+  if(tabOn("rules")){
   if(!bp.rules.length)h+="<div class='empty'>None — the default rules still apply.</div>";
   for(i=0;i<bp.rules.length;i++){
     h+="<div class='rowline'><div class='grow'>"+ta("rule",i,0,"",bp.rules[i],"a hard rule the GM must follow in this campaign")+"</div>"
@@ -574,16 +621,16 @@ function render(){
   }
   h+="<button class='addbtn' data-op='addrule' data-i='0' data-j='0'>+ Add rule</button>";
   }
-  h+="<div id='counts' style='margin-top:12px;'></div></div>";
+  h+="</div>";
   // Review — CBB list (v0.8; selection model v0.13). Ships WITH the blueprint (playtester
   // notes); engine never reads it. Fixes work like action buttons: CLICK a fix to select it,
   // ⚡ applies the selected set. Selection rides as _sel (view state — stripped from files).
-  if(bp.review&&bp.review.findings&&bp.review.findings.length){
+  if(tabOn("review")&&bp.review&&bp.review.findings&&bp.review.findings.length){
     var openN=0,selN=0;
     for(i=0;i<bp.review.findings.length;i++){var _f=bp.review.findings[i];if(!_f.status){openN++;if(typeof _f._sel==="number")selN++;}}
-    var revOpen=secOpen.review!==false;
+    var revOpen=true;/* a tab now: nothing to fold */
     h+="<div class='sect'><div style='display:flex;align-items:center;gap:8px;"+(revOpen?"margin-bottom:4px;":"")+"'>"
-      +"<h2 class='"+(revOpen?"open":"")+"' data-op='togsec' data-key='review' style='flex:1;margin:0;'>"+(revOpen?"&#9662;":"&#9656;")+" &#128269; Review — could be better ("+openN+" open of "+bp.review.findings.length+")</h2>"
+      +"<h2 style='flex:1;margin:0;'>&#128269; Review — could be better ("+openN+" open of "+bp.review.findings.length+")</h2>"
       +(_applyingAll?"<span style='font-size:11px;color:var(--t2);'>applying…</span>":(selN?"<button class='mini' data-op='revapplyall' data-i='0' data-j='0' title='Apply the selected fixes, top to bottom'>&#9889; Apply selected ("+selN+")</button>":""))
       +"<button class='mini sq del' data-op='revdelall' data-i='0' data-j='0' title='Delete the entire review'>&#215;</button></div>";
     if(revOpen){
@@ -604,7 +651,9 @@ function render(){
     }
     h+="</div>";
   }
+  h+="<div id='counts' style='margin:12px 2px;'></div>";/* the blueprint's totals: under every tab, where they were under the last pane */
   document.getElementById("app").innerHTML=h;
+  renderTabs();
   updateCounts();
 }
 function updateCounts(){
@@ -704,7 +753,6 @@ document.addEventListener("click",function(e){
   if(op==="revask"){var af=bp.review&&bp.review.findings[i];if(af)openAsk(af);return;}
   if(op==="revdelall"){if(_applyingAll)return;if(!confirm("Delete the entire review ("+bp.review.findings.length+" finding"+(bp.review.findings.length===1?"":"s")+")? This removes the CBB notes from the blueprint."))return;delete bp.review;markDirty();render();setStatus("Review deleted.","");return;}
   // Collapse toggles — pure view state, no markDirty.
-  if(op==="togsec"){var sk2=t.getAttribute("data-key");secOpen[sk2]=(secOpen[sk2]===false);render();return;}
   if(op==="togdone"){secOpen.reviewDone=!secOpen.reviewDone;render();return;}
   if(op==="togcard"){
     var ts=t.getAttribute("data-tsec");
@@ -821,14 +869,23 @@ function loadBlueprintObject(obj){
   // Legacy review shape (pre-v0.19): findings carried a single `fix` string — lift into fixes[].
   if(next.review&&next.review.findings){next.review.findings=next.review.findings.filter(function(f){return !!f&&typeof f==="object";});next.review.findings.forEach(function(f){if(!f.fixes||!f.fixes.length)f.fixes=f.fix!=null?[String(f.fix)]:[""];delete f.fix;});}
   var err=validateBlueprint(next);if(_dropped)err=_dropped+" unreadable entr"+(_dropped===1?"y was":"ies were")+" left out"+(err?"; "+err:"");
-  bp=next;bpDoc++;editionBaseline=BlueprintEdition.baseline(bp);
+  bp=next;bpDoc++;editionBaseline=BlueprintEdition.baseline(bp);activeTab="meta";
   collapseAll(); // existing blueprints open folded — scroll relief + spoiler cover
   dirty=false;render();
   setStatus(err?("Loaded with issues — "+err):"Loaded: "+bp.name,err?"err":"ok");
 }
+document.getElementById("designer-tabs").addEventListener("click",function(e){
+  var b=e.target&&e.target.closest?e.target.closest(".tab"):null;if(b)setTab(b.getAttribute("data-tab"));
+});
+document.getElementById("designer-tabs").addEventListener("keydown",function(e){
+  var tabs=designerTabs(),at=-1,i,to=-1;
+  for(i=0;i<tabs.length;i++)if(tabs[i].key===activeTab)at=i;
+  if(e.key==="ArrowRight")to=(at+1)%tabs.length;else if(e.key==="ArrowLeft")to=(at+tabs.length-1)%tabs.length;else if(e.key==="Home")to=0;else if(e.key==="End")to=tabs.length-1;
+  if(to<0)return;e.preventDefault();setTab(tabs[to].key,true);
+});
 document.getElementById("btn-new").addEventListener("click",function(){
   if(dirty&&!confirm("Discard unsaved changes?"))return;
-  bp=blankBp();bpDoc++;editionBaseline=null;dirty=false;render();setStatus("New blueprint","");
+  bp=blankBp();bpDoc++;activeTab="meta";editionBaseline=null;dirty=false;render();setStatus("New blueprint","");
 });
 document.getElementById("btn-load").addEventListener("click",function(){
   if(dirty&&!confirm("Discard unsaved changes?"))return;
@@ -1262,7 +1319,7 @@ function openGenerate(){
       draft.version="0.01";draft.releaseStatus="draft";
       bp=normalizeBlueprint(draft,{preserveProse:true});bpDoc++;editionBaseline=null;
       var err=validateBlueprint(bp);
-      secOpen={}; // fresh content the author must actually read — start open, like New (loads collapse)
+      secOpen={};activeTab="meta"; // fresh content the author must actually read — start on Main, like New (loads collapse their cards)
       markDirty();render();
       closeGenerate();
       setStatus(err?("Generated with issues — "+err):("Generated “"+(bp.name||"untitled")+"” — a DRAFT, not a finished blueprint: edit freely, then 🔍 Review it."+(_regF.length?" "+_regF.length+" line"+(_regF.length===1?"":"s")+" in accountant's language flagged in Review — apply those fixes first.":"")),err?"err":"ok");
@@ -1382,7 +1439,7 @@ document.getElementById("btn-review").addEventListener("click",async function(){
     if(bpDoc!==_revDoc)throw new Error("another blueprint was opened while this one was being reviewed — its findings were not attached. Review the open blueprint to get its own.");
     bp.review={findings:all,sections:REVIEW_CHUNKS.length-failed,failedSections:failed};
     markDirty();render();
-    var sect=document.querySelector("[data-key='review']");if(sect)sect.scrollIntoView({behavior:"smooth"});
+    setTab("review");/* the findings just arrived: show them */
     setStatus("Review: "+reviewVerdict(),failed?"err":"ok");
   }catch(e){if(_rt)_rt.stop();setStatus("Review failed: "+e.message,"err");}
   btn.disabled=false;
@@ -1795,6 +1852,9 @@ window.__bpdTest={
   blankCustomClass:blankCustomClass,
   availRename:availRename,
   rerender:function(){render();},
+  tab:function(key){return setTab(key);},/* v0.85: open a tab as a click does */
+  tabs:function(){return designerTabs().map(function(t){return t.key;});},
+  activeTab:function(){return activeTab;},
   doc:function(){return bpDoc;},/* audit X6/X7: which document the page holds */
   applyFinding:function(i){return applyFinding(i);}
 };

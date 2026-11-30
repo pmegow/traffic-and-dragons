@@ -193,6 +193,10 @@ jobs:
         run: node dev/tests-732-missing-portraits-browser.js
         env:
           MISSING_PORTRAIT_SCREENSHOTS: /tmp/tnd-shots/732-portraits
+      - name: Designer tabs (#806)
+        run: node dev/tests-806-designer-tabs-browser.js
+        env:
+          TABS_SCREENSHOTS: /tmp/tnd-shots/806-designer-tabs
       - name: Designer creature and NPC abilities (#730)
         run: node dev/tests-730-designer-abilities-browser.js
         env:
