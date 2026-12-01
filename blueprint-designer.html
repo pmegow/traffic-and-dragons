@@ -89,6 +89,19 @@ main.wide{max-width:1380px;}/* the Maps tab: a table beside a drawing */
 .map-note{font-size:12px;color:var(--wrn);margin-top:6px;line-height:1.5;overflow-y:auto;}
 .map-cap{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--t2);margin:10px 0 4px;}
 .map-svg{cursor:zoom-in;}.map-svg svg{display:block;width:100%;height:auto;margin:0 auto;border-radius:var(--r);}
+/* the icon a thing wears, and its picker (#809) */
+.mini.map-ico{padding:2px;line-height:0;min-width:28px;min-height:28px;display:inline-flex;align-items:center;justify-content:center;}.map-ico svg{display:block;}.map-ico-none{font-size:18px;line-height:22px;color:var(--t2);}
+.map-icons{max-height:calc(100dvh - 110px);overflow-y:auto;padding-right:4px;}/* a long picker scrolls inside itself, so every button can be reached */
+.map-icons-head{display:flex;align-items:center;gap:12px;margin-bottom:12px;}.map-icons-head h2{flex:1;margin:0;font-size:16px;color:var(--t0);}
+.map-icons-sec{margin-bottom:16px;}.map-icons-sec h3{margin:0 0 8px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--t2);font-weight:normal;}
+.map-icons-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px;}
+.map-ico-cell{display:flex;flex-direction:column;gap:4px;}.map-ico-acts{display:flex;gap:4px;justify-content:center;}
+.map-ico-tile{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px 8px;min-height:92px;background:var(--bg2);border:1px solid var(--brd);border-radius:var(--r);color:var(--t1);font-family:var(--font);font-size:11.5px;line-height:1.25;cursor:pointer;text-align:center;}
+.map-ico-tile:hover{border-color:var(--acc);}.map-ico-tile.on{border-color:var(--acc);color:var(--acc);background:var(--bg3);}.map-ico-tile svg{display:block;flex:none;}
+.map-icons-new{margin-top:12px;border-top:1px solid var(--brd);padding-top:12px;font-size:12.5px;color:var(--t1);}.map-icons-new label{display:block;margin-bottom:4px;}
+.map-icons-ask{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}.map-icons-draft input{flex:none;width:100%;box-sizing:border-box;}.map-icons-ask input{flex:1 1 220px;}.map-icons-ask input,.map-icons-draft input{min-width:0;font-family:var(--font);font-size:12.5px;background:var(--bg0);color:var(--t1);border:1px solid var(--brd2);border-radius:var(--r);padding:6px 8px;}
+#map-icon-status{min-height:18px;margin-top:6px;font-size:12.5px;color:var(--t2);}#map-icon-status.ok{color:var(--grn);}#map-icon-status.err{color:var(--red);}
+.map-icons-draft{display:flex;gap:14px;align-items:flex-start;margin-top:10px;padding:10px;border:1px solid var(--acc);border-radius:var(--r);}.map-ico-big{flex:none;line-height:0;}.map-icons-draft-side{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;}
 .map-cols.zoom{display:block;}.map-cols.zoom .map-side{position:static;margin-bottom:14px;}.map-cols.zoom .map-svg{cursor:zoom-out;}
 .cardlbl{cursor:pointer;user-select:none;}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;}
@@ -221,6 +234,7 @@ textarea.bpf{resize:vertical;line-height:21px;height:65px;min-height:65px;paddin
 <script src="atlas-ground.js"></script>
 <script src="module-map.js"></script>
 <script src="module-map-draft.js"></script>
+<script src="module-map-icon.js"></script>
 <script src="module-map-layout.js"></script>
 <script src="module-map-view.js"></script>
 <script src="tag_table.js"></script>
@@ -245,7 +259,7 @@ textarea.bpf{resize:vertical;line-height:21px;height:65px;min-height:65px;paddin
 // Designer version — SEPARATE from the game's APP_VERSION (user call 2026-07-05; the designer
 // is its own tool). Bump on every designer change; the engine version rides as a suffix in the
 // header because blueprint schema compatibility tracks the ENGINE, not this page.
-var BP_DESIGNER_VERSION="v0.96";
+var BP_DESIGNER_VERSION="v0.97";
 var ARC_TYPES=["","combat","investigation","exploration","social"];
 var bp=null,dirty=false,editionBaseline=null,editionSaving=false;
 /* audit 2026-11-19, X6/X7: bpDoc counts the DOCUMENTS this page has held — it goes up when the working copy is replaced by
@@ -1899,6 +1913,9 @@ DesignerMap.host({
   bp:function(){return bp;},doc:function(){return bpDoc;},esc:esc,
   changed:function(){markDirty();render();},dirty:function(){markDirty();},rerender:function(){render();},
   status:setStatus,ticker:statusTicker,confirm:function(q){return window.confirm(q);},header:function(){return document.getElementById("topbar");},
+  modal:function(id,html,opts){return modalShell(id,html,opts);},elapsed:function(el,base){return el?elapsedTicker(el,base):null;},
+  download:function(name,text,type){var blob=new Blob([text],{type:type||"text/plain"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);},
+  askIcon:function(request){return callGM(request,"You draw small map icons as line strokes and reply with one JSON object.",ModuleMapIcon.MAX_TOKENS,designerModel(),{noHistory:true,kind:"map-icon"});},
   ask:function(request){return callGM(request,"You extract facts from a text and reply with one JSON object.",ModuleMapDraft.MAX_TOKENS,designerModel(),{noHistory:true,kind:"map-draft"});}
 });
 DesignerMap.wire(document.getElementById("app"));

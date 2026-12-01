@@ -1,5 +1,5 @@
 {
-  "version": "v1.1522",
+  "version": "v1.1523",
   "actions": [
     "The suggested actions no longer offer to check on someone, and an engine-written suggestion never prints an unrevealed name.",
     "A named foe's card shows its creature's portrait and description once the GM says which creature it is; the engine asks.",
@@ -180,6 +180,7 @@
     "Groundwork for module maps: a campaign without one does no extra map work. Nothing changes in play.",
     "Groundwork for module maps: Begin's map line counts places correctly. Nothing changes in play.",
     "Groundwork for module maps: a declared thing is revealed where the map has it; the author's marks are filed. Nothing changes in play.",
-    "Maps follow Dark mode: a dark page draws the map on dark paper, and the setting restyles an open map at once."
+    "Maps follow Dark mode: a dark page draws the map on dark paper, and the setting restyles an open map at once.",
+    "The Blueprint Designer has an icon library for module maps: pick a thing's icon, have one drawn, or import and export SVG files."
   ]
 }

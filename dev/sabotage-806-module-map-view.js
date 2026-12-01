@@ -50,7 +50,7 @@ var cases = [
   { label: "a thing shown is set by its direction again, not at its point", find: "o=clone(e);delete o.bearing;o.at=at[e.id];if(declared(e.id))", replace: "o=clone(e);if(declared(e.id))", mustFail: V6 },
   { label: "the story's things are laid before the module's", find: "source:{turn:n+1+q}", replace: "source:{turn:0}", mustFail: V6 },
   { label: "the story's own things are left off a declared sheet", find: "full=atlasSheetRecipe(S0.recipe.arg,S0.recipe.feats.concat(sThings.map(", replace: "full=atlasSheetRecipe(S0.recipe.arg,S0.recipe.feats.concat([].map(", mustFail: V6 },
-  { label: "the story's own ways are left off a declared sheet", find: "mode:f.mode||\"observed\",source:{turn:n+1+q}};})),S0.recipe.ways.concat(sWays),[]);", replace: "mode:f.mode||\"observed\",source:{turn:n+1+q}};})),S0.recipe.ways,[]);", mustFail: V6 },
+  { label: "the story's own ways are left off a declared sheet", find: "mode:f.mode||\"observed\",source:{turn:n+1+q}};})),S0.recipe.ways.concat(sWays),[],S0.recipe.marks);", replace: "mode:f.mode||\"observed\",source:{turn:n+1+q}};})),S0.recipe.ways,[],S0.recipe.marks);", mustFail: V6 },
   { label: "the way back out of a place inside is hidden", find: "if(X.way[eid])return wayOn(K,X.way[eid]);return true;}", replace: "if(X.way[eid])return wayOn(K,X.way[eid]);return false;}", mustFail: V7 },
   { label: "a building keeps the names of its hidden rooms", find: "P=clone(full.params);named(P.site.story||[],NAME_MAX);", replace: "P=clone(full.params);", mustFail: V7 },
   { label: "a building is fogged like a cave", find: 'reveal:full.draws==="cave"?caveReveal(doc):null,ways:ways};', replace: "reveal:caveReveal(doc),ways:ways};", mustFail: V7 },

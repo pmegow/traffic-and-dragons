@@ -180,7 +180,7 @@ var ModuleMapView=(function(){
     }
     if(!S0.recipe||typeof atlasSheetRecipe!=="function")throw new Error("The game's sheet recipe is not loaded.");
     n=S0.recipe.feats.length;
-    full=atlasSheetRecipe(S0.recipe.arg,S0.recipe.feats.concat(sThings.map(function(f,q){return {id:f.id,label:f.label,bearing:f.bearing||"unknown",mode:f.mode||"observed",source:{turn:n+1+q}};})),S0.recipe.ways.concat(sWays),[]);
+    full=atlasSheetRecipe(S0.recipe.arg,S0.recipe.feats.concat(sThings.map(function(f,q){return {id:f.id,label:f.label,bearing:f.bearing||"unknown",mode:f.mode||"observed",source:{turn:n+1+q}};})),S0.recipe.ways.concat(sWays),[],S0.recipe.marks);/* the declared things wear their author's marks; the story's own are read by their names */
     if(!full)return {skipped:"there is no drawing for it"};
     full.params.title=S0.params.title;
     var ways=full.ways.filter(function(w){return exitOn(w.id);});

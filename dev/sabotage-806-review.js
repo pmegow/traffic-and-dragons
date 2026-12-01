@@ -16,7 +16,7 @@ var pane = [
   { label: "finding 3: a waiting draft is applied as it was first read", find: "var again=ModuleMapDraft.read(bp,S.proposal.reply,{seed:S.proposal.read.map.seed});S.proposal=null;", replace: "var again=S.proposal.read;S.proposal=null;", mustFail: R2 },
   { label: "finding 4: a map with a hostile id is built into the page", find: "    if(bp.moduleMap!==undefined&&bp.moduleMap!==null&&!shaped(bp.moduleMap))return unreadable(bp);\n", replace: "", mustFail: R2 },
   { label: "finding 4: any text is taken as a row's id", find: 'typeof r.id!=="string"||!ROW_ID.test(r.id))return false;', replace: 'typeof r.id!=="string")return false;', mustFail: R2 },
-  { label: "finding 21: a row that is no object is taken as a row", find: 'if(!r||typeof r!=="object"||Array.isArray(r)||typeof r.id!=="string"', replace: 'if(r&&(typeof r!=="object"||Array.isArray(r)||typeof r.id!=="string")', mustFail: R2 },
+  { label: "finding 21: a row that is no object is taken as a row", find: '{r=m[lists[i]][j];if(!r||typeof r!=="object"||Array.isArray(r)||typeof r.id!=="string"', replace: '{r=m[lists[i]][j];if(r&&(typeof r!=="object"||Array.isArray(r)||typeof r.id!=="string")', mustFail: R2 },
   { label: "finding 6: a place that never had a location is deleted on loading", find: "      if(!S.linked[p.id])continue;", replace: "", mustFail: R3 },
   { label: "finding 5: rows that went at a save are not counted", find: "S.gone+=gone;return gone;", replace: "return gone;", mustFail: R3 },
   { label: "finding 9: what the layout says is not shown", find: "if(plan.notes.length){h+=\"<div class='map-note' id='map-notes'>\";", replace: "if(false){h+=\"<div class='map-note' id='map-notes'>\";", mustFail: R3 },

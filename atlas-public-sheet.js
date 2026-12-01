@@ -76,6 +76,9 @@ function atlasSheetNoun(phrase){
   return p[p.length-1]||"";
 }
 function atlasSheetRow(table,phrase){var n=atlasSheetNoun(phrase),i;if(!n)return null;for(i=0;i<table.length;i++)if(table[i].nouns.indexOf(n)>=0)return table[i];return null;}
+/* #809: the mark a NAME's last word says, capitals or not ("Mossy Stones" is a ring of stones): what a thing of a module's map
+   wears until its author picks one. null when the word names no mark. */
+function atlasSheetMarkKind(label){var r=atlasSheetRow(ATLAS_SHEET_KINDS,label);return r?r.kind:null;}
 function atlasSheetCut(s,max){s=String(s||"").trim();return s.length<=max?s:s.slice(0,max-1).replace(/\s+$/,"")+"…";}
 /* A plain one-word label that is a noun of the sheet's OWN ground names the ground, not a thing on it. */
 function atlasSheetIsGround(terrain,label){
@@ -202,8 +205,8 @@ function atlasSheetListDone(list){
   list.rows.push({id:ATLAS_SHEET_MORE_ID,name:"and "+(list.cut+1)+" more, not listed here",mode:"observed"});
   return list.rows;
 }
-function atlasSheetRecipe(place,features,ways,inside){
-  var kind=atlasSheetKind(place,features),terrain=kind&&kind.draws==="wild"?kind.terrain:null,used=Object.create(null),exits=[],edits=[],list={rows:[],cut:0},isWay=Object.create(null),byName=Object.create(null),sorted,i,f,w,row,j,e,k,draw,params;
+function atlasSheetRecipe(place,features,ways,inside,marks){
+  var kind=atlasSheetKind(place,features),terrain=kind&&kind.draws==="wild"?kind.terrain:null,used=Object.create(null),exits=[],edits=[],list={rows:[],cut:0},isWay=Object.create(null),byName=Object.create(null),sorted,i,f,w,row,j,e,k,draw,params,mk;
   if(!kind)return null;
   draw=Object.prototype.hasOwnProperty.call(ATLAS_SHEET_DRAWS,kind.draws)?ATLAS_SHEET_DRAWS[kind.draws]:null;
   if(!draw)throw new Error("no drawing is defined for a "+kind.draws);
@@ -238,9 +241,15 @@ function atlasSheetRecipe(place,features,ways,inside){
     if(isWay[f.id])continue;/* the exit says it */
     if(atlasSheetIsGround(terrain,f.label))continue;/* "mire" on a mire, "ridge" on a ridge: the ground is drawn, not pinned */
     if(f.bearing==="unknown"){atlasSheetListAdd(list,{id:f.id,name:atlasSheetCut(f.label,ATLAS_SHEET_LIST_NAME_MAX),mode:f.mode});continue;}
-    row=f.mode==="observed"&&!atlasPublicLandscapeNamed(f.label)?atlasSheetRow(ATLAS_SHEET_KINDS,f.label):null;
+    /* #809: THE MARKS OF A MODULE'S MAP come by an argument of their own (`marks`: {<thing id>: {kind, mark}}; kind is a kind
+       of the library's or "custom" for the plain mark, mark a line drawing of the blueprint's own), handed over by the
+       module's layout and by nobody else. A RECORD never states its mark: whatever fields it carries beside the public
+       ones are ignored (#733), and the story's things are read by their name, as before. */
+    mk=(marks&&Object.prototype.hasOwnProperty.call(marks,f.id))?marks[f.id]:null;
+    row=mk?(mk.kind==="custom"?null:{kind:mk.kind}):(f.mode==="observed"&&!atlasPublicLandscapeNamed(f.label)?atlasSheetRow(ATLAS_SHEET_KINDS,f.label):null);
     e={op:"add",id:f.id,kind:row?row.kind:"custom",name:atlasSheetCut(f.label,ATLAS_SHEET_NAME_MAX),bearing:f.bearing,mode:f.mode};
     if(!row)e.word="a place";
+    if(mk&&mk.mark)e.mark=mk.mark;
     edits.push(e);
   }
   for(i=0;i<inside.length;i++)atlasSheetListAdd(list,{id:inside[i].id,name:atlasSheetCut(inside[i].name,ATLAS_SHEET_LIST_NAME_MAX),mode:"observed"});

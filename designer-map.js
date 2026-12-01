@@ -11,6 +11,8 @@
 //                            seed; a refusal is shown in words. Any number of sections may be expanded; one is selected.
 //                            The drawing's column is pinned beside the table and is always whole: under the header,
 //                            no taller than the window (fit).
+//   DesignerMap.importSvg(text, name)  with the icon picker open: an SVG file's text made into a draft icon (the file
+//                            button calls it; so can a test, with no file picker)
 //   DesignerMap.settle(bp)   the map follows the Locations tab: a renamed location renames its place, a deleted one takes
 //                            its place, ways and things with it. Returns how many rows went.
 //   DesignerMap.wire(root)   the pane's clicks and edits, once.
@@ -18,7 +20,7 @@
 var DesignerMap=(function(){
   /* open: the sections that are expanded, any number. active: the ONE section that is selected, "region" or a place's id;
      only the active section is drawn (owner 2026-11-30). */
-  var H=null,S={open:{},active:"region",fresh:true,proposal:null,refusal:null,view:"gm",zoom:false,busy:false,cache:null,linked:{},gone:0,sdoc:null};
+  var H=null,S={icon:null,iconDraft:null,iconBusy:false,iconAsk:"",open:{},active:"region",fresh:true,proposal:null,refusal:null,view:"gm",zoom:false,busy:false,cache:null,linked:{},gone:0,sdoc:null};
   var ROW_ID=/^m[1-9][0-9]{0,8}$/;
   /* A MAP THIS PAGE CAN SHOW (review 2026-11-29, findings 4 and 21): three lists of rows, each row an object under an id of
      the format's own shape. Anything else came from a damaged or hostile file. An id goes into the page's markup, so
@@ -29,6 +31,12 @@ var DesignerMap=(function(){
     for(i=0;i<lists.length;i++){
       if(!Array.isArray(m[lists[i]]))return false;
       for(j=0;j<m[lists[i]].length;j++){r=m[lists[i]][j];if(!r||typeof r!=="object"||Array.isArray(r)||typeof r.id!=="string"||!ROW_ID.test(r.id))return false;}
+    }
+    /* the blueprint's own icons (#809): an id goes into the markup and the strokes are handed to the map library, so a list
+       that is not a list of icons under such ids, with strokes the checker passes, is a map this page cannot show */
+    if(m.icons!==undefined&&m.icons!==null){
+      if(!Array.isArray(m.icons))return false;
+      for(j=0;j<m.icons.length;j++){r=m.icons[j];if(!r||typeof r!=="object"||Array.isArray(r)||typeof r.id!=="string"||!ROW_ID.test(r.id)||typeof r.name!=="string"||ModuleMap.markProblem(r.strokes))return false;}
     }
     return true;
   }
@@ -121,7 +129,7 @@ var DesignerMap=(function(){
       +sel("thing",t.id,"bearing",ModuleMap.BEARINGS,t.bearing||"","no direction: the layout chooses",null,"direction within the place")
       +sel("thing",t.id,"near",others.concat(m.places.filter(function(x){return x.id!==p.id;}).map(function(x){return [x.id,x.name];})),t.near||"","beside nothing",null,"beside")
       +sel("thing",t.id,"known",ModuleMap.KNOWN,t.known||"",KNOWN_SAYS[""],KNOWN_SAYS,"what the player knows")
-      +"<button class='mini sq del' data-mop='delthing' data-id='"+t.id+"' title='Remove this thing'>&#215;</button>";
+      +"<button class='mini sq del' data-mop='delthing' data-id='"+t.id+"' title='Remove this thing'>&#215;</button>"+(isSite(p)?"":iconButton(m,t));/* a chamber or a room wears no mark */
     if(isSite(p)){
       h+="<div class='map-site'><label><input type='checkbox' data-mset='thing|"+t.id+"|entrance'"+(t.entrance===true?" checked":"")+"> a way in from outside</label>";
       if(t.entrance===true)h+=sel("thing",t.id,"leads",m.places.filter(function(x){return x.id!==p.id;}).map(function(x){return [x.id,x.name];}),t.leads||"","opens onto: not stated",null,"opens onto");
@@ -172,7 +180,7 @@ var DesignerMap=(function(){
   function html(bp){
     if(!H)return "";/* not handed its host yet: an empty pane, never a page that fails to start */
     /* another blueprint is open: nothing of the last one's pane carries over, least of all a draft waiting to be applied */
-    if(S.doc!==H.doc()){S.doc=H.doc();S.proposal=S.refusal=S.cache=null;S.open={};S.active="region";S.fresh=true;S.view="gm";S.zoom=false;}
+    if(S.doc!==H.doc()){S.doc=H.doc();closeIconModal();S.iconAsk="";S.proposal=S.refusal=S.cache=null;S.open={};S.active="region";S.fresh=true;S.view="gm";S.zoom=false;}
     if(bp.moduleMap!==undefined&&bp.moduleMap!==null&&!shaped(bp.moduleMap))return unreadable(bp);
     var st=ModuleMap.state(bp),m=bp.moduleMap,h="<div id='map-pane'>"+head(st)+proposal(),i;
     if(!m)return h+"<div class='empty'>Press <b>Draft the map</b>. The model reads your premise and your locations and writes what they state: what each place is, the ways between them, and the things in them. You then correct it and approve it. Until a map is approved, this module plays as it does today.</div></div>";
@@ -269,6 +277,223 @@ var DesignerMap=(function(){
     S.cache={key:key,html:h};el.innerHTML=h;
   }
 
+  /* ---- THE ICON PICKER (#809, owner 2026-11-30). A thing on an open-country sheet wears a mark. Its row carries a small
+     button that shows the mark it wears now; the button opens a picker with two sections: the map's own marks, and this
+     blueprint's own icons. A blueprint's icon is a small line drawing: drawn by a model from a few words, or read off an
+     SVG file; either is shown first and added only when the author says so. An icon can be written out as an SVG file.
+     What a thing wears is asked of the layout (ModuleMapLayout.mark), so the button shows what the map will draw. ---- */
+  var SVG_NS="http://www.w3.org/2000/svg",SVG_FILE_MAX=300000;
+  function swatch(mk,size){
+    var sc=null;
+    try{sc=mk&&mk.mark?TnDMaps.wild.markScene({mark:mk.mark},mapStyle()):TnDMaps.wild.markScene({kind:mk?mk.kind:"custom"},mapStyle());}catch(e){sc=null;}
+    return sc?TnDMaps.renderSVG(sc,{width:size||22,paper:false}):"<span class='map-ico-none'>&middot;</span>";
+  }
+  function markWord(k){var K=TnDMaps.wild.CATALOGUE[k==="plain"?"custom":k];return k==="plain"?"a plain mark":(K?K.word:k);}
+  function iconSays(m,t){
+    var mk=ModuleMapLayout.mark({moduleMap:m},t.id),ic;
+    if(!mk)return "none";
+    if(mk.icon){ic=byId(m.icons||[],mk.icon);return (ic?ic.name:"an icon of this blueprint")+" (this blueprint's)";}
+    return markWord(mk.kind==="custom"?"plain":mk.kind)+(mk.from==="author"?" (you chose it)":mk.from==="name"?" (from its name)":"");
+  }
+  function iconButton(m,t){
+    return "<button class='mini sq map-ico' data-mop='icon' data-id='"+t.id+"' title='Its icon on the map: "+esc(iconSays(m,t))+". Click to choose another.' aria-label='Choose the icon of "+esc(t.name)+"'>"+swatch(ModuleMapLayout.mark({moduleMap:m},t.id),28)+"</button>";
+  }
+  function iconTile(pick,mk,word,on,extra){
+    return "<div class='map-ico-cell'><button class='map-ico-tile"+(on?" on":"")+"' data-mop='iconpick' data-id='"+esc(pick)+"' aria-pressed='"+(on?"true":"false")+"' title='"+esc(word)+"'>"+swatch(mk,52)+"<span>"+esc(word)+"</span></button>"+(extra||"")+"</div>";
+  }
+  function iconStatus(text,cls){var el=document.getElementById("map-icon-status");if(el){el.textContent=text||"";el.className=cls||"";}}
+  /* IS THE PICKER OPEN? Asked of the page, never remembered: the dialog closes by its own button, a click outside it or
+     Escape, and none of those passes through this file. A drawing that lands after the picker closed, or after it was
+     opened again, is not used (each request has its number). */
+  function pickerOpen(){return !!document.getElementById("map-icon-modal");}
+  function closeIconModal(){var el=document.getElementById("map-icon-modal");if(el)el.remove();S.icon=null;S.iconDraft=null;S.iconBusy=false;}
+  function iconModal(){
+    var m=map(),t=m&&S.icon?byId(m.things,S.icon):null,icons,h,i,byName,el,ask,file,made;
+    if(!t){closeIconModal();return;}
+    icons=Array.isArray(m.icons)?m.icons:[];
+    byName=ModuleMapLayout.mark({moduleMap:{things:[{id:t.id,name:t.name}]}},t.id);
+    h="<div class='map-icons'><div class='map-icons-head'><h2>The icon of "+esc(t.name)+"</h2><button class='tbtn' id='map-icon-close'>Close</button></div>";
+    h+="<div class='map-icons-sec' id='map-icons-built'><h3>The map&#39;s own marks</h3><div class='map-icons-grid'>";
+    h+=iconTile("",byName,"by its name: "+(byName.from==="name"?markWord(byName.kind):"a plain mark"),blank(t.mark));
+    for(i=0;i<ModuleMap.MARKS.length;i++)h+=iconTile(ModuleMap.MARKS[i],{kind:ModuleMap.MARKS[i]==="plain"?"custom":ModuleMap.MARKS[i]},markWord(ModuleMap.MARKS[i]),t.mark===ModuleMap.MARKS[i]);
+    h+="</div></div>";
+    h+="<div class='map-icons-sec' id='map-icons-own'><h3>This blueprint&#39;s icons</h3>";
+    if(!icons.length)h+="<div class='empty' id='map-icons-none'>None yet. Draw one below, or import an SVG file.</div>";
+    else{
+      h+="<div class='map-icons-grid'>";
+      for(i=0;i<icons.length;i++)h+=iconTile(icons[i].id,{kind:"custom",mark:{strokes:icons[i].strokes}},icons[i].name,t.mark===icons[i].id,"<div class='map-ico-acts'><button class='mini' data-mop='iconexport' data-id='"+icons[i].id+"' title='Save this icon as an SVG file'>Export</button><button class='mini del' data-mop='icondel' data-id='"+icons[i].id+"' title='Remove this icon from the blueprint'>&#215;</button></div>");
+      h+="</div>";
+    }
+    h+="<div class='map-icons-new'><label for='map-icon-ask'>Draw a new one</label><div class='map-icons-ask'><input id='map-icon-ask' maxlength='"+ModuleMapIcon.DESCRIPTION_MAX+"' placeholder='What it shows: a leaning signpost, an eagle on a crag' value='"+esc(S.iconAsk||"")+"'>"
+      +"<button class='mini' data-mop='icondraw'"+(S.iconBusy?" disabled":"")+" title='One request to the model. Nothing is added until you say so.'>&#9998; Draw it</button>"
+      +"<button class='mini' data-mop='iconimport' title='Read an icon off an SVG file. Its lines are kept; colours, text and everything else are left out.'>Import an SVG file&hellip;</button><input type='file' id='map-icon-file' accept='.svg,image/svg+xml' style='display:none'></div>"
+      +"<div id='map-icon-status' role='status' aria-live='polite'></div>";
+    if(S.iconDraft){
+      h+="<div class='map-icons-draft' id='map-icon-draft'><div class='map-ico-big'>"+swatch({kind:"custom",mark:{strokes:S.iconDraft.strokes}},72)+"</div><div class='map-icons-draft-side'><label for='map-icon-name'>Its name</label><input id='map-icon-name' maxlength='"+ModuleMap.NAME_MAX+"' value='"+esc(S.iconDraft.name)+"'>";
+      for(i=0;i<(S.iconDraft.notes||[]).length;i++)h+="<div class='map-note'>"+esc(S.iconDraft.notes[i])+"</div>";
+      h+="<div class='map-actions'><button class='mini' data-mop='iconadd'>Add it to this blueprint</button><button class='mini' data-mop='icondiscard'>Discard</button></div></div></div>";
+    }
+    h+="</div></div></div>";
+    el=H.modal("map-icon-modal",h,{maxWidth:680,closeId:"map-icon-close",outside:true});
+    if(!el)return;
+    el.addEventListener("click",function(e){var b=e.target&&e.target.closest?e.target.closest("[data-mop]"):null;if(b&&!b.disabled)click(b.getAttribute("data-mop"),b.getAttribute("data-id"),b);});
+    ask=document.getElementById("map-icon-ask");
+    if(ask){ask.addEventListener("input",function(){S.iconAsk=ask.value;});ask.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();click("icondraw");}});}
+    file=document.getElementById("map-icon-file");
+    if(file)file.addEventListener("change",function(){var f=file.files&&file.files[0];file.value="";if(f)importFile(f);});
+    made=document.getElementById("map-icon-draft");if(made&&made.scrollIntoView)made.scrollIntoView({block:"nearest"});/* a drawing just made is in view */
+  }
+  /* a name no other icon of the blueprint has */
+  function freeIconName(m,name){
+    var base=ModuleMap.norm(name||"").slice(0,ModuleMap.NAME_MAX).trim()||"icon",n=1,out=base,taken={};
+    (m.icons||[]).forEach(function(x){taken[ModuleMap.fold(x.name)]=1;});
+    while(taken[ModuleMap.fold(out)]){n++;out=base.slice(0,ModuleMap.NAME_MAX-String(n).length-1)+" "+n;}
+    return out;
+  }
+  async function drawIcon(){
+    var doc=H.doc(),inp=document.getElementById("map-icon-ask"),request,ticker=null,reply,r,run;
+    if(S.iconBusy)return;
+    S.iconAsk=inp?inp.value:(S.iconAsk||"");
+    try{request=ModuleMapIcon.request(S.iconAsk);}catch(e){iconStatus(e.message,"err");return;}
+    S.iconBusy=true;S.iconDraft=null;run=S.iconRun=(S.iconRun||0)+1;iconModal();
+    ticker=H.elapsed(document.getElementById("map-icon-status"),"Drawing the icon…");
+    try{
+      reply=await H.askIcon(request);
+      if(ticker)ticker.stop();
+      if(run!==S.iconRun)return;/* the picker was opened again since: that one has its own state */
+      if(H.doc()!==doc||!pickerOpen()){S.iconBusy=false;S.icon=null;S.iconDraft=null;return;}/* another blueprint, or the picker was closed: the drawing is not used */
+      r=ModuleMapIcon.read(reply);S.iconBusy=false;
+      if(r.ok){S.iconDraft={name:freeIconName(map(),r.name),strokes:r.strokes,notes:[]};iconModal();iconStatus("Drawn. Look at it, name it, then add it or discard it.","ok");}
+      else{iconModal();iconStatus("The drawing was refused: "+r.problems.join(" "),"err");}
+    }catch(e){if(ticker)ticker.stop();if(run!==S.iconRun)return;S.iconBusy=false;if(pickerOpen()){iconModal();iconStatus("Drawing the icon failed: "+(e&&e.message||e),"err");}}
+  }
+  /* THE SHAPES OF AN SVG FILE, as lines in the file's own units. The file is parsed in a document of its own and never
+     put into this page: a fresh element is made for each shape, with its geometry copied onto it and nothing else, so
+     the browser can say where its line runs (a curve becomes a run of points). No script, style, colour or text of the
+     file is used; only whether a shape is filled, and with a light or a dark colour. {shapes, box} or throws. */
+  var SVG_GEOMETRY={path:["d"],line:["x1","y1","x2","y2"],polyline:["points"],polygon:["points"],rect:["x","y","width","height","rx","ry"],circle:["cx","cy","r"],ellipse:["cx","cy","rx","ry"]};
+  var SVG_CLOSED={polygon:1,rect:1,circle:1,ellipse:1};
+  function svgShapes(text){
+    var doc,root,live,shapes=[],box=null,vb,SAFE=/^[0-9a-zA-Z\s,.()+\-]*$/;
+    if(typeof text!=="string"||!text.trim())throw new Error("The file is empty.");
+    if(text.length>SVG_FILE_MAX)throw new Error("The file is too large to be an icon.");
+    doc=new DOMParser().parseFromString(text,"image/svg+xml");root=doc.documentElement;
+    if(!root||doc.getElementsByTagName("parsererror").length||String(root.localName).toLowerCase()!=="svg")throw new Error("The file is not an SVG drawing.");
+    vb=(root.getAttribute("viewBox")||"").trim().split(/[\s,]+/).map(Number);
+    if(vb.length===4&&vb.every(function(n){return isFinite(n);})&&vb[2]>0&&vb[3]>0)box={x:vb[0],y:vb[1],w:vb[2],h:vb[3]};
+    live=document.createElementNS(SVG_NS,"svg");live.setAttribute("width","10");live.setAttribute("height","10");live.style.cssText="position:absolute;left:-9999px;top:0;visibility:hidden;";
+    document.body.appendChild(live);
+    function fillOf(node,inherited){
+      var f=node.getAttribute("fill"),st=node.getAttribute("style"),m=st?/(?:^|;)\s*fill\s*:\s*([^;]+)/i.exec(st):null;
+      if(m)f=m[1];
+      return (f===null||f===undefined)?inherited:String(f).trim();
+    }
+    function put(pts,closed,fill,ctm,exact){
+      shapes.push({pts:pts.map(function(p){return ctm?[ctm.a*p[0]+ctm.c*p[1]+ctm.e,ctm.b*p[0]+ctm.d*p[1]+ctm.f]:[p[0],p[1]];}),closed:closed,fill:fill,exact:exact===true});
+    }
+    /* the corners of a shape made of straight lines only, or null: such a shape is read as it is written, not measured */
+    function corners(name,c,piece){
+      var nums,out=[],q,m;
+      function n(a){var v=Number(c.getAttribute(a)||0);return isFinite(v)?v:0;}
+      if(name==="line")return [[n("x1"),n("y1")],[n("x2"),n("y2")]];
+      if(name==="rect"&&!c.getAttribute("rx")&&!c.getAttribute("ry"))return [[n("x"),n("y")],[n("x")+n("width"),n("y")],[n("x")+n("width"),n("y")+n("height")],[n("x"),n("y")+n("height")]];
+      if(name==="polyline"||name==="polygon"||name==="path"){
+        if(name==="path"){m=/^\s*M([-0-9.eE\s,]+)((?:L[-0-9.eE\s,]+)*)\s*Z?\s*$/.exec(piece);if(!m)return null;nums=(m[1]+" "+m[2].replace(/L/g," ")).trim().split(/[\s,]+/).map(Number);}
+        else nums=(c.getAttribute("points")||"").trim().split(/[\s,]+/).map(Number);
+        if(nums.length<4||nums.length%2||nums.some(function(v){return !isFinite(v);}))return null;
+        for(q=0;q<nums.length;q+=2)out.push([nums[q],nums[q+1]]);
+        return out;
+      }
+      return null;
+    }
+    function sample(el,from,to,closed,fill,ctm){
+      var n=Math.max(2,Math.min(300,Math.ceil((to-from)/0.5)+1)),pts=[],i,p;
+      if(!(to>from))return;
+      for(i=0;i<n;i++){p=el.getPointAtLength(from+(to-from)*i/(n-1));pts.push(ctm?[ctm.a*p.x+ctm.c*p.y+ctm.e,ctm.b*p.x+ctm.d*p.y+ctm.f]:[p.x,p.y]);}
+      shapes.push({pts:pts,closed:closed,fill:fill,exact:false});
+    }
+    function walk(node,parent,fill){
+      var kids=node.childNodes,i,c,name,el,g,k,v,f,subs,d,prev,total,closed,mode;
+      for(i=0;i<kids.length;i++){
+        c=kids[i];if(c.nodeType!==1)continue;name=String(c.localName).toLowerCase();f=fillOf(c,fill);
+        if(name==="g"||name==="svg"||name==="a"){
+          g=document.createElementNS(SVG_NS,"g");v=c.getAttribute("transform");if(name==="g"&&v&&SAFE.test(v))g.setAttribute("transform",v);
+          parent.appendChild(g);walk(c,g,f);continue;
+        }
+        if(!SVG_GEOMETRY[name])continue;/* text, images, scripts, styles, definitions: not a line */
+        el=document.createElementNS(SVG_NS,name);
+        for(k=0;k<SVG_GEOMETRY[name].length;k++){v=c.getAttribute(SVG_GEOMETRY[name][k]);if(v!==null&&v.length<=100000)el.setAttribute(SVG_GEOMETRY[name][k],v);}
+        v=c.getAttribute("transform");if(v&&SAFE.test(v))el.setAttribute("transform",v);
+        parent.appendChild(el);
+        mode=ModuleMapIcon.fillOf(f===undefined?"":f);
+        if(shapes.length>600)throw new Error("The file holds too many shapes. That is a picture, not an icon.");
+        if(name==="path"){
+          /* one line for each piece of the path: a "move" starts a new one */
+          d=el.getAttribute("d")||"";subs=d.match(/[Mm][^Mm]*/g)||[];prev=0;
+          for(k=0;k<subs.length;k++){
+            el.setAttribute("d",subs.slice(0,k+1).join(" "));total=el.getTotalLength();
+            closed=/[Zz]\s*$/.test(subs[k])||mode!=="none";
+            el.setAttribute("d",d);/* measured on the whole path, so a piece that starts relative to the one before it stands where it should */
+            v=corners("path",c,subs[k]);
+            if(v)put(v,closed,closed?mode:"none",el.getCTM(),true);else sample(el,prev,total,closed,closed?mode:"none",el.getCTM());
+            prev=total;
+          }
+        }else{closed=!!SVG_CLOSED[name]||(name==="polyline"&&mode!=="none");v=corners(name,c,null);if(v)put(v,closed,closed?mode:"none",el.getCTM(),true);else sample(el,0,el.getTotalLength(),closed,closed?mode:"none",el.getCTM());}
+      }
+    }
+    try{walk(root,live,root.getAttribute("fill")===null?undefined:root.getAttribute("fill"));}
+    finally{live.remove();}
+    return {shapes:shapes,box:box};
+  }
+  /* an SVG file's text, made into a draft icon the author may add. Returns {ok} for a host or a test. */
+  function importSvg(text,name){
+    var got,r;
+    if(!S.icon||!pickerOpen())return {ok:false,problems:["The icon picker is not open."]};
+    try{got=svgShapes(text);}catch(e){iconStatus("The file was not imported: "+(e&&e.message||e),"err");return {ok:false,problems:[String(e&&e.message||e)]};}
+    r=ModuleMapIcon.fit(got.shapes,got.box);
+    if(!r.ok){iconStatus("The file was not imported: "+r.problems.join(" "),"err");return r;}
+    S.iconDraft={name:freeIconName(map(),String(name||"icon").replace(/\.svg$/i,"").replace(/[-_]+/g," ")),strokes:r.strokes,notes:r.notes};
+    iconModal();iconStatus("Read from the file. Look at it, name it, then add it or discard it.","ok");
+    return {ok:true};
+  }
+  function importFile(file){
+    if(file.size>SVG_FILE_MAX){iconStatus("The file was not imported: it is too large to be an icon.","err");return;}
+    var rd=new FileReader();
+    rd.onload=function(){importSvg(String(rd.result||""),file.name);};
+    rd.onerror=function(){iconStatus("The file could not be read.","err");};
+    rd.readAsText(file);
+  }
+  function iconClick(op,id){
+    var m=map(),t=m&&S.icon?byId(m.things,S.icon):null,ic,inp,name,users;
+    if(op==="icon"){if(!m||!byId(m.things,id))return true;S.icon=id;S.iconDraft=null;S.iconBusy=false;S.iconRun=(S.iconRun||0)+1;iconModal();return true;}
+    if(op==="icondraw"){drawIcon();return true;}
+    if(op==="iconimport"){inp=document.getElementById("map-icon-file");if(inp)inp.click();return true;}
+    if(op==="icondiscard"){S.iconDraft=null;iconModal();return true;}
+    if(!m||!t||!pickerOpen())return op.indexOf("icon")===0;
+    if(op==="iconpick"){
+      if(blank(id))delete t.mark;else if(ModuleMap.MARKS.indexOf(id)>=0||byId(m.icons||[],id))t.mark=id;else return true;
+      closeIconModal();H.changed();H.status("\""+t.name+"\" wears "+iconSays(m,t)+".","ok");return true;
+    }
+    if(op==="iconadd"){
+      if(!S.iconDraft)return true;
+      if((m.icons||[]).length>=ModuleMap.ICONS_MAX){iconStatus("A blueprint holds "+ModuleMap.ICONS_MAX+" icons of its own. Remove one first.","err");return true;}
+      inp=document.getElementById("map-icon-name");name=freeIconName(m,inp?inp.value:S.iconDraft.name);
+      if(!Array.isArray(m.icons))m.icons=[];
+      ic={id:ModuleMap.newId(m),name:name,strokes:S.iconDraft.strokes};m.icons.push(ic);t.mark=ic.id;/* made for this thing: it wears it */
+      S.iconDraft=null;H.changed();iconModal();iconStatus("\""+name+"\" is added, and \""+t.name+"\" wears it.","ok");return true;
+    }
+    if(op==="iconexport"){ic=byId(m.icons||[],id);if(ic)try{H.download(ModuleMapIcon.fileName(ic),ModuleMapIcon.toSvg(ic),"image/svg+xml");iconStatus("\""+ic.name+"\" was written to "+ModuleMapIcon.fileName(ic)+".","ok");}catch(e){iconStatus("The icon was not exported: "+(e&&e.message||e),"err");}return true;}
+    if(op==="icondel"){
+      ic=byId(m.icons||[],id);if(!ic)return true;
+      users=m.things.filter(function(x){return x.mark===id;});
+      if(users.length&&!H.confirm("Remove the icon \""+ic.name+"\"? "+users.length+" thing"+(users.length===1?" wears":"s wear")+" it and will go back to the mark of "+(users.length===1?"its":"their")+" name."))return true;
+      m.icons=m.icons.filter(function(x){return x.id!==id;});if(!m.icons.length)delete m.icons;
+      users.forEach(function(x){delete x.mark;});
+      H.changed();iconModal();iconStatus("\""+ic.name+"\" is removed."+(users.length?" "+users.length+" thing"+(users.length===1?"":"s")+" went back to "+(users.length===1?"its":"their")+" name's mark.":""),"ok");return true;
+    }
+    return false;
+  }
+
   /* ---- what a click and an edit do ---- */
   function mine(row){if(row.src&&row.src.by==="draft")row.src={by:"author"};}/* a drafted row the author changes becomes the author's, and its quote goes */
   function put(row,field,value){if(blank(value))delete row[field];else row[field]=value;}
@@ -334,6 +559,7 @@ var DesignerMap=(function(){
   function click(op,id,el){
     var bp=H.bp(),m=map(),p,w,t,st,i;
     S.pending=false;/* this click redraws the pane itself */
+    if(typeof op==="string"&&op.indexOf("icon")===0&&iconClick(op,id))return;
     if(op==="draft"){draft();return;}
     if(op==="dismiss"){S.proposal=null;S.refusal=null;H.rerender();return;}
     if(op==="apply"){
@@ -381,7 +607,7 @@ var DesignerMap=(function(){
       var t=e.target&&e.target.closest?e.target.closest("[data-mop]"):null;
       if(t&&!t.disabled)click(t.getAttribute("data-mop"),t.getAttribute("data-id"),t);
     });
-    document.addEventListener("tnd:theme",function(){paint();});
+    document.addEventListener("tnd:theme",function(){H.rerender();if(S.icon&&pickerOpen())iconModal();});
     window.addEventListener("resize",fit);/* the window changed: the pinned column is fitted to it again */
     if(window.ResizeObserver&&H.header&&H.header())new ResizeObserver(fit).observe(H.header());/* the header grew or shrank (a status line, a wrapped row): the pin follows it *//* Dark mode switched: the drawing is drawn again in the other style */
     root.addEventListener("keydown",function(e){/* a title bar is a button: Enter and Space press it */
@@ -399,5 +625,5 @@ var DesignerMap=(function(){
   }
   /* what publishing says of the map: nothing when it is approved */
   function publishNote(bp){var s=ModuleMap.state(bp).state;return s==="approved"?"":s==="none"?"This module has no map and will play story-led.":"This module's map is not approved, so it will play story-led.";}
-  return {host:host,html:html,paint:paint,settle:settle,gone:function(){var g=S.gone;S.gone=0;return g;},wire:wire,click:click,edit:edit,publishNote:publishNote,view:function(){return S;}};
+  return {host:host,html:html,paint:paint,importSvg:importSvg,svgShapes:svgShapes,settle:settle,gone:function(){var g=S.gone;S.gone=0;return g;},wire:wire,click:click,edit:edit,publishNote:publishNote,view:function(){return S;}};
 })();

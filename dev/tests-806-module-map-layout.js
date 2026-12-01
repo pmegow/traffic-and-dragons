@@ -138,7 +138,7 @@ test('the drawings: the region carries each place at its spot under its id; each
 test('the file names the map library, the game\'s sheet recipe and ModuleMap, and nothing of a campaign; plain ASCII, ES5', () => {
   const src = read('module-map-layout.js');
   assert.equal(src.match(/\b(worldState|memory|sessionLog|document|window|localStorage|callGM|showToast|normalizeBlueprint)\b/g), null);
-  assert.deepEqual(Array.from(new Set(src.match(/\batlas[A-Z]\w*\b/g))).sort(), ['atlasSheetNameKind', 'atlasSheetRecipe'], 'two functions of the game, by name');
+  assert.deepEqual(Array.from(new Set(src.match(/\batlas[A-Z]\w*\b/g))).sort(), ['atlasSheetMarkKind', 'atlasSheetNameKind', 'atlasSheetRecipe'], 'three functions of the game, by name (#809 added the mark a name says)');
   assert.ok(!/[^\x09\x0a\x0d\x20-\x7e]/.test(src), 'plain ASCII'); assert.deepEqual(require('./check-es5.js').scanEs5(src), []);
   assert.ok(!/moduleMap\.approved|\.approved\s*=|known\s*=/.test(src), 'the layout approves nothing and marks nothing');
 });

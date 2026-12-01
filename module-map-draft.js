@@ -116,6 +116,7 @@ var ModuleMapDraft=(function(){
       if(old){
         if(authored(old)){if(!same(old,row))counts.kept++;return old;}
         row.id=old.id;if(!blank(old.known)&&blank(row.known))row.known=old.known;/* the author's mark rides a redraft */
+        if(!blank(old.mark)&&blank(row.mark))row.mark=old.mark;/* and so does the icon the author chose (#809) */
         list[list.indexOf(old)]=row;return row;
       }
       row.id=M.newId(map);fresh.push(row.id);list.push(row);return row;

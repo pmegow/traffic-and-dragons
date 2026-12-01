@@ -26,6 +26,13 @@ var ModuleMap=(function(){
   var LANDMASS=["continent","island","coast","archipelago","inland"];
   var LEVELS=["low","medium","high"];
   var SITE_KINDS=["cave","building"];/* the kinds whose things may be entrances and may be joined */
+  /* THE MARK A THING WEARS on an open-country sheet (#809, owner 2026-11-30). `mark` on a thing is the author's choice:
+     one of MARKS (the marks the map library draws; "plain" is the plain one), or the id of an ICON of this blueprint
+     (`icons` on the map: a small line drawing, {id, name, strokes: [{pts, closed, fill}]}, points in a box of
+     MARK_BOX). With no mark a thing wears the mark of its name's last word. The limits are the map library's own
+     (a test holds the two lists and the limits equal). */
+  var MARKS=["plain","tree","hut","stones","ruin","spring","camp","den","snag","bones","oasis","cairn","well","arch","tarn","shieling","shrine","fall","barrow","stone","fold","fort","copse","pond","milestone","gallows","barn"];
+  var ICONS_MAX=24,MARK_BOX=100,MARK_STROKES=24,MARK_POINTS=64,MARK_TOTAL=400,MARK_FILLS=["none","tone","ink"];
   /* THE TEXTS A QUOTE MAY COME FROM. One row per source; a new source is an entry. */
   var SOURCES=[
     {id:"premise",read:function(bp){return [bp.premise];}},
@@ -33,11 +40,12 @@ var ModuleMap=(function(){
   ];
   /* THE FIELDS A ROW MAY CARRY. A field outside its list is a problem: the game will trust what it reads here. */
   var FIELDS={
-    map:["v","seed","next","approved","region","places","ways","things"],
+    map:["v","seed","next","approved","region","places","ways","things","icons"],
     region:["landmass","relief","moisture","src"],
     place:["id","name","inside","kind","ground","form","src"],
     way:["id","from","to","bearing","known","src"],
-    thing:["id","place","name","bearing","near","entrance","leads","joins","known","src"],
+    thing:["id","place","name","bearing","near","entrance","leads","joins","known","mark","src"],
+    icon:["id","name","strokes"],
     src:["by","quote"]
   };
   var ID=/^m[1-9][0-9]{0,8}$/;
@@ -150,8 +158,29 @@ var ModuleMap=(function(){
       }
     }
 
+    /* ---- the blueprint's own icons ---- */
+    var icons=dict(),iconNames=dict(),ic,mp,p,id,what;
+    if(!blank(map.icons)){
+      if(!Array.isArray(map.icons))bad(null,"The map's icons must be a list.");
+      else{
+        if(map.icons.length>ICONS_MAX)bad(null,"The map has "+map.icons.length+" icons of its own. It holds "+ICONS_MAX+".");
+        for(i=0;i<map.icons.length;i++){
+          ic=map.icons[i];what="Icon "+(i+1);
+          if(!isObj(ic)){bad(null,what+" is not an object.");continue;}
+          if(typeof ic.name==="string"&&ic.name.trim())what="The icon \""+ic.name+"\"";
+          fields(ic,"icon",typeof ic.id==="string"?ic.id:null,what);
+          id=claim(ic,what);if(!id)continue;
+          if(typeof ic.name!=="string"||!norm(ic.name)||ic.name.length>NAME_MAX){bad(id,what+" needs a name of 1 to "+NAME_MAX+" characters.");continue;}
+          if(iconNames[fold(ic.name)]){bad(id,what+" appears twice.");continue;}
+          iconNames[fold(ic.name)]=1;
+          mp=markProblem(ic.strokes);if(mp){bad(id,what+": "+mp);continue;}
+          icons[id]=ic;
+        }
+      }
+    }
+
     /* ---- places ---- */
-    var places=dict(),placeOrder=[],byName=dict(),p,id,what;
+    var places=dict(),placeOrder=[],byName=dict();
     for(i=0;i<lists.places.length;i++){
       p=lists.places[i];what="Place "+(i+1);
       if(!isObj(p)){bad(null,what+" is not an object.");continue;}
@@ -241,6 +270,10 @@ var ModuleMap=(function(){
       perPlace[t.place]=(perPlace[t.place]||0)+1;
       site=has(SITE_KINDS,pl.kind);
       known(t,id,what);
+      if(!blank(t.mark)){
+        if(typeof t.mark!=="string"||(!has(MARKS,t.mark)&&!icons[t.mark]))bad(id,what+" wears an icon that is neither one of the map's own marks nor an icon of this blueprint.");
+        else if(site)warn(id,what+" is in a cave or a building, where a thing is a chamber or a room. Its icon is not drawn there.");
+      }
       if(!blank(t.entrance)&&typeof t.entrance!=="boolean")bad(id,what+": entrance must be true or false.");
       if(t.entrance===true&&!site)bad(id,what+" is an entrance, and its place is not a cave or a building.");
       if(!blank(t.leads)){
@@ -293,6 +326,29 @@ var ModuleMap=(function(){
     return done();
   }
 
+  /* A MARK'S STROKES, checked: "" when they may be drawn, else one sentence that says why not. */
+  function markProblem(strokes){
+    var i,j,k,st,p,ks,total=0;
+    if(!Array.isArray(strokes)||strokes.length<1||strokes.length>MARK_STROKES)return "an icon needs 1 to "+MARK_STROKES+" strokes.";
+    for(i=0;i<strokes.length;i++){
+      st=strokes[i];
+      if(!isObj(st)||!Array.isArray(st.pts))return "stroke "+(i+1)+" is not a stroke (points, closed, fill).";
+      ks=Object.keys(st);for(k=0;k<ks.length;k++)if(ks[k]!=="pts"&&ks[k]!=="closed"&&ks[k]!=="fill")return "stroke "+(i+1)+" carries \""+ks[k]+"\", which a stroke does not have.";
+      if(st.pts.length<2||st.pts.length>MARK_POINTS)return "stroke "+(i+1)+" needs 2 to "+MARK_POINTS+" points.";
+      if(!blank(st.closed)&&typeof st.closed!=="boolean")return "stroke "+(i+1)+": closed must be true or false.";
+      if(!blank(st.fill)&&!has(MARK_FILLS,st.fill))return "stroke "+(i+1)+": its fill must be one of "+MARK_FILLS.join(", ")+".";
+      if(!blank(st.fill)&&st.fill!=="none"&&st.closed!==true)return "stroke "+(i+1)+" is filled and is not closed.";
+      if(st.closed===true&&st.pts.length<3)return "stroke "+(i+1)+" is closed and has fewer than three points.";
+      for(j=0;j<st.pts.length;j++){
+        p=st.pts[j];
+        if(!Array.isArray(p)||p.length!==2||typeof p[0]!=="number"||typeof p[1]!=="number"||!isFinite(p[0])||!isFinite(p[1])||p[0]<0||p[0]>MARK_BOX||p[1]<0||p[1]>MARK_BOX)return "stroke "+(i+1)+", point "+(j+1)+" is not a point inside the box of "+MARK_BOX+".";
+      }
+      total+=st.pts.length;
+    }
+    if(total>MARK_TOTAL)return "an icon holds "+MARK_TOTAL+" points in all; this one has "+total+".";
+    return "";
+  }
+
   /* THE APPROVAL KEY: the facts and the seed, in one canonical text, hashed. A value that says nothing (null, false,
      "", an empty list or object) is the same as a field that is not there, and field order does not count; the order
      of rows does (the layout sets places in the order they are written). `approved` and `next` are not facts. */
@@ -321,7 +377,7 @@ var ModuleMap=(function(){
   }
   function key(map){
     if(!isObj(map))return "";
-    var c=canon({v:map.v,seed:map.seed,region:map.region,places:map.places,ways:map.ways,things:map.things});
+    var c=canon({v:map.v,seed:map.seed,region:map.region,places:map.places,ways:map.ways,things:map.things,icons:map.icons});/* a map with no icon of its own has the key it had (a value that says nothing is not there) */
     return hash(JSON.stringify(c===undefined?null:c));
   }
 
@@ -350,6 +406,7 @@ var ModuleMap=(function(){
     V:V,NAME_MAX:NAME_MAX,PLACE_MAX:PLACE_MAX,CHAMBERS_MAX:CHAMBERS_MAX,QUOTE_MAX:QUOTE_MAX,THINGS_MAX:THINGS_MAX,SEED_MAX:SEED_MAX,
     KINDS:list(KINDS),GROUNDS:list(GROUNDS),FORMS:list(FORMS),BEARINGS:list(BEARINGS),KNOWN:list(KNOWN),
     LANDMASS:list(LANDMASS),LEVELS:list(LEVELS),SITE_KINDS:list(SITE_KINDS),
+    MARKS:list(MARKS),ICONS_MAX:ICONS_MAX,MARK_BOX:MARK_BOX,MARK_STROKES:MARK_STROKES,MARK_POINTS:MARK_POINTS,MARK_TOTAL:MARK_TOTAL,MARK_FILLS:list(MARK_FILLS),markProblem:markProblem,
     norm:norm,fold:fold,source:source,statesBearing:statesBearing,
     check:check,key:key,stamp:stamp,state:state,usable:usable,empty:empty,newId:newId
   };

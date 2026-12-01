@@ -182,7 +182,7 @@ var ModuleMapLayout=(function(){
       if(memoDirs[id])return memoDirs[id];
       var ways=waysOf(id),things=[],byLayout=[],q,r,t,b,a,wy;
       /* the things: what the map names here, then the places that lie directly inside it */
-      for(q=0;q<map.things.length;q++){t=map.things[q];if(t.place===id)things.push({id:t.id,name:t.name,bearing:t.bearing||null,near:t.near||null});}
+      for(q=0;q<map.things.length;q++){t=map.things[q];if(t.place===id)things.push({id:t.id,name:t.name,bearing:t.bearing||null,near:t.near||null,row:t});}
       for(q=0;q<order.length;q++){
         if(inner(places[order[q]])!==id)continue;
         b=null;
@@ -234,7 +234,9 @@ var ModuleMapLayout=(function(){
       S.ground=ground||draws;
       var ways=waysOf(id),D=dirsOf(id),things=D.things,bearingOf=D.bearingOf,chose=D.chose,feats=[],round,k;
       S.byLayout=D.byLayout;
-      function build(){feats=[];for(k=0;k<things.length;k++)feats.push({id:things[k].id,label:things[k].name,bearing:bearingOf[things[k].id],mode:"observed",source:{turn:k+1}});}
+      /* the things as public records have them, and THE MARK EACH WEARS beside them: the recipe takes a mark only by its own argument */
+      var marks=dict();
+      function build(){var mk;feats=[];marks=dict();for(k=0;k<things.length;k++){feats.push({id:things[k].id,label:things[k].name,bearing:bearingOf[things[k].id],mode:"observed",source:{turn:k+1}});mk=markOf(map,things[k].row||null,things[k].name);marks[things[k].id]=mk.mark?{kind:mk.kind,mark:mk.mark}:{kind:mk.kind};}}
       build();
       if(draws==="cave"){
         var kc=keyedCave(id);
@@ -264,7 +266,7 @@ var ModuleMapLayout=(function(){
       }
       if(draws==="building"&&things.length&&map.things.some(function(x){return x.place===id&&Array.isArray(x.joins)&&x.joins.length;}))notes.push("\""+pl.name+"\" is a building whose rooms are joined. A joined building is not built yet: it is drawn as a plain one.");
       var recipe,probe,lost,z3,moved3;
-      function make(){try{var rc=recipeOf(arg,feats,ways,[]);if(rc)rc.params.title=pl.name;return rc;}catch(e){return {refused:e.message};}}
+      function make(){try{var rc=recipeOf(arg,feats,ways,[],marks);if(rc)rc.params.title=pl.name;return rc;}catch(e){return {refused:e.message};}}
       recipe=make();
       if(recipe&&recipe.refused)return {skipped:"the sheet recipe refused it: "+recipe.refused};
       if(!recipe)return {skipped:"there is no drawing for it"+(draws!=="wild"&&!ways.length?" (a "+draws+" needs a way in, and the map states none)":"")};
@@ -281,7 +283,7 @@ var ModuleMapLayout=(function(){
       }
       if(lost&&lost.length)notes.push("On the sheet of \""+pl.name+"\" these found no room: "+lost.join(", ")+".");
       for(k=0;k<S.byLayout.length;k++)S.byLayout[k].bearing=bearingOf[S.byLayout[k].id];
-      S.generator=recipe.generator;S.params=recipe.params;S.recipe={arg:arg,feats:feats,ways:ways};/* what this sheet was built from: the player's copy is built from the same */
+      S.generator=recipe.generator;S.params=recipe.params;S.recipe={arg:arg,feats:feats,ways:ways,marks:marks};/* what this sheet was built from: the player's copy is built from the same */
       S.exits=ways.map(function(x){return {id:x.id,to:x.name,bearing:x.bearing,stated:x.sure!==false};});/* stated: false = the text gave no direction; the layout drew this one */
       S.features=feats.map(function(f){return {id:f.id,name:f.label,bearing:f.bearing};});
       return S;
@@ -290,6 +292,19 @@ var ModuleMapLayout=(function(){
     return {ok:true,start:start,region:region,sheets:sheets,notes:notes};
   }
 
+  /* THE MARK A THING WEARS (#809): the one its author picked (a mark of the library's, the plain one, or an icon of the
+     blueprint's own), else the mark of its name's last word, capitals or not. {kind, mark?, from: "author" | "name" |
+     "none"} in the words the sheet recipe takes. The Designer shows this very answer on a thing's icon button. */
+  function markOf(map,row,name){
+    var m=row?row.mark:null,i,k;
+    if(!blank(m)){
+      if(m==="plain")return {kind:"custom",from:"author"};
+      for(i=0;i<(Array.isArray(map.icons)?map.icons.length:0);i++)if(map.icons[i]&&map.icons[i].id===m)return {kind:"custom",mark:{strokes:map.icons[i].strokes},icon:m,from:"author"};
+      if(M.MARKS.indexOf(m)>=0)return {kind:m,from:"author"};
+    }
+    k=typeof atlasSheetMarkKind==="function"?atlasSheetMarkKind(name):null;
+    return k?{kind:k,from:"name"}:{kind:"custom",from:"none"};
+  }
   function draw(pl,which){
     if(!pl||!pl.ok)throw new Error("There is no plan to draw.");
     var T=lib();
@@ -302,6 +317,13 @@ var ModuleMapLayout=(function(){
   /* what found no room on a drawn sheet, by the library's own list */
   function listed(doc){var u=(doc&&(doc.unplaced||(doc.site&&doc.site.unplaced)))||[];return u.map(function(x){return x.name;});}
 
-  return {REGION_SIZE:REGION_SIZE.slice(),plan:plan,draw:draw,listed:listed};
+  /* the mark a thing of this blueprint's map wears, by the thing's id; null for an id that is no thing */
+  function mark(bp,id){
+    var map=bp&&bp.moduleMap,i;
+    if(!map||!Array.isArray(map.things))return null;
+    for(i=0;i<map.things.length;i++)if(map.things[i]&&map.things[i].id===id)return markOf(map,map.things[i],map.things[i].name);
+    return null;
+  }
+  return {REGION_SIZE:REGION_SIZE.slice(),plan:plan,draw:draw,listed:listed,mark:mark};
 })();
 if(typeof module!=="undefined"&&module.exports)module.exports=ModuleMapLayout;

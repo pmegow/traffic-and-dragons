@@ -109,7 +109,7 @@ var checker = [
   { label: "the order of a row's fields counts", find: "out={};keys=Object.keys(v).sort();n=0;", replace: "out={};keys=Object.keys(v);n=0;", mustFail: T14 },
   { label: "null and false are values", find: 'return (v===null||v===undefined||v===false||v==="")?undefined:v;', replace: "return v===undefined?undefined:v;", mustFail: T14 },
   { label: "an empty list is a value", find: "return out.length?out:undefined;", replace: "return out;", mustFail: T14 },
-  { label: "the things are not in the key", find: "places:map.places,ways:map.ways,things:map.things});", replace: "places:map.places,ways:map.ways});", mustFail: T14 },
+  { label: "the things are not in the key", find: "places:map.places,ways:map.ways,things:map.things,icons:map.icons});", replace: "places:map.places,ways:map.ways,icons:map.icons});", mustFail: T14 },
   { label: "the key is half as long", find: "return hex8(a)+hex8(b);", replace: "return hex8(a);", mustFail: T14 },
   { label: "a matching key approves a map with a problem", find: 'return {state:kept?(c.ok?"approved":"stale"):"unapproved",check:c,key:k};', replace: 'return {state:kept?"approved":"unapproved",check:c,key:k};', mustFail: T15 },
   { label: "any key approves", find: 'kept=k!==""&&typeof bp.moduleMap.approved==="string"&&bp.moduleMap.approved===k;', replace: 'kept=k!==""&&typeof bp.moduleMap.approved==="string";', mustFail: T15 },

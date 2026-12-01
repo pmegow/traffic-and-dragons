@@ -308,3 +308,30 @@ After step 5: the game side, with its own design and the drift review. Then maps
 ## 12. The independent review (2026-11-29)
 
 One reviewer read the whole batch and reported 25 findings, each reproduced. The four that saved wrong data, lost work or ran script from a file, and five more, are fixed in Designer v0.87, each with a test: no link from a location outlives its map; a Review fix that renames a location keeps its place; a waiting draft is read again when it is applied; a map whose rows are not of the format's shape builds no table; rows that go with a location are said wherever they went; a place that never had a location is left for the checker; the layout's notes and the library's unplaced list are shown under the drawing; a reference is a row's id as text. The other sixteen were fixed the same day in row #807 (Designer v0.88), on the owner's word: the approval is now a stamp that also covers the starting place and the region's name (`ModuleMap.stamp`); the layout asks the library where a building's rooms fall; it says every join, direction and thing it cannot draw; the draft reader counts what will be saved and leaves out, with a note, what the author's map cannot take. No second reviewer read those fixes. The record: [audits/AUDIT_2026-11-29_806_review.md](../audits/AUDIT_2026-11-29_806_review.md).
+
+## The icon a thing wears (#809, 2026-11-30)
+
+The owner found that renaming "Mossy stones" to "Mossy Stones" changed its mark, and asked for an icon library.
+
+**Why the rename changed the mark.** Two rules: a thing wears the mark its name's last word says ("stones": a ring of standing stones), and a capitalised name was read as a proper name and got the plain mark.
+
+**Ruled by the chips**
+
+- On a module's map the last word decides, capitals or not. The story's own things keep the old rule: a capitalised name is a name.
+- A new icon is a line drawing: a few strokes in a box of 100, drawn in the map's own ink. It matches the other marks and turns light on the dark map.
+- A blueprint's icons are kept in the blueprint, in their own section of the picker, with import and export as SVG files.
+
+**Built**
+
+- `mark` on a thing: one of the map library's marks, `plain`, or the id of an icon. `icons` on the map: the blueprint's own. Both are in the approval key.
+- The layout answers what a thing wears (`ModuleMapLayout.mark`), and the Designer's button shows that answer.
+- The marks reach the sheet recipe by an argument of their own. A record never states its mark: the public map takes no classification from a record (#733). An existing test caught the first build, which read a `kind` off any record.
+- An icon is drawn by a model from a few words, or read off an SVG file. Either is shown first and added only on the author's word.
+- An SVG file is read as lines and nothing else: it is parsed in a document of its own, and a fresh element is made for each shape with only its geometry. Its scripts, styles, colours and text are not used.
+- An exported icon reads back as the same icon.
+
+**Limits**
+
+- A chamber of a cave or a room of a building wears no mark; the checker says so if one is set.
+- A blueprint holds 24 icons; an icon holds 24 strokes and 400 points.
+- The icons are this blueprint's only. There is no shelf across blueprints; export and import carry one over.

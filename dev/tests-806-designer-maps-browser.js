@@ -371,6 +371,110 @@ const tests = []; function test(name, fn) { tests.push([name, fn]); }
       await page.evaluate(() => DesignerMap.click('zoom')); await page.setViewportSize({ width: 1400, height: 1000 }); await page.waitForTimeout(100);
     });
 
+    // ---- #809 (owner 2026-11-30): the icon a thing wears, the picker, an icon drawn by the model, SVG files in and out ----
+    const ICON = JSON.stringify({ name: 'Leaning signpost', strokes: [{ pts: [[50, 95], [50, 20]] }, { pts: [[30, 25], [75, 20], [78, 35], [32, 40]], closed: true, fill: 'tone' }] });
+    const thingId = name => page.evaluate(n => bp.moduleMap.things.find(t => t.name === n).id, name);
+    const openPicker = async name => { const clearing = await idOf('The Boundary Clearing'); await page.evaluate(id => DesignerMap.click('open', id), clearing); const t = await thingId(name); await click('[data-mop="icon"][data-id="' + t + '"]'); await page.waitForFunction(() => !!document.getElementById('map-icon-modal')); return t; };
+    const drawnKind = (place, id) => page.evaluate(({ place, id }) => { const p = bp.moduleMap.places.find(x => x.name === place).id, f = ModuleMapLayout.draw(ModuleMapLayout.plan(bp), p).features.find(x => x.id === id); return f ? { kind: f.kind, mark: f.mark ? f.mark.strokes.length : 0 } : null; }, { place, id });
+    const iconSt = () => page.evaluate(() => { const el = document.getElementById('map-icon-status'); return el ? el.textContent : null; });
+
+    test('icons (#809): a thing\'s row shows the mark it wears, by its name\'s last word, capitals or not; the picker lists the map\'s own marks; a pick is drawn and asks for approval again', async () => {
+      await open(true); const clearing = await idOf('The Boundary Clearing'), stones = await thingId('Mossy stones'); await page.evaluate(id => DesignerMap.click('open', id), clearing);
+      const btn = () => page.evaluate(id => { const x = document.querySelector('[data-mop="icon"][data-id="' + id + '"]'); return x ? { svg: !!x.querySelector('svg'), title: x.title } : null; }, stones);
+      let b = await btn(); assert.equal(b.svg, true, 'the button shows the mark itself'); assert.match(b.title, /a ring of standing stones \(from its name\)/);
+      await setSel('[data-mset="thing|' + stones + '|name"]', 'Mossy Stones'); await page.waitForFunction(() => !DesignerMap.view().pending);
+      b = await btn(); assert.match(b.title, /a ring of standing stones \(from its name\)/, 'a capital changes nothing: the last word says the mark'); assert.deepEqual(await drawnKind('The Boundary Clearing', stones), { kind: 'stones', mark: 0 });
+      await setSel('[data-mset="thing|' + stones + '|name"]', 'Eagle Rock'); await page.waitForFunction(() => !DesignerMap.view().pending);
+      assert.match((await btn()).title, /a plain mark/, 'a word the map has no mark for: the plain one'); assert.deepEqual(await drawnKind('The Boundary Clearing', stones), { kind: 'custom', mark: 0 });
+      // a chamber of a mine wears no mark: no button
+      await page.evaluate(id => DesignerMap.click('open', id), await idOf('The Down Below')); assert.equal(await page.evaluate(id => !!document.querySelector('[data-mop="icon"][data-id="' + id + '"]'), await thingId('cart entrance')), false);
+      // the picker
+      await click('[data-mop="icon"][data-id="' + stones + '"]'); await page.waitForFunction(() => !!document.getElementById('map-icon-modal'));
+      const seen = await page.evaluate(() => ({ head: document.querySelector('#map-icon-modal h2').textContent, built: Array.from(document.querySelectorAll('#map-icons-built [data-mop="iconpick"]')).map(x => x.getAttribute('data-id')), pressed: Array.from(document.querySelectorAll('#map-icon-modal [aria-pressed="true"]')).map(x => x.getAttribute('data-id')), svgs: document.querySelectorAll('#map-icons-built .map-ico-tile svg').length, none: !!document.getElementById('map-icons-none'), marks: ModuleMap.MARKS.slice() }));
+      assert.equal(seen.head, 'The icon of Eagle Rock'); assert.deepEqual(seen.built, [''].concat(seen.marks), 'by its name first, then every mark of the map\'s own'); assert.deepEqual(seen.pressed, [''], 'what it wears now is the pressed one');
+      assert.equal(seen.svgs, seen.marks.length + 1, 'every tile shows its mark'); assert.equal(seen.none, true, 'this blueprint has no icon of its own yet');
+      await page.screenshot({ path: path.join(shots, 'maps-icon-picker.png') });
+      await page.evaluate(() => DesignerMap.click('iconpick', 'dragon')); assert.deepEqual(await page.evaluate(id => ['mark' in bp.moduleMap.things.find(t => t.id === id), !!document.getElementById('map-icon-modal')], stones), [false, true], 'a pick that is no mark and no icon picks nothing');
+      await click('#map-icons-built [data-mop="iconpick"][data-id="ruin"]');
+      let s = await st(); assert.equal(await page.evaluate(() => !!document.getElementById('map-icon-modal')), false, 'a pick closes the picker'); assert.equal(JSON.parse(s.map).things.find(t => t.id === stones).mark, 'ruin');
+      assert.equal(s.state, 'unapproved', 'the drawing changed: it needs approving again'); assert.match(s.status, /"Eagle Rock" wears a ruin \(you chose it\)\./); assert.deepEqual(await drawnKind('The Boundary Clearing', stones), { kind: 'ruin', mark: 0 });
+      assert.match((await btn()).title, /a ruin \(you chose it\)/); assert.equal(await page.evaluate(() => ModuleMap.check(bp).ok), true);
+      await click('[data-mop="icon"][data-id="' + stones + '"]'); await click('#map-icons-built [data-mop="iconpick"][data-id="plain"]'); assert.deepEqual(await drawnKind('The Boundary Clearing', stones), { kind: 'custom', mark: 0 });
+      await click('[data-mop="icon"][data-id="' + stones + '"]'); await click('#map-icons-built [data-mop="iconpick"][data-id=""]');
+      assert.ok(!('mark' in JSON.parse((await st()).map).things.find(t => t.id === stones)), 'back to its name: the field is gone, not empty');
+      // a chamber that wears an icon is said by the checker, not drawn
+      await page.evaluate(id => { bp.moduleMap.things.find(t => t.id === id).mark = 'ruin'; __bpdTest.rerender(); }, await thingId('cart entrance'));
+      assert.match(await page.evaluate(() => document.getElementById('map-check').textContent), /"cart entrance" in "The Down Below" is in a cave or a building, where a thing is a chamber or a room\. Its icon is not drawn there\./);
+    });
+
+    test('icons (#809): a new one is drawn by the model, shown first and added only on the author\'s word; a refusal, a failure and a closed picker add nothing', async () => {
+      await open(true, ICON); const stones = await openPicker('Mossy stones');
+      await click('[data-mop="icondraw"]'); assert.equal(await iconSt(), 'Say what the icon shows.'); assert.equal(await page.evaluate(() => window.__asks.length), 0, 'no request for no words');
+      await page.locator('#map-icon-ask').fill('a leaning signpost'); await click('[data-mop="icondraw"]'); await page.waitForFunction(() => !!document.getElementById('map-icon-draft'));
+      const ask = await page.evaluate(() => ({ same: window.__asks[0].msg === ModuleMapIcon.request('a leaning signpost'), sys: window.__asks[0].sys, max: window.__asks[0].max, opts: window.__asks[0].opts }));
+      assert.equal(ask.same, true, 'the request is the tested one'); assert.deepEqual([ask.max, ask.opts.noHistory, ask.opts.kind], [4000, true, 'map-icon']); assert.match(ask.sys, /map icons/);
+      let d = await page.evaluate(() => ({ icons: bp.moduleMap.icons, name: document.getElementById('map-icon-name').value, big: !!document.querySelector('#map-icon-draft .map-ico-big svg'), dirty: dirty }));
+      assert.deepEqual([d.icons, d.name, d.big, d.dirty], [undefined, 'Leaning signpost', true, false], 'drawn and shown; nothing is on the blueprint yet'); assert.match(await iconSt(), /^Drawn\. Look at it, name it, then add it or discard it\.$/);
+      await page.screenshot({ path: path.join(shots, 'maps-icon-drawn.png') });
+      await page.locator('#map-icon-name').fill('Crooked post'); await click('[data-mop="iconadd"]');
+      let s = await st(), m = JSON.parse(s.map); assert.equal(m.icons.length, 1); assert.deepEqual([m.icons[0].name, m.icons[0].strokes.length, m.icons[0].strokes[1].fill, /^m\d+$/.test(m.icons[0].id)], ['Crooked post', 2, 'tone', true]);
+      assert.equal(m.things.find(t => t.id === stones).mark, m.icons[0].id, 'made for this thing: it wears it'); assert.equal(s.state, 'unapproved'); assert.equal(await page.evaluate(() => ModuleMap.check(bp).ok), true);
+      assert.deepEqual(await drawnKind('The Boundary Clearing', stones), { kind: 'custom', mark: 2 }, 'and the sheet draws its two strokes'); assert.match(await iconSt(), /"Crooked post" is added, and "Mossy stones" wears it\./);
+      assert.deepEqual(await page.evaluate(() => Array.from(document.querySelectorAll('#map-icons-own [aria-pressed="true"] span')).map(x => x.textContent)), ['Crooked post'], 'it is in this blueprint\'s section, pressed');
+      assert.ok((await page.evaluate(id => document.querySelector('[data-mop="icon"][data-id="' + id + '"]').title, stones)).indexOf('Crooked post (this blueprint\'s)') >= 0);
+      // a second one of the same name takes a number; discard adds nothing
+      await page.locator('#map-icon-ask').fill('another post'); await click('[data-mop="icondraw"]'); await page.waitForFunction(() => !!document.getElementById('map-icon-draft'));
+      await page.locator('#map-icon-name').fill('crooked  POST'); await click('[data-mop="iconadd"]'); assert.deepEqual(await page.evaluate(() => bp.moduleMap.icons.map(i => i.name)), ['Crooked post', 'crooked POST 2']);
+      await page.locator('#map-icon-ask').fill('a third'); await click('[data-mop="icondraw"]'); await page.waitForFunction(() => !!document.getElementById('map-icon-draft')); await click('[data-mop="icondiscard"]');
+      assert.deepEqual(await page.evaluate(() => [bp.moduleMap.icons.length, !!document.getElementById('map-icon-draft')]), [2, false]);
+      // the wait counts its seconds, and a picker closed under it uses nothing
+      await open(true, { hold: ICON }); await openPicker('Mossy stones'); await page.locator('#map-icon-ask').fill('a signpost'); await click('[data-mop="icondraw"]'); await page.waitForFunction(() => window.__asks.length === 1);
+      await page.waitForFunction(() => /^Drawing the icon. \d+s$/.test(document.getElementById('map-icon-status').textContent)); assert.equal(await page.evaluate(() => document.querySelector('[data-mop="icondraw"]').disabled), true, 'a second drawing cannot start under the first');
+      await click('#map-icon-close'); await page.evaluate(() => window.__release()); await page.waitForTimeout(200);
+      assert.deepEqual(await page.evaluate(() => [!!document.getElementById('map-icon-modal'), 'icons' in bp.moduleMap, DesignerMap.view().iconDraft, DesignerMap.view().iconBusy]), [false, false, null, false], 'closed under the wait: nothing is shown, nothing is added, and nothing is left waiting');
+      // a drawing the checker would refuse, and a request that fails
+      await open(true, JSON.stringify({ name: 'x', strokes: [{ pts: [[1, 1], [500, 2]] }] })); await openPicker('Mossy stones'); await page.locator('#map-icon-ask').fill('a thing'); await click('[data-mop="icondraw"]');
+      await page.waitForFunction(() => /refused/.test(document.getElementById('map-icon-status').textContent)); assert.match(await iconSt(), /^The drawing was refused: The drawing cannot be used: stroke 1, point 2 is not a point inside the box of 100\.$/); assert.equal(await page.evaluate(() => !!document.getElementById('map-icon-draft')), false);
+      assert.equal(await page.evaluate(() => document.getElementById('map-icon-ask').value), 'a thing', 'the words stay in the box, to be changed and tried again');
+      await open(true, { fail: 'HTTP 503: the model is busy' }); await openPicker('Mossy stones'); await page.locator('#map-icon-ask').fill('a thing'); await click('[data-mop="icondraw"]');
+      await page.waitForFunction(() => /failed/.test(document.getElementById('map-icon-status').textContent)); assert.equal(await iconSt(), 'Drawing the icon failed: HTTP 503: the model is busy');
+    });
+
+    test('icons (#809): an SVG file is read as lines and nothing else; an exported icon reads back as it was; a removed icon hands its things back to their names', async () => {
+      const FILE = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><script>window.__xss=1</script><g transform="translate(2 2)"><circle cx="10" cy="10" r="8" fill="none" stroke="red" onclick="window.__xss=2"/><path d="M4 16 C 8 4, 12 4, 16 16 Z" fill="#000"/></g><rect x="1" y="1" width="6" height="4" fill="white"/><text x="2" y="2">hello</text><image href="http://evil.test/x.png"/></svg>';
+      await open(true); const stones = await openPicker('Mossy stones'); await page.evaluate(() => { window.__xss = 0; }); await page.locator('#map-icon-ask').fill('half a thought');
+      assert.deepEqual(await page.evaluate(t => DesignerMap.importSvg(t, 'my-eagle.svg'), FILE), { ok: true });
+      let d = await page.evaluate(() => ({ name: document.getElementById('map-icon-name').value, strokes: DesignerMap.view().iconDraft.strokes, xss: window.__xss, stray: document.querySelectorAll('body > svg, #map-icon-modal text, #map-icon-modal image, #map-icon-modal script, [onclick]').length, icons: bp.moduleMap.icons }));
+      assert.equal(await page.evaluate(() => document.getElementById('map-icon-ask').value), 'half a thought', 'words typed for a drawing are still in their box after the picker is drawn again');
+      assert.equal(d.name, 'my eagle', 'named after the file'); assert.equal(d.xss, 0, 'no script of the file ran'); assert.equal(d.stray, 0, 'nothing of the file is in the page'); assert.equal(d.icons, undefined, 'read and shown; not added yet');
+      assert.deepEqual(d.strokes.map(s => [s.closed, s.fill]), [[true, 'none'], [true, 'ink'], [true, 'tone']], 'the circle an outline, the black shape ink, the white one the tone; the text and the image are no lines');
+      assert.ok(d.strokes.every(s => s.pts.every(p => p[0] >= 0 && p[0] <= 100 && p[1] >= 0 && p[1] <= 100)), 'inside the box'); assert.equal(await page.evaluate(() => ModuleMap.markProblem(DesignerMap.view().iconDraft.strokes)), '');
+      const circle = d.strokes[0].pts, xs = circle.map(p => p[0]), ys = circle.map(p => p[1]); assert.ok(Math.abs((Math.min(...xs) + Math.max(...xs)) / 2 - 50) < 1.5 && Math.abs(Math.max(...xs) - Math.min(...xs) - 66.7) < 2, 'the group\'s shift is followed, and the file\'s frame is the icon\'s: ' + [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]);
+      assert.deepEqual(d.strokes[2].pts, [[4.2, 4.2], [29.2, 4.2], [29.2, 20.8], [4.2, 20.8]], 'a rectangle is read by its corners');
+      await page.screenshot({ path: path.join(shots, 'maps-icon-import.png') });
+      await click('[data-mop="iconadd"]'); const kept = await page.evaluate(() => JSON.parse(JSON.stringify(bp.moduleMap.icons[0])));
+      assert.equal(kept.name, 'my eagle'); assert.deepEqual(await drawnKind('The Boundary Clearing', stones), { kind: 'custom', mark: 3 });
+      // export: the file's text, and that very text read back
+      await page.evaluate(() => { window.__dl = []; const make = URL.createObjectURL; URL.createObjectURL = function (b) { window.__blob = b; return make.call(URL, b); }; HTMLAnchorElement.prototype.click = function () { window.__dl.push(this.download); }; });
+      await click('[data-mop="iconexport"][data-id="' + kept.id + '"]'); const file = await page.evaluate(async () => ({ names: window.__dl, text: await window.__blob.text(), type: window.__blob.type, same: (await window.__blob.text()) === ModuleMapIcon.toSvg(bp.moduleMap.icons[0]) }));
+      assert.deepEqual([file.names, file.type, file.same], [['my-eagle.svg'], 'image/svg+xml', true]); assert.match(file.text, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="0 0 100 100"/); assert.match(await iconSt(), /"my eagle" was written to my-eagle\.svg\./);
+      assert.deepEqual(await page.evaluate(t => DesignerMap.importSvg(t, 'again.svg'), file.text), { ok: true });
+      assert.deepEqual(await page.evaluate(() => DesignerMap.view().iconDraft.strokes), kept.strokes, 'an exported icon reads back as the same icon'); await click('[data-mop="icondiscard"]');
+      // files that are not icons
+      for (const [text, why] of [['<html><body>hi</body></html>', /The file was not imported: The file is not an SVG drawing\./], ['', /The file was not imported: The file is empty\./], ['<svg xmlns="http://www.w3.org/2000/svg"><text>only words</text></svg>', /The file was not imported: The file holds no shape that can be drawn as a line\./],
+        ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">' + Array.from({ length: 30 }, (x, i) => '<line x1="0" y1="' + (i * 3) + '" x2="100" y2="' + (i * 3 + 1) + '"/>').join('') + '</svg>', /The file was not imported: The file holds 30 lines\. An icon holds 24\./]]) {
+        const r = await page.evaluate(t => DesignerMap.importSvg(t, 'x.svg'), text); assert.equal(r.ok, false); assert.match(await iconSt(), why); assert.equal(await page.evaluate(() => DesignerMap.view().iconDraft), null);
+      }
+      // remove: asked first when a thing wears it; the thing goes back to its name's mark; the field goes with the last icon
+      await page.evaluate(() => { window.confirm = function () { return false; }; }); await click('[data-mop="icondel"][data-id="' + kept.id + '"]'); assert.equal(await page.evaluate(() => bp.moduleMap.icons.length), 1, 'Remove asks first');
+      await page.evaluate(() => { window.confirm = function () { return true; }; }); await click('[data-mop="icondel"][data-id="' + kept.id + '"]');
+      const gone = JSON.parse((await st()).map); assert.ok(!('icons' in gone) && !('mark' in gone.things.find(t => t.id === stones)), 'no icon, no field, and the stones wear their name\'s mark again'); assert.match(await iconSt(), /"my eagle" is removed\. 1 thing went back to its name's mark\./);
+      assert.deepEqual(await drawnKind('The Boundary Clearing', stones), { kind: 'stones', mark: 0 }); assert.equal(await page.evaluate(() => ModuleMap.check(bp).ok), true);
+      // a map whose icons this page cannot read builds no table
+      await page.evaluate(b => { window.__xss = 0; __bpdTest.load(b); __bpdTest.tab('maps'); }, Object.assign({}, SILENCE, { moduleMap: Object.assign({}, KEY, { icons: [{ id: "m90'><img src=x onerror=\"window.__xss=1\">", name: 'x', strokes: [{ pts: [[1, 1], [2, 2]] }] }] }) })); await page.waitForTimeout(150);
+      assert.deepEqual(await page.evaluate(() => [!!document.getElementById('map-unreadable'), document.querySelectorAll('.map-place, #map-pane img').length, window.__xss]), [true, 0, 0]);
+    });
+
     for (const [name, fn] of tests) {
       if (only && name !== only) continue;
       const seen = errors.length;

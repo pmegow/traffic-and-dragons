@@ -1,11 +1,11 @@
-/* TnD Maps 0.31.0 — assembled from src/ by dev/bundle.js; edit src/, not this file. */
+/* TnD Maps 0.32.0 — assembled from src/ by dev/bundle.js; edit src/, not this file. */
 /* ───── 00-core.js ───── */
 /* 00-core.js — the TnDMaps namespace, version marker, loud failure, seeded PRNG, hashing, base64 and small utilities.
    Every module attaches to root.TnDMaps; nothing here touches the DOM. ES5.1 only (dev/check-es5.js). */
 (function (root) {
   "use strict";
   var NS = root.TnDMaps = root.TnDMaps || {};
-  NS.VERSION = "0.31.0";
+  NS.VERSION = "0.32.0";
   NS.DOC_FORMAT = "tndmap";
   NS.DOC_VER = 6;
 
@@ -5698,6 +5698,35 @@
     barn: { word: "a barn", icon: "door", where: "open", mark: "barn", clear: 14, patterns: ["{R}'s Barn", "The {A} Barn"] },
     custom: { word: "a place", icon: null, where: "any", mark: "stone", clear: 10, patterns: ["{R}'s Place"] }
   };
+  /* A MARK OF THE CALLER'S (v0.32.0): a thing added by an edit may wear a small line drawing of the caller's in place of
+     its kind's mark. A mark is {strokes: [{pts: [[x, y], ...], closed, fill}]}: points in a box of MARK_BOX (0..100,
+     y down), drawn centred on the thing at MARK_SIZE sheet units, in the style's own ink (so it wears every style).
+     closed: the last point joins the first; fill (a closed stroke only): "none" an outline, "tone" the mark tone,
+     "ink" solid. Nothing else is taken: no colour, no width, no text. markOf returns a detached, rounded copy. */
+  var MARK_BOX = 100, MARK_SIZE = 22, MARK_MAX_STROKES = 24, MARK_MAX_POINTS = 64, MARK_MAX_TOTAL = 400, MARK_FILLS = { none: 1, tone: 1, ink: 1 };
+  function markOf(mark, what) {
+    what = what || "mark";
+    NS.assert(mark && typeof mark === "object" && !Array.isArray(mark) && Object.keys(mark).length === 1 && Array.isArray(mark.strokes), what + " must be {strokes: [...]} and nothing else", { mark: mark });
+    NS.assert(mark.strokes.length >= 1 && mark.strokes.length <= MARK_MAX_STROKES, what + " needs 1 to " + MARK_MAX_STROKES + " strokes", { strokes: mark.strokes.length });
+    var total = 0, out = [];
+    mark.strokes.forEach(function (st, i) {
+      NS.assert(st && typeof st === "object" && !Array.isArray(st) && Array.isArray(st.pts), what + ": stroke " + i + " must be {pts, closed, fill}", { stroke: st });
+      Object.keys(st).forEach(function (k) { NS.assert(k === "pts" || k === "closed" || k === "fill", what + ": stroke " + i + " has a field that is not pts, closed or fill", { field: k }); });
+      NS.assert(st.pts.length >= 2 && st.pts.length <= MARK_MAX_POINTS, what + ": stroke " + i + " needs 2 to " + MARK_MAX_POINTS + " points", { points: st.pts.length });
+      NS.assert(st.closed === undefined || st.closed === true || st.closed === false, what + ": stroke " + i + ": closed must be true or false", { closed: st.closed });
+      NS.assert(st.fill === undefined || NS.own(MARK_FILLS, st.fill), what + ": stroke " + i + ": fill must be none, tone or ink", { fill: st.fill });
+      NS.assert(st.fill === undefined || st.fill === "none" || st.closed === true, what + ": stroke " + i + ": only a closed stroke is filled", { stroke: i });
+      NS.assert(st.closed !== true || st.pts.length >= 3, what + ": stroke " + i + ": a closed stroke needs three points", { points: st.pts.length });
+      var pts = st.pts.map(function (p, j) {
+        NS.assert(Array.isArray(p) && p.length === 2 && U.isNum(p[0]) && U.isNum(p[1]) && p[0] >= 0 && p[0] <= MARK_BOX && p[1] >= 0 && p[1] <= MARK_BOX, what + ": stroke " + i + ", point " + j + " must be [x, y] inside the box of " + MARK_BOX, { point: p });
+        return [U.round(p[0], 1), U.round(p[1], 1)];
+      });
+      total += pts.length;
+      out.push({ pts: pts, closed: st.closed === true, fill: st.closed === true && st.fill ? st.fill : "none" });
+    });
+    NS.assert(total <= MARK_MAX_TOTAL, what + " has more than " + MARK_MAX_TOTAL + " points in all", { points: total });
+    return { strokes: out };
+  }
   /* WHERE a kind stands: a score for a candidate point from its context c — relief (0..1 as the terrain's quantile),
      slope, cover, wet, water (in a pool or the sea), dPath, dWater, wood (inside a wood layer), rock, crag, saddle,
      spring, fall. −Infinity: never there. The best-scoring free candidate takes the anchor. */
@@ -5730,7 +5759,7 @@
     edits.forEach(function (e, i) {
       NS.assert(e && NS.own(OPS, e.op), "edit " + i + ": op must be " + Object.keys(OPS).join("|"), { edit: e });
       NS.assert(typeof e.id === "string" && e.id.length && e.id.length <= 40, "edit " + i + ": id must be a short string", { edit: e });
-      if (e.op === "add") { NS.assert(NS.own(CATALOGUE, e.kind), "edit " + i + ": unknown feature kind", { kind: e.kind, known: Object.keys(CATALOGUE) }); NS.assert(e.icon === undefined || e.icon === null || NS.own(NS.icons.ICONS, e.icon), "edit " + i + ": unknown icon", { icon: e.icon, known: NS.icons.names() }); if (e.kind === "custom") NS.assert(typeof e.word === "string" && e.word.length && e.word.length <= MAX_NAME, "edit " + i + ": a custom feature needs a word", { edit: e }); }
+      if (e.op === "add") { NS.assert(NS.own(CATALOGUE, e.kind), "edit " + i + ": unknown feature kind", { kind: e.kind, known: Object.keys(CATALOGUE) }); NS.assert(e.icon === undefined || e.icon === null || NS.own(NS.icons.ICONS, e.icon), "edit " + i + ": unknown icon", { icon: e.icon, known: NS.icons.names() }); if (e.kind === "custom") NS.assert(typeof e.word === "string" && e.word.length && e.word.length <= MAX_NAME, "edit " + i + ": a custom feature needs a word", { edit: e }); if (e.mark !== undefined && e.mark !== null) markOf(e.mark, "edit " + i + ": mark"); }
       if (e.op === "add" && e.mode !== undefined) NS.assert(e.mode === "observed" || e.mode === "reported", "edit " + i + ": mode must be observed or reported", { edit: e });
       if (e.op === "add" && e.bearing !== undefined) NS.assert(BEARINGS.indexOf(e.bearing) >= 0 && e.at === undefined, "edit " + i + ": an add stands at a point (at) or toward a bearing (" + BEARINGS.join("|") + "), not both", { edit: e });
       else if (e.op === "add" || e.op === "move") NS.assert(Array.isArray(e.at) && e.at.length === 2 && U.isNum(e.at[0]) && U.isNum(e.at[1]), "edit " + i + ": at must be [x, y]", { edit: e });
@@ -6186,6 +6215,7 @@
         if (inSea(at[0], at[1])) { warnings.push("add " + e.id + ": the point is in the water"); return; }
         K = CATALOGUE[e.kind]; f = { id: e.id, kind: e.kind, word: e.kind === "custom" ? e.word : K.word, icon: e.icon !== undefined ? e.icon : K.icon, name: e.name || namer.town("wild:" + e.kind, {}, K.patterns), x: U.round(at[0], 1), y: U.round(at[1], 1), ctx: contextAt(at[0], at[1]), authored: true };
         if (e.kind === "custom") f.custom = true;
+        if (e.mark !== undefined && e.mark !== null) f.mark = markOf(e.mark, "edit: mark");   /* v0.32.0: the caller's own mark, in place of its kind's */
         if (e.bearing !== undefined) f.bearing = e.bearing;
         if (e.mode === "reported") f.reported = true;
         features.push(f); byId[f.id] = f; taken.push({ x: f.x, y: f.y, clear: K.clear || 0 }); return;
@@ -6562,7 +6592,7 @@
     return doc;
   }
 
-  NS.wild = { generate: generate, DEFAULTS: DEFAULTS, TERRAINS: TERRAINS, CATALOGUE: CATALOGUE, WHERE: WHERE, TERRAIN_OF_BIOME: TERRAIN_OF_BIOME, BEARINGS: BEARINGS, M_PER_UNIT: M_PER_UNIT, ZONE_KM: ZONE_KM, MAX_COUNT: MAX_COUNT, MAX_NAME: MAX_NAME, MAX_NOTE: MAX_NOTE, MAX_WORD: MAX_NAME, CUSTOM: "custom", OPS: OPS,
+  NS.wild = { generate: generate, DEFAULTS: DEFAULTS, TERRAINS: TERRAINS, CATALOGUE: CATALOGUE, WHERE: WHERE, TERRAIN_OF_BIOME: TERRAIN_OF_BIOME, BEARINGS: BEARINGS, M_PER_UNIT: M_PER_UNIT, ZONE_KM: ZONE_KM, MAX_COUNT: MAX_COUNT, MAX_NAME: MAX_NAME, MAX_NOTE: MAX_NOTE, MAX_WORD: MAX_NAME, CUSTOM: "custom", OPS: OPS, markOf: markOf, MARK_BOX: MARK_BOX, MARK_SIZE: MARK_SIZE, MARK_MAX_STROKES: MARK_MAX_STROKES, MARK_MAX_POINTS: MARK_MAX_POINTS, MARK_MAX_TOTAL: MARK_MAX_TOTAL, MARK_FILLS: Object.keys(MARK_FILLS),
     terrains: function () { return Object.keys(TERRAINS); }, kinds: kinds, resolveParams: resolveParams, validateCounts: validateCounts, validateEdits: validateEdits, fromRegion: fromRegion, zoneAt: zoneAt, rivers: riversOf, MIN_LAND: MIN_LAND, reference: reference, caption: caption, intro: intro, locate: locate, validate: validate };
 })(typeof self !== "undefined" ? self : typeof global !== "undefined" ? global : this);
 
@@ -8911,6 +8941,7 @@
     doc.features.forEach(function (f) {
       var K = NS.wild.CATALOGUE[f.kind] || NS.wild.CATALOGUE.custom, mk = f.custom ? "stone" : K.mark;
       if (f.reported) { marks.push({ t: "circle", x: f.x, y: f.y, r: 3.2, s: "placeRing" }); lay.block(f.x, f.y, 10, 10); }   /* v0.24.0: heard of, not seen: a ring, never a drawn thing */
+      else if (f.mark) { ownMark(f, f.mark, marks); lay.block(f.x, f.y, 14, 12); }   /* v0.32.0: the caller's own mark */
       else if (mk && MARKS[mk]) { MARKS[mk](f, marks); lay.block(f.x, f.y, 14, 12); }
       hits.push({ t: "hit", kind: "feature", id: f.id, x: f.x, y: f.y, r: 11 });
     });
@@ -8956,6 +8987,32 @@
     return { width: W, height: H, style: style.name, layers: layers, dropped: lay.dropped, unit: TREE_UNIT };
   }
 
+  /* THE CALLER'S OWN MARK (v0.32.0): its strokes, from the box of MARK_BOX to MARK_SIZE sheet units centred on the thing,
+     each in a style key of the marks: an open or unfilled stroke is the mark's line, a filled one the mark tone or ink. */
+  var OWN_KEYS = { none: "wildMark", tone: "wildMarkFill", ink: "wildMarkInk" };
+  function ownMark(f, mark, out) {
+    var W = NS.wild, k = W.MARK_SIZE / W.MARK_BOX, x0 = f.x - W.MARK_SIZE / 2, y0 = f.y - W.MARK_SIZE / 2;
+    mark.strokes.forEach(function (st) { out.push({ t: "path", pts: st.pts.map(function (p) { return [x0 + p[0] * k, y0 + p[1] * k]; }), closed: st.closed === true, s: OWN_KEYS[st.closed === true ? st.fill || "none" : "none"] }); });
+  }
+  /* ONE MARK ALONE (v0.32.0), for a picker: a small scene that holds the mark of a kind ({kind}) or a mark of the
+     caller's ({mark}) at its middle and nothing else. A kind that makes ground in place of a mark is shown by what it
+     makes (a pool, a tree); a kind with nothing to draw gives null. renderSVG(scene, {paper: false}) leaves the paper out. */
+  var SWATCH = 36;
+  function markScene(spec, styleName) {
+    NS.assert(spec && typeof spec === "object" && (typeof spec.kind === "string" || spec.mark), "markScene needs {kind} or {mark}", { spec: spec });
+    var style = NS.style.get(styleName || "ink"), f = { x: SWATCH / 2, y: SWATCH / 2 }, items = [], K, mk;
+    if (spec.mark) ownMark(f, NS.wild.markOf(spec.mark, "markScene: mark"), items);
+    else {
+      NS.assert(NS.own(NS.wild.CATALOGUE, spec.kind), "markScene: unknown feature kind", { kind: spec.kind, known: Object.keys(NS.wild.CATALOGUE) });
+      K = NS.wild.CATALOGUE[spec.kind]; mk = K.mark;
+      if (mk && MARKS[mk]) MARKS[mk](f, items);
+      else if (K.makes && K.makes.pool) items.push({ t: "circle", x: f.x, y: f.y, r: 9, s: "pool" });
+      else if (K.makes && (K.makes.wood || K.makes.trees)) { GLYPHS.tree({ x: f.x - 6, y: f.y + 5, s: 1.3 }, TREE_UNIT, items); GLYPHS.tree({ x: f.x + 5, y: f.y + 7, s: 1.5 }, TREE_UNIT, items); }
+      else return null;
+    }
+    return { width: SWATCH, height: SWATCH, style: style.name, layers: [{ name: "marks", items: items }], dropped: [], unit: TREE_UNIT };
+  }
+  NS.wild.markScene = markScene; NS.wild.markKinds = function () { return Object.keys(NS.wild.CATALOGUE).filter(function (k) { var K = NS.wild.CATALOGUE[k]; return k !== "custom" && !!(K.mark && MARKS[K.mark]); }); };
   NS.scene.BUILDERS.wild = buildWild; NS.scene.WILD_MARKS = MARKS; NS.scene.HIT_SOURCES.feature = "features";
 })(typeof self !== "undefined" ? self : typeof global !== "undefined" ? global : this);
 
@@ -9547,7 +9604,7 @@
     opts = opts || {};
     var style = NS.style.get(scene.style), W = scene.width, H = scene.height, X = scene.x0 || 0, Y = scene.y0 || 0, outW = opts.width || W, outH = Math.round(outW * H / W);
     var out = ["<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"" + X + " " + Y + " " + W + " " + H + "\" width=\"" + outW + "\" height=\"" + outH + "\" data-generator=\"TnDMaps " + NS.VERSION + "\">"];
-    out.push("<rect x=\"" + X + "\" y=\"" + Y + "\" width=\"" + W + "\" height=\"" + H + "\" fill=\"" + style.paper + "\"/>");
+    if (opts.paper !== false) out.push("<rect x=\"" + X + "\" y=\"" + Y + "\" width=\"" + W + "\" height=\"" + H + "\" fill=\"" + style.paper + "\"/>");   /* v0.32.0: paper: false leaves it out (a swatch on the host's own ground) */
     scene.layers.forEach(function (L) {
       if (L.name === "hits" || L.name === "tips" || (opts.layers && opts.layers[L.name] === false)) return;
       out.push("<g data-layer=\"" + esc(L.name) + "\">");

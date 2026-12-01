@@ -15,6 +15,9 @@ var M1 = P + "the Maps tab sits after Locations; with no map it says so and offe
   M8 = P + "the map follows the Locations tab, rides the saved file and the draft on this device, and can be removed",
   M9 = P + "sections (owner 2026-11-30): the region is the first section; any number are expanded; one is selected, by its title bar, and it alone is drawn",
   M10 = P + "dark mode (owner 2026-11-30): the File menu has the switch; it flips the page, keeps the game's own key, and says so",
+  I1 = P + "icons (#809): a thing's row shows the mark it wears, by its name's last word, capitals or not; the picker lists the map's own marks; a pick is drawn and asks for approval again",
+  I2 = P + "icons (#809): a new one is drawn by the model, shown first and added only on the author's word; a refusal, a failure and a closed picker add nothing",
+  I3 = P + "icons (#809): an SVG file is read as lines and nothing else; an exported icon reads back as it was; a removed icon hands its things back to their names",
   M11 = P + "the drawing's column is pinned WHOLE (owner 2026-11-30): under the header and inside the window at every scroll position; it follows the window, the header and long lists";
 var pane = [
   { label: "with no map the pane still offers to approve and remove", find: "    if(m){\n      h+=\"<button class='mini' data-mop='ground'", replace: "    if(true){\n      h+=\"<button class='mini' data-mop='ground'", mustFail: M1 },
@@ -30,7 +33,7 @@ var pane = [
   { label: "a refused draft is applied anyway", find: 'else{S.refusal=r.problems.map(function(p){return p.text;});H.status("The draft was refused. Nothing changed.","err");}', replace: 'else{S.refusal=null;if(r.check){}H.status("The draft was refused. Nothing changed.","err");delete H.bp().moduleMap;}', mustFail: M3 },
   { label: "a failed request is not said", find: 'catch(e){ticker.stop();H.status("Drafting the map failed: "+(e&&e.message||e),"err");}', replace: "catch(e){ticker.stop();}", mustFail: M3 },
   { label: "a draft for one blueprint is read into another", find: 'if(H.doc()!==doc)throw new Error("another blueprint was opened while its map was being drafted. The draft was not used.");', replace: "", mustFail: M3 },
-  { label: "a waiting draft follows the author into another blueprint", find: 'S.doc=H.doc();S.proposal=S.refusal=S.cache=null;S.open={};', replace: 'S.doc=H.doc();S.cache=null;S.open={};', mustFail: M3 },
+  { label: "a waiting draft follows the author into another blueprint", find: 'S.iconAsk="";S.proposal=S.refusal=S.cache=null;S.open={};', replace: 'S.iconAsk="";S.cache=null;S.open={};', mustFail: M3 },
   { label: "a blueprint with no locations is sent to the model", find: 'try{request=ModuleMapDraft.request(bp);}catch(e){H.status(e.message,"err");return;}', replace: 'try{request=ModuleMapDraft.request(bp);}catch(e){request="none";}', mustFail: M3 },
   { label: "a changed fact stays the draft's", find: 'function mine(row){if(row.src&&row.src.by==="draft")row.src={by:"author"};}', replace: "function mine(row){}", mustFail: M4 },
   { label: "a mark makes the row the author's", find: 'if(field==="known"){put(row,"known",v);}', replace: 'if(field==="known"){put(row,"known",v);mine(row);}', mustFail: M4 },
@@ -106,6 +109,45 @@ var theme = [
   { label: "the label is not painted when the page opens", find: 'document.addEventListener("tnd:theme",paintDesignerTheme);paintDesignerTheme();', replace: 'document.addEventListener("tnd:theme",paintDesignerTheme);', mustFail: M10 },
   { label: "the label says on when it is off", find: '"Dark mode: "+(designerTheme()==="dark"?"on":"off")', replace: '"Dark mode: on"', mustFail: M10 }
 ];
+// the icon a thing wears, and its picker (#809, owner 2026-11-30)
+var picker = [
+  { label: "a chamber of a mine gets an icon button", find: "+(isSite(p)?\"\":iconButton(m,t));", replace: "+iconButton(m,t);", mustFail: I1 },
+  { label: "the plain mark is not offered", find: "for(i=0;i<ModuleMap.MARKS.length;i++)h+=iconTile(ModuleMap.MARKS[i],", replace: "for(i=1;i<ModuleMap.MARKS.length;i++)h+=iconTile(ModuleMap.MARKS[i],", mustFail: I1 },
+  { label: "the mark a thing wears now is not the pressed one", find: "\"by its name: \"+(byName.from===\"name\"?markWord(byName.kind):\"a plain mark\"),blank(t.mark));", replace: "\"by its name: \"+(byName.from===\"name\"?markWord(byName.kind):\"a plain mark\"),false);", mustFail: I1 },
+  { label: "a pick leaves the picker open", find: "closeIconModal();H.changed();H.status(\"\\\"\"+t.name+\"\\\" wears \"", replace: "H.changed();H.status(\"\\\"\"+t.name+\"\\\" wears \"", mustFail: I1 },
+  { label: "any word is taken for a pick", find: "else if(ModuleMap.MARKS.indexOf(id)>=0||byId(m.icons||[],id))t.mark=id;else return true;", replace: "else t.mark=id;", mustFail: I1 },
+  { label: "back to its name leaves an empty field", find: "if(blank(id))delete t.mark;else if", replace: "if(blank(id))t.mark=\"\";else if", mustFail: I1 },
+  { label: "the button does not say who chose the mark", find: "(mk.from===\"author\"?\" (you chose it)\":mk.from===\"name\"?\" (from its name)\":\"\")", replace: "\"\"", mustFail: I1 },
+  { label: "the button shows no mark", find: "\"+swatch(ModuleMapLayout.mark({moduleMap:m},t.id),28)+\"</button>\";", replace: "\"+\"</button>\";", mustFail: I1 },
+  { label: "a second drawing can start under the first", find: "\"<button class='mini' data-mop='icondraw'\"+(S.iconBusy?\" disabled\":\"\")+\"", replace: "\"<button class='mini' data-mop='icondraw'\"+\"", mustFail: I2 },
+  { label: "the wait for a drawing is painted without its clock", find: "ticker=H.elapsed(document.getElementById(\"map-icon-status\"),\"Drawing the icon…\");", replace: "iconStatus(\"Drawing the icon…\",\"\");", mustFail: I2 },
+  { label: "a picker closed under the wait is opened again with the drawing", find: "if(H.doc()!==doc||!pickerOpen()){S.iconBusy=false;S.icon=null;S.iconDraft=null;return;}", replace: "if(H.doc()!==doc){S.iconBusy=false;return;}", mustFail: I2 },
+  { label: "a refused drawing is shown without its reason", find: "iconStatus(\"The drawing was refused: \"+r.problems.join(\" \"),\"err\");", replace: "iconStatus(\"The drawing was refused.\",\"err\");", mustFail: I2 },
+  { label: "a failed request for a drawing is not said", find: "if(pickerOpen()){iconModal();iconStatus(\"Drawing the icon failed: \"+(e&&e.message||e),\"err\");}", replace: "if(pickerOpen()){iconModal();}", mustFail: I2 },
+  { label: "a drawing is sent for with other words than the tested request", find: "try{request=ModuleMapIcon.request(S.iconAsk);}", replace: "try{if(!S.iconAsk)throw new Error(\"Say what the icon shows.\");request=\"Draw \"+S.iconAsk;}", mustFail: I2 },
+  { label: "a second icon takes the name of the first", find: "while(taken[ModuleMap.fold(out)]){", replace: "while(false){", mustFail: I2 },
+  { label: "an icon made for a thing is not put on it", find: "m.icons.push(ic);t.mark=ic.id;", replace: "m.icons.push(ic);", mustFail: I2 },
+  { label: "discard keeps the drawing", find: "if(op===\"icondiscard\"){S.iconDraft=null;iconModal();return true;}", replace: "if(op===\"icondiscard\"){iconModal();return true;}", mustFail: I2 },
+  { label: "the name typed for an icon is ignored", find: "name=freeIconName(m,inp?inp.value:S.iconDraft.name);", replace: "name=freeIconName(m,S.iconDraft.name);", mustFail: I2 },
+  { label: "words typed for a drawing are lost when the picker is drawn again", find: "ask.addEventListener(\"input\",function(){S.iconAsk=ask.value;});", replace: "", mustFail: I3 },
+  { label: "a file's own markup is put into the page", find: 'doc=new DOMParser().parseFromString(text,"image/svg+xml");root=doc.documentElement;', replace: 'var held=document.createElement("div");held.innerHTML=text;document.body.appendChild(held);doc=new DOMParser().parseFromString(text,"image/svg+xml");root=doc.documentElement;', mustFail: I3 },
+  { label: "the working drawing of a file is left in the page", find: "finally{live.remove();}", replace: "finally{}", mustFail: I3 },
+  { label: "a group's shift is not followed", find: "if(name===\"g\"&&v&&SAFE.test(v))g.setAttribute(\"transform\",v);", replace: "", mustFail: I3 },
+  { label: "a file's own frame is ignored", find: "if(vb.length===4&&vb.every(function(n){return isFinite(n);})&&vb[2]>0&&vb[3]>0)box={x:vb[0],y:vb[1],w:vb[2],h:vb[3]};", replace: "", mustFail: I3 },
+  { label: "a path of straight lines is measured, not read by its corners", find: "if(v)put(v,closed,closed?mode:\"none\",el.getCTM(),true);else sample(el,prev,total,closed,closed?mode:\"none\",el.getCTM());\n            prev=total;", replace: "sample(el,prev,total,closed,closed?mode:\"none\",el.getCTM());\n            prev=total;", mustFail: I3 },
+  { label: "a shape's fill is not read", find: "mode=ModuleMapIcon.fillOf(f===undefined?\"\":f);", replace: "mode=\"none\";", mustFail: I3 },
+  { label: "a file that is not an SVG drawing is read", find: "||String(root.localName).toLowerCase()!==\"svg\")throw new Error(\"The file is not an SVG drawing.\");", replace: ")throw new Error(\"The file is not an SVG drawing.\");", mustFail: I3 },
+  { label: "a file that cannot be used leaves the last drawing shown", find: "if(!r.ok){iconStatus(\"The file was not imported: \"+r.problems.join(\" \"),\"err\");return r;}", replace: "if(!r.ok){return r;}", mustFail: I3 },
+  { label: "export writes no file", find: "H.download(ModuleMapIcon.fileName(ic),ModuleMapIcon.toSvg(ic),\"image/svg+xml\");", replace: "void 0;", mustFail: I3 },
+  { label: "an icon a thing wears is removed without asking", find: "if(users.length&&!H.confirm(", replace: "if(false&&!H.confirm(", mustFail: I3 },
+  { label: "a removed icon stays on its things", find: "users.forEach(function(x){delete x.mark;});", replace: "", mustFail: I3 },
+  { label: "the last icon removed leaves an empty list", find: "if(!m.icons.length)delete m.icons;", replace: "", mustFail: I3 },
+  { label: "an icon under an id that is no id is built into the page", find: "typeof r.id!==\"string\"||!ROW_ID.test(r.id)||typeof r.name!==\"string\"||ModuleMap.markProblem(r.strokes))return false;}", replace: "typeof r.id!==\"string\"||typeof r.name!==\"string\"||ModuleMap.markProblem(r.strokes))return false;}", mustFail: I3 }
+];
+var pickerPage = [
+  { label: "the page does not load the icon file", find: "<script src=\"module-map-icon.js\"></script>", replace: "", mustFail: I2 },
+  { label: "a drawing is asked for under the map draft's name", find: '{noHistory:true,kind:"map-icon"}', replace: '{noHistory:true,kind:"map-draft"}', mustFail: I2 }
+];
 var failed = sabotage.prove({ file: "designer-map.js", skip: !chrome.path, command: CMD, only: P, cases: pane });
 if (!failed) failed = sabotage.prove({ file: "designer-map.js", skip: !chrome.path, command: CMD, only: P, cases: sections });
 if (!failed) failed = sabotage.prove({ file: "blueprint-designer.html", skip: !chrome.path, command: CMD, only: P, cases: sectionStyle });
@@ -113,7 +155,7 @@ if (!failed) failed = sabotage.prove({ file: "designer-menu.js", skip: !chrome.p
 // the drawing wears the page's scheme (owner 2026-11-30: dark mode covers the drawings)
 var scheme = [
   { label: "the drawing is ink on parchment whatever the page", find: 'function mapStyle(){return document.documentElement.getAttribute("data-theme")==="light"?"ink":"night";}', replace: 'function mapStyle(){return "ink";}', mustFail: M10 },
-  { label: "the drawing is not drawn again when Dark mode is switched", find: 'document.addEventListener("tnd:theme",function(){paint();});', replace: "", mustFail: M10 },
+  { label: "the drawing is not drawn again when Dark mode is switched", find: 'document.addEventListener("tnd:theme",function(){H.rerender();if(S.icon&&pickerOpen())iconModal();});', replace: "", mustFail: M10 },
   { label: "a drawing kept from the other scheme is shown again", find: '+bp.startingRegion+"|"+mapStyle();', replace: "+bp.startingRegion;", mustFail: M10 }
 ];
 if (!failed) failed = sabotage.prove({ file: "designer-map.js", skip: !chrome.path, command: CMD, only: P, cases: scheme });
@@ -128,5 +170,7 @@ var pinned = [
   { label: "enlarged, the drawing keeps its pinned size", find: 'if(getComputedStyle(side).position!=="sticky"||!svg)return;', replace: "if(!svg)return;", mustFail: M11 }
 ];
 if (!failed) failed = sabotage.prove({ file: "designer-map.js", skip: !chrome.path, command: CMD, only: P, cases: pinned });
+if (!failed) failed = sabotage.prove({ file: "designer-map.js", skip: !chrome.path, command: CMD, only: P, cases: picker });
+if (!failed) failed = sabotage.prove({ file: "blueprint-designer.html", skip: !chrome.path, command: CMD, only: P, cases: pickerPage });
 if (!failed) failed = sabotage.prove({ file: "blueprint-designer.html", skip: !chrome.path, command: CMD, only: P, cases: page });
 process.exit(failed ? 1 : 0);
