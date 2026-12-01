@@ -43,14 +43,20 @@ function moduleMapGmEntry(e){
 function moduleMapGmText(V){
   var out={block:"",listed:Object.create(null)},p,site,stand,groups=[],used,body="",cut=0,full=false,g,i,j,line,item,e;
   if(!V)return out;
-  if(!V.place){out.block=MODULE_MAP_BLOCK_HEAD+MODULE_MAP_BLOCK_OFF;return out;}
+  if(!V.place){
+    /* a place the story made. Inside a declared place the GM is still told where the other declared places lie (review 2026-12-01, finding 7) */
+    if(!V.near){out.block=MODULE_MAP_BLOCK_HEAD+MODULE_MAP_BLOCK_OFF;return out;}
+    out.block=MODULE_MAP_BLOCK_HEAD+"You stand in a place of the story's own, inside "+V.near+": nothing of it is listed, and the story decides what is here.\n"+((V.elsewhere&&V.elsewhere.length)?"Elsewhere on this map, from here: "+V.elsewhere.slice(0,MODULE_MAP_ELSEWHERE_MAX).map(function(x){return x.name+", "+x.bearing;}).join(". ")+".\n":"")+"\n";
+    return out;
+  }
   p=V.place;site=p.kind==="cave"||p.kind==="building";
   stand="You stand in "+p.name+(p.chamber?", a chamber of "+p.inside:(p.inside?", inside "+p.inside:""))+": "+(MODULE_MAP_KIND_WORDS[p.kind]||"a place")+((p.ground&&!site)?", "+p.ground:"")+".\n";
   if(!p.drawn&&!p.chamber)stand+="The module's map does not draw the inside of this place: the story decides what is in it.\n";
-  groups.push({head:"Ways out: ",items:V.ways});
+  function first(list){return list.filter(function(x){return !x.on;}).concat(list.filter(function(x){return x.on;}));}/* review 2026-12-01, finding 10: what is not on the player's map yet comes first; what the cap leaves out is then what the player already has, which stays in the player's list */
+  groups.push({head:"Ways out: ",items:first(V.ways)});
   if(p.drawn||p.chamber){
-    groups.push({head:"Ways in: ",items:V.things.filter(function(x){return x.entrance;})});
-    groups.push({head:p.chamber?"Here (the map gives these no position): ":(site?"Inside: ":"Here: "),items:V.things.filter(function(x){return !x.entrance;})});
+    groups.push({head:"Ways in: ",items:first(V.things.filter(function(x){return x.entrance;}))});
+    groups.push({head:p.chamber?"Here (the map gives these no position): ":(site?"Inside: ":"Here: "),items:first(V.things.filter(function(x){return !x.entrance;}))});
   }
   if(p.chamber)groups.push({head:"Joined to (things of "+p.inside+": no handle means them from here): ",items:V.joined,plain:true});
   groups.push({head:"Elsewhere on this map, from here: ",items:V.elsewhere.slice(0,MODULE_MAP_ELSEWHERE_MAX),plain:true});

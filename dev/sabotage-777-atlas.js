@@ -103,7 +103,7 @@ prove("atlas-directions.js", [
 ]);
 prove("atlas-public-region.js", [
   { label: "A6: a kept spot later in the order is not avoided",
-    find: "kept[i]=atlasRegionStored(A,places[i].key)||(mm?moduleMapSpot(places[i].key):null);if(kept[i])taken.push(kept[i]);}", replace: "kept[i]=atlasRegionStored(A,places[i].key)||(mm?moduleMapSpot(places[i].key):null);}", mustFail: ONLY + T.A6 }
+    find: "/* #806: a declared place stands on the module's spot, first and always (review 2026-12-01, finding 4) */if(kept[i])taken.push(kept[i]);}", replace: "/* #806: a declared place stands on the module's spot, first and always (review 2026-12-01, finding 4) */}", mustFail: ONLY + T.A6 }
 ]);
 prove("atlas-public-sheet.js", [
   { label: "A7: ways past the sixteenth are cut from the record again",

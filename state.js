@@ -979,6 +979,7 @@ function checkpointRestore(snap,opts){
   if(!_cia.ok){worldState=prevWs;sessionLog=prevSl;memory=prevMem;
     if(typeof console!=="undefined")console.error("[checkpoint] restore REFUSED — a sheet's pack could not be prepared ("+_cia.reason+"); the live campaign is rolled back untouched");
     return {ok:false,reason:"the camp's items could not be prepared ("+_cia.reason+")"};}
+  if(typeof moduleMapHeal==="function")moduleMapHeal(worldState,"checkpoint restore");/* #806, review 2026-12-01, finding 13: a camp's copy of a module's map is checked like a loaded one; one that cannot be used is set aside and said */
   /* Committed from here: the dead branch is marked only once the restore can no longer refuse
      (the marks ride the LIVE transcript array — a refusal after this point would leave the
      surviving campaign's history stamped dead). */

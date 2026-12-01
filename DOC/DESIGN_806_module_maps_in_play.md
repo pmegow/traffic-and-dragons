@@ -285,7 +285,7 @@ The fog by rooms that a mine needs already exists (a list of room and passage id
 ## 10. Saves and older builds
 
 - **The save version goes from 14 to 15.** An older build must refuse a campaign with a module's store. If it opened one, it would run the story-led map over a module map, and the two would disagree for good. The refusal doors already exist and are tested for the last version change.
-- **A version 14 campaign loads unchanged.** Nothing is migrated: no store means story-led.
+- **A version 14 campaign loads unchanged but for its stamp.** Nothing is migrated: no store means story-led. The load door stamps it 15, as it did at every earlier rise, so a device still on the older build then refuses it until it reloads (corrected 2026-12-01: this line said "unchanged"; the review's finding 14).
 - **Every door a campaign comes through** gets the store's check: load, import, the cloud's pull and reconcile, a checkpoint restore.
 - **The exported save holds the module's map,** as a blueprint file does. It is not a player surface. The author's secrets in a skeleton are in every save today.
 
@@ -598,3 +598,82 @@ Still behind `MODULE_MAP_IN_PLAY`, which is `false`. The review in section 20 wa
 - `CLAUDE.md` is 133 KB, 1.5 KB under the size the doc watch calls a problem.
 
 **Proof.** Tests: `dev/tests-806-module-map-gm.js` (11). Battery: `dev/sabotage-806-module-map-gm.js` (84 clauses over six files, each proven alone). The doors test lists the two new doors and the lines' own functions; the leak test builds the GM's lines (the control: they hold the secrets), makes the GM slip on a secret, and reads the note, the latch and the Console. One clause of the reveal battery was re-anchored. Unchanged: the full engine suite (3,393), the four replay baselines. To look: `node dev/show-module-map-block.js`.
+
+## 22. Step 5: the review before code (2026-12-01)
+
+Step 5 is the leak test over everything, the one independent review, and the switch. The owner's go for it is the same sentence as for step 4. This review was written before the code.
+
+**What is touched**
+
+| File | Change |
+|---|---|
+| `dev/tests-806-module-map-leak.js` (new) | Every request the game sends a model that is not the GM's turn, what the memory tiers are given, the engine's notes and latches, and the GM's turn itself, searched for planted hidden names |
+| Whatever the independent review finds | Each finding fixed with a test, or recorded with the reason it stands |
+| `globals.js` | `SAVE_VER` 14 to 15, and `MODULE_MAP_IN_PLAY` to `true`, in one commit |
+| The tests of the last version change | Moved up one version, as section 10 says |
+
+**What the switch changes for a player.** A new campaign begun from a blueprint that carries an approved map takes it. Nothing else: a campaign already begun keeps what it has, and a blueprint with no map plays story-led, as today. No blueprint on the shelf carries a map yet, so on the day of the switch no player's campaign changes; the first is the owner's own.
+
+**What could fail in silence, and what catches it**
+
+| # | Failure | Guard |
+|---|---|---|
+| 1 | A hidden name in a request that is not the GM's turn | The new leak test keeps every request the game makes (the reader of the narration, the direction ask, the ground ask, the item filing, the summarizer, the story so far, Table Talk) and searches each. Its battery plants the GM's lines in each request in turn; the test must fail each time |
+| 2 | A hidden name in memory, in a note or in a latch | The same suite reads long-term memory, retrieval, the basis of the story so far, the engine's notes and the latches |
+| 3 | The GM is told the things of another place | The suite asserts the GM's prompt holds this place's hidden names and no other place's |
+| 4 | With the switch on, a campaign with no map changes | The sheets suite's "no module's map" test and the play suite run with the switch on; prompt bytes on real saves again, with the switch on; the replay baselines |
+| 5 | A test passed only because the switch defaulted to off | Every 806 suite sets the switch itself at Begin; the suites are run after the flip. A test that names "off" as the default is rewritten to set it |
+| 6 | The save version rises and an older build opens a v15 campaign | The refusal doors are the existing ones; their tests are moved up one version and must still pass against a real older build's code where they use one |
+| 7 | The save version rises and this build refuses or damages a v14 campaign | A v14 campaign loads unchanged apart from its stamp: tested on a real save |
+| 8 | The review finds a fault I cannot close | Then the switch is not turned on, and the report says so |
+
+**What the save version costs.** Every campaign this build saves is stamped 15, as every earlier rise did. A device still running the older build refuses such a campaign and says to reload; that is the gate working. The same holds for a character file written by this build.
+
+**Order.** The leak test and its battery first. Then the review's findings. Then the switch and the save version, alone in the diff of `globals.js`, and the full checks with the switch on.
+
+## 23. The independent review, and step 5 as built (2026-12-01)
+
+One reviewer, read-only, before the switch, with the owner's go. It read the store, the GM's lines, the player's copy, the layout and the checker, and every call site, and it reproduced what it reported with scripts of its own. Its verdict: safe to turn the switch on once the two HIGH findings are fixed.
+
+**What it found, and what was done**
+
+| # | Severity | Finding | Done |
+|---|---|---|---|
+| 1 | HIGH | The ways row listed every hidden place inside the place the party stands in, and the GM's geography called them known sub-locations. Begin files those places under their parent, and every list of "the places within" read them | Fixed. `moduleMapNodeHidden` is asked by the ways row, the GM's sub-location list and the exits' siblings. Hidden: a declared place inside another, not entered, not shown under its own name |
+| 2 | HIGH | A way revealed by its handle under the party's own name for it ("a boggy trail") put the far place's declared name on the sheet, the card and the region | Fixed. Such a way is on its sheet under the party's name, its card is the way's, and its far end is not heard of. Named, marked by the author, or travelled, it is as before. A building's door is called only what the party knows of the way behind it |
+| 3 | MEDIUM | Renaming a thing of the story's to a far declared place's name refused every map disclosure of the turn | Fixed. A record that has a direction keeps it |
+| 4 | MEDIUM | One failed read of the module's part of the region kept story-led spots for declared places, for good | Fixed. A declared place stands on the module's spot first; nothing is kept on a turn the read failed |
+| 5 | MEDIUM | A bare `[SUBLOCATION:cellar]` moved the party across the world to a declared place of that name | Fixed, narrower than section 17 ruled: a sub-location tag reaches a declared place from its place of the world or from one declared way away. A location tag reaches it from anywhere, as ruled |
+| 6 | MEDIUM | A declared place of the world written without its article became a second place | Fixed. `moduleMapWorldName` |
+| 7 | MEDIUM | Hearsay told inside a place the story made within a declared one contradicted the region, with no correction | Fixed. The region's direction, the slip and the "Elsewhere" line are measured from the nearest declared place around the party |
+| 8 | MEDIUM | Begin's Console line named places the party has not seen; a refusal printed the checker's line | Fixed. The screen gets counts and reasons. Names and the checker's line go to the developer's console |
+| 9 | MEDIUM | The plan was laid out again whenever the live world was replaced by a copy (0.4 s; more for a large map) | Fixed. Kept by the stamp, the library and the spots |
+| 10 | MEDIUM | In a large mine the cap cut the same chambers every turn, so the GM never learned their handles | Fixed. What the player has not been shown is listed first |
+| 11 | LOW | A place the story makes inside a declared place is missing from that place's sheet | Stands. It is reached through the place list. Adding it must not move anything drawn; that needs its own look |
+| 12 | LOW | A place the layout skips, inside open country, was said to be drawn and kept a pin sheet | Fixed |
+| 13 | LOW | The checkpoint restore did not run the store's check | Fixed |
+| 14 | LOW | The save version: every campaign this build loads is stamped 15, map or not; section 10 said "unchanged" | Section 10 corrected. The rise is as at every earlier one |
+| 15 | LOW | Seven smaller items | One fixed (an author's mark the map cannot file was said every turn). Six stand, below |
+
+Each fix has a test that is the reviewer's own scenario (`dev/tests-806-module-map-review.js`, 13) and a battery that takes the fix back out (`dev/sabotage-806-module-map-review.js`, 44 clauses).
+
+**What stands, by decision**
+
+- Finding 11, above.
+- A step that throws after noting a slip still counts the slip. No test could reach the throw.
+- `lib` in the record is written and only read for the plan's key. A library release that redraws a seed is caught when the library is vendored; nothing says it in play.
+- When the public map or the record cannot be made at Begin, the places already filed under their parents stay filed.
+- A linked record whose declared thing its sheet does not draw is shown nowhere.
+- A way between two places inside the same place, with no stated direction, has no direction for the GM.
+- After a record is set aside in mid-campaign, a handle the GM still writes refuses that turn's map disclosures.
+- An inner place whose name is a bare room noun ("The Cellar") is still reached by a location tag from anywhere. A warning in the Designer's checker would help the author; it is not built.
+
+**Step 5, the rest**
+
+- **The leak test over everything** is `dev/tests-806-module-map-leak.js` (3 tests). It keeps every request the game sends a model that is not the GM's turn (the reader of the narration, the direction ask, the ground ask, the item filing, the summarizer, the story so far, Table Talk) and searches each for four planted secrets; it reads long-term memory, retrieval, the engine's notes and the latches; and it holds the GM's own turn to the place the party stands in. Its battery plants a leak in each place in turn (12 clauses).
+- **The save version is 15.** A real version 14 build, run from git, refuses a campaign of this build at parse, load and import before any write. The tests of the two earlier rises follow the version. The four replay end states were re-set; each changed in its version number and in nothing else.
+- **The switch is on.** `MODULE_MAP_IN_PLAY` is `true`.
+
+**Checked with the switch on.** Every module-map suite; the engine suite (3,393); the four replays; every clause of the seven game-side batteries, run alone; both halves of the prompt on five real saves, byte for byte against the build before this one.
+
+**Not checked: a real model.** Whether the GM uses the handles, how often it slips, and what it writes in the buttons is unmeasured. The owner's first campaign of a module with an approved map is that run. `dev/live-806-module-map.js` is the scripted one.

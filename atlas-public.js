@@ -108,7 +108,7 @@ function atlasPublicCard(zoneId,target){
   at=atlasSheetStand(doc);stand=at;
   if(sheet)for(i=0;i<sheet.ways.length;i++)if(sheet.ways[i].id===target.id&&!sheet.ways[i].feature){
     w=sheet.ways[i];at=(doc.portals||[]).filter(function(x){return x.id===w.id;})[0];
-    return {id:w.id,x:at?at.x:stand[0],y:at?at.y:stand[1],title:"The way to "+w.name,word:w.ofModule?atlasPublicModuleWayWord(w):(w.bearing?"The party travelled this way. It leads "+ATLAS_KNOWLEDGE_DIRECTIONS[w.bearing]+".":"The party travelled between these places. Its direction was never stated, so the way is drawn dotted."),opens:w.to,unvisited:false,partyHere:false,place:null,added:null,note:atlasNote(zoneId,w.id)};/* audit 2026-11-19, A1 */
+    return {id:w.id,x:at?at.x:stand[0],y:at?at.y:stand[1],title:w.unnamed?w.name:"The way to "+w.name,word:w.ofModule?atlasPublicModuleWayWord(w):(w.bearing?"The party travelled this way. It leads "+ATLAS_KNOWLEDGE_DIRECTIONS[w.bearing]+".":"The party travelled between these places. Its direction was never stated, so the way is drawn dotted."),opens:w.to,unvisited:false,partyHere:false,place:null,added:null,note:atlasNote(zoneId,w.id)};/* audit 2026-11-19, A1 */
   }
   if(sheet)for(i=0;i<sheet.inside.length;i++)if(sheet.inside[i].id===target.id){
     w=sheet.inside[i];return {id:w.id,x:stand[0],y:stand[1],title:w.name,word:"A place within "+place.name+" the party has entered. Where it lies was never stated.",opens:w.to,unvisited:false,partyHere:false,place:null,added:null,note:atlasNote(zoneId,w.id)};

@@ -32,7 +32,7 @@ const idOf = (bp, name) => bp.moduleMap.places.find(p => p.name === name).id;
 function moduleMapAdmitFor(bp) { MODULE_MAP_IN_PLAY = true; try { const a = moduleMapAdmit(normalizeBlueprint(bp)); assert.equal(a.ok, true); return a.store; } finally { MODULE_MAP_IN_PLAY = false; } }
 
 test('the switch is off: a blueprint that carries an approved map begins exactly as one that carries none', () => {
-  assert.equal(MODULE_MAP_IN_PLAY, false, 'the build ships with admission off');
+  assert.equal(MODULE_MAP_IN_PLAY, true, 'the build ships with admission on since v1.1526');
   const a = begin(fresh(), false); const withMap = snapshot(); assert.deepEqual([a.ok, a.quiet], [false, true]); assert.equal(moduleMapStore(), null); assert.deepEqual(lines(), [], 'and nothing is said');
   begin(fresh(false), false); const without = snapshot();
   assert.ok(withMap.prompt.length > 1000 && withMap.world.length > 1000, 'the comparison is over a real world and prompt');
@@ -52,7 +52,7 @@ test('an approved map is copied into the campaign: the facts, the stamp, the kep
   assert.deepEqual(lines(), ['Map: this campaign uses the module\'s map. All 10 of its places are on it.'], 'the one line: a place inside another is on the map with the place it lies in');
   // a map that leaves a place of the world with no way back to the start: it and what lies inside it are named
   { const cut = fresh(), road = idOf(cut, 'The Old Mine Road'), mineId = idOf(cut, 'The Down Below'); cut.moduleMap.ways = cut.moduleMap.ways.filter(w => w.to !== road && w.to !== mineId); cut.moduleMap.things.forEach(t => { delete t.leads; }); cut.moduleMap.approved = ModuleMap.stamp(cut);
-    assert.equal(begin(cut, true).ok, true); assert.deepEqual(lines(), ['Map: this campaign uses the module\'s map. 6 of its 10 places are on it. Not on it: The Old Mine Road, The Down Below, The Iron Cells, The Counterfeit Workshop (they stay story-led).']); begin(bp, true); }
+    assert.equal(begin(cut, true).ok, true); assert.deepEqual(lines(), ['Map: this campaign uses the module\'s map. 6 of its 10 places are on it; 4 stay story-led.'], 'counted, never named: a place the party has not seen is not put on screen at turn 0 (review 2026-12-01, finding 8)'); begin(bp, true); }
   assert.equal(moduleMapProblem(s), '');
   // the campaign's plan is the author's plan: the same region and the same sheets
   const mine = moduleMapPlan(); assert.equal(mine.ok, true); assert.deepEqual(mine.region.params, plan.region.params);
@@ -65,14 +65,14 @@ test('a map that is not used is said with its reason, and the campaign begins st
   const un = fresh(); delete un.moduleMap.approved; assert.equal(begin(un, true).ok, false); story();
   assert.deepEqual(lines(), ['Map: this module\'s map is not used: its map is not approved by its author. The campaign plays story-led.']);
   const stale = fresh(); stale.locations.find(l => l.name === 'The Boundary Clearing').description = 'A clearing.'; assert.equal(begin(stale, true).ok, false); story();
-  assert.match(lines()[0], /^Map: this module's map is not used: its map was approved before the module's text changed: .+\. The campaign plays story-led\.$/);
+  assert.equal(lines()[0], 'Map: this module\'s map is not used: its map was approved before the module\'s text changed. The campaign plays story-led.', 'the reason, without the checker\'s line: that names rows of the map (review 2026-12-01, finding 8)');
   const newer = fresh(); newer.moduleMap.v = 2; assert.equal(begin(newer, true).ok, false); story(); assert.match(lines()[0], /its map is of a format this build does not know/);
   const broken = fresh(); broken.moduleMap = { v: 1, seed: 's', next: 1, places: null }; assert.equal(begin(broken, true).ok, false); story(); assert.equal(lines().length, 1);
   const junk = fresh(); junk.moduleMap = 'a map'; assert.equal(begin(junk, true).ok, false); story(); assert.match(lines()[0], /of a format this build does not know/);
   // an error inside is caught: it is a reason, never a throw out of Begin
   const trap = fresh(); Object.defineProperty(trap.moduleMap, 'places', { get() { throw new Error('boom'); } }); MODULE_MAP_IN_PLAY = true;
   let caught; try { caught = moduleMapAdmit(trap); } finally { MODULE_MAP_IN_PLAY = false; }
-  assert.deepEqual([caught.ok, caught.reason], [false, 'its map could not be read (boom)']); said.length = 0; assert.equal(moduleMapInstall(caught), false); assert.deepEqual(lines(), ['Map: this module\'s map is not used: its map could not be read (boom). The campaign plays story-led.']);
+  assert.deepEqual([caught.ok, caught.reason, caught.detail], [false, 'its map could not be read', 'boom']); said.length = 0; assert.equal(moduleMapInstall(caught), false); assert.deepEqual(lines(), ['Map: this module\'s map is not used: its map could not be read. The campaign plays story-led.']);
   const moved = fresh(); moved.startingLocation = 'The Waystone Arch'; assert.equal(begin(moved, true).ok, false); story(); assert.match(lines()[0], /not approved by its author/, 'another starting place is another drawing: the approval does not cover it');
 });
 
@@ -156,6 +156,27 @@ test('one file reads the campaign\'s record, and Begin runs the steps in order: 
   for (const step of order) { const next = g.indexOf(step, at); assert.ok(next > at, 'startGame runs ' + step + ' after the step before it'); at = next; }
   assert.match(read('state.js'), /moduleMapHeal\(worldState,"load"\)/, 'the load door runs the record\'s check');
   assert.match(read('index.html'), /<script src="atlas-public\.js"><\/script>\s*<script src="module-map\.js"><\/script>\s*<script src="module-map-layout\.js"><\/script>\s*<script src="module-map-view\.js"><\/script>\s*<script src="module-map-play\.js"><\/script>/, 'the game loads the four files, in this order');
+});
+
+// SAVE VERSION 15 (step 5). A campaign may carry a module's map only since this version; a build that does not know one
+// must refuse it. The older build here is REAL: the last commit that wrote version 14, run from git.
+test('save version 15: the last version 14 build refuses a campaign of this build at parse, load and import, before any write; this build loads a version 14 campaign and stamps it', () => {
+  const vm = require('vm'), cp = require('child_process'), REF = 'b2eecc5cedf041333c7da3af0335ab502403c835';
+  assert.equal(SAVE_VER, 15); begin(fresh(), true); assert.ok(moduleMapStore(), 'the fixture: a campaign that carries a module\'s map'); assert.equal(worldState.ver, 15, 'stamped at Begin');
+  const payload = JSON.stringify({ worldState, memory, sessionLog }), world = serializeWorldState(); assert.equal(JSON.parse(world).ver, 15);
+  const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_'))), warnings = [], disk = Object.create(null);
+  const old = vm.createContext({ console: { log() {}, info() {}, warn(...v) { warnings.push(v.join(' ')); }, error(...v) { warnings.push(v.join(' ')); } }, localStorage: { getItem: k => Object.prototype.hasOwnProperty.call(disk, k) ? disk[k] : null, setItem: (k, v) => { disk[k] = String(v); }, removeItem: k => { delete disk[k]; } } });
+  for (const file of ['globals.js', 'helpers.js', 'state.js']) vm.runInContext(cp.execFileSync('git', ['-c', 'safe.directory=' + ROOT, 'show', REF + ':' + file], { cwd: ROOT, env, encoding: 'utf8', maxBuffer: 8 * 1024 * 1024 }), old, { filename: REF.slice(0, 8) + '/' + file });
+  assert.equal(old.SAVE_VER, 14, 'the older build is really the older build'); old.incomingWorld = world; old.incomingPayload = payload;
+  let before = JSON.stringify(disk); assert.throws(() => vm.runInContext('parseWorldState(incomingWorld)', old), e => e.incompatible === true && /save v15/.test(e.message) && /reads v14/.test(e.message)); assert.equal(JSON.stringify(disk), before);
+  disk[old.WSK] = world; disk[old.SLK] = '[]'; disk[old.MEM_KEY] = JSON.stringify(memory); before = JSON.stringify(disk);
+  assert.equal(vm.runInContext('loadState()', old), false); assert.match(old.versionRefusedLoad(), /save v15/); assert.equal(JSON.stringify(disk), before, 'the older build wrote nothing over it');
+  old.worldState = { sentinel: 'the older build\'s own world' }; old.memory = { sentinel: 1 }; old.sessionLog = []; const live = vm.runInContext('JSON.stringify([worldState,memory,sessionLog])', old);
+  assert.throws(() => vm.runInContext('importSaveData(JSON.parse(incomingPayload))', old), /save v15/); assert.equal(vm.runInContext('JSON.stringify([worldState,memory,sessionLog])', old), live); assert.equal(JSON.stringify(disk), before);
+  // the other way: a version 14 campaign with no module's map is read by this build, changed in nothing but its stamp
+  begin(fresh(false), true); inventoryAdmitWorld(worldState, 'load'); worldState.ver = 14; const v14 = JSON.parse(JSON.stringify(worldState)); assert.equal(worldVersionIssue(v14), '', 'not refused');/* the test world's hero is healed first: what is measured is the version alone */
+  const healed = JSON.parse(JSON.stringify(v14)); assert.equal(moduleMapHeal(healed, 'load'), null); inventoryAdmitWorld(healed, 'load'); assert.equal(healed.ver, 15, 'stamped by the load door, as at every earlier rise');
+  healed.ver = 14; assert.equal(JSON.stringify(healed), JSON.stringify(v14), 'and nothing else in it moved'); assert.ok(!('module' in healed.atlas), 'a campaign begun without a module\'s map never gains one');
 });
 
 (async function () {

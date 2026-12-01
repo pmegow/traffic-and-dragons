@@ -80,9 +80,9 @@ function moduleMapAdmit(bp){
     if(!moduleMapIsRecord(bp.moduleMap)||bp.moduleMap.v!==ModuleMap.V)return {ok:false,reason:"its map is of a format this build does not know"};
     st=ModuleMap.state(bp);
     if(st.state==="unapproved")return {ok:false,reason:"its map is not approved by its author"};
-    if(st.state!=="approved")return {ok:false,reason:"its map was approved before the module's text changed"+(st.check&&st.check.problems.length?": "+st.check.problems[0].text:"")};
+    if(st.state!=="approved")return {ok:false,reason:"its map was approved before the module's text changed",detail:(st.check&&st.check.problems.length)?st.check.problems[0].text:""};
     plan=ModuleMapLayout.plan(bp);
-    if(!plan.ok)return {ok:false,reason:"its map could not be laid out: "+plan.why};
+    if(!plan.ok)return {ok:false,reason:"its map could not be laid out",detail:String(plan.why||"")};
     store={v:MODULE_MAP_STORE_V,stamp:st.key,lib:TnDMaps.VERSION,start:typeof bp.startingLocation==="string"?bp.startingLocation:"",title:(typeof bp.startingRegion==="string"&&bp.startingRegion.trim())?bp.startingRegion:"",name:typeof bp.name==="string"?bp.name:"",map:moduleMapClone(bp.moduleMap),spots:{}};
     for(i=0;i<plan.region.order.length;i++){id=plan.region.order[i];store.spots[id]=[plan.region.spots[id].at[0],plan.region.spots[id].at[1]];}
     if(moduleMapProblem(store))return {ok:false,reason:"its map could not be copied: "+moduleMapProblem(store)};
@@ -90,7 +90,7 @@ function moduleMapAdmit(bp){
     var off=[],chain;
     for(i=0;i<store.map.places.length;i++){chain=moduleMapChain(store.map,store.map.places[i].id);if(!chain.length||plan.region.unset.indexOf(chain[0].id)>=0)off.push(store.map.places[i].name);}
     return {ok:true,store:store,on:store.map.places.length-off.length,places:store.map.places.length,unset:off};
-  }catch(e){return {ok:false,reason:"its map could not be read ("+((e&&e.message)||e)+")"};}
+  }catch(e){return {ok:false,reason:"its map could not be read",detail:String((e&&e.message)||e)};}
 }
 /* a place's chain, outermost first: [the place of the world, ..., the place itself] */
 function moduleMapChain(map,id){
@@ -131,12 +131,17 @@ function moduleMapFileInside(store){
 function moduleMapInstall(admitted){
   var A=(typeof worldState!=="undefined"&&worldState)?worldState.atlas:null,line;
   if(!admitted||admitted.quiet)return false;
-  if(!admitted.ok){moduleMapSay("this module's map is not used: "+admitted.reason+". The campaign plays story-led.");return false;}
+  if(!admitted.ok){
+    /* review 2026-12-01, finding 8: the screen gets the reason; the detail (a checker's line, which names rows and may quote the module's text) goes to the developer's console alone */
+    if(admitted.detail&&typeof console!=="undefined")console.warn("[module map] not used, in detail: "+admitted.detail);
+    moduleMapSay("this module's map is not used: "+admitted.reason+". The campaign plays story-led.");return false;
+  }
   try{
     if(!A||A.knowledge!==1)throw new Error("the campaign has no public map to carry it");
     if(Object.prototype.hasOwnProperty.call(A,"module"))throw new Error("the campaign already carries a module's map");
     A.module=admitted.store;_moduleMapMemo=_moduleMapKnowMemo=_moduleMapSheetMemo=null;
-    line="this campaign uses the module's map. "+(admitted.unset.length?admitted.on+" of its "+admitted.places+" places are on it. Not on it: "+admitted.unset.join(", ")+" ("+(admitted.unset.length===1?"it stays":"they stay")+" story-led).":"All "+admitted.places+" of its places are on it.");
+    line="this campaign uses the module's map. "+(admitted.unset.length?admitted.on+" of its "+admitted.places+" places are on it; "+admitted.unset.length+(admitted.unset.length===1?" stays":" stay")+" story-led.":"All "+admitted.places+" of its places are on it.");
+    if(admitted.unset.length&&typeof console!=="undefined")console.warn("[module map] not on the map: "+admitted.unset.join(", "));/* finding 8: a place the party has not seen is never named on screen */
     moduleMapSay(line);
     return true;
   }catch(e){moduleMapSay("this module's map is not used: "+((e&&e.message)||e)+". The campaign plays story-led.");return false;}
@@ -161,21 +166,24 @@ function moduleMapHeal(ws,door){
 /* THE PLAN of the live record: the layout's own, from the kept spots, once per record per session. Throws when the
    record cannot be read; callers on a draw path catch and say it once. */
 function moduleMapPlan(){
-  var store=moduleMapStore(),why,plan,bp;
+  var store=moduleMapStore(),why,plan,bp,key;
   if(!store)return null;
-  if(_moduleMapMemo&&_moduleMapMemo.store===store&&_moduleMapMemo.stamp===store.stamp)return _moduleMapMemo.plan;
+  key=moduleMapPlanKey(store);
+  if(_moduleMapMemo&&_moduleMapMemo.key===key)return _moduleMapMemo.plan;/* review 2026-12-01, finding 9: by what the plan is made of. The live world is replaced by a copy after a canon transaction, a load and a restore; kept by the object, the map was laid out again each time (0.4 s, more for a large map) */
   why=moduleMapProblem(store);if(why)throw new Error(why);
   bp=moduleMapAsBlueprint(store);
   plan=ModuleMapLayout.plan(bp,{checked:true,spots:store.spots});
   if(!plan.ok)throw new Error("the module's map could not be laid out: "+plan.why);
-  _moduleMapMemo={store:store,stamp:store.stamp,plan:plan,bp:bp};
+  _moduleMapMemo={key:key,store:store,stamp:store.stamp,plan:plan,bp:bp};
   return plan;
 }
+/* what a plan is made of: the stamp of the facts, the library that draws them and the kept spots */
+function moduleMapPlanKey(store){return String(store.stamp)+"\n"+String(store.lib)+"\n"+JSON.stringify(store.spots||null);}
 /* the declared place a name means, as the place timeline needs it: {world, sub} when the map puts the named place inside
    another, else null. SAFE FOR THE PLAYER: it answers only for a name the story itself wrote, with that place's own
    chain. A real place of the world of that name wins (the seed was moved, so there is none unless the story made one). */
-function moduleMapPlaceCanon(name){
-  var store=moduleMapStore(),nm,i,p,chain,key,at,nodes;
+function moduleMapPlaceCanon(name,fromWorld){
+  var store=moduleMapStore(),nm,i,p,chain,key,at,nodes,w,q;
   if(!store||typeof name!=="string")return null;
   nm=(typeof placeNameNorm==="function")?placeNameNorm(name):name.trim().toLowerCase();
   if(!nm)return null;
@@ -186,11 +194,50 @@ function moduleMapPlaceCanon(name){
     if(((typeof placeNameNorm==="function")?placeNameNorm(p.name):p.name.trim().toLowerCase())!==nm)continue;
     if(nodes&&nodes[p.name]&&!nodes[p.name].parent)return null;
     chain=moduleMapChain(store.map,p.id);key=moduleMapPlaceKey(store.map,p.id);at=key.indexOf("|");
+    if(chain.length>1&&at>0&&typeof fromWorld==="string"&&fromWorld){
+      /* review 2026-12-01, finding 5: a SUB-LOCATION tag reaches a declared place from the place of the world it lies in, or from one declared way away, and from nowhere else (a bare "cellar" three places off is a room of the house the party is in) */
+      w=null;for(q=0;q<store.map.places.length;q++)if((store.map.places[q].inside===undefined||store.map.places[q].inside===null)&&moduleMapSameKey(store.map.places[q].name,fromWorld))w=store.map.places[q].id;
+      if(!w||(w!==chain[0].id&&!moduleMapJoined(store.map,w,chain[0].id)))return null;
+    }
     return chain.length>1&&at>0?{world:key.slice(0,at),sub:key.slice(at+1),key:key}:null;
   }
   return null;
 }
 
+function moduleMapSameKey(a,b){return ((typeof locResolve==="function")?locResolve(a):a)===((typeof locResolve==="function")?locResolve(b):b);}
+/* A PLACE OF THE WORLD WRITTEN LOOSELY (review 2026-12-01, finding 6): "Ironwood Heart" for "The Ironwood Heart". The
+   declared name, when the written one is no place on record and folds to the name of a declared place of the world; else
+   null. Without this the declared place was never visited: the story made a second one beside it. SAFE FOR THE PLAYER:
+   it answers for a name the story wrote, with that place's own name. */
+function moduleMapWorldName(name){
+  var store=moduleMapStore(),nodes,nm,i,p;
+  if(!store||typeof name!=="string"||typeof placeNameNorm!=="function")return null;
+  nodes=(typeof memory!=="undefined"&&memory&&memory.map)?memory.map.nodes:null;
+  if(nodes&&nodes[name])return null;/* a place on record under this very name is that place */
+  nm=placeNameNorm(name);if(!nm)return null;
+  for(i=0;i<store.map.places.length;i++){
+    p=store.map.places[i];if(!(p.inside===undefined||p.inside===null)||placeNameNorm(p.name)!==nm)continue;
+    return p.name!==name?p.name:null;
+  }
+  return null;
+}
+/* IS THIS PLACE ON RECORD ONE THE PLAYER HAS NOT BEEN SHOWN (review 2026-12-01, finding 1)? Begin files every place the
+   map puts inside another under its parent, so the location graph holds it from turn 1; every list of "the places within
+   this one" (the ways row, the GM's known sub-locations, the exits' siblings) asks here first. Hidden: a declared place
+   inside another that the party has not stood in and that no record of the player's map shows under its own name. */
+function moduleMapNodeHidden(key){
+  var store=moduleMapStore(),id,i,p=null,K,A;
+  if(!store)return false;
+  try{
+    id=moduleMapPlaceId(key);if(!id)return false;
+    for(i=0;i<store.map.places.length;i++)if(store.map.places[i].id===id)p=store.map.places[i];
+    if(!p||p.inside===undefined||p.inside===null)return false;
+    A=worldState.atlas;K=moduleMapKnow(A);
+    if(K.know.visited.indexOf(id)>=0)return false;
+    for(i=0;i<K.know.shown.length;i++)if(K.know.shown[i].id===id&&moduleMapFold(K.know.shown[i].name)===moduleMapFold(p.name))return false;
+    return true;
+  }catch(e){moduleMapSayOnce("the module's map could not be read: "+((e&&e.message)||e));return true;}
+}
 /* ---- THE PLAYER'S MAP (step 2). Every function below is SAFE FOR THE PLAYER. ---- */
 /* the declared place a filing key is, as its id, or null */
 function moduleMapPlaceId(container){
@@ -370,7 +417,8 @@ function moduleMapSheetOf(A,place){
     var far=null,k;
     if(String(w.id).indexOf("back-")===0)far=by[sid].inside;
     else for(k=0;k<store.map.ways.length;k++)if(store.map.ways[k].id===w.id)far=store.map.ways[k].from===sid?store.map.ways[k].to:store.map.ways[k].from;
-    if(far)ways.push({id:w.id,key:K.keyOf[far],name:by[far].name,bearing:w.bearing||null,sure:w.sure,lean:null,to:K.extra.zone[far]||null,feature:null,ofModule:true});
+    if(far&&w.unnamed)ways.push({id:w.id,key:"way:"+w.id,name:w.name,bearing:w.bearing||null,sure:w.sure,lean:null,to:null,feature:null,ofModule:true,unnamed:true});/* review 2026-12-01, finding 2: the party knows this way under its own name for it, not where it leads */
+    else if(far)ways.push({id:w.id,key:K.keyOf[far],name:by[far].name,bearing:w.bearing||null,sure:w.sure,lean:null,to:K.extra.zone[far]||null,feature:null,ofModule:true});
     else ways.push(w);/* the story's own way: as the story-led sheet has it */
   });
   if(sid!==id){f=(v.doc.features||[]).filter(function(x){return x.id===id;})[0];if(f)stand=[f.x,f.y];}
@@ -387,9 +435,10 @@ function moduleMapDraws(container){
     plan=moduleMapPlan();if(!plan||!plan.sheets[id])return false;
     if(!plan.sheets[id].skipped)return true;
     for(i=0;i<store.map.places.length;i++)if(store.map.places[i].id===id)p=store.map.places[i];
-    return !!(p&&p.inside!==undefined&&p.inside!==null&&plan.sheets[p.inside]&&!plan.sheets[p.inside].skipped);
+    return !!(p&&p.inside!==undefined&&p.inside!==null&&plan.sheets[p.inside]&&!plan.sheets[p.inside].skipped&&moduleMapIsSite(store,p.inside));/* review 2026-12-01, finding 12: only a chamber of a cave or a room of a building is drawn on its parent's sheet */
   }catch(e){moduleMapSayOnce("the module's map could not be read: "+((e&&e.message)||e));return false;}
 }
+function moduleMapIsSite(store,id){var i;for(i=0;i<store.map.places.length;i++)if(store.map.places[i].id===id)return ModuleMap.SITE_KINDS.indexOf(store.map.places[i].kind)>=0;return false;}
 /* THE REGION's module part for the game's region reader: the module's ground and name, the points the map holds
    (every declared place of the world is reserved, visited or not: points only, no names), the places heard of, and the
    declared ways on the player's map. null without a record. A place's own spot and ground are asked for by that place's
@@ -404,7 +453,7 @@ function moduleMapRegion(A){
   for(i=0;i<store.map.places.length;i++)by[store.map.places[i].id]=store.map.places[i];
   for(i=0;i<plan.region.order.length;i++){id=plan.region.order[i];out.reserved.push([store.spots[id][0],store.spots[id][1]]);}
   ModuleMapView.heard(_moduleMapMemo.bp,plan,K.know).forEach(function(h){var o={id:"heard:"+h,place:h,key:K.keyOf[h],name:by[h].name,at:[store.spots[h][0],store.spots[h][1]]};if(by[h].ground)o.ground=by[h].ground;out.heard.push(o);});
-  on=ModuleMapView.on(_moduleMapMemo.bp,K.know).ways;
+  on=ModuleMapView.named(_moduleMapMemo.bp,K.know);/* review 2026-12-01, finding 2: only a way whose far end the player knows joins two places on the region; a way known under another name is on its sheet alone */
   for(i=0;i<store.map.ways.length;i++){
     w=store.map.ways[i];if(on.indexOf(w.id)<0||!store.spots[w.from]||!store.spots[w.to])continue;
     out.ways.push({id:w.id,a:K.keyOf[w.from],b:K.keyOf[w.to],stated:!(w.bearing===undefined||w.bearing===null),travelled:K.know.travelled.indexOf(w.id)>=0});
@@ -455,6 +504,15 @@ function moduleMapFarBearing(store,placeId,label){
   }
   return null;
 }
+/* the declared place a filing key is, or the nearest declared place around it (a place the story made inside one); null where there is none */
+function moduleMapNearest(container){
+  var c=container,g,id;
+  for(g=0;typeof c==="string"&&c&&g<12;g++){id=moduleMapPlaceId(c);if(id)return id;c=(typeof atlasSheetParent==="function")?atlasSheetParent(c):null;}
+  return null;
+}
+/* an author's mark the step leaves out is said once a session, not on every turn the party stands there (review 2026-12-01, finding 15) */
+var _moduleMapMarkSaid=Object.create(null);
+function moduleMapSayMark(text){if(_moduleMapMarkSaid[text])return;_moduleMapMarkSaid[text]=1;moduleMapSay(text);}
 /* a detached copy of an event, with any "module:" claim it came with cleared: the link is written by the step alone */
 function moduleMapUnclaimed(e){
   var c={},k;for(k in e)if(Object.prototype.hasOwnProperty.call(e,k))c[k]=e[k];
@@ -488,12 +546,22 @@ function moduleMapStep(state,container,events,opts){
 }
 function moduleMapStepRun(store,state,container,events,opts){
   var here=(typeof locResolve==="function")?locResolve(container):container,P=moduleMapPlaceId(container),T=P?moduleMapTargets(store,P):null,links=moduleMapLinks(state),plan=null;
-  var local=[],byD=Object.create(null),done=Object.create(null),out=[],ks,i,f,l,c,handle,own,D,rec,target,mapB,b,stated;
+  var local=[],byD=Object.create(null),done=Object.create(null),out=[],ks,i,f,l,c,handle,own,D,rec,target,mapB,b,stated,F=P||moduleMapNearest(container),say=opts.mark?moduleMapSayMark:moduleMapSay;
   function fold(s){return String(s).replace(/\s+/g," ").toLowerCase();}/* the record store's own fold of a label */
   function byLabel(label){var k=fold(label),q;for(q=0;q<local.length;q++)if(fold(local[q].label)===k)return local[q];return null;}
   function byId(id){var q;for(q=0;q<local.length;q++)if(local[q].id===id)return local[q];return null;}
   function linkOf(x){var k=x?links[x.id]:null;return (T&&k&&T.ids[k.id])?k.id:null;}
   function nothing(id){moduleMapSay("the map handle "+id+" names nothing in this place; that disclosure was not filed");}
+  /* a thing of the story's that names ANOTHER declared place of the world takes the region's direction, from the declared
+     place the party is in or, in a place the story made, the nearest declared place around it (review 2026-12-01,
+     finding 7: most hearsay is spoken in an inn the story made). A record that already has a direction keeps it: the
+     writer refuses a change of direction, and with it every disclosure of the turn (finding 3). */
+  function far(c,own){
+    b=F?moduleMapFarBearing(store,F,c.label):null;
+    if(!b||(own&&own.bearing!=="unknown"&&own.bearing!==b))return;
+    c.bearing=b;
+    if(MODULE_MAP_BEARINGS[stated]&&stated!==b)moduleMapSlipNoted(opts.gm,{id:moduleMapWorldId(store,c.label),label:c.label,wrote:stated,map:b});/* step 4: hearsay that puts a declared place elsewhere */
+  }
   ks=Object.keys(state.features).sort(function(x,y){return Number(x.slice(1))-Number(y.slice(1));});
   for(i=0;i<ks.length;i++){
     f=state.features[ks[i]];if(((typeof locResolve==="function")?locResolve(f.container):f.container)!==here)continue;
@@ -503,7 +571,7 @@ function moduleMapStepRun(store,state,container,events,opts){
     c=moduleMapUnclaimed(events[i]);handle=MODULE_MAP_HANDLE.test(c.id);stated=c.bearing;
     if(!T){
       if(handle){nothing(c.id);continue;}
-      out.push(c);continue;
+      far(c,c.id==="new"?byLabel(c.label):byId(c.id));out.push(c);continue;
     }
     own=(handle||c.id==="new")?byLabel(c.label):byId(c.id);
     if(!handle&&c.id!=="new"&&!own){out.push(c);continue;}/* a record's handle that is not of this place: the writer refuses it, as it always did */
@@ -511,18 +579,16 @@ function moduleMapStepRun(store,state,container,events,opts){
     if(handle&&!D){nothing(c.id);continue;}
     if(!D){
       /* the story's own thing. One that names another declared place of the world takes the region's direction */
-      b=moduleMapFarBearing(store,P,c.label);if(b)c.bearing=b;
-      if(b&&MODULE_MAP_BEARINGS[stated]&&stated!==b)moduleMapSlipNoted(opts.gm,{id:moduleMapWorldId(store,c.label),label:c.label,wrote:stated,map:b});/* step 4: hearsay that puts a declared place elsewhere */
-      out.push(c);continue;
+      far(c,own);out.push(c);continue;
     }
     if(done[D]!==undefined){
-      if(done[D]!==fold(c.label))moduleMapSay("one thing of the module's map was disclosed twice in one turn; the first name stands");
+      if(done[D]!==fold(c.label))say("one thing of the module's map was disclosed twice in one turn; the first name stands");
       continue;
     }
     rec=byD[D]||null;
     if((rec&&own&&own.id!==rec.id)||(!rec&&own&&linkOf(own)&&linkOf(own)!==D)){
       /* the name is another record's here */
-      if(handle){moduleMapSay("\""+c.label+"\" is already another thing on the player's map here; the disclosure by the handle "+c.id+" was not filed");continue;}
+      if(handle){say("\""+c.label+"\" is already another thing on the player's map here; the disclosure by the handle "+c.id+" was not filed");continue;}
       out.push(c);continue;
     }
     target=rec||own;
@@ -531,7 +597,7 @@ function moduleMapStepRun(store,state,container,events,opts){
     if(target){
       if(!rec&&target.bearing!=="unknown"&&mapB&&target.bearing!==mapB){
         /* never a wrong position: the record stands somewhere the map does not have this thing */
-        if(handle){moduleMapSay("\""+c.label+"\" is already on the player's map here, in another spot; the disclosure by the handle "+c.id+" was not filed");continue;}
+        if(handle){say("\""+c.label+"\" is already on the player's map here, in another spot; the disclosure by the handle "+c.id+" was not filed");continue;}
         out.push(c);continue;
       }
       /* a record the event's own label finds is left for the writer to find by that label, as on the turn it was made:
@@ -556,10 +622,11 @@ function moduleMapSettled(recordId){
     s=(typeof memory!=="undefined"&&memory&&memory.map)?memory.map.geography:null;
     f=(s&&moduleMapIsRecord(s.features)&&Object.prototype.hasOwnProperty.call(s.features,recordId))?s.features[recordId]:null;
     if(!f||typeof f.container!=="string")return false;
-    P=moduleMapPlaceId(f.container);if(!P)return false;
+    P=moduleMapPlaceId(f.container);
     l=moduleMapLinks(s)[f.id];
-    if(l&&moduleMapTargets(store,P).ids[l.id])return true;
-    return !!moduleMapFarBearing(store,P,f.label);
+    if(P&&l&&moduleMapTargets(store,P).ids[l.id])return true;
+    P=P||moduleMapNearest(f.container);/* finding 7: in a place the story made inside a declared one, the region still says where another declared place lies */
+    return !!(P&&moduleMapFarBearing(store,P,f.label));
   }catch(e){moduleMapSayOnce("the module's map could not be read: "+((e&&e.message)||e));return false;}
 }
 /* THE AUTHOR'S MARKS, filed as records: after a turn commits and after the opening, for the place the party stands in.
@@ -608,10 +675,10 @@ function moduleMapMarksSettle(){
    is on the player's map, `as` the public record that is this thing, `known` the name the player has for it, `enter` a
    place of its own inside this one. Throws when the record cannot be read: the caller says it. */
 function moduleMapGmView(){
-  var store=moduleMapStore(),A,container,P,plan,K,map,byId=Object.create(null),on=Object.create(null),name=Object.create(null),adj=Object.create(null),V,pl,parent,S,alias,site,i,j,k,w,far,t,x,W,back=false,list=[];
+  var store=moduleMapStore(),A,container,P,plan,K,map,byId=Object.create(null),on=Object.create(null),name=Object.create(null),adj=Object.create(null),V,pl,parent,S,alias,site,i,j,k,w,far,t,x,W,back=false;
   if(!store)return null;
   A=worldState.atlas;container=atlasKnowledgeContext();P=container?moduleMapPlaceId(container):null;
-  if(!P)return {place:null};
+  if(!P){x=moduleMapNearest(container);if(!x)return {place:null};for(i=0;i<store.map.places.length;i++)if(store.map.places[i].id===x)w=store.map.places[i];return {place:null,near:w.name,elsewhere:moduleMapElsewhere(store,moduleMapChain(store.map,x)[0].id,null)};}/* review 2026-12-01, finding 7 */
   plan=moduleMapPlan();K=moduleMapKnow(A);map=store.map;
   for(i=0;i<map.places.length;i++)byId[map.places[i].id]=map.places[i];
   pl=byId[P];parent=(pl.inside===undefined||pl.inside===null)?null:byId[pl.inside];S=plan.sheets[P]||{skipped:"not laid out"};
@@ -649,17 +716,23 @@ function moduleMapGmView(){
   if(V.place.chamber)for(i=0;i<map.things.length;i++){t=map.things[i];if(t.place===parent.id&&Array.isArray(t.joins)&&t.joins.indexOf(P)>=0)V.joined.push(t.name);}
   /* the other declared places of the world, nearest first: names and directions only */
   W=moduleMapChain(map,P)[0].id;
-  if(store.spots[W]){
-    for(i=0;i<map.places.length;i++){
-      t=map.places[i];if(t.id===W||!store.spots[t.id])continue;/* only a place of the world that is set has a spot */
-      if(P===W&&moduleMapJoined(map,W,t.id))continue;/* a way out of this very place: listed among the ways */
-      x=TnDMaps.geom.bearing(store.spots[W],store.spots[t.id]).name;
-      if(MODULE_MAP_BEARINGS[x])list.push({name:t.name,bearing:x,d:Math.pow(store.spots[t.id][0]-store.spots[W][0],2)+Math.pow(store.spots[t.id][1]-store.spots[W][1],2),i:i});
-    }
-    list.sort(function(a,b){return a.d-b.d||a.i-b.i;});
-    for(i=0;i<list.length;i++)V.elsewhere.push({name:list[i].name,bearing:list[i].bearing});
-  }
+  V.elsewhere=moduleMapElsewhere(store,W,P===W?W:null);
   return V;
+}
+/* the other declared places of the world from the place of the world W, nearest first: [{name, bearing}]. `skip`: the
+   place whose own ways are left out (they are listed among its ways out). */
+function moduleMapElsewhere(store,W,skip){
+  var map=store.map,list=[],out=[],i,t,x;
+  if(!store.spots[W])return out;
+  for(i=0;i<map.places.length;i++){
+    t=map.places[i];if(t.id===W||!store.spots[t.id])continue;/* only a place of the world that is set has a spot */
+    if(skip&&moduleMapJoined(map,skip,t.id))continue;/* a way out of this very place: listed among the ways */
+    x=TnDMaps.geom.bearing(store.spots[W],store.spots[t.id]).name;
+    if(MODULE_MAP_BEARINGS[x])list.push({name:t.name,bearing:x,d:Math.pow(store.spots[t.id][0]-store.spots[W][0],2)+Math.pow(store.spots[t.id][1]-store.spots[W][1],2),i:i});
+  }
+  list.sort(function(a,b){return a.d-b.d||a.i-b.i;});
+  for(i=0;i<list.length;i++)out.push({name:list[i].name,bearing:list[i].bearing});
+  return out;
 }
 function moduleMapJoined(map,a,b){var i;for(i=0;i<map.ways.length;i++)if((map.ways[i].from===a&&map.ways[i].to===b)||(map.ways[i].to===a&&map.ways[i].from===b))return true;return false;}
 

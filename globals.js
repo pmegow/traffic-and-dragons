@@ -189,11 +189,15 @@ var CHECKPOINT_VER=1;
    either refuses before any write (helpers.js worldVersionIssue / sheetVersionIssue). Release (c) of the inventory-rows plan
    raised both to 11 (v1.1202): a v11 sheet carries ROWS {name, qty, equipped} and no worn list; the load heals a v10 save
    into v11 (state.js inventoryAdmitWorld) and a v10 build refuses a v11 save before any write (DOC/DESIGN_599_inventory_rows.md
-   §5.4, §12). */
-var SAVE_VER=14,SHEET_VER=11;
+   §5.4, §12). #806 raised the world to 15 (v1.1526) with the switch below: a campaign may now carry a module's map, and a
+   build that does not know one must refuse it (it would draw the story-led map over the module's). The sheet did not move. */
+var SAVE_VER=15,SHEET_VER=11;
 /* #806, the game side (DOC/DESIGN_806_module_maps_in_play.md): does a NEW campaign take the map its blueprint carries?
-   Off until the last step of that build. It switches admission only: a campaign that has a module's map keeps it. */
-var MODULE_MAP_IN_PLAY=false;
+   ON since v1.1526 (step 5: the leak test over everything, one independent review and its fixes; owner 2026-11-30:
+   "finish out the steps"). It switches admission only: a campaign that has a module's map keeps it, a campaign begun
+   without one never gains one, and a blueprint with no approved map plays story-led. Turning it off stops new
+   campaigns from taking a map and changes nothing else. */
+var MODULE_MAP_IN_PLAY=true;
 // #301 (owner design 2026-09-02): DEATH AS A CHARACTER. On a true death Death arrives, states the terms in
 // voice, and walks the player back to the last camp or onward. ONE question per death — the first
 // player turn in the scene IS the question, whatever it says; Death answers from what the world already
@@ -467,7 +471,7 @@ var PROVIDERS={
     tokScale:4 // generous ceiling (maxTok*4 ≈ 4k-8k), NOT sky-high: the old x1000 sent maxOutputTokens=1,000,000+, which Gemini rejects with HTTP 400 on models capped well below that (audit E89). The prose voice still controls actual length.
   }
 };
-var APP_VERSION="v1.1525";
+var APP_VERSION="v1.1526";
 // #290: the home page's one-shot blueprint handoff — home.html writes {bp,at} here and navigates to
 // the game; initState (no save) / newGame consume it into _applyBlueprint. ONE name for both sides.
 // #307: the home page's QUICK START handoff — a pre-made hero + a curated blueprint, consumed at boot by

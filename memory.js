@@ -792,7 +792,7 @@ function _exitLeaf(k){if(typeof locDisplayLeaf==="function")return locDisplayLea
 function exitSiblingPlaces(nodeKey){
   var nodes=memory.map.nodes,node=nodes[nodeKey],out=[],k,i;if(!node)return out;
   var parent=node.parent?_exitR(node.parent):nodeKey;
-  for(k in nodes){var n=nodes[k];if(!n||!n.parent)continue;var rk=_exitR(k);if(rk!==k||rk===nodeKey)continue;if(_exitR(n.parent)!==parent)continue;out.push(_exitLeaf(k));}
+  for(k in nodes){var n=nodes[k];if(!n||!n.parent)continue;var rk=_exitR(k);if(rk!==k||rk===nodeKey)continue;if(_exitR(n.parent)!==parent)continue;if(typeof moduleMapNodeHidden==="function"&&moduleMapNodeHidden(k))continue;/* #806, review finding 1 */out.push(_exitLeaf(k));}
   if(!node.parent)for(i=0;i<memory.map.edges.length;i++){var e=memory.map.edges[i],ef=_exitR(e.from),et=_exitR(e.to);if(ef===et)continue;var o=ef===nodeKey?et:(et===nodeKey?ef:null);if(o)out.push(_exitLeaf(o));}
   return out;
 }

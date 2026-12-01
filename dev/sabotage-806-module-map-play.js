@@ -21,16 +21,16 @@ var store = [
   { label: "the record is copied without its stamp", find: "stamp:st.key,lib:TnDMaps.VERSION,", replace: 'stamp:"",lib:TnDMaps.VERSION,', mustFail: P2 },
   { label: "the line that the campaign uses the module's map is not said", find: "    moduleMapSay(line);\n    return true;", replace: "    return true;", mustFail: P2 },
   { label: "the line counts every place, not the places set", find: "on:store.map.places.length-off.length,places:store.map.places.length,", replace: "on:store.map.places.length,places:store.map.places.length,", mustFail: P2 },
-  { label: "what is not on the map is not named", find: '" places are on it. Not on it: "+admitted.unset.join(", ")+', replace: '" places are on it."+', mustFail: P2 },
+  { label: "what is not on the map is not counted", find: '" places are on it; "+admitted.unset.length+', replace: '" places are on it; "+', mustFail: P2 },
   { label: "a place inside a place that is not set is counted as on the map", find: "if(!chain.length||plan.region.unset.indexOf(chain[0].id)>=0)off.push(", replace: "if(!chain.length||plan.region.unset.indexOf(store.map.places[i].id)>=0)off.push(", mustFail: P2 },
-  { label: "the plan is laid out afresh at every read", find: "if(_moduleMapMemo&&_moduleMapMemo.store===store&&_moduleMapMemo.stamp===store.stamp)return _moduleMapMemo.plan;", replace: "", mustFail: P2 },
+  { label: "the plan is laid out afresh at every read", find: "  if(_moduleMapMemo&&_moduleMapMemo.key===key)return _moduleMapMemo.plan;", replace: "", mustFail: P2 },
   { label: "the campaign's plan runs the checker, which has no module text to read", find: "plan=ModuleMapLayout.plan(bp,{checked:true,spots:store.spots});", replace: "plan=ModuleMapLayout.plan(bp,{spots:store.spots});", mustFail: P2 },
   { label: "an unapproved map is called stale", find: 'if(st.state==="unapproved")return {ok:false,reason:"its map is not approved by its author"};', replace: "", mustFail: P3 },
   { label: "a stale map is taken", find: 'if(st.state!=="approved")return {ok:false,reason:"its map was approved before the module\'s text changed"', replace: 'if(false)return {ok:false,reason:"its map was approved before the module\'s text changed"', mustFail: P3 },
   { label: "a map of an unknown format is read as one the build knows", find: 'if(!moduleMapIsRecord(bp.moduleMap)||bp.moduleMap.v!==ModuleMap.V)return {ok:false,reason:"its map is of a format this build does not know"};', replace: "", mustFail: P3 },
-  { label: "an error inside admission is thrown out of Begin", find: '}catch(e){return {ok:false,reason:"its map could not be read ("+((e&&e.message)||e)+")"};}', replace: "}catch(e){throw e;}", mustFail: P3 },
-  { label: "a refusal is not said", find: 'if(!admitted.ok){moduleMapSay("this module\'s map is not used: "+admitted.reason+". The campaign plays story-led.");return false;}', replace: "if(!admitted.ok){return false;}", mustFail: P3 },
-  { label: "a refused map is installed all the same", find: 'if(!admitted.ok){moduleMapSay("this module\'s map is not used: "+admitted.reason+". The campaign plays story-led.");return false;}', replace: 'if(!admitted.ok){moduleMapSay("this module\'s map is not used: "+admitted.reason+". The campaign plays story-led.");worldState.atlas.module={};return false;}', mustFail: P3 },
+  { label: "an error inside admission is thrown out of Begin", find: '}catch(e){return {ok:false,reason:"its map could not be read",detail:String((e&&e.message)||e)};}', replace: "}catch(e){throw e;}", mustFail: P3 },
+  { label: "a refusal is not said", find: "    moduleMapSay(\"this module's map is not used: \"+admitted.reason+\". The campaign plays story-led.\");return false;\n  }", replace: "    return false;\n  }", mustFail: P3 },
+  { label: "a refused map is installed all the same", find: "    moduleMapSay(\"this module's map is not used: \"+admitted.reason+\". The campaign plays story-led.\");return false;\n  }", replace: "    moduleMapSay(\"this module's map is not used: \"+admitted.reason+\". The campaign plays story-led.\");worldState.atlas.module={};return false;\n  }", mustFail: P3 },
   { label: "the seed stays a place of the world beside its copy", find: "delete nodes[r.place.name];node.parent=r.parent;nodes[r.key]=node;moved++;", replace: "node.parent=r.parent;nodes[r.key]=node;moved++;", mustFail: P4 },
   { label: "a place filed inside another does not say what it lies in", find: "delete nodes[r.place.name];node.parent=r.parent;nodes[r.key]=node;moved++;", replace: "delete nodes[r.place.name];nodes[r.key]=node;moved++;", mustFail: P4 },
   { label: "a place the party has stood in is moved", find: "if(!node||node.parent||node.visits>0||nodes[r.key])continue;", replace: "if(!node||node.parent||nodes[r.key])continue;", mustFail: P4 },
@@ -70,7 +70,7 @@ var failed = sabotage.prove({ file: "module-map-play.js", command: CMD, only: P,
 failed += sabotage.prove({ file: "module-map-layout.js", command: CMD, only: P, cases: layout });
 failed += sabotage.prove({ file: "identity.js", command: CMD, only: P, cases: timeline });
 failed += sabotage.prove({ file: "game.js", command: CMD, only: P, cases: game });
-failed += sabotage.prove({ file: "globals.js", command: CMD, only: P, cases: [{ label: "the build ships with admission on", find: "var MODULE_MAP_IN_PLAY=false;", replace: "var MODULE_MAP_IN_PLAY=true;", mustFail: P1 }] });
+failed += sabotage.prove({ file: "globals.js", command: CMD, only: P, cases: [{ label: "the build ships with admission off", find: "var MODULE_MAP_IN_PLAY=true;", replace: "var MODULE_MAP_IN_PLAY=false;", mustFail: P1 }] });
 failed += sabotage.prove({ file: "state.js", command: CMD, only: P, cases: [{ label: "the load door does not check the record", find: 'if(typeof moduleMapHeal==="function"&&moduleMapHeal(worldState,"load"))_mig=true;', replace: "", mustFail: P6 }] });
 failed += sabotage.prove({ file: "index.html", command: CMD, only: P, cases: [{ label: "the game does not load the store's file", find: '<script src="module-map-play.js"></script>\n', replace: "", mustFail: P8 }] });
 process.exit(failed ? 1 : 0);

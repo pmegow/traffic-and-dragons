@@ -178,6 +178,9 @@ test('the leak test: a secret thing and a secret place inside, planted in the mo
     (doc.features || []).concat(doc.portals || []).concat(doc.places || []).forEach(t => see('a card on ' + z, atlasPublicCard(z, { id: t.id })));
     see('the SVG of ' + z, TnDMaps.renderSVG(scene, { width: 600 }));
   }
+  // review 2026-12-01, finding 1: the lists of the places within a place (the ways row, the exits' siblings), and what the store says of them
+  see('the ways row in a chamber', waysFromHere(worldState, memory)); see('the places an exit could lead to', exitSiblingPlaces(atlasKnowledgeContext())); see('whether a place on record is hidden', Object.keys(memory.map.nodes).map(k => moduleMapNodeHidden(k))); see('a place of the world written loosely', [moduleMapWorldName('Down Below'), moduleMapWorldName('Nowhere At All')]);
+  go('[SUBLOCATION_LEAVE]'); see('the ways row in the mine', waysFromHere(worldState, memory)); see('the places an exit of the mine could lead to', exitSiblingPlaces(atlasKnowledgeContext())); go('[SUBLOCATION:The Iron Cells]');
   see('the list of places', atlasPublicPlacesList(A())); see('the plaque', atlasPublicTrail(A(), here())); see('where the party is', atlasPublicWhere());
   see('the player\'s geography block', atlasKnowledgePlayerBlock()); see('Table Talk\'s geography', buildGeoBlock('player')); see('Table Talk\'s prompt', buildTableTalkPrompt('Where can I go from here?'));
   see('the player\'s record', memory.map.geography); see('the map\'s own campaign store, the record aside', Object.assign({}, A(), { module: null }));
@@ -202,23 +205,25 @@ const MODULE_MAP_READERS = ['moduleMapPlaceCanon', 'moduleMapSheetOf', 'moduleMa
 const MODULE_MAP_REVEAL = ['moduleMapStep', 'moduleMapMarksSettle', 'moduleMapHandleShape', 'moduleMapSettled'];
 // step 4: what the GM is told. moduleMapGmView is THE ONE door that returns hidden names; its one caller is the file of
 // the GM's lines, whose own functions are listed here because they share the prefix. moduleMapSlipsFile counts a slip.
+// step 5, the review's fixes: a place on record the player has not been shown (asked by every list of "the places within"), and a place of the world written loosely
+const MODULE_MAP_REVIEW = ['moduleMapNodeHidden', 'moduleMapWorldName'];
 const MODULE_MAP_GM = ['moduleMapGmView', 'moduleMapSlipsFile'], MODULE_MAP_BLOCK_OWN = ['moduleMapGmLines', 'moduleMapGmText', 'moduleMapGmEntry', 'moduleMapGmFold', 'moduleMapSlipNoteText'];
 test('only the listed doors lead out of the store: Begin\'s plumbing in the two files that run it, and the readers the leak test covers', () => {
   const cp = require('child_process'), tracked = cp.execFileSync('git', ['ls-files'], { cwd: ROOT, encoding: 'utf8' }).split('\n').filter(f => /^[^/]+\.js$/.test(f) && f !== 'module-map-play.js' && fs.existsSync(path.join(ROOT, f)));
   assert.ok(tracked.indexOf('game.js') >= 0 && tracked.indexOf('atlas-public-region.js') >= 0 && tracked.length > 80, 'the scan sees the game');
   const code = f => read(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, ''), used = {};
   for (const f of tracked) for (const m of code(f).match(/\bmoduleMap[A-Z][A-Za-z]*\b/g) || []) (used[m] = used[m] || []).indexOf(f) < 0 && used[m].push(f);
-  assert.deepEqual(Object.keys(used).sort(), MODULE_MAP_BEGIN.concat(MODULE_MAP_READERS).concat(MODULE_MAP_REVEAL).concat(MODULE_MAP_GM).concat(MODULE_MAP_BLOCK_OWN).sort(), 'no file calls a function of the store that is not on the list');
+  assert.deepEqual(Object.keys(used).sort(), MODULE_MAP_BEGIN.concat(MODULE_MAP_READERS).concat(MODULE_MAP_REVEAL).concat(MODULE_MAP_GM).concat(MODULE_MAP_BLOCK_OWN).concat(MODULE_MAP_REVIEW).sort(), 'no file calls a function of the store that is not on the list');
   assert.deepEqual(used.moduleMapGmView, ['module-map-block.js'], 'the reader of hidden names has one caller'); assert.deepEqual(used.moduleMapSlipsFile, ['atlas-knowledge.js']);
   assert.deepEqual(used.moduleMapGmLines, ['atlas-knowledge.js', 'module-map-block.js']); assert.deepEqual(used.moduleMapSlipNoteText, ['api.js', 'module-map-block.js']); for (const o of ['moduleMapGmText', 'moduleMapGmEntry', 'moduleMapGmFold']) assert.deepEqual(used[o], ['module-map-block.js'], o);
   for (const b of ['moduleMapAdmit', 'moduleMapFileInside', 'moduleMapInstall']) assert.deepEqual(used[b], ['game.js'], b + ' is Begin\'s alone');
   assert.deepEqual(used.moduleMapHeal, ['state.js']); assert.deepEqual(used.moduleMapPlaceCanon, ['identity.js']); assert.deepEqual(used.moduleMapSheetOf, ['atlas-public-sheet.js']); assert.deepEqual(used.moduleMapDraws, ['atlas-ground.js']);
   for (const r of ['moduleMapRegion', 'moduleMapRegionTitle', 'moduleMapSpot', 'moduleMapGroundOf']) assert.deepEqual(used[r], ['atlas-public-region.js'], r);
-  assert.deepEqual(used.moduleMapActive, ['atlas-public.js', 'module-map-block.js']);
+  assert.deepEqual(used.moduleMapActive, ['atlas-public-region.js', 'atlas-public.js', 'module-map-block.js']); assert.deepEqual(used.moduleMapNodeHidden, ['api.js', 'game.js', 'memory.js'], 'the three lists of the places within a place'); assert.deepEqual(used.moduleMapWorldName, ['identity.js']);
   assert.deepEqual(used.moduleMapStep, ['atlas-directions.js', 'atlas-knowledge-extract.js', 'atlas-knowledge.js'], 'the three callers of the writer outside the store'); assert.deepEqual(used.moduleMapMarksSettle, ['game.js']);
   assert.deepEqual(used.moduleMapHandleShape, ['atlas-knowledge.js']); assert.deepEqual(used.moduleMapSettled, ['atlas-knowledge.js']);
   const leak = read('dev/tests-806-module-map-sheets.js'), body = leak.slice(leak.indexOf("test('the leak test"), leak.indexOf('// WHAT ANOTHER FILE MAY CALL'));
-  for (const r of MODULE_MAP_READERS.concat(MODULE_MAP_REVEAL).concat(['moduleMapSlipsFile', 'moduleMapGmLines'])) assert.ok(body.indexOf(r + '(') >= 0, 'the leak test reads ' + r);
+  for (const r of MODULE_MAP_READERS.concat(MODULE_MAP_REVEAL).concat(['moduleMapSlipsFile', 'moduleMapGmLines']).concat(MODULE_MAP_REVIEW)) assert.ok(body.indexOf(r + '(') >= 0, 'the leak test reads ' + r);
 });
 
 (async function () {

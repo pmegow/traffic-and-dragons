@@ -198,6 +198,7 @@ var SUITES = [
   "dev/tests-806-module-map-sheets.js",/* #806, the game side, step 2: the public map draws a declared place from the module's map, hidden until shown; the leak test */
   "dev/tests-810-home-parcel.js",/* #810: Play on the Home shelf hands the blueprint to the game as a parcel; the game stages it before start-up reads the hand-offs */
   "dev/tests-809-map-icons.js",/* #809: the icon a thing wears on a module's map: the format, the checker, the layout, the icon file (a model's drawing, SVG in and out) */
+  "dev/tests-806-module-map-leak.js",/* #806, the game side, step 5: the leak test over everything, every request that is not the GM's turn, the memory tiers, the notes and latches */
   "dev/tests-806-module-map-gm.js",/* #806, the game side, step 4: what the GM is told of a module's map, the module's rule, the correction of a stated direction */
   "dev/tests-806-module-map-reveal.js",/* #806, the game side, step 3: the step before the map record's writer, the link in private provenance, the author's marks */
   "dev/tests-806-module-map-play.js",/* #806, the game side, step 1: Begin reads an approved map behind a switch that is off; the store, the load door, what lies inside what */

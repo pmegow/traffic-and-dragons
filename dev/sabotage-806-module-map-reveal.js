@@ -41,7 +41,7 @@ var store = [
   { label: "a name another record bears is taken by the handle", find: "if((rec&&own&&own.id!==rec.id)||(!rec&&own&&linkOf(own)&&linkOf(own)!==D)){", replace: "if((!rec&&own&&linkOf(own)&&linkOf(own)!==D)){", mustFail: R13 },
   { label: "the record of one declared thing is handed to another", find: "if((rec&&own&&own.id!==rec.id)||(!rec&&own&&linkOf(own)&&linkOf(own)!==D)){", replace: "if((rec&&own&&own.id!==rec.id)){", mustFail: R13 },
   { label: "a second disclosure of one thing in a turn is filed too", find: "if(done[D]!==undefined){", replace: "if(false){", mustFail: R13 },
-  { label: "a plain repeat is said", find: "if(done[D]!==fold(c.label))moduleMapSay(", replace: "moduleMapSay(", mustFail: R13 },
+  { label: "a plain repeat is said", find: "if(done[D]!==fold(c.label))say(", replace: "say(", mustFail: R13 },
   { label: "the same commit run again is taken for a change", find: "c.id=(target===own&&(handle||c.id===\"new\"))?\"new\":target.id;", replace: "c.id=target.id;", mustFail: R14 },
   // the direction, and never a wrong position
   { label: "a new record does not take the map's direction", find: "}else{c.id=\"new\";if(mapB)c.bearing=mapB;}", replace: "}else{c.id=\"new\";}", mustFail: R1 },
@@ -56,9 +56,9 @@ var store = [
   // a declared place of the world, named from elsewhere
   { label: "a far place's direction is not the region's", find: "b=TnDMaps.geom.bearing(store.spots[from],store.spots[p.id]).name;return MODULE_MAP_BEARINGS[b]?b:null;", replace: "return null;", mustFail: R8 },
   { label: "from a place inside, the direction is not from the place of the world it lies in", find: "from=chain.length?chain[0].id:null", replace: "from=placeId", mustFail: R8 },
-  { label: "the region's direction is not put on the record", find: "b=moduleMapFarBearing(store,P,c.label);if(b)c.bearing=b;", replace: "void 0;", mustFail: R8 },
-  { label: "prose that puts a far declared place elsewhere refuses the narration's discoveries", find: "return !!moduleMapFarBearing(store,P,f.label);", replace: "return false;", mustFail: R8 },
-  { label: "a linked record is owed a direction", find: "if(l&&moduleMapTargets(store,P).ids[l.id])return true;", replace: "void 0;", mustFail: R9 },
+  { label: "the region's direction is not put on the record", find: "    c.bearing=b;\n    if(MODULE_MAP_BEARINGS[stated]&&stated!==b)moduleMapSlipNoted(", replace: "    if(MODULE_MAP_BEARINGS[stated]&&stated!==b)moduleMapSlipNoted(", mustFail: R8 },
+  { label: "prose that puts a far declared place elsewhere refuses the narration's discoveries", find: "return !!(P&&moduleMapFarBearing(store,P,f.label));", replace: "return false;", mustFail: R8 },
+  { label: "a linked record is owed a direction", find: "if(P&&l&&moduleMapTargets(store,P).ids[l.id])return true;", replace: "void 0;", mustFail: R9 },
   // no module's map, and a map that cannot be read
   { label: "without a module's map the step copies the events", find: "if(!store||!Array.isArray(events)||!events.length)return events;", replace: "if(!Array.isArray(events)||!events.length)return events;", mustFail: R12 },
   { label: "a map that cannot be read hands the handle to the writer", find: "return events.filter(function(x){return !(x&&MODULE_MAP_HANDLE.test(String(x.id)));}).map(moduleMapUnclaimed);", replace: "return events;", mustFail: R14 },

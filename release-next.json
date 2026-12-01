@@ -1,6 +1,7 @@
 {
-  "version": "v1.1525",
+  "version": "v1.1526",
   "actions": [
+    "A module can now ship with its own map: places and things appear where the author put them, as the story reveals them.",
     "Groundwork for module maps: the GM is told the module's map of the place the party stands in. Nothing changes in play.",
     "The suggested actions no longer offer to check on someone, and an engine-written suggestion never prints an unrevealed name.",
     "A named foe's card shows its creature's portrait and description once the GM says which creature it is; the engine asks.",

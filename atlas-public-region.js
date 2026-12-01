@@ -90,7 +90,7 @@ function atlasRegionSpots(A){
      points avoided are the same as before, in the same order. */
   var mm=atlasRegionModule(A);
   if(mm)for(i=0;i<mm.reserved.length;i++)taken.push(mm.reserved[i]);/* #806: no place of the story's is ever set on a spot the module's map holds, shown or not */
-  for(i=0;i<places.length;i++){kept[i]=atlasRegionStored(A,places[i].key)||(mm?moduleMapSpot(places[i].key):null);if(kept[i])taken.push(kept[i]);}
+  for(i=0;i<places.length;i++){kept[i]=((typeof moduleMapSpot==="function")?moduleMapSpot(places[i].key):null)||atlasRegionStored(A,places[i].key);/* #806: a declared place stands on the module's spot, first and always (review 2026-12-01, finding 4) */if(kept[i])taken.push(kept[i]);}
   for(i=0;i<places.length;i++){
     p=places[i];s=kept[i];
     if(!s){
@@ -115,6 +115,7 @@ function atlasRegionSettle(){
     if(typeof atlasKnowledgeActive!=="function"||!atlasKnowledgeActive())return null;
     A=worldState.atlas;if(!atlasRegionOn(A))return null;
     r=atlasRegionSpots(A);if(!r.fresh.length)return null;
+    if(!r.mm&&typeof moduleMapActive==="function"&&moduleMapActive())return null;/* #806, review 2026-12-01, finding 4: the module's part of the region could not be read this turn (said where it failed). Nothing is kept: a spot kept now would be chosen without the spots the module holds, for good */
     if(!A.spots||typeof A.spots!=="object")A.spots=keyedDict();
     for(i=0;i<r.fresh.length;i++)A.spots[r.fresh[i].key]={at:r.fresh[i].at,turn:atlasTurn()};
     if(typeof saveAll==="function")saveAll();

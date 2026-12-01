@@ -69,6 +69,16 @@ var ModuleMapView=(function(){
   }
   /* IS IT ON THE PLAYER'S MAP? One answer each for a way, a thing, and a place that lies inside another. */
   function wayOn(K,w){return !!(K.label[w.id]||K.travelled[w.id]||w.known==="common"||(w.known==="arrival"&&(K.visited[w.from]||K.visited[w.to])));}
+  /* DOES THE PLAYER KNOW WHERE A WAY LEADS (review 2026-12-01, finding 2)? Yes when the party travelled it, when its author
+     marked it, or when the name the party has for it is the name of one of its ends. A way the story showed under
+     another name ("a boggy trail") is on the sheet under that name: it names no place, and its far end is not heard of. */
+  var DOOR_UNKNOWN="a way out";
+  function fold(s){return String(s==null?"":s).toLowerCase().replace(/^\s*(?:the|a|an)\s+/,"").replace(/[^a-z0-9]+/g," ").trim();}
+  function wayNames(X,K,w){
+    var l=K.label[w.id];
+    if(K.travelled[w.id]||w.known==="common"||(w.known==="arrival"&&(K.visited[w.from]||K.visited[w.to]))||l===true)return true;
+    return typeof l==="string"&&(fold(l)===fold(X.place[w.from].name)||fold(l)===fold(X.place[w.to].name));
+  }
   function thingOn(K,t){return !!(K.label[t.id]||((t.known==="arrival"||t.known==="common")&&K.visited[t.place]));}
   function placeOn(X,K,id){
     var p=X.place[id],i,w;
@@ -85,6 +95,9 @@ var ModuleMapView=(function(){
     return out;
   }
 
+  /* the declared ways on the player's map whose far end the player knows (see wayNames): a way's ids */
+  function named(bp,know){var X=index(bp),K=read(X,know),out=[],i;for(i=0;i<X.map.ways.length;i++)if(wayOn(K,X.map.ways[i])&&wayNames(X,K,X.map.ways[i]))out.push(X.map.ways[i].id);return out;}
+
   /* TURN 1: the party stands in the place the module starts at. The author's marks do the rest. */
   function arrival(bp){
     var X=index(bp),start=null,i;
@@ -98,7 +111,7 @@ var ModuleMapView=(function(){
   function heardIn(X,K,plan){
     var out=dict(),i,w,t;
     function hear(id){var p=world(X,id);if(X.place[p]&&!K.world[p]&&plan.region.spots[p])out[p]=true;}
-    for(i=0;i<X.map.ways.length;i++){w=X.map.ways[i];if(wayOn(K,w)){hear(w.from);hear(w.to);}}
+    for(i=0;i<X.map.ways.length;i++){w=X.map.ways[i];if(wayOn(K,w)&&wayNames(X,K,w)){hear(w.from);hear(w.to);}}
     for(i=0;i<X.map.things.length;i++){t=X.map.things[i];if(t.known==="common")hear(t.place);}
     for(i in K.heard)hear(i);
     return plan.region.order.filter(function(id){return out[id];});
@@ -163,6 +176,7 @@ var ModuleMapView=(function(){
     function declared(fid){return !!(X.thing[fid]||X.place[fid]);}
     function hidden(fid){if(X.thing[fid])return !thingOn(K,X.thing[fid]);if(X.place[fid])return !placeOn(X,K,fid);return false;}
     function exitOn(eid){if(X.way[eid])return wayOn(K,X.way[eid]);return true;}/* a declared way is on the sheet when it is on the player's map; anything else is known already: the way back out of a place inside, the story's own way, a way that wears a public thing's id */
+    function unnamed(eid){return !!(X.way[eid]&&wayOn(K,X.way[eid])&&!wayNames(X,K,X.way[eid]));}/* a declared way the party knows only under its own name for it */
     function named(list,max){/* in place: a hidden thing loses its name, a shown one takes the name the party learned */
       for(var q=0;q<list.length;q++){if(!declared(list[q].id))continue;if(hidden(list[q].id))list[q].name=null;else list[q].name=cut(nameOf(X,K,list[q].id),max);}
     }
@@ -183,10 +197,13 @@ var ModuleMapView=(function(){
     full=atlasSheetRecipe(S0.recipe.arg,S0.recipe.feats.concat(sThings.map(function(f,q){return {id:f.id,label:f.label,bearing:f.bearing||"unknown",mode:f.mode||"observed",source:{turn:n+1+q}};})),S0.recipe.ways.concat(sWays),[],S0.recipe.marks);/* the declared things wear their author's marks; the story's own are read by their names */
     if(!full)return {skipped:"there is no drawing for it"};
     full.params.title=S0.params.title;
-    var ways=full.ways.filter(function(w){return exitOn(w.id);});
+    var ways=full.ways.filter(function(w){return exitOn(w.id);}).map(function(w){if(!unnamed(w.id))return w;var c=clone(w);c.name=cut(K.label[w.id],NAME_MAX);c.unnamed=true;return c;});
     if(full.draws!=="wild"){
       /* a building or a one-mouth cave: the walls and the rock are the whole layout's; a hidden thing keeps its room and bears no name */
       P=clone(full.params);named(P.site.story||[],NAME_MAX);
+      /* the door of a building or the mouth of a cave is drawn whatever the party knows; what it is CALLED is what the party knows of the way behind it: nothing, its own name for it, or where it leads */
+      if(P.site.exit&&X.way[P.site.exit.id]&&!wayOn(K,X.way[P.site.exit.id]))P.site.exit.name=DOOR_UNKNOWN;
+      else if(P.site.exit&&unnamed(P.site.exit.id))P.site.exit.name=cut(K.label[P.site.exit.id],NAME_MAX);
       P.site.unplaced=(P.site.unplaced||[]).filter(function(u){return !hidden(u.id);});
       doc=T.generate(full.generator,P);
       return {draws:full.draws,generator:full.generator,params:P,doc:doc,reveal:full.draws==="cave"?caveReveal(doc):null,ways:ways};
@@ -198,7 +215,7 @@ var ModuleMapView=(function(){
     P=clone(full.params);exits=[];edits=[];
     for(i=0;i<full.params.site.exits.length;i++){
       e=full.params.site.exits[i];if(!exitOn(e.id)||!at[e.id])continue;
-      o=clone(e);o.at=at[e.id];o.order=i;o.when=K.when[e.id]===undefined?-1:K.when[e.id];exits.push(o);
+      o=clone(e);if(unnamed(e.id))o.name=cut(K.label[e.id],NAME_MAX);o.at=at[e.id];o.order=i;o.when=K.when[e.id]===undefined?-1:K.when[e.id];exits.push(o);
     }
     exits.sort(function(a,b){return (a.when-b.when)||(a.order-b.order);});/* the order shown: a way shown later is laid after the ways shown before it, so it moves none of them */
     for(i=0;i<exits.length;i++){delete exits[i].order;delete exits[i].when;}
@@ -212,6 +229,6 @@ var ModuleMapView=(function(){
     return {draws:"wild",generator:full.generator,params:P,doc:doc,reveal:null,ways:ways};
   }
 
-  return {arrival:arrival,on:on,heard:heard,region:region,sheet:sheet};
+  return {arrival:arrival,on:on,named:named,heard:heard,region:region,sheet:sheet};
 }());
 if(typeof module!=="undefined"&&module.exports)module.exports=ModuleMapView;

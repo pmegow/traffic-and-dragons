@@ -112,16 +112,16 @@ test('atlas v2 recovery retains earlier visited sheets current scope and feature
 });
 
 test('the actual SAVE13 client refuses SAVE14 maps before parse load or import writes',()=>{
- setup('Boundary Post');disclose('First Pact stones','N');const payload=JSON.stringify({worldState,memory,sessionLog}),world=serializeWorldState();assert.equal(JSON.parse(world).ver,14);
+ setup('Boundary Post');disclose('First Pact stones','N');const payload=JSON.stringify({worldState,memory,sessionLog}),world=serializeWorldState();assert.equal(JSON.parse(world).ver,SAVE_VER);
  const ref='56b6f036cb195a330d75c40c14bfdc0ba67af3a1',root=path.join(__dirname,'..'),env=Object.fromEntries(Object.entries(process.env).filter(([k])=>!k.startsWith('GIT_'))),warnings=[],disk=Object.create(null);
  const old=vm.createContext({console:{log(){},info(){},warn(...v){warnings.push(v.join(' '));},error(...v){warnings.push(v.join(' '));}},localStorage:{getItem:k=>Object.prototype.hasOwnProperty.call(disk,k)?disk[k]:null,setItem:(k,v)=>{disk[k]=String(v);},removeItem:k=>{delete disk[k];}}});
  for(const file of ['globals.js','helpers.js','state.js']){const source=cp.execFileSync('git',['-c','safe.directory='+root,'show',ref+':'+file],{cwd:root,env,encoding:'utf8',maxBuffer:8*1024*1024});vm.runInContext(source,old,{filename:ref.slice(0,8)+'/'+file});}
  assert.equal(old.SAVE_VER,13,'the compatibility check must execute actual older source');old.incomingWorld=world;old.incomingPayload=payload;
- let before=JSON.stringify(disk);assert.throws(()=>vm.runInContext('parseWorldState(incomingWorld)',old),e=>e.incompatible===true&&/save v14/.test(e.message)&&/reads v13/.test(e.message));assert.equal(JSON.stringify(disk),before);
+ let before=JSON.stringify(disk);assert.throws(()=>vm.runInContext('parseWorldState(incomingWorld)',old),e=>e.incompatible===true&&e.message.indexOf('save v'+SAVE_VER)>=0&&/reads v13/.test(e.message));assert.equal(JSON.stringify(disk),before);
  disk[old.WSK]=world;disk[old.SLK]='[]';disk[old.MEM_KEY]=JSON.stringify(memory);before=JSON.stringify(disk);
- assert.equal(vm.runInContext('loadState()',old),false);assert.match(old.versionRefusedLoad(),/save v14/);assert.equal(JSON.stringify(disk),before);
+ assert.equal(vm.runInContext('loadState()',old),false);assert.ok(old.versionRefusedLoad().indexOf('save v'+SAVE_VER)>=0);assert.equal(JSON.stringify(disk),before);
  old.worldState={sentinel:'outgoing world'};old.memory={sentinel:'outgoing memory'};old.sessionLog=[{sentinel:'outgoing log'}];const live=vm.runInContext('JSON.stringify([worldState,memory,sessionLog])',old);
- assert.throws(()=>vm.runInContext('importSaveData(JSON.parse(incomingPayload))',old),/save v14/);assert.equal(vm.runInContext('JSON.stringify([worldState,memory,sessionLog])',old),live);assert.equal(JSON.stringify(disk),before);
+ assert.throws(()=>vm.runInContext('importSaveData(JSON.parse(incomingPayload))',old),new RegExp('save v'+SAVE_VER));assert.equal(vm.runInContext('JSON.stringify([worldState,memory,sessionLog])',old),live);assert.equal(JSON.stringify(disk),before);
  assert(warnings.some(w=>w.includes('local load REFUSED')));assert(warnings.some(w=>w.includes('.tnd import REFUSED')));
 });
 

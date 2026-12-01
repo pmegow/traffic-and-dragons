@@ -393,6 +393,7 @@ function waysFromHere(ws,mem){
     ways.push({kind:"room",label:rm.name,target:rm.name,action:"Go through to the "+rm.name+".",unexplored:false});}/* room presence is untracked — no explored claim */
   var subs=[];
   for(k in nodes){var n=nodes[k];if(!n||!n.parent)continue;if(R(n.parent)!==wKey)continue;var rk=R(k);if(rk!==k||rk===subKey)continue;/* an alias lists through its canonical twin; the current place is not a way */
+    if(typeof moduleMapNodeHidden==="function"&&moduleMapNodeHidden(k))continue;/* #806, review 2026-12-01, finding 1: a place the module's map holds inside this one, not yet shown to the player, is no way yet */
     var nm=leaf(k);subs.push({kind:"sub",label:nm,target:nm,action:"Head to "+nm+".",unexplored:!(n.visits>0||n.lastVisit)});}
   subs.sort(function(a,b){if(a.unexplored!==b.unexplored)return a.unexplored?1:-1;return a.label<b.label?-1:a.label>b.label?1:0;});
   ways=ways.concat(subs);

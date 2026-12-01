@@ -35419,10 +35419,10 @@ t("#527(15) own speaker stays exempt and current memories remain available",func
       var ad=sheetAdmit(sh,{door:"quick start",mode:"cross",stage:"preview",rel:null,toast:false});if(!ad.ok||!ad.sheet.inventory.every(function(x){return typeof x==="object";}))return cat[i].file+" heals to rows on adoption: "+JSON.stringify(ad.reason);}
     return true;
   });
-  t("#599c what this build stamps: inventory sheet v11 survives world v14; newer worlds and sheets are refused",function(){
-    if(SAVE_VER!==14||SHEET_VER!==11)return "public visited-sheet world v14 retains inventory sheet v11: "+SAVE_VER+"/"+SHEET_VER;
+  t("#599c what this build stamps: inventory sheet v11 survives world v15; newer worlds and sheets are refused",function(){
+    if(SAVE_VER!==15||SHEET_VER!==11)return "the world that may carry a module's map (v15, #806) retains inventory sheet v11: "+SAVE_VER+"/"+SHEET_VER;
     if(portableSheet({name:"P",inventory:["Rope"]}).sheetVer!==11)return "portableSheet stamps 11";
-    if(worldVersionIssue({ver:15,character:{name:"x"}})===""||worldVersionIssue({ver:10,character:{name:"x",inventory:["Rope"]}})!==""||sheetVersionIssue({name:"s",sheetVer:12})===""||sheetVersionIssue({name:"s",sheetVer:11})!=="")return "the gate refuses world 15 and sheet 12 while accepting supported legacy shapes";
+    if(worldVersionIssue({ver:16,character:{name:"x"}})===""||worldVersionIssue({ver:15,character:{name:"x"}})!==""||worldVersionIssue({ver:10,character:{name:"x",inventory:["Rope"]}})!==""||sheetVersionIssue({name:"s",sheetVer:12})===""||sheetVersionIssue({name:"s",sheetVer:11})!=="")return "the gate refuses world 16 and sheet 12 while accepting world 15 and supported legacy shapes";
     var g=__fsForTests.readFileSync(__rootForTests+"/game.js","utf8");if(g.indexOf("worldState={ver:SAVE_VER,")<0)return "startGame stamps SAVE_VER";
     if(worldSheetsOf({character:{name:"h"},npcs:[{name:"n",charSheet:{name:"n"}},{name:"bare"}],pendingLegacy:{name:"p"},mpFallen:[{name:"f",sheet:{name:"f"}}]}).map(function(x){return x.who;}).join("|")!=="hero|roster n|pending legacy p|fallen f")return "worldSheetsOf walks every sheet a world carries";
     return true;

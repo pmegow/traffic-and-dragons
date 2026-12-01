@@ -32,7 +32,7 @@ var pub = [
 var region = [
   { label: "the region is drawn on the campaign's own ground, not the module's", find: "if(mm){P=JSON.parse(JSON.stringify(mm.params));P.story=story;return P;}", replace: "", mustFail: S1 },
   { label: "a place of the story's may be set on a spot the map holds", find: "  if(mm)for(i=0;i<mm.reserved.length;i++)taken.push(mm.reserved[i]);", replace: "", mustFail: S2 },
-  { label: "a declared place is set down afresh, not on its kept spot", find: "||(mm?moduleMapSpot(places[i].key):null)", replace: "", mustFail: S2 },
+  { label: "a declared place is set down afresh, not on its kept spot", find: "((typeof moduleMapSpot===\"function\")?moduleMapSpot(places[i].key):null)||atlasRegionStored(A,places[i].key);", replace: "atlasRegionStored(A,places[i].key);", mustFail: S2 },
   { label: "a declared way is drawn as unsure until the story states it", find: "sure:w?w.stated:atlasRegionSure(l,r.spots)", replace: "sure:atlasRegionSure(l,r.spots)", mustFail: S2 },
   { label: "a declared place wears a ground guessed from its name", find: "var g=mm?moduleMapGroundOf(x.key):undefined;return g!==undefined?g:atlasRegionGround(A,x).ground;", replace: "return atlasRegionGround(A,x).ground;", mustFail: S2 },
   { label: "a place heard of is left off the region", find: "if(!zoneOf[mm.heard[i].key]){heard.push(mm.heard[i]);zoneOf[mm.heard[i].key]=mm.heard[i].id;}", replace: "void 0;", mustFail: S5 },
@@ -58,7 +58,7 @@ var store = [
   { label: "no spot the map holds is reserved", find: "out.reserved.push([store.spots[id][0],store.spots[id][1]]);", replace: "", mustFail: S2 },
   { label: "a chamber of a mine has no sheet", find: "&&ModuleMap.SITE_KINDS.indexOf(by[by[id].inside].kind)>=0)sid=by[id].inside;", replace: "&&ModuleMap.SITE_KINDS.indexOf(by[by[id].inside].kind)>=0&&false)sid=by[id].inside;", mustFail: S4 },
   { label: "the party's chamber is not said", find: "if(sid!==id){f=(v.doc.features||[]).filter(function(x){return x.id===id;})[0];if(f)stand=[f.x,f.y];}", replace: "", mustFail: S4 },
-  { label: "a chamber of a declared mine is asked its ground", find: "return !!(p&&p.inside!==undefined&&p.inside!==null&&plan.sheets[p.inside]&&!plan.sheets[p.inside].skipped);", replace: "return false;", mustFail: S4 },
+  { label: "a chamber of a declared mine is asked its ground", find: "return !!(p&&p.inside!==undefined&&p.inside!==null&&plan.sheets[p.inside]&&!plan.sheets[p.inside].skipped&&moduleMapIsSite(store,p.inside));", replace: "return false;", mustFail: S4 },
   { label: "a place the story named is not heard of", find: "know.heard.push(worldName[atlasKnowledgeFold(f.label)]);", replace: "void 0;", mustFail: S5 },
   { label: "no place is heard of", find: "ModuleMapView.heard(_moduleMapMemo.bp,plan,K.know).forEach(function(h){", replace: "[].forEach(function(h){", mustFail: S5 },
   { label: "every declared place is heard of", find: "ModuleMapView.heard(_moduleMapMemo.bp,plan,K.know).forEach(function(h){", replace: "plan.region.order.forEach(function(h){", mustFail: S5 }
