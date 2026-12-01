@@ -80,7 +80,9 @@ main.wide{max-width:1380px;}/* the Maps tab: a table beside a drawing */
 .map-ph{cursor:pointer;user-select:none;font-size:13px;margin:-12px;padding:12px;border-radius:0 var(--r) var(--r) 0;}.map-sec.active>.map-ph{background:var(--bg3);color:var(--t0);}.map-ph:hover{color:var(--t0);}.map-tri{display:inline-block;min-width:18px;margin:-6px 0 -6px -6px;padding:6px;border-radius:4px;color:var(--t2);}.map-tri:hover{color:var(--acc);background:var(--bg1);}.map-ph+.map-row{margin-top:20px;}.map-sum{color:var(--t2);font-size:12px;margin-left:6px;}
 .map-bad{color:var(--red);font-size:12px;margin-left:6px;}.map-warn{color:var(--wrn);font-size:12px;margin-left:6px;}
 .map-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 0 6px;border-top:1px solid var(--brd);margin-top:8px;font-size:12.5px;}
-.map-row select,.map-row input.map-name{font-family:var(--font);font-size:12.5px;background:var(--bg0);color:var(--t1);border:1px solid var(--brd2);border-radius:var(--r);padding:5px 6px;max-width:100%;width:auto;flex:0 1 auto;}
+/* a field of the Maps tab is a field of the page: it takes the one field look below (FIELD LOOK) and states only where it sits.
+   It used to state colours of its own: the page's darkest tone, which on the light page made dark boxes that read badly. */
+.map-row select,.map-row input.map-name{max-width:100%;width:auto;flex:0 1 auto;}
 .map-row input.map-name{flex:1 1 150px;min-width:120px;}.map-what{flex:1 1 150px;}
 .map-src{flex-basis:100%;font-size:11.5px;color:var(--t2);font-style:italic;overflow-wrap:anywhere;}.map-src.mine{font-style:normal;}
 .map-site{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:12px;color:var(--t1);}.map-joins label{margin-left:4px;white-space:nowrap;}
@@ -99,7 +101,7 @@ main.wide{max-width:1380px;}/* the Maps tab: a table beside a drawing */
 .map-ico-tile{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px 8px;min-height:92px;background:var(--bg2);border:1px solid var(--brd);border-radius:var(--r);color:var(--t1);font-family:var(--font);font-size:11.5px;line-height:1.25;cursor:pointer;text-align:center;}
 .map-ico-tile:hover{border-color:var(--acc);}.map-ico-tile.on{border-color:var(--acc);color:var(--acc);background:var(--bg3);}.map-ico-tile svg{display:block;flex:none;}
 .map-icons-new{margin-top:12px;border-top:1px solid var(--brd);padding-top:12px;font-size:12.5px;color:var(--t1);}.map-icons-new label{display:block;margin-bottom:4px;}
-.map-icons-ask{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}.map-icons-draft input{flex:none;width:100%;box-sizing:border-box;}.map-icons-ask input{flex:1 1 220px;}.map-icons-ask input,.map-icons-draft input{min-width:0;font-family:var(--font);font-size:12.5px;background:var(--bg0);color:var(--t1);border:1px solid var(--brd2);border-radius:var(--r);padding:6px 8px;}
+.map-icons-ask{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}.map-icons-draft input{flex:none;width:100%;box-sizing:border-box;}.map-icons-ask input{flex:1 1 220px;}.map-icons-ask input,.map-icons-draft input{min-width:0;}
 #map-icon-status{min-height:18px;margin-top:6px;font-size:12.5px;color:var(--t2);}#map-icon-status.ok{color:var(--grn);}#map-icon-status.err{color:var(--red);}
 .map-icons-draft{display:flex;gap:14px;align-items:flex-start;margin-top:10px;padding:10px;border:1px solid var(--acc);border-radius:var(--r);}.map-ico-big{flex:none;line-height:0;}.map-icons-draft-side{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;}
 .map-cols.zoom{display:block;}.map-cols.zoom .map-side{position:static;margin-bottom:14px;}.map-cols.zoom .map-svg{cursor:zoom-out;}
@@ -111,8 +113,9 @@ label{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.05em
    compressed v0.6 breakout rendered squished/off-center). Labels share the 20px min-height so
    fld and fldB rows stay aligned. Text buttons (Done/Open/…) keep plain .mini. */
 .sq{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;padding:0;font-size:11px;line-height:1;flex-shrink:0;}
-input[type=text],select,textarea{width:100%;padding:8px 10px;font-size:13px;font-family:var(--font);background:var(--bg2);border:1px solid var(--brd);border-radius:var(--r);color:var(--t0);outline:none;}
-input[type=text]:focus,select:focus,textarea:focus{border-color:var(--acc);}
+/* FIELD LOOK: one look for every field of the page, the Maps tab's and its icon picker's among them */
+input[type=text],input.map-name,.map-icons-ask input,.map-icons-draft input,select,textarea{width:100%;padding:8px 10px;font-size:13px;font-family:var(--font);background:var(--bg2);border:1px solid var(--brd);border-radius:var(--r);color:var(--t0);outline:none;}
+input[type=text]:focus,input.map-name:focus,.map-icons-ask input:focus,.map-icons-draft input:focus,select:focus,textarea:focus{border-color:var(--acc);}
 /* Blueprint FIELD textareas: exactly 3 visible lines, no partial 4th ever peeking. The subtlety
    (v0.28): a scroll container's viewport is clientHeight = content + padding, and at scroll-top the
    padding-top is painted ABOVE line 1 — so with vertical padding the visible text budget
@@ -259,7 +262,7 @@ textarea.bpf{resize:vertical;line-height:21px;height:65px;min-height:65px;paddin
 // Designer version — SEPARATE from the game's APP_VERSION (user call 2026-07-05; the designer
 // is its own tool). Bump on every designer change; the engine version rides as a suffix in the
 // header because blueprint schema compatibility tracks the ENGINE, not this page.
-var BP_DESIGNER_VERSION="v0.97";
+var BP_DESIGNER_VERSION="v0.98";
 var ARC_TYPES=["","combat","investigation","exploration","social"];
 var bp=null,dirty=false,editionBaseline=null,editionSaving=false;
 /* audit 2026-11-19, X6/X7: bpDoc counts the DOCUMENTS this page has held — it goes up when the working copy is replaced by

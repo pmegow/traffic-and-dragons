@@ -15,6 +15,7 @@ var M1 = P + "the Maps tab sits after Locations; with no map it says so and offe
   M8 = P + "the map follows the Locations tab, rides the saved file and the draft on this device, and can be removed",
   M9 = P + "sections (owner 2026-11-30): the region is the first section; any number are expanded; one is selected, by its title bar, and it alone is drawn",
   M10 = P + "dark mode (owner 2026-11-30): the File menu has the switch; it flips the page, keeps the game's own key, and says so",
+  F1 = P + "the Maps tab's fields wear the page's own field look, on the light page and the dark (owner 2026-11-30)",
   I1 = P + "icons (#809): a thing's row shows the mark it wears, by its name's last word, capitals or not; the picker lists the map's own marks; a pick is drawn and asks for approval again",
   I2 = P + "icons (#809): a new one is drawn by the model, shown first and added only on the author's word; a refusal, a failure and a closed picker add nothing",
   I3 = P + "icons (#809): an SVG file is read as lines and nothing else; an exported icon reads back as it was; a removed icon hands its things back to their names",
@@ -172,5 +173,12 @@ var pinned = [
 if (!failed) failed = sabotage.prove({ file: "designer-map.js", skip: !chrome.path, command: CMD, only: P, cases: pinned });
 if (!failed) failed = sabotage.prove({ file: "designer-map.js", skip: !chrome.path, command: CMD, only: P, cases: picker });
 if (!failed) failed = sabotage.prove({ file: "blueprint-designer.html", skip: !chrome.path, command: CMD, only: P, cases: pickerPage });
+// the Maps tab's fields wear the page's own field look (owner 2026-11-30)
+var fieldLook = [
+  { label: "the table's fields state the page's darkest tone again", find: ".map-row select,.map-row input.map-name{max-width:100%;width:auto;flex:0 1 auto;}", replace: ".map-row select,.map-row input.map-name{max-width:100%;width:auto;flex:0 1 auto;background:var(--bg0);}", mustFail: F1 },
+  { label: "a thing's name is not a field of the page", find: "input[type=text],input.map-name,.map-icons-ask input,", replace: "input[type=text],.map-icons-ask input,", mustFail: F1 },
+  { label: "the picker's two boxes are not fields of the page", find: "input.map-name,.map-icons-ask input,.map-icons-draft input,select,textarea{width:100%;", replace: "input.map-name,select,textarea{width:100%;", mustFail: F1 }
+];
+if (!failed) failed = sabotage.prove({ file: "blueprint-designer.html", skip: !chrome.path, command: CMD, only: P, cases: fieldLook });
 if (!failed) failed = sabotage.prove({ file: "blueprint-designer.html", skip: !chrome.path, command: CMD, only: P, cases: page });
 process.exit(failed ? 1 : 0);

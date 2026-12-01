@@ -475,6 +475,25 @@ const tests = []; function test(name, fn) { tests.push([name, fn]); }
       assert.deepEqual(await page.evaluate(() => [!!document.getElementById('map-unreadable'), document.querySelectorAll('.map-place, #map-pane img').length, window.__xss]), [true, 0, 0]);
     });
 
+    test('the Maps tab\'s fields wear the page\'s own field look, on the light page and the dark (owner 2026-11-30)', async () => {
+      await open(true); const clearing = await idOf('The Boundary Clearing'); await page.evaluate(id => DesignerMap.click('open', id), clearing);
+      const stones = await page.evaluate(() => bp.moduleMap.things.find(t => t.name === 'Mossy stones').id); await click('[data-mop="icon"][data-id="' + stones + '"]'); await page.waitForFunction(() => !!document.getElementById('map-icon-modal'));
+      await page.evaluate(t => DesignerMap.importSvg(t, 'x.svg'), '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect x="1" y="1" width="8" height="8"/></svg>');
+      const look = () => page.evaluate(() => { const probe = document.createElement('input'); probe.type = 'text'; document.getElementById('app').appendChild(probe);
+        const of = el => { const c = getComputedStyle(el); return [c.backgroundColor, c.color, c.borderTopColor, c.fontSize, c.paddingTop, c.paddingLeft, c.borderTopLeftRadius].join(' | '); };
+        const out = { page: of(probe), ground: getComputedStyle(document.body).backgroundColor, bg: getComputedStyle(probe).backgroundColor, fields: {} }; probe.remove();
+        const pick = { 'a place\'s kind': '[data-mset^="place|"][data-mset$="|kind"]', 'a way\'s direction': '[data-mset^="way|"]', 'a thing\'s name': 'input.map-name', 'a thing\'s mark': '[data-mset^="thing|"][data-mset$="|known"]', 'the add-a-way list': '[id^="map-addway-"]', 'the picker\'s words': '#map-icon-ask', 'a new icon\'s name': '#map-icon-name' };
+        Object.keys(pick).forEach(k => { const el = document.querySelector(pick[k]); out.fields[k] = el ? of(el) : 'MISSING'; }); return out; });
+      for (const scheme of ['light', 'dark']) {
+        await page.evaluate(s => { document.documentElement.setAttribute('data-theme', s); document.dispatchEvent(new Event('tnd:theme')); }, scheme); const v = await look();
+        for (const k of Object.keys(v.fields)) assert.equal(v.fields[k], v.page, scheme + ': ' + k + ' looks like a field of the page');
+        assert.notEqual(v.bg, v.ground, scheme + ': a field is not the colour of the page behind everything');
+      }
+      await page.evaluate(() => { document.documentElement.setAttribute('data-theme', 'light'); document.dispatchEvent(new Event('tnd:theme')); }); await page.screenshot({ path: path.join(shots, 'maps-fields-light.png') });
+      await page.evaluate(() => { document.getElementById('map-icon-modal').remove(); window.scrollTo(0, 0); }); await page.screenshot({ path: path.join(shots, 'maps-fields-light-rows.png') });
+      await page.evaluate(() => { document.documentElement.setAttribute('data-theme', 'dark'); document.dispatchEvent(new Event('tnd:theme')); });
+    });
+
     for (const [name, fn] of tests) {
       if (only && name !== only) continue;
       const seen = errors.length;
