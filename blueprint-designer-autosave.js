@@ -45,7 +45,7 @@
     actions.textContent="";message.textContent="Opening your saved draft…";line.style.color="var(--mu)";
     if(designerDraftStore)designerDraftStore.close();
     designerDraftStore=DesignerDrafts.create();var store=designerDraftStore;
-    store.load(choice,choice==="new"?{bp:blankBp(),dirty:false,editionBaseline:null,at:Date.now()}:null).then(function(payload){
+    readDesignerIncoming().then(function(){return store.load(choice,choice==="new"?{bp:blankBp(),dirty:false,editionBaseline:null,at:Date.now()}:null);}).then(function(payload){
       if(token!==attempt)return;
       restoreDesignerDraft(payload,choice==="new");
       designerDrafts=DesignerDrafts.writer(designerDraftStore,function(){return {bp:bp,dirty:dirty,editionBaseline:editionBaseline,at:Date.now()};},paint);

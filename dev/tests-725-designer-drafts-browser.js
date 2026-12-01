@@ -105,6 +105,64 @@ fs.mkdirSync(shots,{recursive:true});
  await test('fresh start retains an unreadable current envelope',async()=>{
   assert(await page.evaluate(async()=>{const s=DesignerDrafts.create({name:'corrupt-current-new',readLegacy:()=>null});await s.load();await new Promise(resolve=>{const q=indexedDB.open('corrupt-current-new',1);q.onsuccess=()=>{const db=q.result,tx=db.transaction('drafts','readwrite');tx.objectStore('drafts').put({schema:99,revision:1,opaque:'do not lose'},'current');tx.oncomplete=()=>{db.close();resolve();};};});await s.load('new',{bp:{format:'test',name:'Blank'}});const r=await s.recovery();s.close();return r.saved.payload.bp.name==='Blank'&&r.retained.opaque==='do not lose';}));
  });
+ // ---- #810 (owner 2026-11-30: "Could not pass the blueprint to the designer (storage full?)") ----
+ // The Home shelf handed a whole blueprint to the Designer through localStorage, which the campaigns' saves share and
+ // which holds about five million characters. A blueprint with portraits did not fit. It now goes as a parcel in IndexedDB.
+ const bigBlueprint=()=>{const p='data:image/jpeg;base64,'+'A'.repeat(3200000);return {format:'tnd-blueprint',name:'Portrait-heavy shelf module',acts:[],npcs:[{name:'Tall Marrow',portrait:p}],creatures:[],locations:[]};};
+ const fillSmallStore=()=>{let chunk='x'.repeat(500000),n=0;try{for(;;){localStorage.setItem('filler-'+n,chunk);n++;}}catch(e){}while(chunk.length>1){chunk=chunk.slice(0,Math.floor(chunk.length/2));try{localStorage.setItem('filler-tail-'+chunk.length,chunk);}catch(e){}}return n;};
+ const home=async host=>{const p=await context.newPage();await p.goto('http://'+host+'.draft.test/home.html');await p.waitForFunction(()=>window.__homeTest);return p;};
+ await test('#810 a blueprint too large for the small store goes from the Home shelf to the Designer whole, and is cleared once it is safe',async()=>{
+  const p=await home('parcel-full');
+  const before=await p.evaluate(({big,fill})=>{localStorage.setItem('bpd_incoming_v1',JSON.stringify({bp:{format:'tnd-blueprint',name:'An older hand-off',acts:[]},at:1}));const bp=eval('('+big+')')(),filled=eval('('+fill+')')();let refused=null;try{localStorage.setItem('bpd_incoming_v1',JSON.stringify({bp:bp,at:1}));}catch(e){refused=e.name;}window.__sent=bp;return {filled:filled,refused:refused,size:JSON.stringify(bp).length};},{big:bigBlueprint.toString(),fill:fillSmallStore.toString()});
+  assert(before.filled>=5&&before.refused==='QuotaExceededError','the failure condition is real: the small store is full and refuses this blueprint ('+JSON.stringify(before)+')');assert(before.size>3000000);
+  await p.evaluate(()=>{window.__homeTest.openInDesigner(window.__sent);});
+  await p.waitForFunction(()=>window.__bpdTest&&typeof bp==='object'&&bp&&bp.name==='Portrait-heavy shelf module',{timeout:20000});
+  const got=await p.evaluate(()=>({name:bp.name,portrait:bp.npcs[0].portrait.length,head:bp.npcs[0].portrait.slice(0,30),status:document.getElementById('statusline').textContent,dirty:dirty}));
+  assert.deepEqual([got.name,got.portrait,got.head,got.dirty],['Portrait-heavy shelf module',3200023,'data:image/jpeg;base64,AAAAAAA',false],'the whole blueprint arrived, portrait and all');assert(/opened from the Home shelf/.test(got.status),got.status);
+  await p.evaluate(()=>designerDrafts.flush());await p.waitForFunction(async()=>(await BlueprintParcel.create().get('bpd_incoming_v1'))===null,{timeout:10000});
+  assert.equal(await p.evaluate(()=>localStorage.getItem('bpd_incoming_v1')),null,'and the older hand-off that sat in the small store was passed over and cleared with it');
+  await p.reload();await p.waitForFunction(()=>window.__bpdTest);assert(await p.evaluate(()=>bp.name==='Portrait-heavy shelf module'&&/restored from draft/.test(document.getElementById('statusline').textContent)),'a reload opens the draft; the parcel is not offered again');
+ });
+ await test('#810 when neither store takes the blueprint the Home shelf says its size and what each store answered, and stays where it is',async()=>{
+  const p=await home('parcel-refused');
+  const r=await p.evaluate(async({big,fill})=>{const bp=eval('('+big+')')();eval('('+fill+')')();IDBFactory.prototype.open=function(){throw new Error('Fixture: no large store here');};const out=await window.__homeTest.openInDesigner(bp);return {out:out,status:document.getElementById('status').textContent,shown:document.getElementById('status').style.display,cls:document.getElementById('status').className,at:location.pathname};},{big:bigBlueprint.toString(),fill:fillSmallStore.toString()});
+  assert.equal(r.out.ok,false);await new Promise(done=>setTimeout(done,700));assert.equal(await p.evaluate(()=>location.pathname),'/home.html','the page did not leave, then or a moment later');assert.equal(r.cls,'err');assert.notEqual(r.shown,'none');
+  assert(/^Could not pass "Portrait-heavy shelf module" to the Designer \(3\.\d MB\)\. This browser's large store answered: Error: Fixture: no large store here\. Its small store answered: QuotaExceededError: .+\. Open the Designer and use File, then Load from Library \/ Catalog\.$/.test(r.status),r.status);
+  assert(r.status.indexOf('storage full?')<0,'a reason, never a guess');
+  // the hand-off to the game still rides the small store; when that refuses, it too says the size and the store's answer
+  const g=await p.evaluate(big=>{window.__homeTest.handoff(eval('('+big+')')());return {status:document.getElementById('status').textContent,at:location.pathname};},bigBlueprint.toString());
+  assert(/^Could not hand "Portrait-heavy shelf module" to the game \(3\.\d MB\)\. This browser's small store answered: QuotaExceededError: .+\. Open the game and use Load blueprint instead\.$/.test(g.status),g.status);assert.equal(g.at,'/home.html');
+ });
+ await test('#810 where the large store cannot be used and the small one has room, the small store carries the blueprint',async()=>{
+  const p=await home('parcel-small');
+  await p.evaluate(()=>{IDBFactory.prototype.open=function(){throw new Error('Fixture: no large store here');};window.__homeTest.openInDesigner({format:'tnd-blueprint',name:'Small enough',acts:[]});});
+  await p.waitForFunction(()=>location.pathname==='/blueprint-designer.html'&&window.__bpdTest&&bp.name==='Small enough',{timeout:20000});
+  // and so does a Home shelf whose parcel file did not load at all
+  const q=await home('parcel-nofile');await q.evaluate(()=>{window.BlueprintParcel=undefined;window.__homeTest.openInDesigner({format:'tnd-blueprint',name:'No parcel file',acts:[]});});
+  await q.waitForFunction(()=>location.pathname==='/blueprint-designer.html'&&window.__bpdTest&&bp.name==='No parcel file',{timeout:20000});
+ });
+ await test('#810 a parcel is emptied only while it is still the one that was read; a store that cannot be read is said and the draft opens',async()=>{
+  const r=await page.evaluate(async()=>{const P=BlueprintParcel.create();await P.put('test-slot',{at:5,v:'first'});const stale=await P.remove('test-slot',4),kept=await P.get('test-slot');const own=await P.remove('test-slot',5),gone=await P.get('test-slot');await P.put('test-slot',{at:6});const any=await P.remove('test-slot');let bad=null;try{await P.put('',1);}catch(e){bad=e.message;}return {stale:stale,kept:kept,own:own,gone:gone,any:any,empty:await P.get('never-put'),bad:bad};});
+  assert.deepEqual(r,{stale:false,kept:{at:5,v:'first'},own:true,gone:null,any:true,empty:null,bad:'a parcel needs a slot'});
+  const p=await fresh('parcel-unreadable',legacy,()=>{const open=IDBFactory.prototype.open;IDBFactory.prototype.open=function(name){if(name==='tnd_parcels_v1')throw new Error('Fixture: parcel store locked');return open.apply(this,arguments);};});
+  await p.waitForFunction(()=>window.__bpdTest);assert(await p.evaluate(()=>bp.name==='Legacy working copy'),'the working draft opens');
+  assert(/^A blueprint sent from the Home shelf could not be looked for: Fixture: parcel store locked\. Your working draft is open\.$/.test(await p.evaluate(()=>document.getElementById('statusline').textContent)),await p.evaluate(()=>document.getElementById('statusline').textContent));
+  // a Designer whose parcel file did not load still opens its draft, and says so
+  const q=await fresh('parcel-nofile-designer',legacy,()=>{Object.defineProperty(window,'BlueprintParcel',{get:function(){return undefined;},set:function(){},configurable:false});});
+  await q.waitForFunction(()=>window.__bpdTest,{timeout:20000});assert(await q.evaluate(()=>bp.name==='Legacy working copy'&&typeof BlueprintParcel==='undefined'),'the working draft opens without the file');
+  assert(/could not be looked for: a file of this page did not load\. Your working draft is open; reload the page\.$/.test(await q.evaluate(()=>document.getElementById('statusline').textContent)),await q.evaluate(()=>document.getElementById('statusline').textContent));
+  await q.evaluate(()=>designerDrafts.flush());
+ });
+ await test('#810 a parcel does not replace an unsaved draft without asking, and the later of two hand-offs is the one taken',async()=>{
+  const p=await fresh('parcel-dirty',legacy,()=>{window.confirm=function(q){window.__asked=q;return false;};});await p.waitForFunction(()=>window.__bpdTest);await p.evaluate(()=>designerDrafts.flush());
+  await p.evaluate(async()=>{await BlueprintParcel.create().put('bpd_incoming_v1',{bp:{format:'tnd-blueprint',name:'From the parcel',acts:[]},at:20});localStorage.setItem('bpd_incoming_v1',JSON.stringify({bp:{format:'tnd-blueprint',name:'From the small store',acts:[]},at:10}));});
+  await p.reload();await p.waitForFunction(()=>window.__bpdTest);
+  const kept=await p.evaluate(()=>({name:bp.name,asked:window.__asked,status:document.getElementById('statusline').textContent}));
+  assert.equal(kept.name,'Legacy working copy','the unsaved draft is kept');assert(/Replace it with "From the parcel" from the Home shelf\?/.test(kept.asked),'the later hand-off is the one asked about: '+kept.asked);assert(/Kept your unsaved draft/.test(kept.status),kept.status);
+  await p.evaluate(()=>designerDrafts.flush());await p.waitForFunction(async()=>(await BlueprintParcel.create().get('bpd_incoming_v1'))===null&&localStorage.getItem('bpd_incoming_v1')===null,{timeout:10000});
+  await p.evaluate(async()=>{window.__asked=null;await BlueprintParcel.create().put('bpd_incoming_v1',{bp:{format:'tnd-blueprint',name:'From the parcel',acts:[]},at:20});localStorage.setItem('bpd_incoming_v1',JSON.stringify({bp:{format:'tnd-blueprint',name:'From the small store',acts:[]},at:30}));});
+  await p.reload();await p.waitForFunction(()=>window.__bpdTest);assert(/Replace it with "From the small store" from the Home shelf\?/.test(await p.evaluate(()=>window.__asked)),'and a later one in the small store is the one asked about');
+ });
  console.log('DESIGNER DRAFT BROWSER: all persistence cases passed');
 
 }finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

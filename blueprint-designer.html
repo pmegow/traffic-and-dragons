@@ -257,12 +257,13 @@ textarea.bpf{resize:vertical;line-height:21px;height:65px;min-height:65px;paddin
 <script src="designer-assistant.js"></script>
 <script src="designer-prose.js"></script>
 <script src="designer-map.js"></script>
+<script src="blueprint-designer-parcel.js"></script>
 <script src="blueprint-designer-drafts.js"></script>
 <script>
 // Designer version — SEPARATE from the game's APP_VERSION (user call 2026-07-05; the designer
 // is its own tool). Bump on every designer change; the engine version rides as a suffix in the
 // header because blueprint schema compatibility tracks the ENGINE, not this page.
-var BP_DESIGNER_VERSION="v0.98";
+var BP_DESIGNER_VERSION="v0.99";
 var ARC_TYPES=["","combat","investigation","exploration","social"];
 var bp=null,dirty=false,editionBaseline=null,editionSaving=false;
 /* audit 2026-11-19, X6/X7: bpDoc counts the DOCUMENTS this page has held — it goes up when the working copy is replaced by
@@ -1959,10 +1960,28 @@ function bpdIncomingDecision(draft,incoming,ask){
   var replace=!!ask("You have an unsaved draft — \""+draftName+"\".\n\nReplace it with \""+incomingName+"\" from the Home shelf? Your unsaved draft would be lost.\n\nOK = replace it.   Cancel = keep your draft ("+incomingName+" stays on the shelf).");
   return {action:replace?"replace":"keep",incomingName:incomingName,draftName:draftName};
 }
-var _incoming=null,_fromHome=false,_keptMsg="",_incomingRaw=null,_incomingProblem="";
+/* #810: the Home shelf now hands the blueprint over as a PARCEL in IndexedDB (blueprint-designer-parcel.js): localStorage has no room
+   for a blueprint with portraits beside the campaigns' saves. readDesignerIncoming() reads the parcel before the draft is
+   restored (it never rejects: a store that cannot be read is said, and the draft opens). The small slot is still read, for
+   a hand-off made where IndexedDB could not be used; of two, the later one is taken. */
+var _incoming=null,_fromHome=false,_keptMsg="",_incomingRaw=null,_incomingProblem="",_incomingParcel=null,_incomingParcelProblem="",_incomingTaken=null;
+function readDesignerIncoming(){
+  _incomingParcel=null;_incomingParcelProblem="";
+  if(typeof BlueprintParcel==="undefined"){/* the file did not load: the draft must still open */
+    console.warn("[designer incoming] blueprint-designer-parcel.js did not load");_incomingParcelProblem="A blueprint sent from the Home shelf could not be looked for: a file of this page did not load. Your working draft is open; reload the page.";return Promise.resolve();
+  }
+  return BlueprintParcel.create().get(BPD_INCOMING_K).then(function(v){if(v&&typeof v==="object")_incomingParcel=v;},function(e){
+    console.warn("[designer incoming] the parcel store could not be read: "+(e&&e.message||e));
+    _incomingParcelProblem="A blueprint sent from the Home shelf could not be looked for: "+(e&&e.message||e)+". Your working draft is open.";
+  });
+}
 function restoreDesignerDraft(_draft,ignoreIncoming){
-  _incomingProblem="";_incomingRaw=ignoreIncoming?null:localStorage.getItem(BPD_INCOMING_K);
-  try{_incoming=JSON.parse(_incomingRaw||"null");}catch(e){console.warn("[designer incoming] "+e.message);_incoming=null;_incomingRaw=null;_incomingProblem="Home shelf handoff could not be read: "+e.message+". Your working draft is open; the unreadable handoff has been kept.";}
+  var small=null;
+  _incomingProblem="";_incomingTaken=null;_incomingRaw=ignoreIncoming?null:localStorage.getItem(BPD_INCOMING_K);
+  try{small=JSON.parse(_incomingRaw||"null");}catch(e){console.warn("[designer incoming] "+e.message);small=null;_incomingRaw=null;_incomingProblem="Home shelf handoff could not be read: "+e.message+". Your working draft is open; the unreadable handoff has been kept.";}
+  _incoming=small;
+  if(!ignoreIncoming&&_incomingParcel&&(!small||!(small.at>_incomingParcel.at))){_incoming=_incomingParcel;_incomingTaken=_incomingParcel;}
+  if(!ignoreIncoming&&!_incomingProblem&&_incomingParcelProblem)_incomingProblem=_incomingParcelProblem;
   _fromHome=false;_keptMsg="";
   if(_incoming){
     var _dec=bpdIncomingDecision(_draft,_incoming,function(q){return window.confirm(q);});
@@ -1980,6 +1999,8 @@ function restoreDesignerDraft(_draft,ignoreIncoming){
 function consumeDesignerIncoming(){
   if(_incomingRaw&&localStorage.getItem(BPD_INCOMING_K)===_incomingRaw)localStorage.removeItem(BPD_INCOMING_K);
   _incomingRaw=null;
+  /* the parcel that was taken, and only that one: a newer one handed over meanwhile is kept for the next opening */
+  if(_incomingTaken&&typeof BlueprintParcel!=="undefined"){var taken=_incomingTaken;_incomingTaken=null;_incomingParcel=null;BlueprintParcel.create().remove(BPD_INCOMING_K,taken.at).catch(function(e){console.warn("[designer incoming] the parcel could not be cleared; it may be offered again: "+(e&&e.message||e));});}
 }
 updateCatalogAccess();
 </script>
