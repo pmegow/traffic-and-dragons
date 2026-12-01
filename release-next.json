@@ -1,5 +1,5 @@
 {
-  "version": "v1.1524",
+  "version": "v1.1525",
   "actions": [
     "Groundwork for module maps: the GM is told the module's map of the place the party stands in. Nothing changes in play.",
     "The suggested actions no longer offer to check on someone, and an engine-written suggestion never prints an unrevealed name.",
@@ -182,6 +182,7 @@
     "Groundwork for module maps: Begin's map line counts places correctly. Nothing changes in play.",
     "Groundwork for module maps: a declared thing is revealed where the map has it; the author's marks are filed. Nothing changes in play.",
     "Maps follow Dark mode: a dark page draws the map on dark paper, and the setting restyles an open map at once.",
-    "The Blueprint Designer has an icon library for module maps: pick a thing's icon, have one drawn, or import and export SVG files."
+    "The Blueprint Designer has an icon library for module maps: pick a thing's icon, have one drawn, or import and export SVG files.",
+    "Play on the Home shelf works for a blueprint with portraits; a hand-off that fails says the blueprint's size and the reason."
   ]
 }

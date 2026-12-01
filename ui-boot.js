@@ -512,7 +512,9 @@ function initState(saved){
     _wizard();
   }
 }
-function init(){initSettings();storageAdapter.load(initState);}
+/* #810: a blueprint sent from the Home shelf may wait in the large store; it is read before start-up looks at the hand-offs.
+   homeParcelStage never rejects and answers within HOME_PARCEL_WAIT_MS. */
+function init(){initSettings();var go=function(){storageAdapter.load(initState);};if(typeof homeParcelStage==="function")homeParcelStage().then(go);else go();}
 window.addEventListener("load",function(){wireButtons();loadFalKey();loadRenderModel();loadProviderSettings();var _ki=document.getElementById("api-input");if(_ki&&PROVIDERS[activeProvider])_ki.placeholder=PROVIDERS[activeProvider].keyHint;/* #661: the key hint follows the provider (gemini by default), never a hard-wired sk-ant */var k=providerKeys[activeProvider];if(k)apiKey=k;
   // §3 accounts: a signed-in session enters WITHOUT a key — the gateway serves GM turns, and an
   // unentitled account hits the loud 402 message in-game (never a silent dead end). storageAdapter

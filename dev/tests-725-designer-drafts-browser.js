@@ -130,8 +130,8 @@ fs.mkdirSync(shots,{recursive:true});
   assert(/^Could not pass "Portrait-heavy shelf module" to the Designer \(3\.\d MB\)\. This browser's large store answered: Error: Fixture: no large store here\. Its small store answered: QuotaExceededError: .+\. Open the Designer and use File, then Load from Library \/ Catalog\.$/.test(r.status),r.status);
   assert(r.status.indexOf('storage full?')<0,'a reason, never a guess');
   // the hand-off to the game still rides the small store; when that refuses, it too says the size and the store's answer
-  const g=await p.evaluate(big=>{window.__homeTest.handoff(eval('('+big+')')());return {status:document.getElementById('status').textContent,at:location.pathname};},bigBlueprint.toString());
-  assert(/^Could not hand "Portrait-heavy shelf module" to the game \(3\.\d MB\)\. This browser's small store answered: QuotaExceededError: .+\. Open the game and use Load blueprint instead\.$/.test(g.status),g.status);assert.equal(g.at,'/home.html');
+  const g=await p.evaluate(async big=>{const out=await window.__homeTest.handoff(eval('('+big+')')());return {out:out,status:document.getElementById('status').textContent};},bigBlueprint.toString());await new Promise(done=>setTimeout(done,700));
+  assert.equal(g.out.ok,false);assert(/^Could not hand "Portrait-heavy shelf module" to the game \(3\.\d MB\)\. This browser's large store answered: Error: Fixture: no large store here\. Its small store answered: QuotaExceededError: .+\. Open the game and use Load blueprint instead\.$/.test(g.status),g.status);assert.equal(await p.evaluate(()=>location.pathname),'/home.html','Play did not leave the page either');
  });
  await test('#810 where the large store cannot be used and the small one has room, the small store carries the blueprint',async()=>{
   const p=await home('parcel-small');
@@ -162,6 +162,21 @@ fs.mkdirSync(shots,{recursive:true});
   await p.evaluate(()=>designerDrafts.flush());await p.waitForFunction(async()=>(await BlueprintParcel.create().get('bpd_incoming_v1'))===null&&localStorage.getItem('bpd_incoming_v1')===null,{timeout:10000});
   await p.evaluate(async()=>{window.__asked=null;await BlueprintParcel.create().put('bpd_incoming_v1',{bp:{format:'tnd-blueprint',name:'From the parcel',acts:[]},at:20});localStorage.setItem('bpd_incoming_v1',JSON.stringify({bp:{format:'tnd-blueprint',name:'From the small store',acts:[]},at:30}));});
   await p.reload();await p.waitForFunction(()=>window.__bpdTest);assert(/Replace it with "From the small store" from the Home shelf\?/.test(await p.evaluate(()=>window.__asked)),'and a later one in the small store is the one asked about');
+ });
+ await test('#810 Play: a blueprint too large for the small store goes from the Home shelf to the game\'s wizard whole',async()=>{
+  const p=await context.newPage();await p.addInitScript(()=>{localStorage.setItem('tnd_ak_v1','sk-ant-fixture-key');localStorage.setItem('tnd_ambient_enabled_v1','0');});
+  await p.goto('http://play-full.draft.test/home.html');await p.waitForFunction(()=>window.__homeTest);
+  const before=await p.evaluate(async fill=>{const bp=await (await fetch('samples/the_silence_between_leaves.blueprint')).json();bp.name='Portrait-heavy Play module';bp.npcs[0].portrait='data:image/jpeg;base64,'+'A'.repeat(3200000);const filled=eval('('+fill+')')();let refused=null;try{localStorage.setItem('tnd_pending_bp_v1',JSON.stringify({bp:bp,at:Date.now()}));}catch(e){refused=e.name;}window.__sent=bp;return {filled:filled,refused:refused};},fillSmallStore.toString());
+  assert(before.refused==='QuotaExceededError','the failure condition is real: the small store refuses this blueprint ('+JSON.stringify(before)+')');
+  await p.evaluate(()=>{window.__homeTest.handoff(window.__sent);});
+  await p.waitForFunction(()=>location.pathname==='/index.html'&&document.readyState==='complete'&&typeof init==='function'&&typeof homeParcelStage==='function',{timeout:30000});
+  await p.evaluate(()=>{document.getElementById('api-screen').style.display='none';init();});/* the fixture has no key the game accepts, so its own start-up is called as the key screen calls it */
+  await p.waitForFunction(()=>typeof pendingBlueprint!=='undefined'&&pendingBlueprint&&pendingBlueprint.name==='Portrait-heavy Play module',{timeout:30000});
+  const got=await p.evaluate(()=>({banner:(document.getElementById('blueprint-name')||{}).textContent,portrait:pendingBlueprint.npcs[0].portrait.length,small:localStorage.getItem('tnd_pending_bp_v1')}));
+  assert.deepEqual([got.banner,got.portrait,got.small],['Portrait-heavy Play module',3200023,null],'the wizard shows the story, the portrait arrived whole, and nothing sits in the small store');
+  await p.waitForFunction(async()=>(await BlueprintParcel.create().get('tnd_pending_bp_v1'))===null,{timeout:10000});
+  await p.reload();await p.waitForFunction(()=>typeof init==='function'&&document.readyState==='complete');await p.evaluate(()=>{document.getElementById('api-screen').style.display='none';init();});await new Promise(done=>setTimeout(done,1500));
+  assert(await p.evaluate(()=>typeof pendingBlueprint==='undefined'||!pendingBlueprint||pendingBlueprint.name!=='Portrait-heavy Play module'),'one-shot: a reload does not load the story a second time');
  });
  console.log('DESIGNER DRAFT BROWSER: all persistence cases passed');
 

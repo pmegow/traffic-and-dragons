@@ -115,41 +115,41 @@ a.link:hover{text-decoration:underline;}
 
   function hsize(chars){return chars>=1048576?(Math.round(chars/104857.6)/10)+" MB":Math.max(1,Math.round(chars/1024))+" KB";}
   function hwhy(e){return String((e&&(e.name&&e.message?e.name+": "+e.message:(e.message||e.name)))||e||"no reason given");}
-  // THE handoff: one key, consumed by the wizard at boot (ui-boot initState / newGame). We store the
-  // whole blueprint so the game needs no second fetch and no origin assumptions.
-  function handoff(bp){
-    var text="";
-    try{text=JSON.stringify({bp:bp,at:Date.now()});localStorage.setItem(HOME_PENDING_BP_K,text);}
-    catch(e){console.warn("[home] the blueprint could not be handed to the game: "+hwhy(e));status("Could not hand \""+(bp&&bp.name||"the blueprint")+"\" to the game"+(text?" ("+hsize(text.length)+")":"")+". This browser's small store answered: "+hwhy(e)+". Open the game and use Load blueprint instead.",true);return;}
-    location.href="index.html";
-  }
-  // Open in designer: the blueprint rides its OWN slot (BPD_INCOMING_K, globals.js); the designer decides on boot
-  // whether it replaces the working draft. #439: this used to write the designer's autosave slot directly, which
-  // silently destroyed an unsaved draft the author was writing — the editor's beforeunload guard never saw it.
-  // #810 (owner 2026-11-30: "Could not pass the blueprint to the designer (storage full?)"). The blueprint used to go
-  // through localStorage, which holds about five million characters for the whole site and is where the campaigns' saves
-  // live; a blueprint with its portraits is one and a half to three million. It now goes as a PARCEL in IndexedDB
-  // (blueprint-designer-parcel.js), which has room. Only where IndexedDB cannot be used is the small store tried; and when
-  // neither takes it the page says how large the blueprint is and what each store answered, never a guess.
-  var sizeWords=hsize,why=hwhy;
-  function openInDesigner(bp){
+  // HOW A BLUEPRINT LEAVES THE HOME SHELF (#810; owner 2026-11-30: "Could not pass the blueprint to the designer (storage full?)").
+  // It used to go through localStorage, which holds about five million characters for the whole site and is where the
+  // campaigns' saves live; a blueprint with its portraits is one and a half to three million. It now goes as a PARCEL in
+  // IndexedDB (blueprint-designer-parcel.js), which has room. Only where IndexedDB cannot be used is the small store
+  // tried; and when neither takes it the page says how large the blueprint is and what each store answered, never a guess,
+  // and stays where it is. ONE sender; a destination is a row of HOME_SENDS (its slot, its page, its words).
+  //   game: HOME_PENDING_BP_K, read once before the game's start-up looks at the hand-offs (homeParcelStage, ui-browsers.js).
+  //     The whole blueprint goes, so the game needs no second fetch and no origin assumptions.
+  //   designer: its OWN slot (BPD_INCOMING_K, globals.js); the Designer decides on boot whether it replaces the working
+  //     draft. #439: this used to write the Designer's autosave slot directly, which silently destroyed an unsaved draft
+  //     the author was writing; the editor's beforeunload guard never saw it.
+  var HOME_SENDS={
+    game:{slot:HOME_PENDING_BP_K,page:"index.html",could:"Could not hand",to:"the game",instead:"Open the game and use Load blueprint instead."},
+    designer:{slot:BPD_INCOMING_K,page:"blueprint-designer.html",could:"Could not pass",to:"the Designer",instead:"Open the Designer and use File, then Load from Library / Catalog."}
+  };
+  function sendBlueprint(bp,send){
     var payload={bp:bp,at:Date.now()};
-    function go(){location.href="blueprint-designer.html";}
+    function go(){location.href=send.page;}
     /* a page whose parcel file did not load hands over through the small store, and says why if that fails too */
-    return (typeof BlueprintParcel!=="undefined"?BlueprintParcel.create().put(BPD_INCOMING_K,payload):Promise.reject(new Error("the parcel file did not load"))).then(function(){
+    return (typeof BlueprintParcel!=="undefined"?BlueprintParcel.create().put(send.slot,payload):Promise.reject(new Error("the parcel file did not load"))).then(function(){
       go();return {ok:true,by:"parcel"};
     },function(parcelError){
       var text="";
-      console.warn("[home] the blueprint could not be handed over as a parcel: "+why(parcelError));
-      try{text=JSON.stringify(payload);localStorage.setItem(BPD_INCOMING_K,text);}
+      console.warn("[home] the blueprint could not be handed to "+send.to+" as a parcel: "+hwhy(parcelError));
+      try{text=JSON.stringify(payload);localStorage.setItem(send.slot,text);}
       catch(e){
-        console.warn("[home] nor through the small store: "+why(e));
-        status("Could not pass \""+(bp&&bp.name||"the blueprint")+"\" to the Designer"+(text?" ("+sizeWords(text.length)+")":"")+". This browser's large store answered: "+why(parcelError)+". Its small store answered: "+why(e)+". Open the Designer and use File, then Load from Library / Catalog.",true);
-        return {ok:false,parcel:why(parcelError),small:why(e)};
+        console.warn("[home] nor through the small store: "+hwhy(e));
+        status(send.could+" \""+(bp&&bp.name||"the blueprint")+"\" to "+send.to+(text?" ("+hsize(text.length)+")":"")+". This browser's large store answered: "+hwhy(parcelError)+". Its small store answered: "+hwhy(e)+". "+send.instead,true);
+        return {ok:false,parcel:hwhy(parcelError),small:hwhy(e)};
       }
       go();return {ok:true,by:"small store"};
     });
   }
+  function handoff(bp){return sendBlueprint(bp,HOME_SENDS.game);}
+  function openInDesigner(bp){return sendBlueprint(bp,HOME_SENDS.designer);}
   function card(bp,meta,fromLibrary){
     var acts=(bp.acts||[]).length,npcs=(bp.npcs||[]).length,locs=(bp.locations||[]).length;
     var h="<div class='card'><h3>"+esc(bp.name||meta.name||"Untitled")+"</h3>";

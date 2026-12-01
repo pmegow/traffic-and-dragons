@@ -13,15 +13,54 @@ function _applyBlueprint(bp){
   showToast("Blueprint loaded: "+bp.name);
   goStep(2);
 }
+/* #810 (owner 2026-11-30): THE HAND-OFF FROM THE HOME SHELF MAY COME AS A PARCEL. localStorage holds about five million
+   characters for the whole site and is where the campaigns' saves live; a blueprint with portraits is one and a half to
+   three million, so "Play" failed once the saves had taken the room. The Home shelf now puts the blueprint in IndexedDB
+   (blueprint-designer-parcel.js) under the same slot name. The game reads it ONCE, before its start-up looks at the
+   hand-offs (homeParcelStage, awaited by init with a time limit: a store that does not answer never holds the game up),
+   and keeps it in the page; the readers below then work as they always did, in step. A hand-off in the small store is
+   still read, for a page where IndexedDB could not be used; of two, the later one counts. */
+var HOME_PARCEL_WAIT_MS=1500,_homeParcels={};
+function homeParcelStage(){
+  var slots=[HOME_PENDING_BP_K],store,done=false;
+  if(typeof BlueprintParcel==="undefined")return Promise.resolve(false);
+  store=BlueprintParcel.create();
+  return new Promise(function(resolve){
+    var timer=setTimeout(function(){
+      if(done)return;done=true;
+      console.warn("[home] the large store did not answer in "+HOME_PARCEL_WAIT_MS+" ms; a blueprint sent from the Home shelf, if there is one, is looked for again at the next opening");
+      resolve(false);
+    },HOME_PARCEL_WAIT_MS);
+    Promise.all(slots.map(function(k){
+      return store.get(k).then(function(v){if(v&&typeof v==="object"&&v.bp&&typeof v.bp==="object")_homeParcels[k]=v;},function(e){console.warn("[home] the large store could not be read for a blueprint from the Home shelf: "+((e&&e.message)||e));});
+    })).then(function(){if(done)return;done=true;clearTimeout(timer);resolve(Object.keys(_homeParcels).length>0);});
+  });
+}
+/* the hand-off waiting under a slot: {has, rec, raw, err}. rec is the record (a parcel, or the small store's text read);
+   raw the small store's text when that is what was read; err why that text could not be read. */
+function homePendingRead(key){
+  var raw=null,small=null,err=null,parcel=Object.prototype.hasOwnProperty.call(_homeParcels,key)?_homeParcels[key]:null;
+  try{raw=localStorage.getItem(key);}catch(e){/* storage PROBE: a blocked localStorage (private mode) means there is no hand-off in it — the absence IS the answer, nothing is lost */}
+  if(raw){try{small=JSON.parse(raw);}catch(e){err=(e&&e.message)||String(e);}}
+  if(parcel&&!(small&&small.at>parcel.at))return {has:true,rec:parcel,raw:null,err:null};
+  return {has:!!raw,rec:small,raw:raw,err:err};
+}
+/* one-shot: the slot is emptied in the page, in the small store and in the large one (only the parcel that was read) */
+function homePendingClear(key,what){
+  var parcel=Object.prototype.hasOwnProperty.call(_homeParcels,key)?_homeParcels[key]:null;
+  delete _homeParcels[key];
+  try{localStorage.removeItem(key);}catch(e){console.warn("[home] could not clear the pending "+what+" — it may replay on the next wizard open: "+((e&&e.message)||e));}
+  if(parcel&&typeof BlueprintParcel!=="undefined")BlueprintParcel.create().remove(key,parcel.at).catch(function(e){console.warn("[home] could not clear the "+what+" from the large store — it may be offered again: "+((e&&e.message)||e));});
+}
 /* #290: consume the home page's handoff (HOME_PENDING_BP_K) — called when the wizard is about to
    show (initState with no save; newGame after the reset). Stale (>1h) or malformed payloads are
    dropped LOUDLY; a valid one goes through _applyBlueprint like every other path. One-shot. */
 function consumeHomeBlueprint(){
-  var raw=null;try{raw=localStorage.getItem(HOME_PENDING_BP_K);}catch(e){/* storage PROBE: a blocked localStorage (private mode) means there is no handoff — the absence IS the answer, nothing is lost */}
-  if(!raw)return false;
-  try{localStorage.removeItem(HOME_PENDING_BP_K);}catch(e){console.warn("[home] could not clear the pending blueprint handoff — it may replay on the next wizard open: "+((e&&e.message)||e));}
-  var rec=null,_bpErr=null;try{rec=JSON.parse(raw);}catch(e){_bpErr=(e&&e.message)||String(e);}/* audit E15: the reason a record vanished is the only clue the player can give us */
-  if(!rec||!rec.bp||typeof rec.bp!=="object"){console.warn("[home] pending blueprint payload unreadable — dropped"+(_bpErr?" ("+_bpErr+")":"")+"; "+String(raw).length+" chars discarded");showToast("The blueprint from the home page could not be read.");return false;}
+  var got=homePendingRead(HOME_PENDING_BP_K);
+  if(!got.has)return false;
+  homePendingClear(HOME_PENDING_BP_K,"blueprint handoff");
+  var rec=got.rec,_bpErr=got.err;/* audit E15: the reason a record vanished is the only clue the player can give us */
+  if(!rec||!rec.bp||typeof rec.bp!=="object"){console.warn("[home] pending blueprint payload unreadable — dropped"+(_bpErr?" ("+_bpErr+")":"")+"; "+String(got.raw||"").length+" chars discarded");showToast("The blueprint from the home page could not be read.");return false;}
   if(rec.at&&Date.now()-rec.at>3600*1000){console.warn("[home] pending blueprint is stale (>1h) — dropped");return false;}
   var err=validateBlueprint(rec.bp);
   if(err){console.warn("[home] pending blueprint refused: "+err);showToast("Blueprint refused: "+err);return false;}
@@ -70,9 +109,10 @@ function consumeHomeQuickStart(){
 function homeHandoffPending(){
   var kinds=[["qs",HOME_PENDING_QS_K],["bp",HOME_PENDING_BP_K]],i;
   for(i=0;i<kinds.length;i++){
-    var raw=null;try{raw=localStorage.getItem(kinds[i][1]);}catch(e){/* storage PROBE: a blocked localStorage (private mode) means there is no handoff — the absence IS the answer */}
-    if(!raw)continue;
-    var rec=null;try{rec=JSON.parse(raw);}catch(e){console.warn("[home] pending handoff payload unreadable — "+((e&&e.message)||e)+"; the consumer drops it loudly on its own path");continue;}/* audit E15: a corrupt payload never vanishes without a line */
+    var got=homePendingRead(kinds[i][1]);
+    if(!got.has)continue;
+    if(got.err){console.warn("[home] pending handoff payload unreadable — "+got.err+"; the consumer drops it loudly on its own path");continue;}/* audit E15: a corrupt payload never vanishes without a line */
+    var rec=got.rec;
     if(!rec||!rec.bp||typeof rec.bp!=="object")continue;
     if(rec.at&&Date.now()-rec.at>3600*1000)continue;/* stale — the consumers drop it loudly on their own path */
     return {kind:kinds[i][0],name:String(rec.bp.name||"the chosen story"),key:kinds[i][1]};
@@ -80,8 +120,7 @@ function homeHandoffPending(){
   return null;
 }
 function homeHandoffClear(){
-  try{localStorage.removeItem(HOME_PENDING_QS_K);localStorage.removeItem(HOME_PENDING_BP_K);}
-  catch(e){console.warn("[home] could not clear the pending handoff — it may be offered again on the next boot: "+((e&&e.message)||e));}
+  homePendingClear(HOME_PENDING_QS_K,"quick-start handoff");homePendingClear(HOME_PENDING_BP_K,"blueprint handoff");
 }
 function homeHandoffChoose(choice,pending){
   pending=pending||homeHandoffPending();

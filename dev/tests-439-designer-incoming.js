@@ -30,7 +30,8 @@ test("a DIRTY draft → the author is asked, naming both blueprints; Cancel keep
 test("a DIRTY draft → OK replaces it", function () { var d = decide(DIRTY, { bp: BP, at: 2 }, function () { return true; }); return d.action === "replace" ? true : JSON.stringify(d); });
 test("a malformed incoming record is ignored, never asked about", function () { var asked = 0; var a = decide(DIRTY, null, function () { asked++; return true; }), b = decide(DIRTY, { bp: { name: "no format" } }, function () { asked++; return true; }); return a.action === "ignore" && b.action === "ignore" && asked === 0 ? true : JSON.stringify([a, b, asked]); });
 test("Home writes the incoming slot (BPD_INCOMING_K from globals.js) and never the designer's draft slot", function () {
-  if (home.indexOf("localStorage.setItem(BPD_INCOMING_K") < 0) return "home.html does not write BPD_INCOMING_K";
+  /* #810: the Home shelf has ONE sender; Open in designer is its `designer` row, and the row's slot is what is written */
+  if (home.indexOf('designer:{slot:BPD_INCOMING_K,page:"blueprint-designer.html",') < 0 || home.indexOf("function openInDesigner(bp){return sendBlueprint(bp,HOME_SENDS.designer);}") < 0 || home.indexOf("BlueprintParcel.create().put(send.slot,payload)") < 0 || home.indexOf("localStorage.setItem(send.slot,text)") < 0) return "home.html does not write BPD_INCOMING_K";
   if (home.indexOf('"bpd_draft_v1"') >= 0) return "home.html still writes the designer's autosave slot directly";
   if (!/var BPD_INCOMING_K\s*=\s*"bpd_incoming_v1"/.test(globalsSrc)) return "BPD_INCOMING_K missing from globals.js";
   return true;
