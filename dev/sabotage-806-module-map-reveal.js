@@ -75,7 +75,7 @@ var store = [
   { label: "a failure to file the marks is silent", find: "moduleMapSayOnce(\"the author's marks could not be filed: \"", replace: "void (\"the author's marks could not be filed: \"", mustFail: R6 }
 ];
 var knowledge = [
-  { label: "the turn's commit goes round the step", find: "(typeof moduleMapStep===\"function\")?moduleMapStep(s,group.container,group.events):group.events", replace: "group.events", mustFail: R1 },
+  { label: "the turn's commit goes round the step", find: "(typeof moduleMapStep===\"function\")?moduleMapStep(s,group.container,group.events,{gm:token}):group.events", replace: "group.events", mustFail: R1 },
   { label: "a module handle is refused before the step sees it", find: "atlasKnowledgeModuleHandle(e.id)?{op:e.op,id:\"new\",", replace: "false?{op:e.op,id:\"new\",", mustFail: R1 },
   { label: "the GM is asked to place a thing the module's map places", find: "&&!atlasKnowledgeSettledByModule(shown[i].id))out.push(shown[i]);", replace: ")out.push(shown[i]);", mustFail: R9 },
   { label: "a handle reveal under a scenery word is dropped", find: "||atlasKnowledgeModuleHandle(x.event.id))return true;", replace: ")return true;", mustFail: R13 }

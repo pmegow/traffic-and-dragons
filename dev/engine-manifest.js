@@ -54,6 +54,7 @@ var ENGINE_MANIFEST = [
   { file: "module-map-layout.js",  sym: "ModuleMapLayout" },/* the facts and the seed in, what the map library draws out */
   { file: "module-map-view.js",    sym: "ModuleMapView" },/* the player's copy: only what the story has shown */
   { file: "module-map-play.js",    sym: "moduleMapAdmit" },/* the campaign's copy of the map, and its one reader */
+  { file: "module-map-block.js",   sym: "moduleMapGmLines" },/* what the GM is told of it: the lines, the rule, the correction */
   { file: "npc-names.js",          sym: "namesObserve" },/* #786: whether the hero has been given a character's name */
   { file: "admission.js",          sym: "sheetAdmit" },/* #599 (b): ONE sheet admission registry, every door */
   { file: "item-kinds.js",         sym: "itemKindsSettle" },/* #776: the story files a carried item under its obvious inventory section */

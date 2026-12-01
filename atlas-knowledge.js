@@ -260,7 +260,7 @@ function atlasKnowledgeCommitResult(raw,parsed,opts){
     }
     out=atlasKnowledgePublish(raw,items);visible=cleanTxt(out);/* #775: the receipts at their directives are the EVIDENCE the core checks (a directive inside another tag has none in public text); they are no longer the stored turn */
     for(j=0;j<groups.length;j++){
-      group=groups[j];r=MapKnowledge.prepare(s,(typeof moduleMapStep==="function")?moduleMapStep(s,group.container,group.events):group.events,{channel:"gm",commit:token+":"+j,turn:worldState.turn,container:group.container,text:visible});/* #806: the step before the one door */
+      group=groups[j];r=MapKnowledge.prepare(s,(typeof moduleMapStep==="function")?moduleMapStep(s,group.container,group.events,{gm:token}):group.events,{channel:"gm",commit:token+":"+j,turn:worldState.turn,container:group.container,text:visible});/* #806: the step before the one door */
       if(!r.ok)return refuse("state",r.reason,"; these map declarations were not filed");s=r.state;
     }
     problem=atlasKnowledgeCollision(s,groups,s0);if(problem)return refuse("state",problem,"; these map declarations were not filed");
@@ -268,6 +268,7 @@ function atlasKnowledgeCommitResult(raw,parsed,opts){
     shown=atlasKnowledgeUnsaid(raw,q.items);/* #775: the story gains no line */
     if(!cleanTxt(shown).trim())shown=out;/* …unless the reply holds NOTHING else: a turn of map tags alone would show no narration, offer no buttons and leave the GM's history (the bookkeeping rule). The receipts are its narration then, as they were before #775. */
     memory.map.geography=s;/* installed last: nothing after this line can fail and report a refusal for what was filed */
+    if(typeof moduleMapSlipsFile==="function")moduleMapSlipsFile(token);/* #806 step 4: a direction the GM stated against the module's map is counted now, never for a refused turn; never throws */
     result.text=shown;result.accepted=accepted;
     atlasKnowledgeNews(s0,s);
     return result;
@@ -318,14 +319,17 @@ function atlasKnowledgeProjection(container){
   return MapKnowledge.project(memory&&memory.map&&memory.map.geography,resolve(k),"player",resolve);
 }
 
-function atlasKnowledgePlayerBlock(){
+/* `listed` (#806 step 4, the GM's turn in a campaign with a module's map; every other caller passes nothing): the records
+   the module's lines printed under their declared handles. They are left out here, so one thing has one handle. */
+function atlasKnowledgePlayerBlock(listed){
   if(!atlasKnowledgeActive())return "";
   var k=atlasKnowledgeContext(),out="PLAYER-KNOWN GEOGRAPHY\nCurrent place: "+(k||"not established")+".\n",p,i,f;
   try{
     p=atlasKnowledgeProjection(k);
+    if(listed)p={features:p.features.filter(function(x){return !listed[x.id];}),ofModule:p.features.length};
     for(i=0;i<p.features.length&&i<40;i++){f=p.features[i];out+=f.id+": "+f.label+" ("+f.mode+", "+(f.bearing==="unknown"?"position unknown":f.bearing)+").\n";}
     if(p.features.length>40)out+="Additional known features are omitted from this brief.\n";
-    if(!p.features.length)out+="No landmarks have been disclosed here.\n";
+    if(!p.features.length)out+=p.ofModule?"Everything on the player's map here is listed under MODULE MAP below.\n":"No landmarks have been disclosed here.\n";
     out+=atlasKnowledgeOwedLine(k,p.features);/* #756: the directions the map still owes */
     out+=atlasKnowledgeCrowdedLine(k,p.features);/* #769 */
   }catch(e){out+="The map knowledge could not be read; no private geography is substituted.\n";if(typeof console!=="undefined")console.warn("[map knowledge] public brief refused: "+((e&&e.message)||e));}
@@ -333,8 +337,9 @@ function atlasKnowledgePlayerBlock(){
 }
 function atlasKnowledgePrompt(){
   if(!atlasKnowledgeActive())return "";
-  return atlasKnowledgePlayerBlock()+
-    "PUBLIC MAP DISCLOSURES: world facts and accepted changes constrain the map; a generated layout never overrules the story.\n"+
+  var mm=(typeof moduleMapGmLines==="function")?moduleMapGmLines():null;/* #806 step 4: the module's map of this place and its rule, in a campaign that carries one; null everywhere else */
+  return atlasKnowledgePlayerBlock(mm?mm.listed:undefined)+(mm?mm.block:"")+
+    (mm?mm.rule:"PUBLIC MAP DISCLOSURES: world facts and accepted changes constrain the map; a generated layout never overrules the story.\n")+
     "On EVERY narrated turn, disclose newly introduced FIXED geographic features that help the player navigate or act: distinctive trees or stones, buildings, paths, exits, and destinations. Include features described in NPC dialogue, directions, EXIT descriptions, and SUGGEST targets, even while the party stands still. Exclude the place the party stands in and any phrase that only describes it, NPCs, creatures (including a living stone elemental), portable items, ordinary terrain texture, and absent, removed, or hypothetical structures. Suggestion-only utility calls are read-only: no new map facts or MAP_REVEAL.\n"+
     "Before finalizing, check each such feature against PLAYER-KNOWN GEOGRAPHY. For a new feature emit [MAP_REVEAL:new|public label|bearing|observed]; use reported instead of observed for testimony. For an existing feature use its f-handle only when disclosing a new name or other newly learned attribute, or to settle a direction listed under DIRECTION OWED. Do not repeat unchanged discoveries or declare an existing feature as new. Do not change its established direction.\n"+
     "Bearings: N, NE, E, SE, S, SW, W, NW, unknown. A feature the party perceives (observed) lies somewhere: give it a real bearing. You are the author; where the narration has not said, decide, and your choice becomes the fact. unknown is only for testimony (reported) whose direction was not told. A direction is not a distance. Disclose only the label actually learned. Do not classify its type; the map uses neutral labelled pins. Seeing a hut reveals neither owner nor interior; keep a generic label until its name is learned. Testimony remains reported until the party actually perceives the feature; do not narrate a reported destination as newly seen.\n"+

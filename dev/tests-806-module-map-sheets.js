@@ -162,6 +162,10 @@ test('the leak test: a secret thing and a secret place inside, planted in the mo
   // step 3: a secret revealed by its handle under the name the party learns shows that name and never the module's (the vault beside it stays hidden); a handle of another place's secret is dropped, and what is said names nothing
   const byHandle = atlasKnowledgeCommitResult('[MAP_REVEAL:' + door + '|a sealed door|N|observed] [MAP_REVEAL:' + hoard + '|a glint|S|observed]', null, { commit: 'leak-handles' }); assert.equal(byHandle.refusal, null); see('the turn the handles were used in', byHandle);
   assert.ok(Object.keys(memory.map.geography.features).some(k => memory.map.geography.features[k].label === 'a sealed door') && !Object.keys(memory.map.geography.features).some(k => memory.map.geography.features[k].label === 'a glint'), 'the door is on the map under the name the party learned; the hoard of another place is not');
+  // step 4: the GM is told every name here (the control), and a direction it states against the map is corrected in its own words: the note, the latch and the Console name nothing hidden
+  const gm = moduleMapGmLines(); assert.ok(holds(gm.block, 'Zyxqel Vault') && holds(gm.block, 'Oskrell Door'), 'the GM\'s lines hold the secrets: they are the one exception'); assert.ok(holds(atlasKnowledgePrompt(), 'Zyxqel Vault'));
+  const slip = atlasKnowledgeCommitResult('[MAP_REVEAL:' + door + '|a sealed door|S|observed]', null, { commit: 'leak-slip' }); assert.equal(slip.refusal, null); assert.ok(worldState.mapSlipPing, 'the fixture: the GM slipped');
+  see('the turn of the slip', slip); see('what the slip armed', JSON.parse(JSON.stringify(worldState.mapSlipPing))); see('the correction note', buildMapSlipNote()); see('the count of slips', Object.keys(worldState.atlas.module.slips)); see('what filing no slip returns', moduleMapSlipsFile('none'));
   see('the step, handed a thing the story made', moduleMapStep(memory.map.geography, atlasKnowledgeContext(), [{ op: 'disclose', id: 'new', label: 'a cairn', proposalKind: '', bearing: 'W', mode: 'observed', quote: 'You see a cairn to the west.' }]));
   see('whether a handle is one', [moduleMapHandleShape(door), moduleMapHandleShape(hoard), moduleMapHandleShape('f1')]); see('whether the map settles a record', Object.keys(memory.map.geography.features).map(k => moduleMapSettled(k)));
   const visited = [c, go('[LOCATION:The Twilight Marsh]'), go('[SUBLOCATION:Reedglass Keep]'), go('[LOCATION:The Old Mine Road]'), go('[LOCATION:The Down Below]')];
@@ -196,20 +200,25 @@ const MODULE_MAP_BEGIN = ['moduleMapAdmit', 'moduleMapFileInside', 'moduleMapIns
 const MODULE_MAP_READERS = ['moduleMapPlaceCanon', 'moduleMapSheetOf', 'moduleMapRegion', 'moduleMapRegionTitle', 'moduleMapSpot', 'moduleMapGroundOf', 'moduleMapDraws', 'moduleMapActive'];
 // step 3: the step before the record's writer, the author's marks, and the two questions the directive's reader asks
 const MODULE_MAP_REVEAL = ['moduleMapStep', 'moduleMapMarksSettle', 'moduleMapHandleShape', 'moduleMapSettled'];
+// step 4: what the GM is told. moduleMapGmView is THE ONE door that returns hidden names; its one caller is the file of
+// the GM's lines, whose own functions are listed here because they share the prefix. moduleMapSlipsFile counts a slip.
+const MODULE_MAP_GM = ['moduleMapGmView', 'moduleMapSlipsFile'], MODULE_MAP_BLOCK_OWN = ['moduleMapGmLines', 'moduleMapGmText', 'moduleMapGmEntry', 'moduleMapGmFold', 'moduleMapSlipNoteText'];
 test('only the listed doors lead out of the store: Begin\'s plumbing in the two files that run it, and the readers the leak test covers', () => {
   const cp = require('child_process'), tracked = cp.execFileSync('git', ['ls-files'], { cwd: ROOT, encoding: 'utf8' }).split('\n').filter(f => /^[^/]+\.js$/.test(f) && f !== 'module-map-play.js' && fs.existsSync(path.join(ROOT, f)));
   assert.ok(tracked.indexOf('game.js') >= 0 && tracked.indexOf('atlas-public-region.js') >= 0 && tracked.length > 80, 'the scan sees the game');
   const code = f => read(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, ''), used = {};
   for (const f of tracked) for (const m of code(f).match(/\bmoduleMap[A-Z][A-Za-z]*\b/g) || []) (used[m] = used[m] || []).indexOf(f) < 0 && used[m].push(f);
-  assert.deepEqual(Object.keys(used).sort(), MODULE_MAP_BEGIN.concat(MODULE_MAP_READERS).concat(MODULE_MAP_REVEAL).sort(), 'no file calls a function of the store that is not on the list');
+  assert.deepEqual(Object.keys(used).sort(), MODULE_MAP_BEGIN.concat(MODULE_MAP_READERS).concat(MODULE_MAP_REVEAL).concat(MODULE_MAP_GM).concat(MODULE_MAP_BLOCK_OWN).sort(), 'no file calls a function of the store that is not on the list');
+  assert.deepEqual(used.moduleMapGmView, ['module-map-block.js'], 'the reader of hidden names has one caller'); assert.deepEqual(used.moduleMapSlipsFile, ['atlas-knowledge.js']);
+  assert.deepEqual(used.moduleMapGmLines, ['atlas-knowledge.js', 'module-map-block.js']); assert.deepEqual(used.moduleMapSlipNoteText, ['api.js', 'module-map-block.js']); for (const o of ['moduleMapGmText', 'moduleMapGmEntry', 'moduleMapGmFold']) assert.deepEqual(used[o], ['module-map-block.js'], o);
   for (const b of ['moduleMapAdmit', 'moduleMapFileInside', 'moduleMapInstall']) assert.deepEqual(used[b], ['game.js'], b + ' is Begin\'s alone');
   assert.deepEqual(used.moduleMapHeal, ['state.js']); assert.deepEqual(used.moduleMapPlaceCanon, ['identity.js']); assert.deepEqual(used.moduleMapSheetOf, ['atlas-public-sheet.js']); assert.deepEqual(used.moduleMapDraws, ['atlas-ground.js']);
   for (const r of ['moduleMapRegion', 'moduleMapRegionTitle', 'moduleMapSpot', 'moduleMapGroundOf']) assert.deepEqual(used[r], ['atlas-public-region.js'], r);
-  assert.deepEqual(used.moduleMapActive, ['atlas-public.js']);
+  assert.deepEqual(used.moduleMapActive, ['atlas-public.js', 'module-map-block.js']);
   assert.deepEqual(used.moduleMapStep, ['atlas-directions.js', 'atlas-knowledge-extract.js', 'atlas-knowledge.js'], 'the three callers of the writer outside the store'); assert.deepEqual(used.moduleMapMarksSettle, ['game.js']);
   assert.deepEqual(used.moduleMapHandleShape, ['atlas-knowledge.js']); assert.deepEqual(used.moduleMapSettled, ['atlas-knowledge.js']);
   const leak = read('dev/tests-806-module-map-sheets.js'), body = leak.slice(leak.indexOf("test('the leak test"), leak.indexOf('// WHAT ANOTHER FILE MAY CALL'));
-  for (const r of MODULE_MAP_READERS.concat(MODULE_MAP_REVEAL)) assert.ok(body.indexOf(r + '(') >= 0, 'the leak test reads ' + r);
+  for (const r of MODULE_MAP_READERS.concat(MODULE_MAP_REVEAL).concat(['moduleMapSlipsFile', 'moduleMapGmLines'])) assert.ok(body.indexOf(r + '(') >= 0, 'the leak test reads ' + r);
 });
 
 (async function () {

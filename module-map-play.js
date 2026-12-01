@@ -2,12 +2,13 @@
 // approved (module-map.js). At Begin the game copies it into the campaign; from then on this file is the ONLY one that
 // reads that copy. Design: DOC/DESIGN_806_module_maps_in_play.md.
 //
-// THE RECORD: worldState.atlas.module = {v, stamp, lib, start, title, name, map, spots}
+// THE RECORD: worldState.atlas.module = {v, stamp, lib, start, title, name, map, spots, slips?}
 //   map     the facts as approved (places, ways, things, the region, the seed), quotes included, so the stamp recomputes
 //   start, title, name   where the module starts and the name on the region: both move the drawing, both are in the stamp
 //   stamp   the approval stamp of what was copied (ModuleMap.stamp): the record's own integrity check
 //   lib     the map library's version at Begin
 //   spots   where the layout set each place of the world on the region, by the place's id. Kept, so a place never moves
+//   slips   (step 4, absent until the first) how often the GM stated another direction than the map's, by declared id
 // Nothing else is stored: no drawing, no recipe, no position inside a sheet. They are derived at every read.
 // The facts never change after Begin.
 //
@@ -25,7 +26,8 @@
 //   test derived from the code fails when another file calls one. What other files may call is listed in that test
 //   (MODULE_MAP_SAFE in dev/tests-806-module-map-sheets.js); each of those is SAFE FOR THE PLAYER: it answers for a name
 //   the caller already has and never returns the name of a thing or a place the player has not seen. The leak test
-//   plants secrets and reads every one of them. The GM's lines (step 4) will be the one exception, with one caller.
+//   plants secrets and reads every one of them. THE ONE EXCEPTION is moduleMapGmView (step 4): every name of the place
+//   the party stands in, for the GM's lines alone. Its one caller is module-map-block.js, held by the same test.
 var MODULE_MAP_STORE_V=1;
 var _moduleMapMemo=null,_moduleMapSaid=null,_moduleMapKnowMemo=null,_moduleMapSheetMemo=null;
 
@@ -146,7 +148,10 @@ function moduleMapHeal(ws,door){
   var A=ws&&ws.atlas,why;
   if(!moduleMapIsRecord(A)||!Object.prototype.hasOwnProperty.call(A,"module"))return null;
   why=A.knowledge!==1?"the campaign's map is not the public one":moduleMapProblem(A.module);
-  if(!why)return null;
+  if(!why){
+    if(Object.prototype.hasOwnProperty.call(A.module,"slips")&&!moduleMapSlipsReadable(A.module)){delete A.module.slips;moduleMapSay("the module's map kept a count of corrections that could not be read; the count starts again");}
+    return null;
+  }
   A.moduleJunk={reason:why,door:String(door||"load"),store:A.module};delete A.module;_moduleMapMemo=_moduleMapKnowMemo=_moduleMapSheetMemo=null;
   moduleMapSay("the module's map was set aside: "+why+". The campaign plays story-led from here.");
   return why;
@@ -423,10 +428,20 @@ function moduleMapBearingOf(store,plan,placeId,id){
     w=store.map.ways[i];if(w.id!==id)continue;
     far=w.from===placeId?w.to:w.from;
     if(MODULE_MAP_BEARINGS[w.bearing])return w.from===placeId?w.bearing:MODULE_MAP_OPP[w.bearing];
+    if(moduleMapParentId(store,placeId)===far)return moduleMapBackBearing(plan,placeId);/* the way back out, unstated: where this place's own sheet drew it */
     if(store.spots[placeId]&&store.spots[far]){b=TnDMaps.geom.bearing(store.spots[placeId],store.spots[far]).name;return MODULE_MAP_BEARINGS[b]?b:null;}
   }
   return null;
 }
+/* the place a declared place lies inside, as its id, or null; and the direction its sheet drew the way back out, or null */
+function moduleMapParentId(store,id){var i,p;for(i=0;i<store.map.places.length;i++){p=store.map.places[i];if(p.id===id)return (p.inside===undefined||p.inside===null)?null:p.inside;}return null;}
+function moduleMapBackBearing(plan,placeId){
+  var S=(plan&&plan.sheets)?plan.sheets[placeId]:null,i;
+  if(S&&Array.isArray(S.exits))for(i=0;i<S.exits.length;i++)if(S.exits[i].id==="back-"+placeId&&MODULE_MAP_BEARINGS[S.exits[i].bearing])return S.exits[i].bearing;
+  return null;
+}
+/* the declared place of the world a label names, as its id, or null */
+function moduleMapWorldId(store,label){var k=atlasKnowledgeFold(label),i,p;if(!k)return null;for(i=0;i<store.map.places.length;i++){p=store.map.places[i];if((p.inside===undefined||p.inside===null)&&atlasKnowledgeFold(p.name)===k)return p.id;}return null;}
 /* a label that names ANOTHER declared place of the world, from a declared place: the direction the region has from
    the place of the world the party stands in. So what an innkeeper says and what the region shows agree. null when the
    label names no such place or either end is not set. */
@@ -458,7 +473,9 @@ function moduleMapUnclaimed(e){
      dropped and said; a reveal by name stays the story's own thing);
    - a record seen is never turned into hearsay;
    - the link is written on every change; a "module:" field the step did not write itself is cleared;
-   - only the first event for one declared thing in a group is filed.
+   - only the first event for one declared thing in a group is filed;
+   - opts.gm (the turn's own commit, its token): a direction the GM stated that is not the map's is a SLIP. It waits
+     under that token and is counted by moduleMapSlipsFile once the record is installed.
    A failure inside is said, and the disclosures are filed as the story's own (a module handle cannot be: it is left out). */
 function moduleMapStep(state,container,events,opts){
   var store=moduleMapStore();
@@ -471,7 +488,7 @@ function moduleMapStep(state,container,events,opts){
 }
 function moduleMapStepRun(store,state,container,events,opts){
   var here=(typeof locResolve==="function")?locResolve(container):container,P=moduleMapPlaceId(container),T=P?moduleMapTargets(store,P):null,links=moduleMapLinks(state),plan=null;
-  var local=[],byD=Object.create(null),done=Object.create(null),out=[],ks,i,f,l,c,handle,own,D,rec,target,mapB,b;
+  var local=[],byD=Object.create(null),done=Object.create(null),out=[],ks,i,f,l,c,handle,own,D,rec,target,mapB,b,stated;
   function fold(s){return String(s).replace(/\s+/g," ").toLowerCase();}/* the record store's own fold of a label */
   function byLabel(label){var k=fold(label),q;for(q=0;q<local.length;q++)if(fold(local[q].label)===k)return local[q];return null;}
   function byId(id){var q;for(q=0;q<local.length;q++)if(local[q].id===id)return local[q];return null;}
@@ -483,7 +500,7 @@ function moduleMapStepRun(store,state,container,events,opts){
     local.push(f);l=links[f.id];if(T&&l&&T.ids[l.id]&&!byD[l.id])byD[l.id]=f;
   }
   for(i=0;i<events.length;i++){
-    c=moduleMapUnclaimed(events[i]);handle=MODULE_MAP_HANDLE.test(c.id);
+    c=moduleMapUnclaimed(events[i]);handle=MODULE_MAP_HANDLE.test(c.id);stated=c.bearing;
     if(!T){
       if(handle){nothing(c.id);continue;}
       out.push(c);continue;
@@ -495,6 +512,7 @@ function moduleMapStepRun(store,state,container,events,opts){
     if(!D){
       /* the story's own thing. One that names another declared place of the world takes the region's direction */
       b=moduleMapFarBearing(store,P,c.label);if(b)c.bearing=b;
+      if(b&&MODULE_MAP_BEARINGS[stated]&&stated!==b)moduleMapSlipNoted(opts.gm,{id:moduleMapWorldId(store,c.label),label:c.label,wrote:stated,map:b});/* step 4: hearsay that puts a declared place elsewhere */
       out.push(c);continue;
     }
     if(done[D]!==undefined){
@@ -523,6 +541,7 @@ function moduleMapStepRun(store,state,container,events,opts){
       if(target.mode==="observed")c.mode="observed";
     }else{c.id="new";if(mapB)c.bearing=mapB;}
     c.proposalKind="module:"+D+(opts.mark?" mark":"");
+    if(mapB&&MODULE_MAP_BEARINGS[stated]&&stated!==mapB)moduleMapSlipNoted(opts.gm,{id:D,label:c.label,wrote:stated,map:mapB});/* step 4: the GM stated another direction than the map's; the map's is filed */
     done[D]=fold(c.label);out.push(c);
   }
   return out;
@@ -576,4 +595,117 @@ function moduleMapMarksSettle(){
     if(typeof saveAll==="function")saveAll();
     return placed;
   }catch(e){moduleMapSayOnce("the author's marks could not be filed: "+((e&&e.message)||e)+". They are tried again next turn.");return [];}
+}
+
+/* ---- WHAT THE GM IS TOLD (step 4). THE ONE EXCEPTION to "safe for the player": moduleMapGmView returns every name of
+   the place the party stands in, hidden or not. Its ONE caller is moduleMapGmLines (module-map-block.js), which has one
+   caller itself, the GM's prompt; a test derived from the code holds both. Design: section 20. ---- */
+/* {place: null} where the party stands in a place the map does not declare; else
+   {place: {name, kind, ground, inside, chamber, drawn}, ways: [entry], things: [entry], joined: [names],
+    elsewhere: [{name, bearing}] nearest first}
+   entry = {handle, name, bearing, on, as, known, enter, entrance, from, joins}: `handle` is one the step takes in this
+   place (null: there is none), `bearing` the direction the step files for it (null: the map has none), `on` whether it
+   is on the player's map, `as` the public record that is this thing, `known` the name the player has for it, `enter` a
+   place of its own inside this one. Throws when the record cannot be read: the caller says it. */
+function moduleMapGmView(){
+  var store=moduleMapStore(),A,container,P,plan,K,map,byId=Object.create(null),on=Object.create(null),name=Object.create(null),adj=Object.create(null),V,pl,parent,S,alias,site,i,j,k,w,far,t,x,W,back=false,list=[];
+  if(!store)return null;
+  A=worldState.atlas;container=atlasKnowledgeContext();P=container?moduleMapPlaceId(container):null;
+  if(!P)return {place:null};
+  plan=moduleMapPlan();K=moduleMapKnow(A);map=store.map;
+  for(i=0;i<map.places.length;i++)byId[map.places[i].id]=map.places[i];
+  pl=byId[P];parent=(pl.inside===undefined||pl.inside===null)?null:byId[pl.inside];S=plan.sheets[P]||{skipped:"not laid out"};
+  site=ModuleMap.SITE_KINDS.indexOf(pl.kind)>=0;
+  for(i=0;i<K.know.shown.length;i++)name[K.know.shown[i].id]=K.know.shown[i].name;
+  alias=K.extra.alias[P]||{};for(k in alias)on[alias[k]]=k;
+  function entry(id,nm,more){
+    var e={handle:id,name:nm,bearing:moduleMapBearingOf(store,plan,P,id),on:on[id]!==undefined,as:on[id]||null,known:(on[id]!==undefined&&name[id]!==undefined)?name[id]:null,enter:false,entrance:false,from:null,joins:[]},q;
+    for(q in more)e[q]=more[q];
+    return e;
+  }
+  function join(a,b){if(!adj[a])adj[a]=[];if(adj[a].indexOf(b)<0)adj[a].push(b);}
+  V={place:{name:pl.name,kind:pl.kind,ground:pl.ground||null,inside:parent?parent.name:null,chamber:!!(S.skipped&&parent&&ModuleMap.SITE_KINDS.indexOf(parent.kind)>=0&&plan.sheets[parent.id]&&!plan.sheets[parent.id].skipped),drawn:!S.skipped},ways:[],things:[],joined:[],elsewhere:[]};
+  /* the ways: to a place on this place's own level, and the way back out */
+  for(i=0;i<map.ways.length;i++){
+    w=map.ways[i];far=w.from===P?w.to:(w.to===P?w.from:null);
+    if(!far||!byId[far]||byId[far].inside===P)continue;/* a way to a place inside this one is that place's own mark, below */
+    x=entry(w.id,byId[far].name,{});if(K.know.travelled.indexOf(w.id)>=0)x.on=true;
+    if(parent&&far===parent.id)back=true;
+    V.ways.push(x);
+  }
+  if(parent&&!back&&!V.place.chamber)V.ways.push({handle:null,name:parent.name,bearing:moduleMapBackBearing(plan,P),on:true,as:null,known:null,enter:false,entrance:false,from:null,joins:[]});/* the way back out with no row of its own: no handle */
+  /* what joins what, both ways round, in a cave or a building */
+  if(site)for(i=0;i<map.things.length;i++){t=map.things[i];if(t.place!==P||!Array.isArray(t.joins))continue;for(j=0;j<t.joins.length;j++){join(t.id,t.joins[j]);join(t.joins[j],t.id);}}
+  for(i=0;i<map.things.length;i++){
+    t=map.things[i];if(t.place!==P)continue;
+    V.things.push(entry(t.id,t.name,{entrance:!!t.entrance,from:(t.leads&&byId[t.leads])?byId[t.leads].name:null,joins:adj[t.id]||[]}));
+  }
+  for(i=0;i<map.places.length;i++){
+    t=map.places[i];if(t.inside!==P)continue;
+    x=entry(t.id,t.name,{enter:true,joins:adj[t.id]||[]});if(K.know.visited.indexOf(t.id)>=0)x.on=true;
+    V.things.push(x);
+  }
+  /* a chamber: what the place it lies in joins it to, by name (those are things of that place: no handle means them here) */
+  if(V.place.chamber)for(i=0;i<map.things.length;i++){t=map.things[i];if(t.place===parent.id&&Array.isArray(t.joins)&&t.joins.indexOf(P)>=0)V.joined.push(t.name);}
+  /* the other declared places of the world, nearest first: names and directions only */
+  W=moduleMapChain(map,P)[0].id;
+  if(store.spots[W]){
+    for(i=0;i<map.places.length;i++){
+      t=map.places[i];if(t.id===W||!store.spots[t.id])continue;/* only a place of the world that is set has a spot */
+      if(P===W&&moduleMapJoined(map,W,t.id))continue;/* a way out of this very place: listed among the ways */
+      x=TnDMaps.geom.bearing(store.spots[W],store.spots[t.id]).name;
+      if(MODULE_MAP_BEARINGS[x])list.push({name:t.name,bearing:x,d:Math.pow(store.spots[t.id][0]-store.spots[W][0],2)+Math.pow(store.spots[t.id][1]-store.spots[W][1],2),i:i});
+    }
+    list.sort(function(a,b){return a.d-b.d||a.i-b.i;});
+    for(i=0;i<list.length;i++)V.elsewhere.push({name:list[i].name,bearing:list[i].bearing});
+  }
+  return V;
+}
+function moduleMapJoined(map,a,b){var i;for(i=0;i<map.ways.length;i++)if((map.ways[i].from===a&&map.ways[i].to===b)||(map.ways[i].to===a&&map.ways[i].from===b))return true;return false;}
+
+/* ---- WHEN THE GM CONTRADICTS THE MAP (step 4, design section 6). The step notices a slip: a direction the GM stated,
+   in the turn's own commit, for a declared thing, way or place, other than the map's. Nothing moves: the map's
+   direction is what was filed. The slip WAITS under the commit's token and is counted only once that commit's record is
+   installed (moduleMapSlipsFile, called by the turn's commit and by nothing else), so a refused turn counts nothing and
+   one turn counts once. The count is the record's `slips`, by declared id: bounded by what the map declares. The first
+   MODULE_MAP_SLIP_NOTES slips of one thing arm the correction note (worldState.mapSlipPing, read by buildMapSlipNote in
+   api.js); the next is said once in the Console; after that it is only counted. The note carries the label the GM
+   itself wrote, never the map's name. ---- */
+var MODULE_MAP_SLIP_NOTES=2,MODULE_MAP_SLIP_PING_MAX=4;
+var _moduleMapSlipQueue={token:null,list:[]};
+function moduleMapSlipNoted(token,slip){
+  if(typeof token!=="string"||!token)return;/* only the turn's own commit has a token: the reader of the narration, the direction ask and the marks are never policed */
+  if(_moduleMapSlipQueue.token!==token)_moduleMapSlipQueue={token:token,list:[]};/* another commit's slips were never filed: dropped */
+  if(typeof slip.id==="string")_moduleMapSlipQueue.list.push(slip);
+}
+/* is the record's count of slips one this build can read: by a declared id, a whole number of one or more */
+function moduleMapSlipsReadable(store){
+  var ok=Object.create(null),m=store.map,ks,i,v;
+  if(!moduleMapIsRecord(store.slips))return false;
+  for(i=0;i<m.places.length;i++)ok[m.places[i].id]=1;
+  for(i=0;i<m.ways.length;i++)ok[m.ways[i].id]=1;
+  for(i=0;i<m.things.length;i++)ok[m.things[i].id]=1;
+  ks=Object.keys(store.slips);
+  for(i=0;i<ks.length;i++){v=store.slips[ks[i]];if(!ok[ks[i]]||v<1||Math.floor(v)!==v)return false;}/* a text, a fraction and NaN are not their own floor */
+  return true;
+}
+/* Never throws. Returns the slips the next turn's note will carry. */
+function moduleMapSlipsFile(token){
+  var store=moduleMapStore(),q=_moduleMapSlipQueue,seen=Object.create(null),carry=[],old,i,s,n;
+  _moduleMapSlipQueue={token:null,list:[]};
+  if(!store||q.token!==token||!q.list.length)return carry;
+  try{
+    if(!moduleMapIsRecord(store.slips))store.slips={};
+    for(i=0;i<q.list.length;i++){
+      s=q.list[i];if(seen[s.id])continue;seen[s.id]=1;
+      n=(typeof store.slips[s.id]==="number"?store.slips[s.id]:0)+1;store.slips[s.id]=n;
+      if(n<=MODULE_MAP_SLIP_NOTES)carry.push({label:s.label,wrote:s.wrote,map:s.map});
+      else if(n===MODULE_MAP_SLIP_NOTES+1)moduleMapSay("the GM keeps placing \""+s.label+"\" elsewhere than the module's map has it. It stays where the map has it, and no more corrections are sent for it");
+    }
+    if(carry.length){
+      old=(worldState.mapSlipPing&&Array.isArray(worldState.mapSlipPing.slips))?worldState.mapSlipPing.slips.filter(function(o){return !carry.some(function(c){return c.label===o.label;});}):[];
+      worldState.mapSlipPing={turn:worldState.turn||0,slips:old.concat(carry).slice(-MODULE_MAP_SLIP_PING_MAX)};
+    }
+    return carry;
+  }catch(e){moduleMapSay("a map correction could not be recorded: "+((e&&e.message)||e));return [];}
 }

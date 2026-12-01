@@ -1,6 +1,7 @@
 {
-  "version": "v1.1523",
+  "version": "v1.1524",
   "actions": [
+    "Groundwork for module maps: the GM is told the module's map of the place the party stands in. Nothing changes in play.",
     "The suggested actions no longer offer to check on someone, and an engine-written suggestion never prints an unrevealed name.",
     "A named foe's card shows its creature's portrait and description once the GM says which creature it is; the engine asks.",
     "The enemy card shows a portrait for a named foe when the story described them as a creature the campaign has art for.",

@@ -1,4 +1,4 @@
-var CACHE = "tnd-v3-1523";
+var CACHE = "tnd-v3-1524";
 importScripts("audio-catalog.js?build="+CACHE,"audio-loader.js?build="+CACHE,"audio-cache.js?build="+CACHE);
 var AUDIO_CACHE_NAME="tnd-audio-"+AUDIO_CATALOG.version;
 var deliveryCache=createAudioCache({catalog:AUDIO_CATALOG,name:AUDIO_CACHE_NAME,caches:caches,fetch:function(r){return fetch(r);},warn:function(reason){
@@ -58,6 +58,7 @@ var APP_SHELL = [
   "/module-map-layout.js",
   "/module-map-view.js",
   "/module-map-play.js",
+  "/module-map-block.js",
   "/admission.js",
   "/item-kinds.js",
   "/npc-names.js",

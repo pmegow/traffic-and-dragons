@@ -197,6 +197,7 @@ var SUITES = [
   "dev/tests-806-module-map-view.js",/* #806, the game side: the player's copy of a module's map, only what the story has shown, and nothing drawn moves */
   "dev/tests-806-module-map-sheets.js",/* #806, the game side, step 2: the public map draws a declared place from the module's map, hidden until shown; the leak test */
   "dev/tests-809-map-icons.js",/* #809: the icon a thing wears on a module's map: the format, the checker, the layout, the icon file (a model's drawing, SVG in and out) */
+  "dev/tests-806-module-map-gm.js",/* #806, the game side, step 4: what the GM is told of a module's map, the module's rule, the correction of a stated direction */
   "dev/tests-806-module-map-reveal.js",/* #806, the game side, step 3: the step before the map record's writer, the link in private provenance, the author's marks */
   "dev/tests-806-module-map-play.js",/* #806, the game side, step 1: Begin reads an approved map behind a switch that is off; the store, the load door, what lies inside what */
   "dev/tests-prove-before-push.js",/* the local proof before a push: the scan, the replays, the range's own batteries; the sweep is CI's and cannot be hidden */

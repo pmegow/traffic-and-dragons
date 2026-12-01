@@ -511,3 +511,90 @@ Still behind `MODULE_MAP_IN_PLAY`, which is `false`. The review in section 18 wa
 - The #671 test that pins the lines after a turn's commit has six characters of room left in its window. The next line added there must widen it on purpose.
 
 **Proof.** Tests: `dev/tests-806-module-map-reveal.js` (14). Battery: `dev/sabotage-806-module-map-reveal.js` (56 clauses over five files, each proven alone). The sheets suite's doors test lists the four new doors, and the leak test reads each of them: a secret revealed by its handle under another name shows that name only. Re-anchored: seven clauses in five older batteries. Unchanged: the full engine suite (3,393), the four replay baselines, and both halves of the prompt on three real saves, byte for byte. To look: `node dev/draw-module-map-reveal.js <blueprint> <outDir> --map <map json>`.
+
+## 20. Step 4: the review before code (2026-11-30)
+
+The owner's go, relayed: "OK, fix play, then finish out the steps." Step 4 is what the GM is told (section 5), the correction (section 6), the prompt diff and the scripted campaign. It is on the drift surface: it adds text to the prompt and one engine note. This review was written before the code.
+
+**What is touched**
+
+| File | Change |
+|---|---|
+| `module-map-play.js` | `moduleMapGmView()`: the one reader that returns every name of the place the party stands in. A slip is noticed in the step and counted in the record after the turn's map commit is installed. The way back out of a place inside another reads the direction its sheet drew |
+| `module-map-block.js` (new) | The GM's lines from that view, the standing rule, the text of the correction note. No state, no model |
+| `atlas-knowledge.js` | The GM's prompt takes the module's lines and the module's rule in place of one sentence. The player's block is unchanged for every other caller |
+| `api.js` | One note builder, `buildMapSlipNote`, in the registry beside the name correction |
+
+**What could fail in silence, and what catches it**
+
+| # | Failure | Guard |
+|---|---|---|
+| 1 | The cached half of the prompt moves | The lines ride `atlasKnowledgePrompt`, which is in the half that is not cached. Test: the cached half with a module's map equals the cached half without one, byte for byte |
+| 2 | A campaign with no module's map changes | The player's block takes its new argument only from the GM's prompt of a campaign with a record. Prompt bytes on real saves, both halves; the replay baselines |
+| 3 | Table Talk or another player surface gets the lines | Table Talk calls the player's block with no argument, as today. `moduleMapGmView` has one caller and `moduleMapGmLines` has one caller, both held by the derived doors test. The leak test reads Table Talk's prompt after the GM's lines were built |
+| 4 | A record vanishes from the GM's view: left out of the player's list as "the module's", and cut from the module's list by the cap | The player's list leaves out only the records the module's lines printed that turn |
+| 5 | The GM is offered a handle the step refuses | Test derived from the map: every handle the lines print for a place is one the step takes in that place. What has no usable handle there (the way back out with no way row; what a chamber is joined to) is listed by name with no handle |
+| 6 | The direction the GM is told differs from the direction filed or drawn | One function gives the direction to the lines and to the step. Test: a reveal by each printed handle, stating `unknown`, files the printed direction. The way back out now reads what its sheet drew (a gap of step 3: the step had no direction for it) |
+| 7 | A slip is counted for a turn whose declarations were refused, or twice | Slips wait under the commit's token and are counted only after the record is installed; another token's slips are dropped |
+| 8 | The correction names a hidden thing | The note and the Console use the label the GM itself wrote in its tag, never the map's name |
+| 9 | The correction repeats for ever, or dies with a failed call | At most two notes for one thing, then one Console line, then nothing; the count is bounded by the declared things. The latch is in the registry of latches, so a call that dies restores it |
+| 10 | The lines grow without bound | A cap of 1,600 characters. Items are left out from the end (elsewhere first, then things) and the cut is said with a count |
+| 11 | The lines cannot be built and the turn fails | Caught and said once. That turn the GM gets today's rule and no lines; the step still links by exact name |
+| 12 | The GM narrates the module's own name for a thing the player knows by another | A thing on the player's map under another name is listed with that name |
+| 13 | The count of slips breaks the record's check | The stamp covers the facts, the start and the names, not the count. The load door reads the count on its own: one it cannot read is dropped and said, and the map stays |
+| 14 | The GM's prose turns into a survey of the place | The lines are short and local, and the standing rule already forbids reciting features. Only a live run can show it. I cannot make one (the key is the owner's): it is owed |
+
+**Where this build will differ from section 5**
+
+1. **The mark.** A listed thing that is on the player's map is marked; one that is not has no mark, and the closing line says so. Section 5's two examples marked opposite cases.
+2. **The player's name.** `m18 Mossy stones, NE (on the player's map as "old stones")`.
+3. **A place inside this one** is listed with the tag that enters it.
+4. **A place the map does not declare, or does not draw:** one line says the story decides here. No "Elsewhere" line from a place the map does not declare, since it has no spot of the module's to measure from. Known limit: hearsay about a declared place, told in such a place, keeps the direction the GM stated.
+5. **In a chamber** the GM is told what the chamber is joined to by name, with no handle: those are things of the mine, and a handle means a thing of the place the party stands in.
+6. **Elsewhere** leaves out the ways out only when the party stands in the place of the world itself.
+7. **The rule** adds one sentence: a place named under Elsewhere has no handle and is disclosed as new under its exact name.
+8. **The note is silent in combat** and waits, like the register note.
+
+**What a slip is, exactly.** A GM tag, in the turn's own commit, that ends linked to a declared thing or way whose direction the map has, and states one of the eight directions other than the map's. Also a GM tag that names another declared place of the world with a direction other than the region's. Not a slip: `unknown`; the narration reader; the paid direction ask; the author's marks; a thing in a joined mine (the map gives it a chamber, not a direction).
+
+**Checks after**
+
+- Tests for each line of the lines from the fixture module, the cap and its cut, the rule, the one-handle rule, rows 1 to 13 above.
+- A sabotage battery, every clause proven alone.
+- The full engine suite, every 806 suite, the four replay baselines, both halves of the prompt on three real saves.
+- The lines' text on a real campaign of the sample module, printed for the owner.
+- A scripted campaign the owner can run on a real model: `dev/live-806-module-map.js`. The live run itself is owed.
+
+## 21. As built: step 4 (2026-12-01)
+
+Still behind `MODULE_MAP_IN_PLAY`, which is `false`. The review in section 20 was written before the code; the eight differences it lists from section 5 are as built. What follows adds to it.
+
+**What was built**
+
+- **The lines** are `moduleMapGmLines()` in the new `module-map-block.js`. They are built from `moduleMapGmView()` in the store, the one function that returns hidden names. Each has one caller, held by a test derived from the code.
+- **Where they ride:** `atlasKnowledgePrompt`, between the list of the player's map and the rules. Table Talk calls the player's block with no argument and gets neither the lines nor the rule.
+- **One handle for one thing:** the GM's list of the player's map leaves out the records the lines printed that turn, and no others.
+- **The rule** replaces one sentence. Its text is `MODULE_MAP_RULE`.
+- **A slip** is noticed in the step, waits under the commit's token, and is counted in the record's `slips` once the turn's map record is installed. The first two slips of one thing arm `worldState.mapSlipPing`; `buildMapSlipNote` (api.js, in the registry beside the name correction) sends it on the next turn, and waits out a fight. The third is said once in the Console. After that it is only counted.
+- **The way back out** of a place inside another now has the direction its own sheet drew, for the lines and for the step.
+- **The load door** reads the count on its own: one it cannot read is dropped and said, and the map stays.
+
+**Sizes on the sample module.** The lines are 520 to 1,190 characters (the mine, with everything shown, is the longest). The rule is 790. In the clearing the half that is not cached grows by 1,233 characters.
+
+**The prompt diff**
+
+- **Real saves:** five (three of the owner's campaigns, two that use the public map). Both halves are byte for byte the same before and after this build. No real save carries a module's map, so there is no hunk to explain.
+- **The sample module, with its map and with the record taken away:** the cached half is the same (67,443 characters). The other half differs in three places, each meant: the record of a declared thing leaves the list of the player's map; the module's lines are added after that list; the rule's first sentence becomes the module's three.
+
+**Lines removed because no test could reach them.** A check that a join points at a thing of this place (the map's own checker holds that); a check that a place under "Elsewhere" lies inside no other (only a place of the world has a spot); a type check on a count the floor test already refuses.
+
+**Known limits after step 4**
+
+- **No live run.** Whether the GM uses the handles, how often it slips, and whether the lines change its prose are not measured. The script is `dev/live-806-module-map.js`: it needs a key in the shell, runs a scripted campaign with the map or without (`--no-map`), and prints the counts section 13 asks for. Its `--dry` mode was run here; a real model was not.
+- That script is not the whole turn: it does not run the reader of the narration, the paid asks or the page.
+- Hearsay about a declared place, told in a place the map does not declare, keeps the direction the GM stated.
+- In a chamber, what the chamber is joined to has no handle. If the GM reveals it from there by name, it becomes a thing of the story's.
+- The GM's buttons are told to keep hidden things out. The engine does not enforce it.
+- `CLAUDE.md` is 133 KB, 1.5 KB under the size the doc watch calls a problem.
+
+**Proof.** Tests: `dev/tests-806-module-map-gm.js` (11). Battery: `dev/sabotage-806-module-map-gm.js` (84 clauses over six files, each proven alone). The doors test lists the two new doors and the lines' own functions; the leak test builds the GM's lines (the control: they hold the secrets), makes the GM slip on a secret, and reads the note, the latch and the Console. One clause of the reveal battery was re-anchored. Unchanged: the full engine suite (3,393), the four replay baselines. To look: `node dev/show-module-map-block.js`.
