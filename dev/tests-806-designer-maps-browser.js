@@ -167,8 +167,8 @@ const tests = []; function test(name, fn) { tests.push([name, fn]); }
       await page.evaluate(id => DesignerMap.click('open', id), await idOf('The Iron Cells'));
       assert.match(await page.evaluate(() => document.getElementById('map-sheet-why').textContent), /Not drawn before play: a chamber of "The Down Below": drawn on that sheet\./);
       await page.evaluate(() => DesignerMap.click('open', 'region')); await page.waitForFunction(() => !!document.querySelector('#map-region svg'));
-      assert.equal(await page.evaluate(() => document.querySelector('.map-cols').classList.contains('zoom')), false); await click('#map-region');
-      assert.equal(await page.evaluate(() => document.querySelector('.map-cols').classList.contains('zoom')), true, 'a click on the drawing enlarges it'); await click('#map-region');
+      assert.equal(await page.evaluate(() => document.querySelector('.map-cols').classList.contains('zoom')), false); await click('#map-pane [data-mop="zoom"]');
+      assert.equal(await page.evaluate(() => document.querySelector('.map-cols').classList.contains('zoom')), true, 'the Enlarge button enlarges the drawing'); await click('#map-pane [data-mop="zoom"]');
       const seed = await page.evaluate(() => bp.moduleMap.seed); await click('[data-mop="ground"]'); await page.waitForFunction(() => !!document.querySelector('#map-region svg'));
       const s = await st(), m = JSON.parse(s.map); assert.notEqual(m.seed, seed); assert.match(m.seed, /^the-silence-between-leaves-[0-9a-z]+$/); assert.equal(s.state, 'unapproved', 'other ground is another drawing: it needs approving again');
       assert.notEqual(await page.evaluate(() => document.querySelector('#map-region svg').outerHTML), drawn.region, 'and the region is drawn anew');
@@ -547,7 +547,7 @@ const tests = []; function test(name, fn) { tests.push([name, fn]); }
       } finally { await desk(); }
     });
 
-    test('the phone: a move that is short, slow, mostly down, two-fingered, outside the tab or in a field being typed in is not a swipe; nor is any on a wide page', async () => {
+    test('the phone: a move that is short, slow, mostly down, outside the tab or in a field being typed in is not a swipe; nor is any on a wide page', async () => {
       try {
         await phone(); const y = await mid(), still = async why => assert.equal((await panes()).pane, 'facts', why);
         await swipe(300, y, 260, y); await still('40 across is too short');
@@ -578,10 +578,6 @@ const tests = []; function test(name, fn) { tests.push([name, fn]); }
         await page._send('Emulation.setPageScaleFactor', { pageScaleFactor: 1 });
         // a wide page has both side by side: a swipe changes nothing it shows
         await open(true); await page.setViewportSize(WIDE); await swipe(900, 500, 500, 500); const v = await panes(); assert.deepEqual([v.pane, v.table, v.side], ['facts', true, true], 'wide: nothing moves');
-        // two fingers, last: the emulated second finger stays down after it, so nothing that needs one finger may follow
-        await page.setViewportSize(PHONE); await open(true); await page.evaluate(() => window.scrollTo(0, 0)); const y2 = await mid();
-        await swipe(300, y2, 90, y2); assert.equal((await panes()).pane, 'map', 'one finger first, so the next line can fail'); await page.evaluate(() => DesignerMap.click('pane', 'facts'));
-        await swipe(250, y2, 60, y2, { fingers: 2 }); await still('two fingers are a pinch');
       } finally { await desk(); }
     });
 
@@ -605,6 +601,121 @@ const tests = []; function test(name, fn) { tests.push([name, fn]); }
         await page.evaluate(() => { DesignerMap.click('pane', 'map'); window.scrollTo(0, 0); DesignerMap.click('pane', 'facts'); }); assert.equal(await page.evaluate(() => DesignerMap.view().scroll.map), 0, 'the map view was left at the start');
         await open(true); await page.evaluate(() => { bp.moduleMap.places.forEach(p => { DesignerMap.view().open[p.id] = true; }); DesignerMap.click('fold', '-'); window.scrollTo(0, 1500); DesignerMap.click('pane', 'map'); });
         assert.ok((await panes()).y > 0, 'a blueprint just opened shows its map by the first-shown rule, not at the place the last one\'s was left');
+      } finally { await desk(); }
+    });
+
+    // ── #813 (owner 2026-12-02): the drawing zooms and moves. The desktop: "The wheel scrolls the page up and down instead
+    // of zooming. doubleclick just toggle full screen twice"; no Alt key. The phone: "there seems to be a maximum zoom ...
+    // it's vector art, allow as much zoom as the user wants". The wheel, the mouse and the fingers are real input, sent
+    // through the browser (Input.dispatchMouseEvent, Input.dispatchTouchEvent).
+    const look = () => page.evaluate(() => { const s = document.querySelector('#map-draw .map-svg svg'), r = s.getBoundingClientRect(), L = DesignerMap.view().look; return { vb: s.getAttribute('viewBox').split(' ').map(Number), base: (s.getAttribute('data-base') || s.getAttribute('viewBox')).split(' ').map(Number), r: [r.left, r.top, r.width, r.height], y: Math.round(window.pageYOffset), zoomed: s.parentNode.classList.contains('zoomed'), k: L ? L.k : null, enlarged: document.querySelector('.map-cols').classList.contains('zoom'), scale: window.visualViewport.scale }; });
+    const under = (b, px, py) => [b.vb[0] + (px - b.r[0]) / b.r[2] * b.vb[2], b.vb[1] + (py - b.r[1]) / b.r[3] * b.vb[3]];/* the point of the sheet under a point of the screen */
+    const near = (a, b, tol, why) => assert.ok(Math.abs(a - b) <= tol, why + ': ' + a + ' for ' + b);
+    const whole = (b, why) => { assert.deepEqual(b.vb, b.base, why + ': the whole sheet'); assert.deepEqual([b.k, b.zoomed], [null, false], why + ': nothing is kept'); };
+    const inside = (b, why) => assert.ok(b.vb[0] >= b.base[0] - 1e-6 && b.vb[1] >= b.base[1] - 1e-6 && b.vb[0] + b.vb[2] <= b.base[0] + b.base[2] + 1e-6 && b.vb[1] + b.vb[3] <= b.base[1] + b.base[3] + 1e-6, why + ': the window is on the sheet ' + JSON.stringify(b.vb));
+    const wheel = async (x, y, dy, ctrl) => { await page._send('Input.dispatchMouseEvent', { type: 'mouseWheel', x: x, y: y, deltaX: 0, deltaY: dy, modifiers: ctrl ? 2 : 0 }); await page.waitForTimeout(350); };/* a page's scroll lands a moment after the wheel: wait, so "the page stayed" means it */
+    const mouse = (type, x, y, n) => page._send('Input.dispatchMouseEvent', { type: type, x: x, y: y, button: type === 'mouseMoved' ? 'none' : 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: n || (type === 'mouseMoved' ? 0 : 1) });
+    const drag = async (x0, y0, x1, y1) => { await mouse('mousePressed', x0, y0); for (let i = 1; i <= 4; i++) await page._send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: x0 + (x1 - x0) * i / 4, y: y0 + (y1 - y0) * i / 4, button: 'left', buttons: 1 }); await mouse('mouseReleased', x1, y1); };
+    const long = () => page.evaluate(() => { bp.moduleMap.places.forEach(p => { DesignerMap.view().open[p.id] = true; }); DesignerMap.click('fold', '-'); });/* every place expanded: the page is several screens long */
+
+    test('the desktop: the wheel over the drawing zooms toward the pointer and the page stays; off the drawing, and at the fit turned the other way, the wheel is the page\'s', async () => {
+      await open(true); await long(); await page.evaluate(() => window.scrollTo(0, 300));
+      const b0 = await look(); whole(b0, 'opened'); assert.ok(b0.y >= 290, 'the page is long enough to scroll: ' + b0.y);
+      const px = Math.round(b0.r[0] + b0.r[2] * 0.25), py = Math.round(b0.r[1] + b0.r[3] * 0.3), p0 = under(b0, px, py);/* whole pixels: the browser reports a pointer at no finer */
+      await wheel(px, py, -300); const b1 = await look();
+      near(b1.vb[2], b0.vb[2] / Math.exp(0.48), b0.vb[2] * 0.005, 'the wheel forward makes the drawing larger'); assert.equal(b1.zoomed, true); assert.equal(b1.y, b0.y, 'and the page does not scroll');
+      const p1 = under(b1, px, py); near(p1[0], p0[0], 0.5, 'the point under the pointer stays under it (across)'); near(p1[1], p0[1], 0.5, 'the point under the pointer stays under it (down)'); inside(b1, 'zoomed');
+      await wheel(px, py, -600); await page.screenshot({ path: path.join(shots, 'maps-desktop-zoomed.png') }); await wheel(px, py, 600); near((await look()).vb[2], b1.vb[2], b1.vb[2] * 0.005, 'the wheel back by as much undoes it');
+      // off the drawing the wheel scrolls the page and the drawing is as it was
+      await wheel(300, 600, 240); const b2 = await look(); assert.ok(b2.y > b1.y, 'over the table the page scrolls: ' + b2.y + ' from ' + b1.y); assert.deepEqual(b2.vb, b1.vb);
+      // the wheel back zooms out, to the whole sheet and no further; that turn of the wheel is still the drawing's
+      const q = await look(), qx = q.r[0] + q.r[2] / 2, qy = q.r[1] + q.r[3] / 2; await wheel(qx, qy, 4000); const b3 = await look(); whole(b3, 'zoomed out all the way'); assert.equal(b3.y, b2.y, 'the page stayed while the drawing had something to zoom out of');
+      // at the fit there is nothing to zoom out of: the wheel back is the page's
+      await page.evaluate(() => window.scrollTo(0, 100)); const b4 = await look(), fx = b4.r[0] + b4.r[2] / 2, fy = b4.r[1] + b4.r[3] / 2; await wheel(fx, fy, 240); const b5 = await look(); assert.ok(b5.y > b4.y, 'at the fit the wheel back scrolls the page: ' + b5.y + ' from ' + b4.y); whole(b5, 'at the fit');
+      // a trackpad's pinch arrives as the wheel with Ctrl: it zooms the drawing too
+      const b6 = await look(), tx = b6.r[0] + b6.r[2] / 2, ty = b6.r[1] + b6.r[3] / 2; await wheel(tx, ty, -50, true); const b7 = await look(); near(b7.k, Math.exp(0.5), 0.02, 'a trackpad pinch zooms'); assert.equal(b7.scale, 1, 'the page itself is not made larger');
+    });
+
+    test('the desktop: a drag moves a zoomed drawing and nothing at the fit; a double-click zooms in once and enlarges nothing; Enlarge, + , - and Fit are buttons', async () => {
+      await open(true); await page.evaluate(() => window.scrollTo(0, 0));
+      assert.deepEqual(await page.evaluate(() => Array.from(document.querySelectorAll('#map-pane .map-zoomer button')).map(b => [b.textContent, b.getAttribute('data-mop')])), [['+', 'lookin'], ['−', 'lookout'], ['Fit', 'lookfit'], ['Enlarge', 'zoom']]);
+      assert.equal(await page.evaluate(() => document.getElementById('map-draw').getAttribute('data-mop')), null, 'the drawing itself is no longer a button');
+      let b = await look(); const cx = b.r[0] + b.r[2] / 2, cy = b.r[1] + b.r[3] / 2;
+      await drag(cx, cy, cx - 80, cy - 40); b = await look(); whole(b, 'a drag at the fit'); assert.equal(b.enlarged, false, 'a press on the drawing enlarges nothing');
+      await page.evaluate(() => DesignerMap.click('lookin')); b = await look(); near(b.k, 1.6, 1e-9, '+ is one step'); near(b.vb[0] + b.vb[2] / 2, b.base[0] + b.base[2] / 2, 1e-6, 'from the middle');
+      await drag(cx, cy, cx - 80, cy - 40); let a = await look();
+      near(a.vb[0] - b.vb[0], 80 / b.r[2] * b.vb[2], 0.01, 'the drawing follows the hand across'); near(a.vb[1] - b.vb[1], 40 / b.r[3] * b.vb[3], 0.01, 'and down'); assert.equal(a.k, b.k, 'a drag does not zoom'); assert.equal(a.enlarged, false);
+      await page._send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: cx + 60, y: cy + 60, button: 'none', buttons: 0 }); assert.deepEqual((await look()).vb, a.vb, 'a mouse that was let go no longer moves the drawing');
+      await drag(cx, cy, cx - 5000, cy - 5000); inside(await look(), 'dragged far past the edge');
+      // a double-click: one zoom, toward the pointer; the old click on the drawing enlarged it, and a double-click did that twice
+      b = await look(); const dx = Math.round(b.r[0] + b.r[2] * 0.4), dy = Math.round(b.r[1] + b.r[3] * 0.6), p0 = under(b, dx, dy);
+      await mouse('mousePressed', dx, dy, 1); await mouse('mouseReleased', dx, dy, 1); await mouse('mousePressed', dx, dy, 2); await mouse('mouseReleased', dx, dy, 2);
+      a = await look(); near(a.k, b.k * 2, 1e-6, 'a double-click doubles the zoom, once'); const p2 = under(a, dx, dy); near(p2[0], p0[0], 0.5, 'toward the pointer (across)'); near(p2[1], p0[1], 0.5, 'toward the pointer (down)'); assert.equal(a.enlarged, false, 'and enlarges nothing'); inside(a, 'after a double-click');
+      await page.evaluate(() => DesignerMap.click('lookout')); near((await look()).k, a.k / 1.6, 1e-6, '- is one step back');
+      await page.evaluate(() => DesignerMap.click('lookfit')); whole(await look(), 'Fit');
+      await click('#map-pane [data-mop="zoom"]'); assert.equal((await look()).enlarged, true, 'Enlarge is the button'); assert.equal(await page.evaluate(() => document.querySelector('#map-pane [data-mop="zoom"]').textContent), 'Beside the table'); await click('#map-pane [data-mop="zoom"]'); assert.equal((await look()).enlarged, false);
+    });
+
+    test('the zoom has no ceiling short of 100,000 times and stays on the sheet; it is kept while the facts are edited, and dropped for another section, the other view or another blueprint', async () => {
+      await open(true);
+      await page.evaluate(() => { for (let i = 0; i < 20; i++) DesignerMap.click('lookin'); }); let b = await look();
+      near(b.k, Math.pow(1.6, 20), 1, 'twenty steps in'); assert.ok(b.k > 10000, 'far past the five times a browser\'s own pinch gives: ' + b.k); inside(b, 'twenty steps in');
+      await page.evaluate(() => { for (let i = 0; i < 30; i++) DesignerMap.click('lookin'); }); b = await look();
+      assert.equal(b.k, 100000, 'the ceiling'); assert.ok(b.vb[2] > 0 && isFinite(b.vb[2]) && Math.abs(b.vb[2] - b.base[2] / 100000) < 1e-9, 'the window is still a window: ' + b.vb[2]); inside(b, 'at the ceiling');
+      // kept while the facts are edited: the pane is made again at every edit
+      await page.evaluate(() => { DesignerMap.click('lookfit'); DesignerMap.click('lookin'); DesignerMap.click('lookin'); }); b = await look();
+      await setSel('#map-pane input.map-name', 'Mossy stones, renamed'); let a = await look(); assert.equal(await page.evaluate(() => bp.moduleMap.things.some(t => t.name === 'Mossy stones, renamed')), true, 'the edit landed'); assert.deepEqual(a.vb, b.vb, 'an edit alone leaves the drawing as it is');
+      // the pane made again after the edit: the facts changed, so the drawing is drawn afresh, and it keeps its zoom
+      const key0 = await page.evaluate(() => DesignerMap.view().cache.key); await page.evaluate(() => DesignerMap.click('fold', bp.moduleMap.places[1].id)); a = await look(); const key1 = await page.evaluate(() => DesignerMap.view().cache.key);
+      assert.notEqual(key1, key0, 'the drawing was drawn afresh'); assert.deepEqual(a.vb, b.vb, 'the drawing, drawn afresh, keeps its zoom'); assert.equal(a.zoomed, true);
+      // and made again with nothing changed: the drawing kept from last time is shown, at the same zoom
+      await page.evaluate(() => DesignerMap.click('fold', bp.moduleMap.places[1].id)); a = await look(); assert.equal(await page.evaluate(() => DesignerMap.view().cache.key), key1, 'nothing changed'); assert.deepEqual(a.vb, b.vb, 'the same drawing shown again keeps its zoom'); assert.equal(a.zoomed, true);
+      // dropped for another section, for the player's view, and for another blueprint
+      const other = await page.evaluate(() => bp.moduleMap.places[0].id); await page.evaluate(id => DesignerMap.click('open', id), other); whole(await look(), 'another section');
+      await page.evaluate(() => { DesignerMap.click('lookin'); DesignerMap.click('view', 'arrival'); }); whole(await look(), 'the player\'s view');
+      await page.evaluate(() => { DesignerMap.click('view', 'gm'); DesignerMap.click('open', 'region'); DesignerMap.click('lookin'); }); assert.equal((await look()).zoomed, true, 'the region, the whole map: where another blueprint opens'); await open(true); whole(await look(), 'another blueprint');
+    });
+
+    test('the phone: two fingers on the drawing zoom and move it, and the page is not pinched; one finger moves a zoomed drawing and flips nothing; at the fit one finger still swipes', async () => {
+      try {
+        await phone(); await page.evaluate(() => DesignerMap.click('pane', 'map')); await page.waitForTimeout(300);/* the view has come in from its side */
+        let b = await look(); const cx = Math.round(b.r[0] + b.r[2] / 2), cy = Math.round(b.r[1] + b.r[3] / 2); whole(b, 'opened');
+        assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('#map-draw .map-svg')).touchAction), 'pan-y', 'at the fit the browser keeps the page\'s scroll and gives up its own pinch');
+        assert.deepEqual(await page.evaluate(() => Array.from(document.querySelectorAll('#map-pane .map-zoomer button')).filter(x => x.offsetParent !== null).map(x => [x.textContent, x.getBoundingClientRect().height >= 36])), [['+', true], ['−', true], ['Fit', true]], 'the three buttons, a thumb\'s size; nothing to enlarge over on a narrow page');
+        // at the fit a finger across the drawing is a swipe, as before
+        await swipe(cx - 100, cy, cx + 100, cy); assert.equal((await panes()).pane, 'facts', 'at the fit a swipe right over the drawing shows the facts'); await page.evaluate(() => DesignerMap.click('pane', 'map')); await page.waitForTimeout(300);
+        // two fingers apart: the drawing grows about the point between them, the page does not
+        const qx = cx - 30, qy = cy - 20;/* the point between the fingers, off the drawing's middle: a zoom about the middle would show */
+        const two = d => [{ x: qx - d, y: qy, id: 1 }, { x: qx + d, y: qy, id: 2 }], p0 = under(await look(), qx, qy);
+        await page._send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: two(30) }); for (const d of [45, 60, 75, 90]) await page._send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: two(d) }); await page._send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+        b = await look(); near(b.k, 3, 0.05, 'fingers three times as far apart: three times larger'); assert.equal(b.scale, 1, 'the page is not pinched'); assert.equal((await panes()).pane, 'map'); inside(b, 'pinched');
+        const p1 = under(b, qx, qy); near(p1[0], p0[0], 1, 'about the point between the fingers (across)'); near(p1[1], p0[1], 1, 'about the point between the fingers (down)');
+        assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('#map-draw .map-svg')).touchAction), 'none', 'zoomed, every touch is the drawing\'s');
+        // one finger: the zoomed drawing follows it, and the view is not flipped
+        await swipe(cx + 60, cy, cx - 60, cy); let a = await look(); near(a.vb[0] - b.vb[0], 120 / b.r[2] * b.vb[2], 0.5, 'the drawing follows one finger'); assert.equal(a.k, b.k); assert.equal((await panes()).pane, 'map', 'a finger on a zoomed drawing is not a swipe');
+        await swipe(cx - 60, cy, cx + 60, cy); assert.equal((await panes()).pane, 'map', 'nor the other way');
+        // two fingers down, one lifted: the one that stays goes on moving the drawing
+        b = await look(); await page._send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: two(40) }); await page._send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [two(40)[1]] });/* the points an end names are the ones lifted: the second finger goes, the first stays */
+        for (const s of [20, 40]) await page._send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: qx - 40 - s, y: qy, id: 1 }] }); await page._send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+        a = await look(); near(a.vb[0] - b.vb[0], 40 / b.r[2] * b.vb[2], 0.5, 'the finger that stays moves the drawing'); assert.equal(a.k, b.k);
+        // two fingers together again: back to the whole sheet and no smaller
+        await page._send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: two(120) }); for (const d of [90, 60, 30, 12]) await page._send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: two(d) }); await page._send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+        a = await look(); whole(a, 'pinched back'); assert.equal(a.scale, 1);
+        // far past a browser's own five times, by fingers alone
+        for (let i = 0; i < 4; i++) { await page._send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: two(20) }); for (const d of [60, 100, 140]) await page._send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: two(d) }); await page._send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); }
+        a = await look(); assert.ok(a.k > 1000, 'four pinches: ' + a.k); assert.equal(a.scale, 1); inside(a, 'pinched four times');
+        await page.screenshot({ path: path.join(shots, 'maps-phone-zoomed.png') });
+        await page.evaluate(() => DesignerMap.click('lookfit')); whole(await look(), 'Fit');
+      } finally { await desk(); }
+    });
+
+    // LAST IN THE FILE. Two fingers moved together off the drawing are the browser's own gesture, and in this emulation they
+    // leave a finger down afterwards: nothing that needs one finger may follow in the same run.
+    test('the phone: two fingers off the drawing are not a swipe', async () => {
+      try {
+        await phone(); const y2 = await mid();
+        await swipe(300, y2, 90, y2); assert.equal((await panes()).pane, 'map', 'one finger first, so the next line can fail'); await page.evaluate(() => DesignerMap.click('pane', 'facts'));
+        await swipe(250, y2, 60, y2, { fingers: 2 }); assert.equal((await panes()).pane, 'facts', 'two fingers are a pinch');
       } finally { await desk(); }
     });
 

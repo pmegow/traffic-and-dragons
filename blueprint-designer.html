@@ -82,6 +82,7 @@ html{overscroll-behavior-x:none;}/* #812: a sideways swipe is the Maps tab's; in
   /* #812: a narrow page shows the facts OR the map, with a switch above and a swipe between them */
   .map-panes{display:flex;gap:6px;margin-bottom:10px;}.map-panes .mini{flex:1;min-height:36px;font-size:12px;}.map-panes .mini.on{border-color:var(--acc);color:var(--acc);}
   .map-cols.pane-facts .map-side,.map-cols.pane-map .map-table{display:none;}
+  .map-side .map-zoomer .mini{min-width:44px;min-height:36px;}.map-side .map-zoomer .map-big{display:none;}/* #813: a thumb's size; a narrow page has no table beside the drawing to enlarge over */
   .map-cols.slide-next>*{animation:map-pane-next .18s ease-out;}.map-cols.slide-prev>*{animation:map-pane-prev .18s ease-out;}}
 @keyframes map-pane-next{from{transform:translateX(28px);opacity:.3;}}
 @keyframes map-pane-prev{from{transform:translateX(-28px);opacity:.3;}}
@@ -99,7 +100,10 @@ html{overscroll-behavior-x:none;}/* #812: a sideways swipe is the Maps tab's; in
 .map-view{display:flex;gap:6px;margin-bottom:8px;}.map-view .mini.on{border-color:var(--acc);color:var(--acc);}
 .map-note{font-size:12px;color:var(--wrn);margin-top:6px;line-height:1.5;overflow-y:auto;}
 .map-cap{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--t2);margin:10px 0 4px;}
-.map-svg{cursor:zoom-in;}.map-svg svg{display:block;width:100%;height:auto;margin:0 auto;border-radius:var(--r);}
+/* #813: the drawing zooms and moves. At the fit the browser keeps the vertical pan (the page scrolls under a finger); zoomed, every touch is the drawing's */
+.map-svg{touch-action:pan-y;}.map-svg.zoomed{touch-action:none;cursor:grab;}.map-svg.zoomed:active{cursor:grabbing;}
+.map-zoomer{display:flex;gap:6px;margin-bottom:8px;}.map-zoomer .mini{min-width:34px;min-height:28px;}.map-zoomer .map-big{margin-left:auto;}
+.map-svg svg{display:block;width:100%;height:auto;margin:0 auto;border-radius:var(--r);}
 /* the icon a thing wears, and its picker (#809) */
 .mini.map-ico{padding:2px;line-height:0;min-width:28px;min-height:28px;display:inline-flex;align-items:center;justify-content:center;}.map-ico svg{display:block;}.map-ico-none{font-size:18px;line-height:22px;color:var(--t2);}
 .map-icons{max-height:calc(100dvh - 110px);overflow-y:auto;padding-right:4px;}/* a long picker scrolls inside itself, so every button can be reached */
@@ -113,7 +117,7 @@ html{overscroll-behavior-x:none;}/* #812: a sideways swipe is the Maps tab's; in
 .map-icons-ask{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}.map-icons-draft input{flex:none;width:100%;box-sizing:border-box;}.map-icons-ask input{flex:1 1 220px;}.map-icons-ask input,.map-icons-draft input{min-width:0;}
 #map-icon-status{min-height:18px;margin-top:6px;font-size:12.5px;color:var(--t2);}#map-icon-status.ok{color:var(--grn);}#map-icon-status.err{color:var(--red);}
 .map-icons-draft{display:flex;gap:14px;align-items:flex-start;margin-top:10px;padding:10px;border:1px solid var(--acc);border-radius:var(--r);}.map-ico-big{flex:none;line-height:0;}.map-icons-draft-side{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;}
-.map-cols.zoom{display:block;}.map-cols.zoom .map-side{position:static;margin-bottom:14px;}.map-cols.zoom .map-svg{cursor:zoom-out;}
+.map-cols.zoom{display:block;}.map-cols.zoom .map-side{position:static;margin-bottom:14px;}
 .cardlbl{cursor:pointer;user-select:none;}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;}
 @media(max-width:640px){.grid2{grid-template-columns:1fr;}}
@@ -272,7 +276,7 @@ textarea.bpf{resize:vertical;line-height:21px;height:65px;min-height:65px;paddin
 // Designer version — SEPARATE from the game's APP_VERSION (user call 2026-07-05; the designer
 // is its own tool). Bump on every designer change; the engine version rides as a suffix in the
 // header because blueprint schema compatibility tracks the ENGINE, not this page.
-var BP_DESIGNER_VERSION="v1.01";
+var BP_DESIGNER_VERSION="v1.02";
 var ARC_TYPES=["","combat","investigation","exploration","social"];
 var bp=null,dirty=false,editionBaseline=null,editionSaving=false;
 /* audit 2026-11-19, X6/X7: bpDoc counts the DOCUMENTS this page has held — it goes up when the working copy is replaced by

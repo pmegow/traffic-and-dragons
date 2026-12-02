@@ -11,7 +11,8 @@
 //                            seed; a refusal is shown in words. Any number of sections may be expanded; one is selected.
 //                            The drawing's column is pinned beside the table and is always whole: under the header,
 //                            no taller than the window (fit). On a narrow page the tab shows the facts OR the map
-//                            (#812): a switch above, and a swipe left or right.
+//                            (#812): a switch above, and a swipe left or right. The drawing zooms and moves
+//                            (#813): the wheel, a drag and a double-click; two fingers; the + , - and Fit buttons.
 //   DesignerMap.importSvg(text, name)  with the icon picker open: an SVG file's text made into a draft icon (the file
 //                            button calls it; so can a test, with no file picker)
 //   DesignerMap.settle(bp)   the map follows the Locations tab: a renamed location renames its place, a deleted one takes
@@ -21,7 +22,7 @@
 var DesignerMap=(function(){
   /* open: the sections that are expanded, any number. active: the ONE section that is selected, "region" or a place's id;
      only the active section is drawn (owner 2026-11-30). */
-  var H=null,S={icon:null,iconDraft:null,iconBusy:false,iconAsk:"",open:{},active:"region",fresh:true,proposal:null,refusal:null,view:"gm",zoom:false,busy:false,cache:null,linked:{},gone:0,sdoc:null,pane:"",scroll:{},slide:"",touch:null,undrawn:false};/* pane: set when a blueprint is opened (html) */
+  var H=null,S={icon:null,iconDraft:null,iconBusy:false,iconAsk:"",open:{},active:"region",fresh:true,proposal:null,refusal:null,view:"gm",zoom:false,busy:false,cache:null,linked:{},gone:0,sdoc:null,pane:"",scroll:{},slide:"",touch:null,undrawn:false,look:null,drag:null,pinch:null,finger:null};/* pane: set when a blueprint is opened (html) */
   var ROW_ID=/^m[1-9][0-9]{0,8}$/;
   /* A MAP THIS PAGE CAN SHOW (review 2026-11-29, findings 4 and 21): three lists of rows, each row an object under an id of
      the format's own shape. Anything else came from a damaged or hostile file. An id goes into the page's markup, so
@@ -181,7 +182,7 @@ var DesignerMap=(function(){
   function html(bp){
     if(!H)return "";/* not handed its host yet: an empty pane, never a page that fails to start */
     /* another blueprint is open: nothing of the last one's pane carries over, least of all a draft waiting to be applied */
-    if(S.doc!==H.doc()){S.doc=H.doc();closeIconModal();S.iconAsk="";S.proposal=S.refusal=S.cache=null;S.open={};S.active="region";S.fresh=true;S.view="gm";S.zoom=false;S.pane="facts";S.scroll={};S.slide="";}
+    if(S.doc!==H.doc()){S.doc=H.doc();closeIconModal();S.iconAsk="";S.proposal=S.refusal=S.cache=null;S.open={};S.active="region";S.fresh=true;S.view="gm";S.zoom=false;S.pane="facts";S.scroll={};S.slide="";S.look=null;}
     if(bp.moduleMap!==undefined&&bp.moduleMap!==null&&!shaped(bp.moduleMap))return unreadable(bp);
     var st=ModuleMap.state(bp),m=bp.moduleMap,h="<div id='map-pane'>"+head(st)+proposal(),i;
     if(!m)return h+"<div class='empty'>Press <b>Draft the map</b>. The model reads your premise and your locations and writes what they state: what each place is, the ways between them, and the things in them. You then correct it and approve it. Until a map is approved, this module plays as it does today.</div></div>";
@@ -189,7 +190,8 @@ var DesignerMap=(function(){
     if(S.active!=="region"&&!byId(m.places,S.active))S.active="region";
     var side="<div class='map-side'>"+checker(st.check)
       +"<div class='map-view'><button class='mini"+(S.view==="gm"?" on":"")+"' data-mop='view' data-id='gm' title='Everything the map states'>The whole map</button><button class='mini"+(S.view==="arrival"?" on":"")+"' data-mop='view' data-id='arrival' title='The selected section as a player first sees it: only what you marked as seen on arrival or commonly known'>The player, on arrival</button></div>"
-      +"<div class='map-draw' id='map-draw' data-mop='zoom' title='Click the drawing to enlarge it, and again to put it back beside the table'><div class='empty'>Drawing&hellip;</div></div></div>";
+      +"<div class='map-zoomer'><button class='mini' data-mop='lookin' title='Zoom in. Also: the wheel over the drawing, a double-click, two fingers' aria-label='Zoom in'>+</button><button class='mini' data-mop='lookout' title='Zoom out' aria-label='Zoom out'>&minus;</button><button class='mini' data-mop='lookfit' title='The whole sheet'>Fit</button><button class='mini map-big' data-mop='zoom' title='"+(S.zoom?"Put the drawing back beside the table":"Give the drawing the full width, above the table")+"'>"+(S.zoom?"Beside the table":"Enlarge")+"</button></div>"
+      +"<div class='map-draw' id='map-draw'><div class='empty'>Drawing&hellip;</div></div></div>";
     var table="<div class='map-table'>"+regionBlock(bp,m);
     for(i=0;i<m.places.length;i++)table+=placeBlock(m,m.places[i],st.check);
     table+="</div>";
@@ -239,7 +241,7 @@ var DesignerMap=(function(){
     if(!el||!m)return;
     S.undrawn=el.offsetParent===null;if(S.undrawn)return;/* #812: the facts are showing on a narrow page; the map is drawn when it is shown */
     var key=ModuleMap.key(m)+"|"+S.view+"|"+S.active+"|"+bp.startingLocation+"|"+bp.startingRegion+"|"+mapStyle();
-    if(S.cache&&S.cache.key===key){el.innerHTML=S.cache.html;return;}
+    if(S.cache&&S.cache.key===key){el.innerHTML=S.cache.html;lookApply();return;}
     var h="",plan,arrival=S.view==="arrival",names={},sid,sh,at,know,first,rp,rdoc,heard,v,sdoc=null,lost,ni;
     try{
       plan=ModuleMapLayout.plan(bp);
@@ -279,7 +281,7 @@ var DesignerMap=(function(){
       /* what the layout says is shown, not kept to itself (review finding 9) */
       if(plan.notes.length){h+="<div class='map-note' id='map-notes'>";for(ni=0;ni<plan.notes.length;ni++)h+="<div>"+esc(plan.notes[ni])+"</div>";h+="</div>";}
     }catch(e){h+="<div class='empty' id='map-draw-why'>The map library refused: "+esc(e&&e.message||e)+"</div>";}
-    S.cache={key:key,html:h};el.innerHTML=h;
+    S.cache={key:key,html:h};el.innerHTML=h;lookApply();/* #813: drawn again, the drawing keeps the zoom it had */
   }
 
   /* ---- THE ICON PICKER (#809, owner 2026-11-30). A thing on an open-country sheet wears a mark. Its row carries a small
@@ -606,6 +608,81 @@ var DesignerMap=(function(){
     if(dx<0?!t.right:!t.left)return;
     setPane(dx<0?"map":"facts");
   }
+  /* ---- THE DRAWING ZOOMS AND MOVES (#813, owner 2026-12-02. The desktop: "The wheel scrolls the page up and down
+     instead of zooming. doubleclick just toggle full screen twice"; asked whether to hold Alt: "yes, no alt". The
+     phone: "there seems to be a maximum zoom ... it's vector art, allow as much zoom as the user wants") ----
+     The drawing is vector art, so its WINDOW onto the sheet is what changes (the svg's viewBox): it is sharp at every
+     size, and the ceiling is LOOK_MAX times, far past anything a sheet holds (the browser's own pinch stops near five).
+     The mouse: the wheel over the drawing zooms toward the pointer and the page stays where it is; with nothing to
+     zoom out of (the fit) the wheel is the page's again. A drag moves a zoomed drawing; a double-click zooms in once.
+     Enlarge is a button now: it used to be a click on the drawing, which a double-click pressed twice.
+     Touch: two fingers on the drawing zoom and move IT, never the page; one finger moves a zoomed drawing; at the fit
+     one finger scrolls the page or swipes between the two views as before (the style gives the browser the vertical
+     pan at the fit and nothing once zoomed). The buttons + , - and Fit do the same from the middle.
+     S.look = {key, k, cx, cy}: how many times larger, and the point of the sheet at the middle; null at the fit. It is
+     kept while the facts are edited and the pane is drawn again, and dropped for another section or the other view. */
+  var LOOK_MAX=100000,LOOK_STEP=1.6,LOOK_WHEEL=0.0016,LOOK_PINCH=0.01;
+  function lookKey(){return S.active+"|"+S.view;}
+  function lookWrap(){return document.querySelector("#map-draw .map-svg");}
+  function lookBase(svg){/* the whole sheet: the viewBox the library wrote, kept on the svg itself */
+    var b=svg.getAttribute("data-base"),v;
+    if(!b){b=svg.getAttribute("viewBox")||"";svg.setAttribute("data-base",b);}
+    v=b.trim().split(/[\s,]+/).map(Number);
+    return v.length===4&&v[2]>0&&v[3]>0?{x:v[0],y:v[1],w:v[2],h:v[3]}:null;
+  }
+  function lookNow(b){var L=S.look&&S.look.key===lookKey()?S.look:null;return L||{key:lookKey(),k:1,cx:b.x+b.w/2,cy:b.y+b.h/2};}
+  function lookApply(){
+    var wrap=lookWrap(),svg=wrap?wrap.querySelector("svg"):null,b=svg?lookBase(svg):null,L,w,h;
+    if(!b)return;
+    L=lookNow(b);
+    if(!(L.k>1.0001)){S.look=null;svg.setAttribute("viewBox",[b.x,b.y,b.w,b.h].join(" "));wrap.classList.remove("zoomed");return;}
+    w=b.w/L.k;h=b.h/L.k;
+    L.cx=Math.min(b.x+b.w-w/2,Math.max(b.x+w/2,L.cx));L.cy=Math.min(b.y+b.h-h/2,Math.max(b.y+h/2,L.cy));/* the window stays on the sheet */
+    S.look=L;svg.setAttribute("viewBox",[L.cx-w/2,L.cy-h/2,w,h].join(" "));wrap.classList.add("zoomed");
+  }
+  function lookZoom(px,py,f){/* f times larger, the point of the sheet under (px,py) staying under it */
+    var wrap=lookWrap(),svg=wrap?wrap.querySelector("svg"):null,b=svg?lookBase(svg):null,r,L,k;
+    if(!b||!(f>0))return;
+    r=svg.getBoundingClientRect();if(!r.width||!r.height)return;
+    L=lookNow(b);k=Math.min(LOOK_MAX,L.k*f);/* smaller than the sheet is the fit (lookApply) */
+    L.cx+=((px-r.left)/r.width-0.5)*(b.w/L.k-b.w/k);L.cy+=((py-r.top)/r.height-0.5)*(b.h/L.k-b.h/k);L.k=k;S.look=L;lookApply();
+  }
+  function lookMove(dx,dy){/* the drawing follows the hand by (dx,dy) on the screen */
+    var wrap=lookWrap(),svg=wrap?wrap.querySelector("svg"):null,b=svg?lookBase(svg):null,r,L;
+    if(!b||!S.look||S.look.key!==lookKey())return;
+    r=svg.getBoundingClientRect();if(!r.width||!r.height)return;
+    L=S.look;L.cx-=dx/r.width*(b.w/L.k);L.cy-=dy/r.height*(b.h/L.k);lookApply();
+  }
+  function lookStep(f){var w=lookWrap(),r=w?w.getBoundingClientRect():null;if(r)lookZoom(r.left+r.width/2,r.top+r.height/2,f);}
+  function onDrawing(e){return e.target&&e.target.closest?e.target.closest("#map-draw .map-svg"):null;}
+  function lookWheel(e){
+    var d,f;
+    if(!onDrawing(e))return;
+    d=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?400:1);f=Math.exp(-d*(e.ctrlKey?LOOK_PINCH:LOOK_WHEEL));/* with Ctrl it is a trackpad's pinch, in small steps */
+    if(f<1&&!S.look)return;/* at the fit there is nothing to zoom out of: the wheel is the page's */
+    e.preventDefault();lookZoom(e.clientX,e.clientY,f);
+  }
+  function lookDown(e){if(e.button!==0||!onDrawing(e)||!S.look)return;S.drag={x:e.clientX,y:e.clientY};e.preventDefault();}
+  function lookDrag(e){if(!S.drag)return;lookMove(e.clientX-S.drag.x,e.clientY-S.drag.y);S.drag={x:e.clientX,y:e.clientY};}
+  function lookDouble(e){if(!onDrawing(e))return;e.preventDefault();lookZoom(e.clientX,e.clientY,2);}
+  function lookSpan(t){var dx=t[1].clientX-t[0].clientX,dy=t[1].clientY-t[0].clientY;return {d:Math.sqrt(dx*dx+dy*dy),x:(t[0].clientX+t[1].clientX)/2,y:(t[0].clientY+t[1].clientY)/2};}
+  function lookTouchStart(e){
+    var t=e.touches;S.pinch=null;S.finger=null;
+    if(!t||!onDrawing(e))return;
+    if(t.length===2){S.touch=null;S.pinch=lookSpan(t);}
+    else if(t.length===1&&S.look){S.touch=null;S.finger={x:t[0].clientX,y:t[0].clientY};}/* a zoomed drawing is moved by one finger, so that finger is no swipe */
+  }
+  function lookTouchMove(e){
+    var t=e.touches,p;
+    if(S.pinch&&t&&t.length===2){
+      e.preventDefault();p=lookSpan(t);
+      if(S.pinch.d>0&&p.d>0)lookZoom(p.x,p.y,p.d/S.pinch.d);
+      lookMove(p.x-S.pinch.x,p.y-S.pinch.y);S.pinch=p;
+    }else if(S.finger&&t&&t.length===1){
+      e.preventDefault();lookMove(t[0].clientX-S.finger.x,t[0].clientY-S.finger.y);S.finger={x:t[0].clientX,y:t[0].clientY};
+    }
+  }
+  function lookTouchEnd(e){var t=e.touches;S.pinch=null;S.finger=t&&t.length===1&&S.look?{x:t[0].clientX,y:t[0].clientY}:null;}/* one finger left of two goes on moving the drawing */
   function click(op,id,el){
     var bp=H.bp(),m=map(),p,w,t,st,i;
     S.pending=false;/* this click redraws the pane itself */
@@ -625,6 +702,9 @@ var DesignerMap=(function(){
     if(op==="view"){S.view=id==="arrival"?"arrival":"gm";H.rerender();return;}
     if(op==="zoom"){S.zoom=!S.zoom;H.rerender();return;}
     if(op==="pane"){setPane(id);return;}
+    if(op==="lookin"){lookStep(LOOK_STEP);return;}
+    if(op==="lookout"){lookStep(1/LOOK_STEP);return;}
+    if(op==="lookfit"){S.look=null;lookApply();return;}
     if(op==="goto"){
       p=byId(m.places,id);w=byId(m.ways,id);t=byId(m.things,id);
       i=p?p.id:w?w.from:t?t.place:null;if(i){S.open[i]=true;S.active=i;}S.pane="facts";H.rerender();/* #812: a finding leads to its row, which is in the facts */
@@ -661,6 +741,10 @@ var DesignerMap=(function(){
     document.addEventListener("tnd:theme",function(){H.rerender();if(S.icon&&pickerOpen())iconModal();});
     window.addEventListener("resize",function(){if(S.undrawn)paint();else fit();});/* the window changed: the pinned column is fitted to it again; a drawing that waited for its view (#812) is drawn when a wider page shows it */
     root.addEventListener("touchstart",swipeStart,{passive:true});root.addEventListener("touchmove",swipeMove,{passive:true});root.addEventListener("touchend",swipeEnd,{passive:true});root.addEventListener("touchcancel",function(){S.touch=null;},{passive:true});/* #812 */
+    /* #813: the drawing zooms and moves. After the swipe's listeners, so a finger the drawing takes is no swipe; the wheel and the moving touch are not passive, since they keep the page still */
+    root.addEventListener("wheel",lookWheel,{passive:false});root.addEventListener("mousedown",lookDown);window.addEventListener("mousemove",lookDrag);window.addEventListener("mouseup",function(){S.drag=null;});root.addEventListener("dblclick",lookDouble);
+    root.addEventListener("touchstart",lookTouchStart,{passive:true});root.addEventListener("touchmove",lookTouchMove,{passive:false});root.addEventListener("touchend",lookTouchEnd,{passive:true});root.addEventListener("touchcancel",function(){S.pinch=null;S.finger=null;},{passive:true});
+    root.addEventListener("gesturestart",function(e){if(onDrawing(e))e.preventDefault();});/* Safari's own pinch of the page, where the style is not enough */
     if(window.ResizeObserver&&H.header&&H.header())new ResizeObserver(fit).observe(H.header());/* the header grew or shrank (a status line, a wrapped row): the pin follows it *//* Dark mode switched: the drawing is drawn again in the other style */
     root.addEventListener("keydown",function(e){/* a title bar is a button: Enter and Space press it */
       var t=(e.key==="Enter"||e.key===" ")&&e.target&&e.target.classList&&e.target.classList.contains("map-ph")?e.target:null;

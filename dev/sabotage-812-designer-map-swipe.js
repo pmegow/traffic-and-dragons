@@ -8,13 +8,14 @@ var sabotage = require("./sabotage.js"), verdict = require("./battery-verdict.js
 var P = "FAIL #806 designer maps ", CMD = ["node", ["dev/tests-806-designer-maps-browser.js"]];
 var VIEWS = P + "the phone: a narrow page shows the facts or the map, the facts first, with a switch between them; a wide page shows both and no switch",
   SWIPE = P + "the phone: a swipe left shows the map and a swipe right the facts",
-  NOT = P + "the phone: a move that is short, slow, mostly down, two-fingered, outside the tab or in a field being typed in is not a swipe; nor is any on a wide page",
+  NOT = P + "the phone: a move that is short, slow, mostly down, outside the tab or in a field being typed in is not a swipe; nor is any on a wide page",
   KEEP = P + "the phone: the map opens at its top and the facts come back where they were left; a finding of the checker leads to its row in the facts";
 var TYPED = 'if((el.tagName==="INPUT"||el.tagName==="TEXTAREA")&&document.activeElement===el)return;';
+var TWO = P + "the phone: two fingers off the drawing are not a swipe";
 var code = [
-  { label: "another blueprint keeps the last one's view", find: 'S.zoom=false;S.pane="facts";S.scroll={};S.slide="";}', replace: 'S.zoom=false;S.pane=S.pane||"facts";}', mustFail: VIEWS },
-  { label: "a blueprint opens on the map", find: 'S.zoom=false;S.pane="facts";S.scroll={};S.slide="";}', replace: 'S.zoom=false;S.pane="map";S.scroll={};S.slide="";}', mustFail: VIEWS },
-  { label: "another blueprint keeps the last one's place on the page", find: 'S.zoom=false;S.pane="facts";S.scroll={};S.slide="";}', replace: 'S.zoom=false;S.pane="facts";S.slide="";}', mustFail: KEEP },
+  { label: "another blueprint keeps the last one's view", find: 'S.pane="facts";S.scroll={};S.slide="";', replace: 'S.pane=S.pane||"facts";', mustFail: VIEWS },
+  { label: "a blueprint opens on the map", find: 'S.zoom=false;S.pane="facts";', replace: 'S.zoom=false;S.pane="map";', mustFail: VIEWS },
+  { label: "another blueprint keeps the last one's place on the page", find: 'S.pane="facts";S.scroll={};', replace: 'S.pane="facts";', mustFail: KEEP },
   { label: "the switch does not say which view shows", find: "aria-selected='\"+(S.pane===\"map\")+\"'", replace: "aria-selected='false'", mustFail: VIEWS },
   { label: "the map is drawn while the facts show", find: "S.undrawn=el.offsetParent===null;if(S.undrawn)return;", replace: "S.undrawn=false;", mustFail: VIEWS },
   { label: "a page made wide shows a map that was never drawn", find: "function(){if(S.undrawn)paint();else fit();}", replace: "function(){fit();}", mustFail: VIEWS },
@@ -32,7 +33,7 @@ var code = [
   { label: "a pinched page flips while there is more of it to the side", find: "    if(dx<0?!t.right:!t.left)return;\n", replace: "", mustFail: NOT },
   { label: "a pinched page never flips", find: "left:!vv||vv.offsetLeft<=1,", replace: "left:!vv||vv.scale<=1.01,", mustFail: NOT },
   { label: "a swipe changes the view on a wide page", find: '||!el.closest("#map-pane")||!narrow())return;', replace: '||!el.closest("#map-pane"))return;', mustFail: NOT },
-  { label: "two fingers are a swipe", find: "var t=e.touches&&e.touches.length===1?e.touches[0]:null,el=e.target,vv=window.visualViewport;", replace: "var t=e.touches&&e.touches.length?e.touches[0]:null,el=e.target,vv=window.visualViewport;", mustFail: NOT },
+  { label: "two fingers are a swipe", find: "var t=e.touches&&e.touches.length===1?e.touches[0]:null,el=e.target,vv=window.visualViewport;", replace: "var t=e.touches&&e.touches.length?e.touches[0]:null,el=e.target,vv=window.visualViewport;", mustFail: TWO },
   { label: "the facts do not come back where they were left", find: "S.scroll[S.pane]=was;", replace: "", mustFail: KEEP },
   { label: "a view first shown throws the page to its start", find: "y=Math.min(was,top);", replace: "y=0;", mustFail: KEEP },
   { label: "a finding leaves the author on the map", find: 'S.pane="facts";H.rerender();/* #812: a finding', replace: "H.rerender();/* #812: a finding", mustFail: KEEP }
