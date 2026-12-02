@@ -54,7 +54,7 @@ var pane = [
   { label: "the panel lists no problem", find: "for(i=0;i<check.problems.length;i++)h+=\"<div class='p' data-mop='goto'", replace: "for(i=0;i<0;i++)h+=\"<div class='p' data-mop='goto'", mustFail: M5 },
   { label: "the panel lists no warning", find: "for(i=0;i<check.warnings.length;i++)h+=\"<div class='w' data-mop='goto'", replace: "for(i=0;i<0;i++)h+=\"<div class='w' data-mop='goto'", mustFail: M5 },
   { label: "a place's head does not count its problems", find: 'bad+=findings(check.problems,ids[i]).length;', replace: "", mustFail: M5 },
-  { label: "a click on a finding opens nothing", find: "if(i){S.open[i]=true;S.active=i;}H.rerender();", replace: "H.rerender();", mustFail: M5 },
+  { label: "a click on a finding opens nothing", find: 'if(i){S.open[i]=true;S.active=i;}S.pane="facts";H.rerender();', replace: 'S.pane="facts";H.rerender();', mustFail: M5 },
   { label: "Approve writes no key", find: 'm.approved=st.key;H.changed();', replace: "H.changed();", mustFail: M5 },
   { label: "Approve does not look at the checker", find: 'st=ModuleMap.state(bp);if(!st.check.ok){H.status("The map has problems. Fix them before approving.","err");return;}', replace: "st=ModuleMap.state(bp);", mustFail: M5 },
   { label: "a stale map reads as approved", find: 'stale:"Approved, but something changed under it. Fix the problems below, then approve again."', replace: 'stale:"Approved. This is the map every campaign of this module gets."', mustFail: M5 },
@@ -165,7 +165,7 @@ var pinned = [
   { label: "the column is pinned at a fixed height, under the header", find: 'side.style.top=top+"px";', replace: "", mustFail: M11 },
   { label: "a drawing taller than the window is not made to fit", find: 'if(hs>draw)svg.style.width=Math.floor(ws*draw/hs)+"px";', replace: "", mustFail: M11 },
   { label: "long lists are not given a box of their own", find: 'if(sum>textRoom){for(i=0;i<texts.length;i++)texts[i].style.maxHeight=Math.max(40,Math.floor(textRoom*hb[i]/sum))+"px";sum=textRoom;}', replace: "", mustFail: M11 },
-  { label: "a window made smaller is not followed", find: 'window.addEventListener("resize",fit);', replace: "", mustFail: M11 },
+  { label: "a window made smaller is not followed", find: 'window.addEventListener("resize",function(){if(S.undrawn)paint();else fit();});', replace: "", mustFail: M11 },
   { label: "a header that grows is not followed", find: "if(window.ResizeObserver&&H.header&&H.header())new ResizeObserver(fit).observe(H.header());", replace: "", mustFail: M11 },
   { label: "the page's foot is not allowed for: at the end the column slides under the header", find: "avail=window.innerHeight-top-tail-fixed;", replace: "avail=window.innerHeight-top-12-fixed;", mustFail: M11 },
   { label: "enlarged, the drawing keeps its pinned size", find: 'if(getComputedStyle(side).position!=="sticky"||!svg)return;', replace: "if(!svg)return;", mustFail: M11 }

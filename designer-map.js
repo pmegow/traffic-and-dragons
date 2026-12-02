@@ -10,7 +10,8 @@
 //   DesignerMap.paint()      the SELECTED section alone (the region, or one place's sheet), drawn from the facts and the
 //                            seed; a refusal is shown in words. Any number of sections may be expanded; one is selected.
 //                            The drawing's column is pinned beside the table and is always whole: under the header,
-//                            no taller than the window (fit).
+//                            no taller than the window (fit). On a narrow page the tab shows the facts OR the map
+//                            (#812): a switch above, and a swipe left or right.
 //   DesignerMap.importSvg(text, name)  with the icon picker open: an SVG file's text made into a draft icon (the file
 //                            button calls it; so can a test, with no file picker)
 //   DesignerMap.settle(bp)   the map follows the Locations tab: a renamed location renames its place, a deleted one takes
@@ -20,7 +21,7 @@
 var DesignerMap=(function(){
   /* open: the sections that are expanded, any number. active: the ONE section that is selected, "region" or a place's id;
      only the active section is drawn (owner 2026-11-30). */
-  var H=null,S={icon:null,iconDraft:null,iconBusy:false,iconAsk:"",open:{},active:"region",fresh:true,proposal:null,refusal:null,view:"gm",zoom:false,busy:false,cache:null,linked:{},gone:0,sdoc:null};
+  var H=null,S={icon:null,iconDraft:null,iconBusy:false,iconAsk:"",open:{},active:"region",fresh:true,proposal:null,refusal:null,view:"gm",zoom:false,busy:false,cache:null,linked:{},gone:0,sdoc:null,pane:"",scroll:{},slide:"",touch:null,undrawn:false};/* pane: set when a blueprint is opened (html) */
   var ROW_ID=/^m[1-9][0-9]{0,8}$/;
   /* A MAP THIS PAGE CAN SHOW (review 2026-11-29, findings 4 and 21): three lists of rows, each row an object under an id of
      the format's own shape. Anything else came from a damaged or hostile file. An id goes into the page's markup, so
@@ -180,7 +181,7 @@ var DesignerMap=(function(){
   function html(bp){
     if(!H)return "";/* not handed its host yet: an empty pane, never a page that fails to start */
     /* another blueprint is open: nothing of the last one's pane carries over, least of all a draft waiting to be applied */
-    if(S.doc!==H.doc()){S.doc=H.doc();closeIconModal();S.iconAsk="";S.proposal=S.refusal=S.cache=null;S.open={};S.active="region";S.fresh=true;S.view="gm";S.zoom=false;}
+    if(S.doc!==H.doc()){S.doc=H.doc();closeIconModal();S.iconAsk="";S.proposal=S.refusal=S.cache=null;S.open={};S.active="region";S.fresh=true;S.view="gm";S.zoom=false;S.pane="facts";S.scroll={};S.slide="";}
     if(bp.moduleMap!==undefined&&bp.moduleMap!==null&&!shaped(bp.moduleMap))return unreadable(bp);
     var st=ModuleMap.state(bp),m=bp.moduleMap,h="<div id='map-pane'>"+head(st)+proposal(),i;
     if(!m)return h+"<div class='empty'>Press <b>Draft the map</b>. The model reads your premise and your locations and writes what they state: what each place is, the ways between them, and the things in them. You then correct it and approve it. Until a map is approved, this module plays as it does today.</div></div>";
@@ -192,8 +193,11 @@ var DesignerMap=(function(){
     var table="<div class='map-table'>"+regionBlock(bp,m);
     for(i=0;i<m.places.length;i++)table+=placeBlock(m,m.places[i],st.check);
     table+="</div>";
+    /* a narrow page shows one of the two at a time (#812): the switch, and which one shows */
+    var slide=S.slide;S.slide="";
+    h+="<div class='map-panes' role='tablist' aria-label='Facts or map'><button class='mini"+(S.pane==="facts"?" on":"")+"' role='tab' aria-selected='"+(S.pane==="facts")+"' data-mop='pane' data-id='facts'>Facts</button><button class='mini"+(S.pane==="map"?" on":"")+"' role='tab' aria-selected='"+(S.pane==="map")+"' data-mop='pane' data-id='map'>Map</button></div>";
     /* enlarged, the drawing takes the full width above the table */
-    return h+"<div class='map-cols"+(S.zoom?" zoom":"")+"'>"+(S.zoom?side+table:table+side)+"</div></div>";
+    return h+"<div class='map-cols pane-"+S.pane+(slide?" slide-"+slide:"")+(S.zoom?" zoom":"")+"'>"+(S.zoom?side+table:table+side)+"</div></div>";
   }
 
   /* ---- the drawing: the selected section, from the facts and the seed ---- */
@@ -233,6 +237,7 @@ var DesignerMap=(function(){
     if(!H)return;
     var el=document.getElementById("map-draw"),bp=H.bp(),m=bp&&bp.moduleMap;
     if(!el||!m)return;
+    S.undrawn=el.offsetParent===null;if(S.undrawn)return;/* #812: the facts are showing on a narrow page; the map is drawn when it is shown */
     var key=ModuleMap.key(m)+"|"+S.view+"|"+S.active+"|"+bp.startingLocation+"|"+bp.startingRegion+"|"+mapStyle();
     if(S.cache&&S.cache.key===key){el.innerHTML=S.cache.html;return;}
     var h="",plan,arrival=S.view==="arrival",names={},sid,sh,at,know,first,rp,rdoc,heard,v,sdoc=null,lost,ni;
@@ -556,6 +561,51 @@ var DesignerMap=(function(){
     }catch(e){ticker.stop();H.status("Drafting the map failed: "+(e&&e.message||e),"err");}
     finally{S.busy=false;H.rerender();}
   }
+  /* ---- TWO VIEWS ON A NARROW PAGE (#812, owner 2026-12-01, the phone: "scrolling all the way down to see the map is
+     awkward. let's add swipe left and swipe right to move between the attributes and the map") ----
+     Under 900px the table and the drawing no longer stand one under the other: the tab shows ONE of them, the facts
+     first, with a switch above (Facts, Map) and a swipe: left for the map, right for the facts. A wide page is as it
+     was, both side by side, and neither the switch nor a swipe does anything there. Which view shows is view state
+     (S.pane), never the file. Each view keeps its own place on the page: the map opens at its top, and the facts come
+     back where they were left. A swipe is one finger, at least SWIPE_MIN across, clearly more across than down, within
+     SWIPE_MS, that starts inside the tab (which does not reach the screen's edges, where the browser has its own
+     back and forward); it is not taken from a field being typed in (the finger moves the caret there); and on a
+     page pinched larger, where one finger moves across the page, only once the page stands at that side's edge. The page itself gives up the browser's sideways overscroll
+     (html{overscroll-behavior-x:none}): in Chrome a sideways swipe on a page that cannot scroll sideways goes back or
+     forward in history, which took the author out of the Designer. */
+  var SWIPE_MIN=56,SWIPE_SLOPE=1.8,SWIPE_MS=700;
+  function narrow(){var bar=document.querySelector("#map-pane .map-panes");return !!bar&&getComputedStyle(bar).display!=="none";}
+  function setPane(to){
+    var bar,head,y,was=window.pageYOffset,top;
+    to=to==="map"?"map":"facts";if(!map()||S.pane===to)return;
+    S.scroll[S.pane]=was;S.slide=to==="map"?"next":"prev";S.pane=to;H.rerender();
+    bar=document.querySelector("#map-pane .map-panes");if(!bar||!narrow())return;
+    y=S.scroll[to];
+    if(typeof y!=="number"){/* first shown: at its top when the page stood below it, else where the page stood (a shorter view must not throw the page to its start) */
+      head=H.header?H.header():null;top=Math.max(0,Math.round(bar.getBoundingClientRect().top+window.pageYOffset-(head?head.getBoundingClientRect().height:0)-8));
+      y=Math.min(was,top);
+    }
+    window.scrollTo(0,y);
+  }
+  function swipeStart(e){
+    var t=e.touches&&e.touches.length===1?e.touches[0]:null,el=e.target,vv=window.visualViewport;
+    S.touch=null;
+    if(!t||!el||!el.closest||!el.closest("#map-pane")||!narrow())return;
+    if((el.tagName==="INPUT"||el.tagName==="TEXTAREA")&&document.activeElement===el)return;/* a field being typed in */
+    /* a page pinched larger (the owner zooms the drawing this way; a phone also zooms into a field) is moved across by one
+       finger: a swipe counts only from the side the page already stands at, so the finger first moves the page to its edge */
+    S.touch={x:t.clientX,y:t.clientY,lx:t.clientX,ly:t.clientY,at:Date.now(),left:!vv||vv.offsetLeft<=1,right:!vv||vv.offsetLeft+vv.width>=document.documentElement.clientWidth-1};
+  }
+  function swipeMove(e){if(!S.touch||!e.touches||!e.touches[0])return;S.touch.lx=e.touches[0].clientX;S.touch.ly=e.touches[0].clientY;}/* a second finger comes down as a touchstart of its own, which ends the swipe there */
+  function swipeEnd(e){
+    var t=S.touch,c=e.changedTouches&&e.changedTouches[0],dx,dy;
+    S.touch=null;if(!t)return;
+    if(c){t.lx=c.clientX;t.ly=c.clientY;}
+    dx=t.lx-t.x;dy=t.ly-t.y;
+    if(Date.now()-t.at>SWIPE_MS||Math.abs(dx)<SWIPE_MIN||Math.abs(dx)<Math.abs(dy)*SWIPE_SLOPE)return;
+    if(dx<0?!t.right:!t.left)return;
+    setPane(dx<0?"map":"facts");
+  }
   function click(op,id,el){
     var bp=H.bp(),m=map(),p,w,t,st,i;
     S.pending=false;/* this click redraws the pane itself */
@@ -574,9 +624,10 @@ var DesignerMap=(function(){
     if(op==="fold"){if(S.open[id])delete S.open[id];else if(byId(m.places,id))S.open[id]=true;H.rerender();return;}/* the triangle: expand or collapse, select nothing */
     if(op==="view"){S.view=id==="arrival"?"arrival":"gm";H.rerender();return;}
     if(op==="zoom"){S.zoom=!S.zoom;H.rerender();return;}
+    if(op==="pane"){setPane(id);return;}
     if(op==="goto"){
       p=byId(m.places,id);w=byId(m.ways,id);t=byId(m.things,id);
-      i=p?p.id:w?w.from:t?t.place:null;if(i){S.open[i]=true;S.active=i;}H.rerender();
+      i=p?p.id:w?w.from:t?t.place:null;if(i){S.open[i]=true;S.active=i;}S.pane="facts";H.rerender();/* #812: a finding leads to its row, which is in the facts */
       el=document.querySelector("[data-row='"+id+"']")||(i?document.querySelector("[data-place='"+i+"']"):null);if(el&&el.scrollIntoView)el.scrollIntoView({block:"center"});
       return;
     }
@@ -608,7 +659,8 @@ var DesignerMap=(function(){
       if(t&&!t.disabled)click(t.getAttribute("data-mop"),t.getAttribute("data-id"),t);
     });
     document.addEventListener("tnd:theme",function(){H.rerender();if(S.icon&&pickerOpen())iconModal();});
-    window.addEventListener("resize",fit);/* the window changed: the pinned column is fitted to it again */
+    window.addEventListener("resize",function(){if(S.undrawn)paint();else fit();});/* the window changed: the pinned column is fitted to it again; a drawing that waited for its view (#812) is drawn when a wider page shows it */
+    root.addEventListener("touchstart",swipeStart,{passive:true});root.addEventListener("touchmove",swipeMove,{passive:true});root.addEventListener("touchend",swipeEnd,{passive:true});root.addEventListener("touchcancel",function(){S.touch=null;},{passive:true});/* #812 */
     if(window.ResizeObserver&&H.header&&H.header())new ResizeObserver(fit).observe(H.header());/* the header grew or shrank (a status line, a wrapped row): the pin follows it *//* Dark mode switched: the drawing is drawn again in the other style */
     root.addEventListener("keydown",function(e){/* a title bar is a button: Enter and Space press it */
       var t=(e.key==="Enter"||e.key===" ")&&e.target&&e.target.classList&&e.target.classList.contains("map-ph")?e.target:null;

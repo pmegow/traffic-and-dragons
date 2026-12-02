@@ -494,6 +494,120 @@ const tests = []; function test(name, fn) { tests.push([name, fn]); }
       await page.evaluate(() => { document.documentElement.setAttribute('data-theme', 'dark'); document.dispatchEvent(new Event('tnd:theme')); });
     });
 
+    // ── #812 (owner 2026-12-01, the phone: "scrolling all the way down to see the map is awkward. let's add swipe left and
+    // swipe right to move between the attributes and the map"): on a narrow page the tab shows the facts OR the map.
+    // The touches are real ones, sent through the browser's input (Input.dispatchTouchEvent), not events made in the page.
+    const PHONE = { width: 390, height: 844 }, WIDE = { width: 1400, height: 1000 };
+    const panes = () => page.evaluate(() => { const shown = s => { const el = document.querySelector(s); return !!el && el.offsetParent !== null; }; const bar = document.querySelector('#map-pane .map-panes');
+      return { pane: DesignerMap.view().pane, bar: !!bar && getComputedStyle(bar).display !== 'none', tabs: Array.from(document.querySelectorAll('#map-pane .map-panes button')).map(b => [b.textContent, b.getAttribute('aria-selected'), b.classList.contains('on')]), table: shown('#map-pane .map-table'), side: shown('#map-pane .map-side'), drawn: !!document.querySelector('#map-draw svg'), y: Math.round(window.pageYOffset), wide: document.documentElement.scrollWidth <= innerWidth }; });
+    // one finger from (x0,y0) to (x1,y1); `ms` is how long it stays down, `fingers` 2 puts a second finger down beside it
+    const swipe = async (x0, y0, x1, y1, o) => {
+      o = o || {}; const pts = (x, y) => o.fingers === 2 ? [{ x: x, y: y, id: 1 }, { x: x + 60, y: y + 40, id: 2 }] : [{ x: x, y: y, id: 1 }];
+      await page._send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: pts(x0, y0) });
+      for (let i = 1; i <= 4; i++) await page._send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: pts(x0 + (x1 - x0) * i / 4, y0 + (y1 - y0) * i / 4) });
+      if (o.ms) await new Promise(r => setTimeout(r, o.ms));
+      await page._send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    };
+    const phone = async () => { await page.setViewportSize(PHONE); await page._send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 2 }); await open(true); await page.evaluate(() => window.scrollTo(0, 0)); };
+    const desk = async () => { await page._send('Emulation.setTouchEmulationEnabled', { enabled: false }); await page.setViewportSize(WIDE); };
+    // a point of the pane that is on screen and is not a field: the middle of the switch row's gap is not enough room, so the row a place's title makes
+    const mid = () => page.evaluate(() => { const r = document.querySelector('#map-pane .map-panes').getBoundingClientRect(); return Math.round(r.bottom + 60); });
+
+    test('the phone: a narrow page shows the facts or the map, the facts first, with a switch between them; a wide page shows both and no switch', async () => {
+      await open(true); let v = await panes();
+      assert.deepEqual([v.bar, v.table, v.side, v.drawn], [false, true, true, true], 'wide: both, drawn, and no switch');
+      try {
+        await phone(); v = await panes();
+        assert.deepEqual(v.tabs, [['Facts', 'true', true], ['Map', 'false', false]]); assert.deepEqual([v.bar, v.pane, v.table, v.side], [true, 'facts', true, false], 'narrow: the facts alone');
+        assert.equal(v.drawn, false, 'the map is not drawn while it is not shown'); assert.equal(v.wide, true, 'the page is no wider than the phone');
+        await page.screenshot({ path: path.join(shots, 'maps-phone-facts.png') });
+        await page.evaluate(() => document.querySelector('#map-pane .map-panes [data-id="map"]').click()); v = await panes();
+        assert.deepEqual(v.tabs, [['Facts', 'false', false], ['Map', 'true', true]]); assert.deepEqual([v.pane, v.table, v.side, v.drawn], ['map', false, true, true], 'the map alone, and drawn');
+        assert.ok(await page.evaluate(() => { const r = document.querySelector('#map-draw svg').getBoundingClientRect(); return r.width > 300 && r.left >= 0 && r.right <= innerWidth; }), 'the drawing takes the phone\'s width');
+        await page.screenshot({ path: path.join(shots, 'maps-phone-map.png') });
+        // which view shows is view state: it is not in the file, and another blueprint starts on the facts
+        assert.equal(await page.evaluate(() => JSON.stringify(fileOut()).indexOf('"pane"')), -1); await open(true); assert.equal((await panes()).pane, 'facts');
+        // a page made wide while the facts showed draws the map it had not drawn
+        await page.setViewportSize(WIDE); await page.evaluate(() => window.dispatchEvent(new Event('resize'))); v = await panes(); assert.deepEqual([v.bar, v.table, v.side, v.drawn], [false, true, true, true], 'wide again: both, and the map drawn');
+      } finally { await desk(); }
+    });
+
+    test('the phone: a swipe left shows the map and a swipe right the facts', async () => {
+      try {
+        await phone(); const y = await mid();
+        await swipe(300, y, 90, y + 12); let v = await panes(); assert.deepEqual([v.pane, v.side, v.table, v.drawn], ['map', true, false, true], 'left: the map');
+        assert.ok(await page.evaluate(() => document.querySelector('#map-pane .map-cols').classList.contains('slide-next')), 'it comes in from the right');
+        await swipe(300, y, 90, y); assert.equal((await panes()).pane, 'map', 'left again: there is nothing further');
+        await swipe(90, y, 300, y - 10); v = await panes(); assert.deepEqual([v.pane, v.side, v.table], ['facts', false, true], 'right: the facts');
+        assert.ok(await page.evaluate(() => document.querySelector('#map-pane .map-cols').classList.contains('slide-prev')), 'they come in from the left');
+        await swipe(90, y, 300, y); assert.equal((await panes()).pane, 'facts', 'right again: nothing further');
+        // over a dropdown of a row, which a swipe does not open: the rows are mostly fields, and a swipe must work there
+        const sel = await page.evaluate(() => { const all = Array.from(document.querySelectorAll('#map-pane .map-row select')).map(s => s.getBoundingClientRect()).filter(r => r.top > 300 && r.bottom < innerHeight).sort((a, b) => b.width - a.width), r = all[0], x = Math.round(r.right - 12), y = Math.round(r.top + r.height / 2); return { x: x, y: y, on: document.elementFromPoint(x, y).tagName }; });
+        assert.equal(sel.on, 'SELECT', 'the finger comes down on a dropdown'); await swipe(sel.x, sel.y, sel.x - 150, sel.y); assert.equal((await panes()).pane, 'map', 'a swipe that starts on a dropdown counts');
+      } finally { await desk(); }
+    });
+
+    test('the phone: a move that is short, slow, mostly down, two-fingered, outside the tab or in a field being typed in is not a swipe; nor is any on a wide page', async () => {
+      try {
+        await phone(); const y = await mid(), still = async why => assert.equal((await panes()).pane, 'facts', why);
+        await swipe(300, y, 260, y); await still('40 across is too short');
+        await swipe(300, y, 200, y + 90); await still('as much down as across is a scroll');
+        await swipe(300, y, 90, y, { ms: 800 }); await still('a finger that rests is not a swipe');
+        // outside the tab: the top bar (the row of tabs scrolls sideways there), and the page's margin at the screen's edge, where the browser has its own gesture
+        const bar = await page.evaluate(() => { const r = document.getElementById('topbar').getBoundingClientRect(); return Math.round(r.top + 30); });
+        await swipe(300, bar, 90, bar); await still('a swipe on the top bar is not the tab\'s');
+        assert.deepEqual(await page.evaluate(y => { const el = document.elementFromPoint(378, y); return [!!el, !!(el && el.closest('#map-pane')), !!(el && el.closest('#app'))]; }, y), [true, false, true], 'the tab does not reach the screen\'s edge; the page\'s margin does'); await swipe(378, y, 160, y); await still('from the screen\'s edge the browser has its own gesture');
+        // a field being typed in: the finger moves the caret there
+        const f = await page.evaluate(() => { const el = document.querySelector('#map-pane input.map-name'); el.scrollIntoView({ block: 'center' }); el.focus(); const r = el.getBoundingClientRect(); return { x: Math.round(r.left + r.width - 30), y: Math.round(r.top + r.height / 2), w: Math.round(r.width) }; });
+        assert.ok(f.w > 120, 'the field is wide enough to swipe across: ' + f.w); await swipe(f.x, f.y, f.x - 110, f.y); await still('a swipe inside the field being typed in');
+        // the same field, no longer being typed in, is a place a swipe may start
+        await page.evaluate(() => document.activeElement.blur()); await page._send('Emulation.setPageScaleFactor', { pageScaleFactor: 1 }); await swipe(f.x, f.y, f.x - 110, f.y); assert.equal((await panes()).pane, 'map', 'the field at rest lets a swipe through');
+        // a page pinched larger is moved across by one finger: a swipe counts only from the side the page already stands at
+        await page.evaluate(() => window.scrollTo(0, 0)); await page._send('Emulation.setPageScaleFactor', { pageScaleFactor: 2 });
+        const vv = await page.evaluate(() => ({ scale: visualViewport.scale, left: visualViewport.offsetLeft })); assert.deepEqual(vv, { scale: 2, left: 0 }, 'the page is twice its size and stands at its left edge');
+        await swipe(90, 700, 300, 700); assert.equal((await panes()).pane, 'facts', 'pinched, at the left edge: a swipe right shows the facts');
+        await page._send('Emulation.setPageScaleFactor', { pageScaleFactor: 2 }); await page.evaluate(() => window.scrollTo(0, 0)); assert.equal(await page.evaluate(() => visualViewport.offsetLeft), 0);
+        await swipe(300, 700, 90, 700); await still('pinched, with more of the page to the right: the finger moves the page');
+        // The same, with touches made in the page: under a real finger Chrome moves the pinched page and reports no move at all,
+        // which hides the rule. A browser that reports the move (the rule is there for it) must still not flip the view.
+        await page._send('Emulation.setPageScaleFactor', { pageScaleFactor: 1 }); await page._send('Emulation.setPageScaleFactor', { pageScaleFactor: 2 }); await page.evaluate(() => window.scrollTo(0, 0));/* the real finger above moved the page: back to its left edge */
+        const made = await page.evaluate(() => { const fire = (type, x, list) => { const el = document.querySelector('#map-pane .map-panes'), t = new Touch({ identifier: 7, target: el, clientX: x, clientY: 300 }); el.dispatchEvent(new TouchEvent(type, { bubbles: true, touches: list ? [t] : [], changedTouches: [t] })); };/* the switch row is made again at every redraw */
+          fire('touchstart', 150, true); fire('touchmove', 60, true); fire('touchend', 40, false); const leftward = DesignerMap.view().pane;
+          DesignerMap.click('pane', 'map'); fire('touchstart', 40, true); fire('touchmove', 120, true); fire('touchend', 150, false); return { vv: [visualViewport.scale, visualViewport.offsetLeft], leftward: leftward, rightward: DesignerMap.view().pane }; });
+        assert.deepEqual(made, { vv: [2, 0], leftward: 'facts', rightward: 'facts' }, 'pinched at the left edge: a move left is the page\'s, a move right shows the facts');
+        await page._send('Emulation.setPageScaleFactor', { pageScaleFactor: 1 });
+        // a wide page has both side by side: a swipe changes nothing it shows
+        await open(true); await page.setViewportSize(WIDE); await swipe(900, 500, 500, 500); const v = await panes(); assert.deepEqual([v.pane, v.table, v.side], ['facts', true, true], 'wide: nothing moves');
+        // two fingers, last: the emulated second finger stays down after it, so nothing that needs one finger may follow
+        await page.setViewportSize(PHONE); await open(true); await page.evaluate(() => window.scrollTo(0, 0)); const y2 = await mid();
+        await swipe(300, y2, 90, y2); assert.equal((await panes()).pane, 'map', 'one finger first, so the next line can fail'); await page.evaluate(() => DesignerMap.click('pane', 'facts'));
+        await swipe(250, y2, 60, y2, { fingers: 2 }); await still('two fingers are a pinch');
+      } finally { await desk(); }
+    });
+
+    test('the phone: the map opens at its top and the facts come back where they were left; a finding of the checker leads to its row in the facts', async () => {
+      try {
+        await phone();
+        // every place expanded, so the facts are several screens long; then down the page
+        await page.evaluate(() => { bp.moduleMap.places.forEach(p => { DesignerMap.view().open[p.id] = true; }); DesignerMap.click('fold', '-'); window.scrollTo(0, 1500); });
+        const left = (await panes()).y; assert.ok(left >= 1400, 'the facts are long enough to stand far down: ' + left);
+        await page.evaluate(() => DesignerMap.click('pane', 'map')); let v = await panes(); assert.equal(v.pane, 'map');
+        const top = await page.evaluate(() => ({ bar: Math.round(document.querySelector('#map-pane .map-panes').getBoundingClientRect().top), head: Math.round(document.getElementById('topbar').getBoundingClientRect().bottom), svg: Math.round(document.querySelector('#map-draw svg').getBoundingClientRect().top), h: innerHeight, y: Math.round(pageYOffset), max: Math.round(document.documentElement.scrollHeight - innerHeight), svgb: Math.round(document.querySelector('#map-draw svg').getBoundingClientRect().bottom) }));
+        await page.screenshot({ path: path.join(shots, 'maps-phone-map-from-deep.png') });
+        assert.ok((top.bar >= top.head - 2 && top.bar <= top.head + 40) || top.y >= top.max - 2, 'the switch stands just under the header, or the page is at its end: ' + JSON.stringify(top)); assert.ok(top.y > 0, 'a shorter view does not throw the page to its start: ' + JSON.stringify(top)); assert.ok(top.svg < top.h, 'and the drawing begins on the screen: ' + JSON.stringify(top));
+        await page.evaluate(() => DesignerMap.click('pane', 'facts')); v = await panes(); assert.equal(v.pane, 'facts'); assert.ok(Math.abs(v.y - left) <= 2, 'the facts are where they were left: ' + v.y + ' for ' + left);
+        // a finding: the map has none as approved, so a thing is given the name of another in its place
+        await page.evaluate(() => { const m = bp.moduleMap, a = m.things.find(x => m.things.some(z => z !== x && z.place === x.place)), b = m.things.find(x => x !== a && x.place === a.place); b.name = a.name; DesignerMap.click('pane', 'map'); });
+        const finding = await page.evaluate(() => { const el = document.querySelector('#map-check [data-mop="goto"]'); if (!el) return null; el.click(); return el.getAttribute('data-id'); });
+        assert.ok(finding, 'the checker lists a finding in the map view'); v = await panes(); assert.deepEqual([v.pane, v.table, v.side], ['facts', true, false], 'a finding opens the facts');
+        assert.ok(await page.evaluate(id => { const el = document.querySelector('[data-row="' + id + '"]'); if (!el) return false; const r = el.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }, finding), 'and its row is on the screen');
+        // another blueprint starts with no place kept: the map view is left at the page's start, then a blueprint is opened and its map shown from far down
+        await page.evaluate(() => { DesignerMap.click('pane', 'map'); window.scrollTo(0, 0); DesignerMap.click('pane', 'facts'); }); assert.equal(await page.evaluate(() => DesignerMap.view().scroll.map), 0, 'the map view was left at the start');
+        await open(true); await page.evaluate(() => { bp.moduleMap.places.forEach(p => { DesignerMap.view().open[p.id] = true; }); DesignerMap.click('fold', '-'); window.scrollTo(0, 1500); DesignerMap.click('pane', 'map'); });
+        assert.ok((await panes()).y > 0, 'a blueprint just opened shows its map by the first-shown rule, not at the place the last one\'s was left');
+      } finally { await desk(); }
+    });
+
     for (const [name, fn] of tests) {
       if (only && name !== only) continue;
       const seen = errors.length;

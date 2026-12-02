@@ -76,7 +76,16 @@ main.wide{max-width:1380px;}/* the Maps tab: a table beside a drawing */
 .map-box.bad{border-color:var(--red);}.map-box .note,.map-box .warn{color:var(--t2);}.map-box .map-actions{margin-top:8px;}
 .map-cols{display:flex;gap:16px;align-items:flex-start;}
 .map-table{flex:1 1 52%;min-width:0;}.map-side{flex:1 1 48%;min-width:0;position:sticky;top:150px;}
-@media(max-width:900px){.map-cols{display:block;}.map-side{position:static;margin-top:12px;}}
+.map-panes{display:none;}
+html{overscroll-behavior-x:none;}/* #812: a sideways swipe is the Maps tab's; in Chrome it otherwise goes back or forward in history, out of the Designer */
+@media(max-width:900px){.map-cols{display:block;}.map-side{position:static;margin-top:0;}
+  /* #812: a narrow page shows the facts OR the map, with a switch above and a swipe between them */
+  .map-panes{display:flex;gap:6px;margin-bottom:10px;}.map-panes .mini{flex:1;min-height:36px;font-size:12px;}.map-panes .mini.on{border-color:var(--acc);color:var(--acc);}
+  .map-cols.pane-facts .map-side,.map-cols.pane-map .map-table{display:none;}
+  .map-cols.slide-next>*{animation:map-pane-next .18s ease-out;}.map-cols.slide-prev>*{animation:map-pane-prev .18s ease-out;}}
+@keyframes map-pane-next{from{transform:translateX(28px);opacity:.3;}}
+@keyframes map-pane-prev{from{transform:translateX(-28px);opacity:.3;}}
+@media(prefers-reduced-motion:reduce){.map-cols.slide-next>*,.map-cols.slide-prev>*{animation:none;}}
 .map-ph{cursor:pointer;user-select:none;font-size:13px;margin:-12px;padding:12px;border-radius:0 var(--r) var(--r) 0;}.map-sec.active>.map-ph{background:var(--bg3);color:var(--t0);}.map-ph:hover{color:var(--t0);}.map-tri{display:inline-block;min-width:18px;margin:-6px 0 -6px -6px;padding:6px;border-radius:4px;color:var(--t2);}.map-tri:hover{color:var(--acc);background:var(--bg1);}.map-ph+.map-row{margin-top:20px;}.map-sum{color:var(--t2);font-size:12px;margin-left:6px;}
 .map-bad{color:var(--red);font-size:12px;margin-left:6px;}.map-warn{color:var(--wrn);font-size:12px;margin-left:6px;}
 .map-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 0 6px;border-top:1px solid var(--brd);margin-top:8px;font-size:12.5px;}
@@ -263,7 +272,7 @@ textarea.bpf{resize:vertical;line-height:21px;height:65px;min-height:65px;paddin
 // Designer version — SEPARATE from the game's APP_VERSION (user call 2026-07-05; the designer
 // is its own tool). Bump on every designer change; the engine version rides as a suffix in the
 // header because blueprint schema compatibility tracks the ENGINE, not this page.
-var BP_DESIGNER_VERSION="v1.00";
+var BP_DESIGNER_VERSION="v1.01";
 var ARC_TYPES=["","combat","investigation","exploration","social"];
 var bp=null,dirty=false,editionBaseline=null,editionSaving=false;
 /* audit 2026-11-19, X6/X7: bpDoc counts the DOCUMENTS this page has held — it goes up when the working copy is replaced by
