@@ -250,7 +250,7 @@ textarea.bpf{resize:vertical;line-height:21px;height:65px;min-height:65px;paddin
 <script src="tts.js"></script>
 <script src="ui-shell.js"></script>
 <script src="ui-portrait.js"></script>
-<script src="designer-portrait-batch.js?v=0.73"></script>
+<script src="designer-portrait-batch.js?v=1.00"></script>
 <script src="designer-menu.js?v=0.83"></script>
 <script src="designer-acts.js"></script>
 <script src="designer-creatures.js?v=0.74"></script>
@@ -263,7 +263,7 @@ textarea.bpf{resize:vertical;line-height:21px;height:65px;min-height:65px;paddin
 // Designer version — SEPARATE from the game's APP_VERSION (user call 2026-07-05; the designer
 // is its own tool). Bump on every designer change; the engine version rides as a suffix in the
 // header because blueprint schema compatibility tracks the ENGINE, not this page.
-var BP_DESIGNER_VERSION="v0.99";
+var BP_DESIGNER_VERSION="v1.00";
 var ARC_TYPES=["","combat","investigation","exploration","social"];
 var bp=null,dirty=false,editionBaseline=null,editionSaving=false;
 /* audit 2026-11-19, X6/X7: bpDoc counts the DOCUMENTS this page has held — it goes up when the working copy is replaced by
@@ -1051,7 +1051,7 @@ function llmReady(){
   if(typeof callGM!=="function"){setStatus("Engine API layer not loaded.","err");return false;}
   // #290/#44 (2026-09-01): a signed-in player has NO key by design — the LLM rides the gateway
   // (gmViaServer, api.js) exactly as gameplay does; only a keyless, unsigned page is refused.
-  if(!(providerKeys[activeProvider]||apiKey||(typeof gmViaServer==="function"&&gmViaServer()))){setStatus("No API key and not signed in — sign in from the game (or set a key under Dev Mode ▸ 🧠 Language Model…), then reload this page.","err");return false;}
+  if(!(providerKeys[activeProvider]||apiKey||(typeof gmViaServer==="function"&&gmViaServer()))){setStatus("Sign in to use the AI features (or set a key in the game under Dev Mode ▸ 🧠 Language Model…).","err");designerSignIn("The Designer's AI features run through your account.");return false;}
   return true;
 }
 // ── LLM picker (v0.32) ─────────────────────────────────────────────────────────
@@ -1314,7 +1314,7 @@ async function generateDesignerPortrait(type,c,btn,options){
   if(!cfg||!c)return result("skipped");
   if(creaturePortraitBusy(c))return result("skipped",PORTRAIT_BUSY_TEXT);/* review 2026-11-14: one drawing per entry — the other slot's click is answered, never ignored */
   if(options.missingOnly&&c[key])return result("skipped");
-  if(!falAvailable())return result("failed","Sign in from the game or configure an image key before generating a portrait.");
+  if(!falAvailable()){if(!options.quiet)designerSignIn("Portraits are drawn through your account.");return result("failed","Sign in, or configure an image key, before generating a portrait.");}
   if(slotName==="alternate"&&!(typeof c.altDesc==="string"&&c.altDesc.trim()))return result("failed","Write this "+cfg.label+"’s alternate appearance before generating its alternate portrait.");
   if(!c.name||slotName==="true"&&!c.notes)return result("failed","Give this "+cfg.label+" a name and notes before generating its portrait.");
   var target=bp,identity=cfg.identity(c,slotName);creaturePortraitJobs.push(c);
@@ -1756,14 +1756,47 @@ async function applyAllFindings(){
 
 // ── Cloud library (#15) ────────────────────────────────────────────────────────
 // Personal saves upsert by name. Catalog publication is an explicit, separately authorized action.
-// Auth rides in from the APP's login via same-origin localStorage (autoConnect); the designer
-// never does OAuth itself — if not connected, we say where to connect (single-purpose page).
+// Auth rides in from the APP's login via same-origin localStorage (autoConnect); a page that is not
+// signed in opens the sign-in itself (#811, designerSignIn below).
 function cloudReady(){
   if(typeof storageAdapter==="undefined"||!storageAdapter.isServerMode()){
-    setStatus("Sign in from the game, then reload this page to save to your account.","err");
+    setStatus("Sign in to use your library.","err");designerSignIn("Your library and the Catalog are kept with your account.");
     return false;
   }
   return true;
+}
+// ── Sign in from here (#811, owner 2026-12-01, the phone: "it's asking me to sign in and reload the page. Rather than
+// that... rig it so it just opens the sign in modal") ──────────────────────────────────────────────────────────────
+// The page used to send the author to the game and back. It opens the two doors itself: the same
+// storageAdapter.loginWithServer the game and signup.html use, called ON the click (a window opened later is blocked
+// on a phone). A sign-in that fails says why in the dialog and leaves the doors there. No reload: the adapter holds
+// the session the moment it lands, and the account is read once so the gateway and the Catalog button know it.
+// The address is the game's (ui-campaigns.js TND_SERVER_URL, which this page does not load); the #811 suite holds the two equal.
+var DESIGNER_SERVER_URL="https://traffic-and-dragons-server.fly.dev";
+function designerSignIn(why){
+  if(typeof storageAdapter==="undefined"){setStatus("Sign-in is not available: a file of this page did not load. Reload the page.","err");return;}
+  var h="<h2 style='margin:0 0 10px;font-size:16px;color:var(--t0);'>Sign in</h2><p id='dsi-why' style='margin:0 0 14px;font-size:13px;line-height:1.5;color:var(--t1);'>"+esc(why||"")+"</p>"
+    +"<button type='button' class='tbtn primary' id='dsi-github' style='width:100%;margin-bottom:8px;'>Sign in with GitHub</button>"
+    +"<button type='button' class='tbtn primary' id='dsi-google' style='width:100%;'>Sign in with Google</button>"
+    +"<div id='dsi-status' role='status' style='min-height:18px;margin-top:12px;font-size:12px;line-height:1.4;color:var(--t1);'></div>"
+    +"<div style='display:flex;justify-content:flex-end;margin-top:8px;'><button type='button' class='tbtn' id='dsi-x'>Not now</button></div>";
+  var modal=modalShell("designer-signin-modal",h,{maxWidth:380,z:400,boxBg:"var(--bg1)",closeId:"dsi-x"}),status=document.getElementById("dsi-status");
+  function open(){return document.getElementById("designer-signin-modal")===modal;}
+  function door(provider,label){
+    document.getElementById("dsi-"+provider).addEventListener("click",function(){
+      status.style.color="var(--t1)";status.textContent="Finish the "+label+" sign-in in the window that opened.";
+      storageAdapter.loginWithServer(DESIGNER_SERVER_URL,function(err,info){
+        if(err){
+          var said=typeof err==="string"?err:"The sign-in failed.";console.warn("[designer] sign-in failed: "+said);
+          if(open()){status.style.color="var(--dng)";status.textContent=said;}else setStatus("Sign-in failed: "+said,"err");
+          return;
+        }
+        if(open())modal.remove();updateCatalogAccess();
+        setStatus("Signed in as "+((info&&info.username)||"your account")+". Press the button again.","ok");
+      },provider);
+    });
+  }
+  door("github","GitHub");door("google","Google");
 }
 document.getElementById("btn-publish").addEventListener("click",function(){
   if(editionSaveBusy())return;

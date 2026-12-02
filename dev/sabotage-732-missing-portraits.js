@@ -15,7 +15,7 @@ rc+=prove('designer-portrait-batch.js',[
  {label:'old queue continues after a new blueprint loads',find:'if(job.cancelled||bp!==target)break;',replace:'if(job.cancelled)break;',mustFail:'FAIL #732 switching blueprints stops the queue and discards its late image'},
  {label:'blank names and notes are never reported',find:'else failures.push((c.name||cfg.label)+(entry.slot==="alternate"?" (alternate form)":"")+": "+result.reason);',replace:'else failures.push("Unspecified error");',mustFail:'FAIL #732 empty invalid and busy entries never create duplicate requests'},
  {label:'an empty queue does not say it is finished',find:'No missing portraits — all creatures and NPCs already have one.',replace:'Portraits.',mustFail:'FAIL #732 empty invalid and busy entries never create duplicate requests'},
- {label:'missing image access fails silently',find:'if(!falAvailable()){setStatus("Sign in from the game or configure an image key before generating portraits.","err");return;}',replace:'if(!falAvailable())return;',mustFail:'FAIL #732 missing image access is reported before any request'}
+ {label:'missing image access fails silently',find:'if(!falAvailable()){setStatus("Sign in, or configure an image key, before generating portraits.","err");designerSignIn("Portraits are drawn through your account.");return;}',replace:'if(!falAvailable())return;',mustFail:'FAIL #732 missing image access is reported before any request'}
 ]);
 rc+=prove('blueprint-designer.html',[
  {label:'late result overwrites an image added meanwhile',find:'    if(options.missingOnly&&c[key])return result("skipped");',replace:'    // missing-only attachment guard removed',mustFail:'FAIL #732 an image added during rendering is never overwritten'},

@@ -20,7 +20,7 @@ async function renderMissingDesignerPortraits(){
     });
   });
   if(!queue.length){setStatus("No missing portraits — all creatures and NPCs already have one.","ok");return;}
-  if(!falAvailable()){setStatus("Sign in from the game or configure an image key before generating portraits.","err");return;}
+  if(!falAvailable()){setStatus("Sign in, or configure an image key, before generating portraits.","err");designerSignIn("Portraits are drawn through your account.");return;}
   var job={cancelled:false,ticker:statusTicker("Rendering missing portraits…")},done=0,skipped=0,processed=0,failures=[];
   designerPortraitBatch=job;syncDesignerPortraitBatch();
   try{
