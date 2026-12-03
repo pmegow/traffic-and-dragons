@@ -137,7 +137,7 @@ const tests = []; function test(name, fn) { tests.push([name, fn]); }
       await setSel('[data-mset="thing|' + stones + '|name"]', 'SlumberCrag'); await page.waitForFunction(() => !DesignerMap.view().pending);/* a typed name redraws the pane a moment later, so a click on its way is not lost */
       let s = await st(); assert.equal(s.state, 'unapproved'); assert.equal(await page.evaluate(() => document.querySelector('[data-mop="approve"]').disabled), true, 'a map with a problem cannot be approved');
       assert.match(await page.evaluate(() => document.querySelector('#map-check .p').textContent), /"SlumberCrag" in "The Boundary Clearing" is a character, not a thing/);
-      assert.match(await page.evaluate(() => document.querySelector('.map-place .map-bad').textContent), /1 problem/, 'the place\'s head counts it');
+      assert.match(await page.evaluate(() => document.querySelector('.map-place > .map-ph .map-bad').textContent), /1 problem/, 'the place\'s head counts it');/* the head's own count: since #817 a thing's bar carries one too, and the first badge in the place was the thing's (CI, 2026-12-03) */
       await page.evaluate(() => DesignerMap.click('approve')); s = await st();
       assert.equal(s.state, 'unapproved'); assert.match(s.status, /The map has problems\. Fix them before approving\./, 'asked past the disabled button, Approve still refuses');
       await page.evaluate(id => DesignerMap.click('open', id), heart); await click('#map-check .p');
