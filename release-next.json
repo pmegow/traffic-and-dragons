@@ -1,6 +1,7 @@
 {
-  "version": "v1.1528",
+  "version": "v1.1529",
   "actions": [
+    "A scene render now paints characters who are present but not in your party from their own sheet or description.",
     "Loading a cloud campaign while signed out now asks you to sign in, then loads it; cloud and library actions do the same.",
     "A place with a very long name no longer stops its map from being drawn.",
     "A module can now ship with its own map: places and things appear where the author put them, as the story reveals them.",

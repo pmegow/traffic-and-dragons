@@ -4112,7 +4112,51 @@ function partyForRender(ctx){
   for(i=0;i<live.length;i++){var nm=String(live[i].name||""),first=nm.split(/\s+/)[0];if(nm&&(low.indexOf(nm.toLowerCase())>=0||(first.length>2&&new RegExp("\\b"+first.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b","i").test(low))))out.push(live[i]);}
   return out;
 }
-function buildSceneRenderRequest(c,party,w,opts){
+/* #819 (owner 2026-12-03, a render of Kaelon and Sable Kestrelwick: "Kaelon looks good, however Sable looks like a human
+   that she isn't. Let's make sure that if a character is in a render that the gm checks their character sheet for a
+   description, and if found includes it in the prompt").
+   Cause: the request described the hero and the PARTY to the painter's writer and nobody else. Sable stood in the scene
+   with a sheet of her own (stag antlers, birchbark skin, russet braids) but was not a party member, so the writer never
+   saw it and made her up from the narration: "an athletic woman with ... raven hair".
+   Now every character who is in the scene and not already listed is described from what is on record for them, the
+   best first: their own sheet (the words a party member gets), else the description of the form they are in (#743),
+   else the few words the story has called them by (#786). One with nothing on record is left out, as before. They are
+   labelled as the player knows them (npcShownName: the description until the story gives the name), since the
+   writer's prompt is shown to the player. At most RENDER_OTHERS_MAX, the ones seen most lately first.
+   Live: scenePresentNow, the one predicate of "in the scene now". A past frame (#206): the ones its own prose names. */
+var RENDER_OTHERS_MAX=4,RENDER_OTHER_CHARS=700;
+function renderNamedInProse(name,low){
+  var nm=String(name||""),first=nm.split(/\s+/)[0];if(!nm)return false;
+  return low.indexOf(nm.toLowerCase())>=0||(first.length>2&&new RegExp("\\b"+first.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b","i").test(low));
+}
+function renderOtherText(n){
+  if(!n||!n.name)return "";
+  var cs=n.charSheet,label=(typeof npcShownName==="function")?npcShownName(n.name):n.name,p=String(n.pronouns||"").toLowerCase(),gw=/^she/.test(p)?"female":/^he/.test(p)?"male":/^they/.test(p)?"androgynous":"",out="",form,view,cut;
+  if(cs&&(cs.appear||cs.mark)){
+    out=label+", a "+genderWord(cs.gender)+(cs.age?" "+cs.age:"")+(cs.ancestry?" "+cs.ancestry:"")+(cs.cls?" "+cs.cls:"")+(cs.appear?", "+cs.appear:"")+(cs.mark?", "+cs.mark:"")+(typeof attireRenderText==="function"&&attireRenderText(cs)?", "+attireRenderText(cs):"");
+  }else{
+    form=(typeof formOf==="function")?formOf(n,n):"";view=(form&&typeof formView==="function")?formView(n,form):null;
+    if(view&&view.desc)out=label+(gw?", "+gw:"")+", "+view.desc;
+    else if(n.seenAs&&String(n.seenAs).trim())out=label+(gw?", "+gw:"")+", whom the story describes as: "+String(n.seenAs).trim();
+  }
+  out=out.replace(/\s+/g," ").trim();
+  if(out.length>RENDER_OTHER_CHARS){cut=out.lastIndexOf(" ",RENDER_OTHER_CHARS);out=out.slice(0,cut>RENDER_OTHER_CHARS*0.6?cut:RENDER_OTHER_CHARS).replace(/[\s,;:]+$/,"")+"\u2026";}
+  return out;
+}
+function renderOthersFor(ctx){
+  var ns=(typeof worldState!=="undefined"&&worldState&&worldState.npcs)||[],hist=!!(ctx&&!ctx.live),low=hist?String(ctx.prose||"").toLowerCase():"",rows=[],i,n,m,t;
+  for(i=0;i<ns.length;i++){n=ns[i];
+    if(!n||!n.name||npcIsDead(n))continue;
+    if(n.partyMember&&n.charSheet)continue;/* of the party: listed with the party, by the party's own rule */
+    if(hist?!renderNamedInProse(n.name,low):!(typeof scenePresentNow==="function"&&scenePresentNow(n.name)))continue;
+    t=renderOtherText(n);if(!t)continue;
+    m=(typeof memory!=="undefined"&&memory&&memory.npcs)?memory.npcs[(typeof resolveNpcName==="function")?resolveNpcName(n.name):n.name]:null;
+    rows.push({name:n.name,text:t,seen:(m&&typeof m.lastSeenTurn==="number")?m.lastSeenTurn:-1,at:i});
+  }
+  rows.sort(function(a,b){return b.seen-a.seen||a.at-b.at;});/* the ones seen most lately first; the roster's order between equals */
+  return rows.slice(0,RENDER_OTHERS_MAX);
+}
+function buildSceneRenderRequest(c,party,w,opts,others){/* others (#819): the words for each character in the scene who is not of the party */
   var gw=genderWord(c.gender);/* #11③: shared mapping (local renamed — the old `var genderWord` would shadow the helper) */
   var charDesc=c.name+", a "+gw+(c.age?" "+c.age:"")+(c.ancestry?" "+c.ancestry:"")+(c.cls?" "+c.cls:"")+(c.appear?", "+c.appear:"")/* audit 2026-11-19, C16: a hero with no age or look was described to the painter as "undefined" */+(c.mark?", "+c.mark:"")+(typeof attireRenderText==="function"&&attireRenderText(c)?", "+attireRenderText(c):"");/* #388: the sheet's attire reaches the painter (a robe, bare, in full scale) */
   var compDescs=[],pi;
@@ -4127,6 +4171,7 @@ function buildSceneRenderRequest(c,party,w,opts){
     +(hasParty?", portraying the whole adventuring party together in one composition":"")+". "
     +"Protagonist (describe exactly as written, do not invent appearance): "+charDesc+". "
     +(hasParty?"Party members also present — include every one, describe each exactly as written, do not invent appearance: "+compDescs.join("; ")+". ":"")
+    +(others&&others.length?"Others in the scene, not of the party — paint each one the scene has in view, describe each exactly as written, do not invent appearance: "+others.join("; ")+". ":"")/* #819 */
     +"Spell out each character's gender, hair colour, skin tone, clothing and visible gear explicitly — never omit or change a character's stated gender; eye colour and face words belong ONLY to a character whose pose clause shows the face. "/* #390b: eye colour was demanded for everyone, which turned every rear view into a face view */
     +(opts&&opts.scene?"THE SCENE TO PAINT is a PAST moment, given here in the story's own words — paint exactly what this text describes and nothing that happened later: \u00ab"+String(opts.scene).replace(/\s+/g," ").trim()+"\u00bb ":"")/* #206 */
     +"Scene: "+w.location+(opts&&opts.sublocation?", "+opts.sublocation:"")+", "+w.region+", "+(opts&&opts.timeText?opts.timeText:worldTimeDisplay())+(w.weather?", "+w.weather:"")+". "
@@ -4263,7 +4308,8 @@ async function doRender(rOpts){
     if(_frame&&th&&_frame.parentNode===th.parentNode)_frame.parentNode.insertBefore(th,_frame.nextSibling);
     var subjects=JSON.parse(JSON.stringify({character:worldState.character,party:hist?partyForRender(ctx):livingPartyCompanions()}));
     var c=subjects.character,w=worldState.world,party=subjects.party;
-    var rp=hist?buildSceneRenderRequest(c,party,{location:ctx.location,region:w.region,weather:ctx.weather},{scene:ctx.prose,timeText:(ctx.ck!=null&&typeof clockStamp==="function")?clockStamp(ctx.ck):null,sublocation:ctx.sublocation,weatherInProse:ctx.weatherInProse}):buildSceneRenderRequest(c,party,w);
+    var others=renderOthersFor(hist?ctx:null).map(function(o){return o.text;});/* #819: read now, before the wait */
+    var rp=hist?buildSceneRenderRequest(c,party,{location:ctx.location,region:w.region,weather:ctx.weather},{scene:ctx.prose,timeText:(ctx.ck!=null&&typeof clockStamp==="function")?clockStamp(ctx.ck):null,sublocation:ctx.sublocation,weatherInProse:ctx.weatherInProse},others):buildSceneRenderRequest(c,party,w,undefined,others);
     var _wsys="You are an image prompt writer for a dark fantasy RPG. Output ONLY the image generation prompt. Describe EVERY listed character's exact physical appearance with full specificity — gender, colouring, build — never invent or alter them. No narration, no tags.";
     var resp=hist?await callGM(rp,_wsys,undefined,null,{noHistory:true}):await callGM(rp,_wsys);
     if(!_renderJobLive(_job)){if(th&&th.parentNode)th.remove();_renderJobDrop(_job,"the scene prompt");return;}/* #440: the campaign changed while the writer worked */

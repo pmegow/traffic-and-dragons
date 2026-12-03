@@ -196,6 +196,7 @@ var SUITES = [
   "dev/tests-806-module-map-layout.js",/* #806 step 3: the layout of a module's map, where each place is set and what each sheet holds; the stage 0 answer key */
   "dev/tests-806-module-map-view.js",/* #806, the game side: the player's copy of a module's map, only what the story has shown, and nothing drawn moves */
   "dev/tests-806-module-map-sheets.js",/* #806, the game side, step 2: the public map draws a declared place from the module's map, hidden until shown; the leak test */
+  "dev/tests-819-render-others.js",/* #819: a character in the scene who is not of the party is described to the painter's writer from their own record */
   "dev/tests-815-marker-label.js",/* #815: the party marker's label is cut to the map library's limit, so a long place name never refuses its sheet */
   "dev/tests-810-home-parcel.js",/* #810: Play on the Home shelf hands the blueprint to the game as a parcel; the game stages it before start-up reads the hand-offs */
   "dev/tests-809-map-icons.js",/* #809: the icon a thing wears on a module's map: the format, the checker, the layout, the icon file (a model's drawing, SVG in and out) */
