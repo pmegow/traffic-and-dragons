@@ -32,13 +32,14 @@ function clearCacheAndReload(){
   }else{location.reload(true);}
 }
 
-function connectToServer(provider){
+function connectToServer(provider,opts){/* opts (#818, the connect dialog): {then(info), fail(said)} in place of the campaign picker and the toast */
   /* #610 (owner, the phone, 2026-10-10): a provider-less call — the sync badge's "session expired — tap to reconnect", the picker's
      Connect — fell to GitHub whatever door the player had used, so a Google-signed phone was sent to GitHub's 2FA at every lapse.
      The door used last is remembered (storageAdapter.lastLoginProvider); with none remembered the Account dialog asks. */
   if(!provider){provider=(typeof storageAdapter!=="undefined"&&storageAdapter.lastLoginProvider)?storageAdapter.lastLoginProvider():null;if(!provider){if(typeof showAccountModal==="function"){showAccountModal();return;}provider="github";}}
   storageAdapter.loginWithServer(TND_SERVER_URL,function(err,info){
-    if(err){showToast(typeof err==="string"?err:"Server login failed.");return;}// surface the real reason (audit E75)
+    if(err){var said=typeof err==="string"?err:"Server login failed.";if(opts&&opts.fail)opts.fail(said);else showToast(said);return;}// surface the real reason (audit E75)
+    var done=function(){if(opts&&opts.then)opts.then(info);else showCampaignPicker();};/* #818: an action that asked for the connection goes on; else the picker, as before */
     updateServerUI();
     storageAdapter.fetchAccount(null);/* §3 gateway: refresh entitlement so gmViaServer routes correctly */
     showToast("&#9729; Connected as "+info.username);
@@ -48,11 +49,11 @@ function connectToServer(provider){
     // campaigns already on the server are left for the normal per-campaign reconcile (which pulls
     // the newer side). On a failed list fetch, skip the push — we can't tell what's fresh.
     storageAdapter.syncCampaignList(function(result){
-      if(!result){showCampaignPicker();return;}
+      if(!result){done();return;}
       var meta=getCampMeta().filter(function(c){return !c.onServer;});
-      if(!meta.length){showCampaignPicker();return;}
+      if(!meta.length){done();return;}
       var remaining=meta.length;
-      function onPushed(){if(--remaining<=0)showCampaignPicker();}
+      function onPushed(){if(--remaining<=0)done();}
       for(var i=0;i<meta.length;i++){campCloudPushSilent(meta[i].id,onPushed);}
     });
   },provider);
@@ -271,9 +272,12 @@ function _pulledMemory(data,id){
 }
 function campLoad(id){
   if(typeof busy!=="undefined"&&busy){showToast("Finish the current turn first.");return;}// audit E23
-  var modal=document.getElementById("camp-modal");if(modal)modal.remove();
   // Check if local data exists for this campaign
   var hasLocal=!!(store.get(campSlotKey(id,"ws")));
+  /* #818: a campaign this device has no copy of needs the server. Asked BEFORE the picker is closed, so "Not now" leaves
+     the author where they were; after a sign-in the load goes on by itself. */
+  if(!hasLocal&&!needConnection("campaign-load",function(){campLoad(id);}))return;
+  var modal=document.getElementById("camp-modal");if(modal)modal.remove();
   if(hasLocal){
     /* #424 (owner ask 2026-09-18): Load used to take the local slot without asking the server, so a device that was
        AHEAD of (or behind) the cloud played its own copy in silence. Unconnected, that is still the only possible
@@ -295,9 +299,8 @@ function campLoad(id){
     });
     return;
   }
-  // No local data — fetch from server if connected. Adapter transport (audit B9): a
+  // No local data — fetch from the server (connected: #818 asked above). Adapter transport (audit B9): a
   // sleeping Fly host now times out in 20s instead of hanging this toast forever.
-  if(!storageAdapter.isServerMode()){showToast("Campaign data not found locally. Connect to server to load it.");return;}
   showToast("☁ Fetching campaign from server…");
   _campPullAndLoad(id,null);
 }
@@ -314,13 +317,13 @@ function _campLoadLocal(id){
 // confirmed Load rewind all land here. `note` is an extra toast for the newer-cloud case (null = the plain path).
 function _campPullAndLoad(id,note){
   storageAdapter.getCampaignState(id,function(err,data){
-    if(err){showToast("Failed to fetch campaign: "+err);return;}
+    if(err){if(connectDenied(err)){connectExpired("campaign-load",function(){campLoad(id);});return;}/* #818: the session died; sign in again and the load goes on */showToast("Failed to fetch campaign: "+err);return;}
     if(!data||!data.worldState){showToast("Campaign not found on server.");return;}
     if(_applyPulledCampaign(id,data,{switchTo:true})&&note)showToast(note);
   });
 }
 function campCloudPush(id){
-  if(!storageAdapter.isServerMode()){showToast("Not connected to server.");return;}
+  if(!needConnection("campaign-push",function(){campCloudPush(id);}))return;
   var pushBtn=document.getElementById("camp-push-"+id);if(pushBtn)pushBtn.style.animation="pulse 1s ease-in-out infinite";
   campCloudPushSilent(id,function(ok){
     var b=document.getElementById("camp-push-"+id);if(b)b.style.animation="";
@@ -413,7 +416,7 @@ function campCloudPull(id){
   // objects; with a turn in flight the GM response's closure then writes into the objects that were
   // just discarded, or saveAll persists a hybrid of the pulled campaign and the answering turn.
   if(typeof busy!=="undefined"&&busy){showToast("Finish the current turn first.");return;}
-  if(!storageAdapter.isServerMode()){showToast("Not connected to server.");return;}
+  if(!needConnection("campaign-pull",function(){campCloudPull(id);}))return;
   showToast("☁ Pulling from server…");
   // Adapter transport (audit B9): timed — a dead host fails this toast in 20s, not never.
   storageAdapter.getCampaignState(id,function(err,data){
@@ -442,7 +445,7 @@ function campRemoveLocal(id){
   // push reads the store while an in-flight turn is still writing to it — gate it like campLoad.
   if(typeof busy!=="undefined"&&busy){showToast("Finish the current turn first.");return;}
   if(id===getActiveCampId()){showToast("Can't remove the campaign you're playing.");return;}
-  if(!storageAdapter.isServerMode()){showToast("Connect to the server first — the cloud copy is what makes local removal safe.");return;}
+  if(!needConnection("campaign-evict",function(){campRemoveLocal(id);}))return;
   var raw=store.get(campSlotKey(id,"ws"));
   if(!raw){showToast("No local copy on this device.");return;}
   var localTurn=-1;try{var lw=JSON.parse(raw);if(typeof lw.turn==="number")localTurn=lw.turn;}catch(e){console.warn("[camps] the local copy of "+campDisplayName(id)+" could not be read for the turn comparison ("+(e&&e.message)+") — treating this device as possibly AHEAD, so removal will require a cloud update first (audit E15)");}

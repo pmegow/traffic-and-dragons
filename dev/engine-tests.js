@@ -1171,7 +1171,7 @@ function runEngineTests(R){
     if(boot.indexOf('document.getElementById("fm-export-party").addEventListener("click",uploadPartyToLibrary);')<0)return "not wired";
     var ub=__fsForTests.readFileSync(__rootForTests+"/ui-browsers.js","utf8"),s0=ub.indexOf("function uploadPartyToLibrary(");if(s0<0)return "uploadPartyToLibrary missing from ui-browsers.js";
     var fn=ub.slice(s0,ub.indexOf("\nfunction ",s0+1));
-    if(!/isServerMode\(\)/.test(fn)||!/listCharacterLibrary\(/.test(fn))return "the shell must check the connection and list the library";
+    if(fn.indexOf('if(!needConnection("library",uploadPartyToLibrary))return;')<0||!/listCharacterLibrary\(/.test(fn))return "the shell must check the connection and list the library";/* #818: the check is the connect dialog's, which signs in and runs the upload again */
     if(!/partyUploadPlan\(/.test(fn)||!/partyUploadRun\(/.test(fn))return "the shell must plan and run through the pure helpers";
     if(!/overwrites\.length/.test(fn)||!/modalShell\(/.test(fn))return "the shell must confirm when entries would be overwritten";
     if(!/r\.failed\[i\]\.name[^\n]{0,120}was not uploaded/.test(fn))return "failures must reach a toast";
@@ -29690,7 +29690,8 @@ t("genderLabel: F→Female, NB→Non-binary, else Male (incl. unset)",function()
       localStorage.setItem("tnd_server_prov_v1","nonsense");if(storageAdapter.lastLoginProvider()!==null)return "an unknown value is no door";
       localStorage.removeItem("tnd_server_prov_v1");if(storageAdapter.lastLoginProvider()!==null)return "nothing remembered is null";}
     finally{if(!had)delete global.localStorage;else{try{localStorage.removeItem("tnd_server_prov_v1");}catch(e){}}}
-    var c=src610("ui-campaigns.js"),fn=c.slice(c.indexOf("function connectToServer(provider){"),c.indexOf("function connectToServer(provider){")+1600);
+    var c=src610("ui-campaigns.js"),fn=c.slice(c.indexOf("function connectToServer(provider,opts){"),c.indexOf("function connectToServer(provider,opts){")+1600);/* #818: opts = the connect dialog's {then, fail} */
+    if(c.indexOf("function connectToServer(provider,opts){")<0)return "connectToServer(provider,opts) is not in ui-campaigns.js";
     if(fn.indexOf('if(!provider){provider=(typeof storageAdapter!=="undefined"&&storageAdapter.lastLoginProvider)?storageAdapter.lastLoginProvider():null;')<0)return "a provider-less call reads the remembered door first (the outer guard, not only the inner ask)";
     if(!/if\(!provider\)\{if\(typeof showAccountModal==="function"\)\{showAccountModal\(\);return;\}/.test(fn))return "with none remembered the dialog asks";
     return fn.indexOf("storageAdapter.lastLoginProvider()")<fn.indexOf("storageAdapter.loginWithServer(")?true:"the memory is read before the popup opens";

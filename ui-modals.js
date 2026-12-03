@@ -455,6 +455,60 @@ function showUsageModal(){
     modal.remove();showUsageModal();
   });
 }
+// ── Connect needed (#818, owner 2026-12-03: "I was trying to load a campaign, and it simply wouldn't work... turns out I
+// wasn't 'connected'. We need a warning modal for that case which will allow the user to connect and login if needed.
+// Make the modal general so if there's another usecase the work is already done") ─────────────────────────────────
+// Cause of the report: Load on a "Cloud only" campaign closed the picker and then said "Connect to server to load it"
+// in a toast, and since #772 a toast with a game on screen goes to the Console. Nothing appeared.
+// ONE dialog for every action that needs the server. An action asks with its row of CONNECT_USES:
+//     if(!needConnection("campaign-load",function(){campLoad(id);}))return;
+// Connected, needConnection answers true and the action goes on. Not connected, it opens the dialog and answers
+// false; the dialog says what the action is and why it needs the account, offers the two doors (the one used last
+// first), and after a sign-in runs the action again by itself. A sign-in that fails is said in the dialog and the
+// doors stay. A new use is a row of the table and one line at its action. connectExpired opens the same dialog for a
+// session the server no longer takes (a 401), where the device still believes it is connected.
+var CONNECT_USES={
+  "campaign-load":{what:"load this campaign",why:"This campaign is kept on the server, and this device has no copy of it."},
+  "campaign-push":{what:"push this campaign to the cloud",why:"The cloud copy is kept with your account."},
+  "campaign-pull":{what:"pull this campaign from the cloud",why:"The cloud copy is kept with your account."},
+  "campaign-evict":{what:"remove this device's copy",why:"The cloud copy is what makes removing the local copy safe."},
+  "library":{what:"use the character library",why:"The character library is kept with your account."}
+};
+function connectUse(use){
+  if(Object.prototype.hasOwnProperty.call(CONNECT_USES,use))return CONNECT_USES[use];
+  console.warn("[connect] no row in CONNECT_USES for \""+use+"\"; the dialog says it in general words");
+  return {what:"do that",why:"That needs your account."};
+}
+function needConnection(use,then){
+  if(typeof storageAdapter!=="undefined"&&storageAdapter.isServerMode())return true;
+  showConnectModal(use,then,false);return false;
+}
+function connectExpired(use,then){showConnectModal(use,then,true);}
+function connectDenied(err){return /HTTP 401/.test(String(err));}/* the server no longer takes this device's session */
+function showConnectModal(use,then,expired){
+  var u=connectUse(use),last=(typeof storageAdapter!=="undefined"&&storageAdapter.lastLoginProvider)?storageAdapter.lastLoginProvider():null,doors=[["github","GitHub"],["google","Google"]],h,i;
+  if(last==="google")doors.reverse();/* the door used last comes first */
+  h="<div style='display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;'><span id='cn-title' style='font-size:15px;color:var(--t0);font-weight:bold;'>&#9729; "+(expired?"Your sign-in has expired":"Not connected")+"</span><button id='cn-x' aria-label='Close' style='background:none;border:none;color:var(--t2);font-size:20px;cursor:pointer;'>&#215;</button></div>"
+    +"<p id='cn-why' style='margin:0 0 14px;font-size:13px;line-height:1.6;color:var(--t1);'>"+escHtml(u.why)+" "+(expired?"Sign in again to ":"Sign in to ")+escHtml(u.what)+".</p>";
+  for(i=0;i<doors.length;i++)h+="<button class='btn-p' id='cn-"+doors[i][0]+"' style='width:100%;margin-bottom:8px;'>Sign in with "+doors[i][1]+"</button>";
+  h+="<div id='cn-status' role='status' style='min-height:18px;margin:4px 0 8px;font-size:12px;line-height:1.5;color:var(--t1);'></div>"
+    +"<button id='cn-later' style='width:100%;padding:9px;font-size:12px;font-family:var(--font);background:var(--bg2);color:var(--t1);border:1px solid var(--brd2);border-radius:var(--r);cursor:pointer;'>Not now</button>";
+  var modal=modalShell("connect-modal",h,{maxWidth:400,z:400,closeId:"cn-x"}),status=document.getElementById("cn-status");
+  function open(){return document.getElementById("connect-modal")===modal;}
+  document.getElementById("cn-later").addEventListener("click",function(){modal.remove();});
+  function door(provider,label){
+    document.getElementById("cn-"+provider).addEventListener("click",function(){
+      status.style.color="var(--t1)";status.textContent="Finish the "+label+" sign-in in the window that opened.";
+      connectToServer(provider,{
+        fail:function(said){console.warn("[connect] sign-in failed: "+said);if(open()){status.style.color="var(--dng)";status.textContent=said;}else showToast("Sign-in failed: "+said);},
+        then:function(){if(open())modal.remove();if(typeof then==="function")then();}/* signed in: the action that asked goes on by itself */
+      });
+    });
+  }
+  for(i=0;i<doors.length;i++)door(doors[i][0],doors[i][1]);
+  document.getElementById("cn-"+doors[0][0]).focus();/* the keyboard starts on the first door, not on the close button */
+  return modal;
+}
 // ── Account modal (§3 gateway — the subscription front end, v1.753) ────────────
 // Thin DOM shell over GET /api/account (serverAccount cache + a fresh fetch on open).
 // Shows who you are, what your subscription allows, how many turns you've used, and the

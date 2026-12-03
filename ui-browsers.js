@@ -826,7 +826,7 @@ function _showCharExportOptions(char){
 function uploadPartyToLibrary(){
   var fm=document.getElementById("file-menu");if(fm)fm.style.display="none";
   if(!worldState||!worldState.character){showToast("No active game.");return;}
-  if(!storageAdapter.isServerMode()){showToast("Connect to server to use the character library.");return;}
+  if(!needConnection("library",uploadPartyToLibrary))return;
   showToast("Checking the character library…",2500);
   storageAdapter.listCharacterLibrary(function(err,list){
     if(err){showToast("Character library error: "+err);return;}
@@ -891,7 +891,7 @@ function _libDiffCell(kind,v){
   return escHtml(s);
 }
 function showLibraryUpdateModal(char,onApplied){
-  if(!storageAdapter.isServerMode()){showToast("Connect to server to use the character library.");return;}
+  if(!needConnection("library",function(){showLibraryUpdateModal(char,onApplied);}))return;
   storageAdapter.listCharacterLibrary(function(err,list){
     if(err){showToast("Character library error: "+err);return;}
     var slug=_charLibSlug(char.name),entry=null,i;
@@ -934,7 +934,7 @@ function showLibraryUpdateModal(char,onApplied){
    every campaign kind, behind a confirm that shows what changes (libReplaceSummary) and says play-earned state in THIS
    campaign is replaced. The apply is libReplaceApply (game.js) — the same adopters the village's auto-refresh uses. */
 function showLibraryReplaceModal(char,onApplied){
-  if(!storageAdapter.isServerMode()){showToast("Connect to server to use the character library.");return;}
+  if(!needConnection("library",function(){showLibraryReplaceModal(char,onApplied);}))return;
   storageAdapter.listCharacterLibrary(function(err,list){
     if(err){showToast("Character library error: "+err);return;}
     var slug=_charLibSlug(char.name),entry=null,i;
