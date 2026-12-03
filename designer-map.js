@@ -13,6 +13,7 @@
 //                            no taller than the window (fit). On a narrow page the tab shows the facts OR the map
 //                            (#812): a switch above, and a swipe left or right. The drawing zooms and moves
 //                            (#813): the wheel, a drag and a double-click; two fingers; the + , - and Fit buttons.
+//                            A double-click on a place opens its section and its sheet (#814).
 //   DesignerMap.importSvg(text, name)  with the icon picker open: an SVG file's text made into a draft icon (the file
 //                            button calls it; so can a test, with no file picker)
 //   DesignerMap.settle(bp)   the map follows the Locations tab: a renamed location renames its place, a deleted one takes
@@ -190,7 +191,7 @@ var DesignerMap=(function(){
     if(S.active!=="region"&&!byId(m.places,S.active))S.active="region";
     var side="<div class='map-side'>"+checker(st.check)
       +"<div class='map-view'><button class='mini"+(S.view==="gm"?" on":"")+"' data-mop='view' data-id='gm' title='Everything the map states'>The whole map</button><button class='mini"+(S.view==="arrival"?" on":"")+"' data-mop='view' data-id='arrival' title='The selected section as a player first sees it: only what you marked as seen on arrival or commonly known'>The player, on arrival</button></div>"
-      +"<div class='map-zoomer'><button class='mini' data-mop='lookin' title='Zoom in. Also: the wheel over the drawing, a double-click, two fingers' aria-label='Zoom in'>+</button><button class='mini' data-mop='lookout' title='Zoom out' aria-label='Zoom out'>&minus;</button><button class='mini' data-mop='lookfit' title='The whole sheet'>Fit</button><button class='mini map-big' data-mop='zoom' title='"+(S.zoom?"Put the drawing back beside the table":"Give the drawing the full width, above the table")+"'>"+(S.zoom?"Beside the table":"Enlarge")+"</button></div>"
+      +"<div class='map-zoomer'><button class='mini' data-mop='lookin' title='Zoom in. Also: the wheel over the drawing, a double-click on empty ground, two fingers. A double-click on a place opens it' aria-label='Zoom in'>+</button><button class='mini' data-mop='lookout' title='Zoom out' aria-label='Zoom out'>&minus;</button><button class='mini' data-mop='lookfit' title='The whole sheet'>Fit</button><button class='mini map-big' data-mop='zoom' title='"+(S.zoom?"Put the drawing back beside the table":"Give the drawing the full width, above the table")+"'>"+(S.zoom?"Beside the table":"Enlarge")+"</button></div>"
       +"<div class='map-draw' id='map-draw'><div class='empty'>Drawing&hellip;</div></div></div>";
     var table="<div class='map-table'>"+regionBlock(bp,m);
     for(i=0;i<m.places.length;i++)table+=placeBlock(m,m.places[i],st.check);
@@ -242,11 +243,11 @@ var DesignerMap=(function(){
     S.undrawn=el.offsetParent===null;if(S.undrawn)return;/* #812: the facts are showing on a narrow page; the map is drawn when it is shown */
     var key=ModuleMap.key(m)+"|"+S.view+"|"+S.active+"|"+bp.startingLocation+"|"+bp.startingRegion+"|"+mapStyle();
     if(S.cache&&S.cache.key===key){el.innerHTML=S.cache.html;lookApply();return;}
-    var h="",plan,arrival=S.view==="arrival",names={},sid,sh,at,know,first,rp,rdoc,heard,v,sdoc=null,lost,ni;
+    var h="",plan,arrival=S.view==="arrival",names={},sid,sh,at,know,first,rp,rdoc=null,heard,v,sdoc=null,lost,ni,hits=[],drawable={};
     try{
       plan=ModuleMapLayout.plan(bp);
       if(!plan.ok){el.innerHTML="<div class='empty' id='map-draw-why'>"+esc(plan.why)+"</div>";return;}
-      m.places.forEach(function(p){names[p.id]=p.name;});
+      m.places.forEach(function(p){names[p.id]=p.name;if(plan.sheets[p.id]&&!plan.sheets[p.id].skipped)drawable[p.id]=true;});/* drawable: the places with a sheet of their own (#814) */
       /* ONLY THE SELECTED SECTION IS DRAWN (owner 2026-11-30): the region, or one place's sheet */
       sid=(S.active!=="region"&&plan.sheets[S.active])?S.active:null;
       if(arrival){
@@ -269,7 +270,7 @@ var DesignerMap=(function(){
         }
       }else if(!sid){
         S.drawn={view:S.view,active:"region",sheet:null,places:plan.region.params.story.places.length,style:mapStyle()};
-        h+="<div class='map-cap'>The region. "+plan.region.order.length+" place"+(plan.region.order.length===1?"":"s")+" set"+(plan.region.unset.length?", "+plan.region.unset.length+" left story-led":"")+".</div><div class='map-svg' id='map-region'>"+svg(ModuleMapLayout.draw(plan,"region"),900)+"</div>";
+        h+="<div class='map-cap'>The region. "+plan.region.order.length+" place"+(plan.region.order.length===1?"":"s")+" set"+(plan.region.unset.length?", "+plan.region.unset.length+" left story-led":"")+".</div><div class='map-svg' id='map-region'>"+svg(rdoc=ModuleMapLayout.draw(plan,"region"),900)+"</div>";
       }else{
         sh=plan.sheets[sid];
         S.drawn={view:S.view,active:sid,sheet:sid,style:mapStyle()};
@@ -277,11 +278,12 @@ var DesignerMap=(function(){
         if(sh.skipped)h+="<div class='empty' id='map-sheet-why'>Not drawn before play: "+esc(sh.skipped)+".</div>";
         else{sdoc=ModuleMapLayout.draw(plan,sid);h+="<div class='map-svg' id='map-sheet'>"+svg(sdoc,700)+"</div>";}
       }
+      hits=hitsOf(sdoc||rdoc);/* #814: what a double-click can open is what THIS drawing shows */
       if(sdoc){lost=ModuleMapLayout.listed(sdoc);if(lost.length)h+="<div class='map-note' id='map-lost'>Found no room on this sheet: "+esc(lost.join(", "))+".</div>";}
       /* what the layout says is shown, not kept to itself (review finding 9) */
       if(plan.notes.length){h+="<div class='map-note' id='map-notes'>";for(ni=0;ni<plan.notes.length;ni++)h+="<div>"+esc(plan.notes[ni])+"</div>";h+="</div>";}
     }catch(e){h+="<div class='empty' id='map-draw-why'>The map library refused: "+esc(e&&e.message||e)+"</div>";}
-    S.cache={key:key,html:h};el.innerHTML=h;lookApply();/* #813: drawn again, the drawing keeps the zoom it had */
+    S.cache={key:key,html:h,hits:hits,drawable:drawable};el.innerHTML=h;lookApply();/* #813: drawn again, the drawing keeps the zoom it had */
   }
 
   /* ---- THE ICON PICKER (#809, owner 2026-11-30). A thing on an open-country sheet wears a mark. Its row carries a small
@@ -614,7 +616,8 @@ var DesignerMap=(function(){
      The drawing is vector art, so its WINDOW onto the sheet is what changes (the svg's viewBox): it is sharp at every
      size, and the ceiling is LOOK_MAX times, far past anything a sheet holds (the browser's own pinch stops near five).
      The mouse: the wheel over the drawing zooms toward the pointer and the page stays where it is; with nothing to
-     zoom out of (the fit) the wheel is the page's again. A drag moves a zoomed drawing; a double-click zooms in once.
+     zoom out of (the fit) the wheel is the page's again. A drag moves a zoomed drawing; a double-click zooms in once
+     (on empty ground, since #814: on a place it opens the place).
      Enlarge is a button now: it used to be a click on the drawing, which a double-click pressed twice.
      Touch: two fingers on the drawing zoom and move IT, never the page; one finger moves a zoomed drawing; at the fit
      one finger scrolls the page or swipes between the two views as before (the style gives the browser the vertical
@@ -664,7 +667,56 @@ var DesignerMap=(function(){
   }
   function lookDown(e){if(e.button!==0||!onDrawing(e)||!S.look)return;S.drag={x:e.clientX,y:e.clientY};e.preventDefault();}
   function lookDrag(e){if(!S.drag)return;lookMove(e.clientX-S.drag.x,e.clientY-S.drag.y);S.drag={x:e.clientX,y:e.clientY};}
-  function lookDouble(e){if(!onDrawing(e))return;e.preventDefault();lookZoom(e.clientX,e.clientY,2);}
+  /* ---- A DOUBLE-CLICK OPENS WHAT IS UNDER THE POINTER (#814, owner 2026-12-02: "now that the mousewheel works for
+     zooming in/out, let's use double click to open the section under the cursor if appropriate. So if I'm on the main
+     region, and double click on The boundary clearing, switch the map view to the boundary clearing and open the
+     boundary clearing pane") ----
+     What is under the pointer is a thing of the DRAWN sheet (hitsOf: the game's own list, atlasThings, so the player's
+     view offers only what the player's view shows): the one whose name was double-clicked, else the nearest one within
+     HIT_PX on the screen. A place opens: its section is expanded and brought into view, and the drawing changes to its
+     sheet; a place with no drawing of its own (a chamber of a cave) keeps the sheet it is drawn on. An entrance or a way
+     opens the place it leads to. A plain thing shows its row in the facts. Anything else, and empty ground, zooms in
+     once as before. */
+  var HIT_PX=26;
+  function hitsOf(doc){
+    var out=[];
+    if(!doc||typeof atlasThings!=="function")return out;
+    try{atlasThings(doc).forEach(function(t){if(!t.unplaced)out.push({id:String(t.id),name:t.name,x:t.x,y:t.y});});}
+    catch(e){console.warn("[designer map] the drawing's things could not be listed, so a double-click opens nothing: "+(e&&e.message||e));}
+    return out;
+  }
+  function lookHit(e){
+    var wrap=onDrawing(e),svg=wrap?wrap.querySelector("svg"):null,hits=S.cache&&S.cache.hits||[],r,vb,x,y,per,txt,name,i,d,n,best=null,bd=0,named=false;
+    if(!svg||!hits.length)return null;
+    r=svg.getBoundingClientRect();vb=(svg.getAttribute("viewBox")||"").trim().split(/[\s,]+/).map(Number);
+    if(!r.width||!r.height||vb.length!==4)return null;
+    x=vb[0]+(e.clientX-r.left)/r.width*vb[2];y=vb[1]+(e.clientY-r.top)/r.height*vb[3];per=vb[2]/r.width;/* the point of the sheet, and how much of the sheet one pixel is */
+    txt=e.target&&e.target.closest?e.target.closest("text"):null;name=txt?ModuleMap.fold(txt.textContent):null;
+    for(i=0;i<hits.length;i++){
+      d=Math.sqrt((hits[i].x-x)*(hits[i].x-x)+(hits[i].y-y)*(hits[i].y-y));n=name!==null&&ModuleMap.fold(hits[i].name)===name;
+      if(n?(!named||d<bd):(!named&&d<=HIT_PX*per&&(!best||d<bd))){best=hits[i];bd=d;named=n;}/* a name that was double-clicked wins over a nearer point */
+    }
+    return best;
+  }
+  function lookOpen(e){
+    var hit=lookHit(e),m=map(),here=S.drawn&&S.drawn.sheet||null,p,w,t=null,el;
+    if(!hit||!m)return false;
+    p=byId(m.places,hit.id);
+    if(!p){w=byId(m.ways,hit.id);if(w&&here)p=byId(m.places,w.from===here?w.to:w.from);}/* a way out of this place: the place at its other end */
+    if(!p){t=byId(m.things,hit.id);if(t&&t.leads)p=byId(m.places,t.leads);}/* an entrance: the place it leads to */
+    if(p){
+      if(S.cache.drawable[p.id])S.active=p.id;/* a place with no drawing of its own keeps the sheet it is drawn on */
+      S.open[p.id]=true;H.rerender();
+      el=document.querySelector("#map-pane [data-place='"+p.id+"'] .map-ph");
+    }else{
+      if(!t||narrow())return false;/* a thing's row is in the facts, which a narrow page is not showing */
+      S.open[t.place]=true;H.rerender();
+      el=document.querySelector("#map-pane [data-row='"+t.id+"']");
+    }
+    if(el&&el.offsetParent!==null&&el.scrollIntoView)el.scrollIntoView({block:"center"});
+    return true;
+  }
+  function lookDouble(e){if(!onDrawing(e))return;e.preventDefault();if(lookOpen(e))return;lookZoom(e.clientX,e.clientY,2);}
   function lookSpan(t){var dx=t[1].clientX-t[0].clientX,dy=t[1].clientY-t[0].clientY;return {d:Math.sqrt(dx*dx+dy*dy),x:(t[0].clientX+t[1].clientX)/2,y:(t[0].clientY+t[1].clientY)/2};}
   function lookTouchStart(e){
     var t=e.touches;S.pinch=null;S.finger=null;

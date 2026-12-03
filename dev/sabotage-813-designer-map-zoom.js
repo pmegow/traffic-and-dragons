@@ -28,7 +28,7 @@ var code = [
   { label: "a drag carries the window off the sheet", find: "L.cx=Math.min(b.x+b.w-w/2,Math.max(b.x+w/2,L.cx));L.cy=Math.min(b.y+b.h-h/2,Math.max(b.y+h/2,L.cy));", replace: "", mustFail: MOUSE },
   { label: "the drawing goes on following a mouse that was let go", find: 'window.addEventListener("mouseup",function(){S.drag=null;});', replace: "", mustFail: MOUSE },
   { label: "a double-click does nothing", find: 'root.addEventListener("dblclick",lookDouble);', replace: "", mustFail: MOUSE },
-  { label: "a double-click zooms twice over", find: "e.preventDefault();lookZoom(e.clientX,e.clientY,2);}", replace: "e.preventDefault();lookZoom(e.clientX,e.clientY,4);}", mustFail: MOUSE },
+  { label: "a double-click zooms twice over", find: "if(lookOpen(e))return;lookZoom(e.clientX,e.clientY,2);}", replace: "if(lookOpen(e))return;lookZoom(e.clientX,e.clientY,4);}", mustFail: MOUSE },
   { label: "a click on the drawing enlarges it again", find: "+\"<div class='map-draw' id='map-draw'><div class='empty'>Drawing&hellip;</div></div></div>\";", replace: "+\"<div class='map-draw' id='map-draw' data-mop='zoom'><div class='empty'>Drawing&hellip;</div></div></div>\";", mustFail: MOUSE },
   { label: "+ does nothing", find: '    if(op==="lookin"){lookStep(LOOK_STEP);return;}\n', replace: "", mustFail: MOUSE },
   { label: "- zooms in", find: 'if(op==="lookout"){lookStep(1/LOOK_STEP);return;}', replace: 'if(op==="lookout"){lookStep(LOOK_STEP);return;}', mustFail: MOUSE },

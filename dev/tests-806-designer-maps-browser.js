@@ -509,6 +509,9 @@ const tests = []; function test(name, fn) { tests.push([name, fn]); }
       await page._send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     };
     const phone = async () => { await page.setViewportSize(PHONE); await page._send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 2 }); await open(true); await page.evaluate(() => window.scrollTo(0, 0)); };
+    // On a narrow page the line "Saving draft on this device…" wraps and makes the top bar a line taller until the draft is saved,
+    // which moves everything under it. A test that measures a point and then touches it waits for the draft to be saved first.
+    const calm = () => page.waitForFunction(() => !/Saving draft/.test(document.getElementById('topbar').textContent));
     const desk = async () => { await page._send('Emulation.setTouchEmulationEnabled', { enabled: false }); await page.setViewportSize(WIDE); };
     // a point of the pane that is on screen and is not a field: the middle of the switch row's gap is not enough room, so the row a place's title makes
     const mid = () => page.evaluate(() => { const r = document.querySelector('#map-pane .map-panes').getBoundingClientRect(); return Math.round(r.bottom + 60); });
@@ -678,12 +681,13 @@ const tests = []; function test(name, fn) { tests.push([name, fn]); }
 
     test('the phone: two fingers on the drawing zoom and move it, and the page is not pinched; one finger moves a zoomed drawing and flips nothing; at the fit one finger still swipes', async () => {
       try {
-        await phone(); await page.evaluate(() => DesignerMap.click('pane', 'map')); await page.waitForTimeout(300);/* the view has come in from its side */
+        await phone(); await page.evaluate(() => DesignerMap.click('pane', 'map')); await page.waitForTimeout(300);/* the view has come in from its side */ await calm();
         let b = await look(); const cx = Math.round(b.r[0] + b.r[2] / 2), cy = Math.round(b.r[1] + b.r[3] / 2); whole(b, 'opened');
         assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('#map-draw .map-svg')).touchAction), 'pan-y', 'at the fit the browser keeps the page\'s scroll and gives up its own pinch');
         assert.deepEqual(await page.evaluate(() => Array.from(document.querySelectorAll('#map-pane .map-zoomer button')).filter(x => x.offsetParent !== null).map(x => [x.textContent, x.getBoundingClientRect().height >= 36])), [['+', true], ['−', true], ['Fit', true]], 'the three buttons, a thumb\'s size; nothing to enlarge over on a narrow page');
         // at the fit a finger across the drawing is a swipe, as before
-        await swipe(cx - 100, cy, cx + 100, cy); assert.equal((await panes()).pane, 'facts', 'at the fit a swipe right over the drawing shows the facts'); await page.evaluate(() => DesignerMap.click('pane', 'map')); await page.waitForTimeout(300);
+        await swipe(cx - 100, cy, cx + 100, cy); assert.equal((await panes()).pane, 'facts', 'at the fit a swipe right over the drawing shows the facts'); await page.evaluate(() => DesignerMap.click('pane', 'map')); await page.waitForTimeout(300); await calm();
+        assert.deepEqual((await look()).r.slice(0, 2).map(Math.round), b.r.slice(0, 2).map(Math.round), 'the drawing stands where it was measured');
         // two fingers apart: the drawing grows about the point between them, the page does not
         const qx = cx - 30, qy = cy - 20;/* the point between the fingers, off the drawing's middle: a zoom about the middle would show */
         const two = d => [{ x: qx - d, y: qy, id: 1 }, { x: qx + d, y: qy, id: 2 }], p0 = under(await look(), qx, qy);
@@ -706,6 +710,69 @@ const tests = []; function test(name, fn) { tests.push([name, fn]); }
         a = await look(); assert.ok(a.k > 1000, 'four pinches: ' + a.k); assert.equal(a.scale, 1); inside(a, 'pinched four times');
         await page.screenshot({ path: path.join(shots, 'maps-phone-zoomed.png') });
         await page.evaluate(() => DesignerMap.click('lookfit')); whole(await look(), 'Fit');
+      } finally { await desk(); }
+    });
+
+    // ── #814 (owner 2026-12-02): "let's use double click to open the section under the cursor if appropriate. So if I'm on
+    // the main region, and double click on The boundary clearing, switch the map view to the boundary clearing and open
+    // the boundary clearing pane." The double-clicks are real ones (Input.dispatchMouseEvent, click counts 1 and 2).
+    const dbl = async (x, y) => { await mouse('mousePressed', x, y, 1); await mouse('mouseReleased', x, y, 1); await mouse('mousePressed', x, y, 2); await mouse('mouseReleased', x, y, 2); };
+    const hits = () => page.evaluate(() => DesignerMap.view().cache.hits.map(h => h.id));
+    // where a thing of the drawing stands on the screen, by its id (null when the drawing does not show it)
+    const spot = id => page.evaluate(id => { const s = document.querySelector('#map-draw .map-svg svg'), r = s.getBoundingClientRect(), vb = s.getAttribute('viewBox').split(' ').map(Number), h = DesignerMap.view().cache.hits.find(x => x.id === id); return h ? { x: Math.round(r.left + (h.x - vb[0]) / vb[2] * r.width), y: Math.round(r.top + (h.y - vb[1]) / vb[3] * r.height) } : null; }, id);
+    const shown = () => page.evaluate(() => { const S = DesignerMap.view(), cap = document.getElementById('map-sheet-cap'); return { active: S.active, open: Object.keys(S.open).sort(), sheet: !!document.querySelector('#map-sheet svg'), region: !!document.querySelector('#map-region svg'), cap: cap ? cap.textContent : null, k: S.look ? S.look.k : null, enlarged: document.querySelector('.map-cols').classList.contains('zoom'), why: document.getElementById('map-sheet-why') ? document.getElementById('map-sheet-why').textContent : null }; });
+    const seen = sel => page.evaluate(sel => { const el = document.querySelector(sel); if (!el || el.offsetParent === null) return false; const r = el.getBoundingClientRect(), top = document.getElementById('topbar').getBoundingClientRect().bottom; return r.top >= top - 1 && r.bottom <= innerHeight + 1; }, sel);
+    const thingOf = name => page.evaluate(n => bp.moduleMap.things.find(t => t.name === n).id, name);
+    const region = () => page.evaluate(() => { DesignerMap.click('open', 'region'); window.scrollTo(0, 0); });
+
+    test('the desktop: a double-click on a place of the region shows its sheet and opens its section, by its mark or by its name, zoomed or not; on empty ground it zooms', async () => {
+      await open(true); await page.evaluate(() => window.scrollTo(0, 0));
+      const m1 = await idOf('The Boundary Clearing'), m2 = await idOf('The Ironwood Heart'), m3 = await idOf('The Twilight Marsh'), m10 = await idOf('The Waystone Arch');
+      // its mark
+      let p = await spot(m1); assert.ok(p, 'the region shows the place'); await dbl(p.x, p.y); let s = await shown();
+      assert.deepEqual([s.active, s.sheet, s.region, s.cap], [m1, true, false, 'The Boundary Clearing'], 'the drawing is the place\'s sheet'); assert.ok(s.open.indexOf(m1) >= 0, 'its section is expanded'); assert.deepEqual([s.k, s.enlarged], [null, false], 'nothing is zoomed or enlarged');
+      assert.equal(await page.evaluate(id => document.querySelector('[data-place="' + id + '"]').classList.contains('active'), m1), true, 'and selected in the table');
+      // its name: far enough from the mark that only the name can have done it
+      await region(); const lab = await page.evaluate(() => { const t = Array.from(document.querySelectorAll('#map-region svg text')).filter(x => x.textContent === 'The Ironwood Heart').pop(), r = t.getBoundingClientRect(); return { x: Math.round(r.left + r.width * 0.12), y: Math.round(r.top + r.height / 2) }; });
+      p = await spot(m2); assert.ok(Math.hypot(lab.x - p.x, lab.y - p.y) > 30, 'the name\'s far end is out of the mark\'s reach: ' + Math.hypot(lab.x - p.x, lab.y - p.y)); assert.equal((await shown()).open.indexOf(m2), -1, 'its section is folded before'); await dbl(lab.x, lab.y); s = await shown(); assert.deepEqual([s.active, s.sheet, s.k], [m2, true, null], 'a double-click on the name opens the place'); assert.ok(s.open.indexOf(m2) >= 0, 'and expands its section');
+      // a section far down the table is brought into view
+      await region(); await long(); await page.evaluate(() => window.scrollTo(0, 0)); assert.equal(await seen('[data-place="' + m10 + '"] .map-ph'), false, 'the last place\'s section is below the screen');
+      p = await spot(m10); await dbl(p.x, p.y); s = await shown(); assert.deepEqual([s.active, s.sheet], [m10, true]); assert.equal(await seen('[data-place="' + m10 + '"] .map-ph'), true, 'its section is brought into view');
+      // zoomed: the point under the pointer is read through the zoom, and the new sheet opens whole
+      await region(); let b = await look(); await wheel(Math.round(b.r[0] + b.r[2] * 0.6), Math.round(b.r[1] + b.r[3] * 0.5), -400); b = await look(); assert.ok(b.k > 1.5 && b.vb[0] > 50, 'zoomed, the window off the sheet\'s corner: ' + JSON.stringify(b.vb));
+      p = await spot(m3); assert.ok(p.x > b.r[0] && p.x < b.r[0] + b.r[2] && p.y > b.r[1] && p.y < b.r[1] + b.r[3], 'the place is in the window'); await dbl(p.x, p.y); s = await shown(); assert.deepEqual([s.active, s.sheet, s.k], [m3, true, null], 'zoomed: the place under the pointer, and its sheet whole');
+      // empty ground: far from every mark and name, the double-click zooms as before
+      await region(); b = await look(); const ex = Math.round(b.r[0] + b.r[2] * 0.05), ey = Math.round(b.r[1] + b.r[3] * 0.94);
+      const reach = await page.evaluate(({ ex, ey }) => { const s = document.querySelector('#map-draw .map-svg svg'), r = s.getBoundingClientRect(), vb = s.getAttribute('viewBox').split(' ').map(Number); return { near: Math.min.apply(null, DesignerMap.view().cache.hits.map(h => Math.hypot(r.left + (h.x - vb[0]) / vb[2] * r.width - ex, r.top + (h.y - vb[1]) / vb[3] * r.height - ey))), on: document.elementFromPoint(ex, ey).tagName }; }, { ex, ey });
+      assert.ok(reach.near > 60 && reach.on !== 'text', 'the corner is empty ground: ' + JSON.stringify(reach)); await dbl(ex, ey); s = await shown(); assert.deepEqual([s.active, s.region], ['region', true], 'empty ground opens nothing'); near(s.k, 2, 1e-6, 'and zooms in once');
+    });
+
+    test('a double-click on a place\'s sheet: a chamber opens its section and keeps the drawing, an entrance goes where it leads, a thing shows its row; the player\'s view opens only what it shows; a narrow page keeps the map', async () => {
+      await open(true); await page.evaluate(() => window.scrollTo(0, 0));
+      const m1 = await idOf('The Boundary Clearing'), m6 = await idOf('The Old Mine Road'), m7 = await idOf('The Down Below'), m8 = await idOf('The Iron Cells'), gate = await thingOf('cart entrance'), hall = await thingOf('Grist\'s hall');
+      // a chamber has no drawing of its own: its section opens, the cave stays drawn
+      await page.evaluate(id => DesignerMap.click('open', id), m7); let p = await spot(m8); assert.ok(p, 'the cave shows the chamber'); await dbl(p.x, p.y); let s = await shown();
+      assert.deepEqual([s.active, s.sheet, s.cap, s.why], [m7, true, 'The Down Below', null], 'the cave is still the drawing'); assert.ok(s.open.indexOf(m8) >= 0, 'the chamber\'s section is expanded'); assert.equal(await seen('[data-place="' + m8 + '"] .map-ph'), true, 'and in view'); assert.equal(s.k, null, 'nothing zoomed');
+      // a plain thing: its row in the facts
+      await long(); await page.evaluate(id => { DesignerMap.click('fold', id); window.scrollTo(0, 0); }, m7); assert.equal((await shown()).open.indexOf(m7), -1, 'the cave\'s own section is folded, its sheet still drawn'); assert.equal(await page.evaluate(id => !!document.querySelector('[data-row="' + id + '"]'), hall), false, 'so the thing\'s row is not on the page');
+      p = await spot(hall); await dbl(p.x, p.y); s = await shown(); assert.deepEqual([s.active, s.sheet, s.k], [m7, true, null], 'a thing opens no other sheet and zooms nothing'); assert.ok(s.open.indexOf(m7) >= 0, 'its place is expanded'); assert.equal(await seen('[data-row="' + hall + '"]'), true, 'its row is brought into view');
+      // an entrance: the place it leads to
+      await page.evaluate(() => window.scrollTo(0, 0)); p = await spot(gate); await dbl(p.x, p.y); s = await shown(); assert.deepEqual([s.active, s.sheet, s.cap], [m6, true, 'The Old Mine Road'], 'the entrance opens the place it leads to');
+      // a way out of a place, drawn at its sheet's edge: the place at its other end, whichever end this is
+      const m3 = await idOf('The Twilight Marsh'), way = await page.evaluate(({ a, b }) => bp.moduleMap.ways.find(w => (w.from === a && w.to === b) || (w.from === b && w.to === a)).id, { a: m1, b: m3 });
+      await page.evaluate(id => { DesignerMap.click('open', id); window.scrollTo(0, 0); }, m1); p = await spot(way); assert.ok(p, 'the clearing\'s sheet shows the way to the marsh'); await dbl(p.x, p.y); s = await shown(); assert.deepEqual([s.active, s.sheet, s.cap], [m3, true, 'The Twilight Marsh'], 'the way opens the place it goes to');
+      p = await spot(way); assert.ok(p, 'the marsh\'s sheet shows the same way back'); await dbl(p.x, p.y); s = await shown(); assert.deepEqual([s.active, s.cap], [m1, 'The Boundary Clearing'], 'and from the other end it opens the first');
+      // the player's view: what it does not show cannot be opened
+      await region(); const all = await hits(); await page.evaluate(() => DesignerMap.click('view', 'arrival')); const some = await hits(), hidden = all.filter(id => some.indexOf(id) < 0);
+      assert.ok(some.indexOf(m1) >= 0 && hidden.length > 0, 'on arrival the region shows the start and hides some places: ' + JSON.stringify({ some, hidden }));
+      await page.evaluate(() => DesignerMap.click('view', 'gm')); const hp = await spot(hidden[0]); await page.evaluate(() => DesignerMap.click('view', 'arrival')); assert.equal(await spot(hidden[0]), null);
+      await dbl(hp.x, hp.y); s = await shown(); assert.deepEqual([s.active, s.region], ['region', true], 'a place the player\'s view does not show is not opened'); near(s.k, 2, 1e-6, 'the double-click zooms there');
+      await page.evaluate(() => DesignerMap.click('lookfit')); p = await spot(m1); await dbl(p.x, p.y); s = await shown(); assert.deepEqual([s.active, s.sheet], [m1, true], 'what it shows opens');
+      // a narrow page: the map stays, with the place's sheet on it; a thing's row is not on show there, so the double-click zooms
+      try {
+        await page.setViewportSize(PHONE); await open(true); await page.evaluate(() => { DesignerMap.click('pane', 'map'); window.scrollTo(0, 0); }); await page.waitForTimeout(300);
+        await calm(); await page.evaluate(() => document.querySelector('#map-draw').scrollIntoView({ block: 'center' })); p = await spot(m7); await dbl(p.x, p.y); s = await shown(); assert.deepEqual([s.active, s.sheet, (await panes()).pane], [m7, true, 'map'], 'narrow: the place\'s sheet, and still the map view');
+        await calm(); await page.evaluate(() => document.querySelector('#map-draw').scrollIntoView({ block: 'center' })); p = await spot(hall); await dbl(p.x, p.y); s = await shown(); assert.equal((await panes()).pane, 'map'); near(s.k, 2, 1e-6, 'narrow: a thing zooms, its row being out of sight');
       } finally { await desk(); }
     });
 
