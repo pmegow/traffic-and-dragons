@@ -19,7 +19,7 @@ var pub = [
   { label: "the public position names nothing", find: "exact:false,last:false,key:null,label:atlasSheetDrawn(atlasPublicDoc(zoneId))?(atlasSheetLeaf(place.container)||place.name):place.name}", replace: "exact:false,last:false,key:null}", mustFail: T3 }
 ];
 var atlas = [
-  { label: "the marker ignores the position's own name", find: 'label:p.label?p.label:(p.last?"Last mapped place"', replace: 'label:(p.last?"Last mapped place"', mustFail: T3 }
+  { label: "the marker ignores the position's own name", find: 'label:p.label?atlasMarkerLabel(p.label):(p.last?"Last mapped place"', replace: 'label:(p.last?"Last mapped place"', mustFail: T3 }
 ];
 var land = [
   { label: "a mire is not marsh", find: '"fen","fens","mire","mires","morass","quagmire"', replace: '"fen","fens","morass","quagmire"', mustFail: T4 },

@@ -51,7 +51,7 @@ test('the public sheet\'s party marker bears the place\'s name', () => {
   assert.equal(m.length, 1); assert.equal(m[0].kind, 'party'); assert.equal(m[0].label, 'Petrified Mire');
   assert.equal(atlasPublicParty(A.at).label, 'Petrified Mire');
   const src = read('atlas.js');
-  assert.ok(src.indexOf('label:p.label?p.label:(p.last?"Last mapped place":(p.exact?"The party":"The party (somewhere here)"))') >= 0, 'a position with no name of its own keeps the old words');
+  assert.ok(src.indexOf('label:p.label?atlasMarkerLabel(p.label):(p.last?"Last mapped place":(p.exact?"The party":"The party (somewhere here)"))') >= 0, 'a position with no name of its own keeps the old words');
 });
 
 test('the ground is read from the head noun; a named feature elsewhere lends none', () => {

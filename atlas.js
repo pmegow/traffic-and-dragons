@@ -1357,7 +1357,19 @@ function atlasThingAt(zoneId,x,y){
   return null;
 }
 /* the markers TnDMaps.markers / view.setMarkers take for a sheet — derived from the store, never stored */
-function atlasMarkers(zoneId){var p=atlasPartyIn(zoneId),m;if(!p)return [];m={id:"party",kind:"party",x:p.x,y:p.y,label:p.label?p.label:(p.last?"Last mapped place":(p.exact?"The party":"The party (somewhere here)"))};if(p.label==="")m.label="";/* #771 P3: on the region the party stands ON a place that bears its own name — the dagger alone */return [m];}/* #764: a position that names itself (the public sheet's place) is said by that name */
+/* #815 (owner's save, 2026-12-02, "That sheet could not be drawn: TnDMaps: marker label must be a string of at most 40
+   characters"): the party's marker bears the name of the place it stands in (#764), and a place's name is the story's own.
+   The GM named a stretch of road "Forest Road (Boundary Clearing–Ironwood Heart)", 46 characters; the library takes a
+   marker label of at most TnDMaps.markers.MAX_LABEL (40), refused the marker, and the whole sheet was not drawn for as
+   long as the party stood there. A longer name is cut at a word and ends in an ellipsis. Only the slip beside the
+   dagger is cut: the sheet's title, the location line and the trail carry the name whole. */
+function atlasMarkerLabel(s){
+  var max=(typeof TnDMaps!=="undefined"&&TnDMaps.markers&&TnDMaps.markers.MAX_LABEL)||40,t,cut;
+  s=String(s==null?"":s);if(s.length<=max)return s;
+  t=s.slice(0,max-1);cut=t.lastIndexOf(" ");if(cut>=max*0.6)t=t.slice(0,cut);/* at a word, unless that would throw away much of the room */
+  return t.replace(/[\s\-–—(\[,:;]+$/,"")+"…";
+}
+function atlasMarkers(zoneId){var p=atlasPartyIn(zoneId),m;if(!p)return [];m={id:"party",kind:"party",x:p.x,y:p.y,label:p.label?atlasMarkerLabel(p.label):(p.last?"Last mapped place":(p.exact?"The party":"The party (somewhere here)"))};if(p.label==="")m.label="";/* #771 P3: on the region the party stands ON a place that bears its own name — the dagger alone */return [m];}/* #764: a position that names itself (the public sheet's place) is said by that name */
 /* the entered zones, root first then in order of entry */
 function atlasZoneKnown(A,id){return !!(A&&(A.knowledge===1?(atlasPublicRegionIs(A,id)/* #771 P3: the region */||atlasPublicPlace(A,id)):atlasRow(A.zones,id)));}
 function atlasZones(){if(typeof atlasKnowledgeActive==="function"&&atlasKnowledgeActive()){var publicAtlas=atlasLive();return publicAtlas?atlasPublicPlacesList(publicAtlas):[];}

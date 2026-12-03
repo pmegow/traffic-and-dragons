@@ -1,6 +1,7 @@
 {
-  "version": "v1.1526",
+  "version": "v1.1527",
   "actions": [
+    "A place with a very long name no longer stops its map from being drawn.",
     "A module can now ship with its own map: places and things appear where the author put them, as the story reveals them.",
     "Groundwork for module maps: the GM is told the module's map of the place the party stands in. Nothing changes in play.",
     "The suggested actions no longer offer to check on someone, and an engine-written suggestion never prints an unrevealed name.",
