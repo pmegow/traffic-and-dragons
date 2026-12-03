@@ -15,6 +15,7 @@
 //                            (#813): the wheel, a drag and a double-click; two fingers. A full-screen icon in its
 //                            corner gives it the full width (#816).
 //                            A double-click on a place opens its section and its sheet (#814).
+//                            Each thing of a place stands in its own pane, which its bar folds (#817).
 //   DesignerMap.importSvg(text, name)  with the icon picker open: an SVG file's text made into a draft icon (the file
 //                            button calls it; so can a test, with no file picker)
 //   DesignerMap.settle(bp)   the map follows the Locations tab: a renamed location renames its place, a deleted one takes
@@ -24,7 +25,7 @@
 var DesignerMap=(function(){
   /* open: the sections that are expanded, any number. active: the ONE section that is selected, "region" or a place's id;
      only the active section is drawn (owner 2026-11-30). */
-  var H=null,S={icon:null,iconDraft:null,iconBusy:false,iconAsk:"",open:{},active:"region",fresh:true,proposal:null,refusal:null,view:"gm",zoom:false,busy:false,cache:null,linked:{},gone:0,sdoc:null,pane:"",scroll:{},slide:"",touch:null,undrawn:false,look:null,drag:null,pinch:null,finger:null};/* pane: set when a blueprint is opened (html) */
+  var H=null,S={icon:null,iconDraft:null,iconBusy:false,iconAsk:"",open:{},active:"region",fresh:true,proposal:null,refusal:null,view:"gm",zoom:false,busy:false,cache:null,linked:{},gone:0,sdoc:null,pane:"",scroll:{},slide:"",touch:null,undrawn:false,look:null,drag:null,pinch:null,finger:null,shut:{}};/* shut: the things whose panes are folded (#817) *//* pane: set when a blueprint is opened (html) */
   var ROW_ID=/^m[1-9][0-9]{0,8}$/;
   /* A MAP THIS PAGE CAN SHOW (review 2026-11-29, findings 4 and 21): three lists of rows, each row an object under an id of
      the format's own shape. Anything else came from a damaged or hostile file. An id goes into the page's markup, so
@@ -127,9 +128,22 @@ var DesignerMap=(function(){
       +sel("way",w.id,"known",ModuleMap.KNOWN,w.known||"",KNOWN_SAYS[""],KNOWN_SAYS,"what the player knows")
       +"<button class='mini sq del' data-mop='delway' data-id='"+w.id+"' title='Remove this way'>&#215;</button>"+source(w)+"</div>";
   }
-  function thingRow(m,t,p){
+  function thingRow(m,t,p,check){
     var others=m.things.filter(function(x){return x.place===p.id&&x.id!==t.id;}).map(function(x){return [x.id,x.name];}),inner=m.places.filter(function(x){return x.inside===p.id;}).map(function(x){return [x.id,x.name];});
-    var h="<div class='map-row' data-row='"+t.id+"'><input class='map-name' data-mset='thing|"+t.id+"|name' maxlength='"+ModuleMap.NAME_MAX+"' value='"+esc(t.name)+"' aria-label='name'>"
+    /* #817 (owner 2026-12-02, a screenshot of The Down Below: "each of these sections should have their own collapsible
+       frame, with them all piled together ... it's very difficult to see where one ends and the next begins. Still nest
+       them under their current header, just give each its own pane"). A thing is a pane of its own inside its place: a
+       bar with its name and a line of what it is, and its rows under it. The bar folds the pane (S.shut, view state:
+       never the file); a pane is open until it is folded, so nothing the author must read is hidden at the start. */
+    var shut=S.shut[t.id]===true,bad=check?findings(check.problems,t.id).length:0,warn=check?findings(check.warnings,t.id).length:0,sum=[],to=t.entrance===true&&!blank(t.leads)?byId(m.places,t.leads):null;
+    if(t.entrance===true)sum.push("a way in"+(to?" from "+to.name:""));
+    if(!blank(t.bearing))sum.push(t.bearing);
+    if(Array.isArray(t.joins)&&t.joins.length)sum.push("joins "+t.joins.length);
+    if(!blank(t.known))sum.push(KNOWN_SAYS[t.known]||t.known);
+    var head="<div class='map-thing"+(shut?" shut":"")+"' data-thing='"+t.id+"'><div class='map-th' data-mop='foldthing' data-id='"+t.id+"' role='button' tabindex='0' aria-expanded='"+(shut?"false":"true")+"' title='"+(shut?"Expand":"Collapse")+"'><span class='map-thtri'>"+(shut?"&#9656;":"&#9662;")+"</span> <b>"+esc(t.name)+"</b> <span class='map-sum'>"+esc(sum.join(", "))+"</span>"
+      +(bad?" <span class='map-bad'>"+bad+" problem"+(bad===1?"":"s")+"</span>":"")+(warn?" <span class='map-warn'>"+warn+" to look at</span>":"")+"</div>";
+    if(shut)return head+"</div>";
+    var h=head+"<div class='map-row' data-row='"+t.id+"'><input class='map-name' data-mset='thing|"+t.id+"|name' maxlength='"+ModuleMap.NAME_MAX+"' value='"+esc(t.name)+"' aria-label='name'>"
       +sel("thing",t.id,"bearing",ModuleMap.BEARINGS,t.bearing||"","no direction: the layout chooses",null,"direction within the place")
       +sel("thing",t.id,"near",others.concat(m.places.filter(function(x){return x.id!==p.id;}).map(function(x){return [x.id,x.name];})),t.near||"","beside nothing",null,"beside")
       +sel("thing",t.id,"known",ModuleMap.KNOWN,t.known||"",KNOWN_SAYS[""],KNOWN_SAYS,"what the player knows")
@@ -141,7 +155,7 @@ var DesignerMap=(function(){
       if(joinable.length){h+="<span class='map-joins'>joins:";for(k=0;k<joinable.length;k++)h+=" <label><input type='checkbox' data-mset='thing|"+t.id+"|join:"+joinable[k][0]+"'"+(Array.isArray(t.joins)&&t.joins.indexOf(joinable[k][0])>=0?" checked":"")+">"+esc(joinable[k][1])+"</label>";h+="</span>";}
       h+="</div>";
     }
-    return h+source(t)+"</div>";
+    return h+source(t)+"</div></div>";
   }
   function placeBlock(m,p,check){
     var bad=0,warn=0,ids=[p.id],i,open=S.open[p.id]===true,active=S.active===p.id,h;
@@ -159,7 +173,7 @@ var DesignerMap=(function(){
     m.ways.forEach(function(w){if(w.from===p.id||w.to===p.id)h+=wayRow(m,w,p.id);});
     var free=m.places.filter(function(x){return x.id!==p.id&&!m.ways.some(function(w){return (w.from===p.id&&w.to===x.id)||(w.to===p.id&&w.from===x.id);});}).map(function(x){return [x.id,x.name];});
     if(free.length)h+="<div class='map-row add'><select id='map-addway-"+p.id+"' aria-label='a way to'>"+options(free,"",null)+"</select><button class='mini' data-mop='addway' data-id='"+p.id+"'>+ Add a way</button></div>";
-    m.things.forEach(function(t){if(t.place===p.id)h+=thingRow(m,t,p);});
+    m.things.forEach(function(t){if(t.place===p.id)h+=thingRow(m,t,p,check);});
     h+="<div class='map-row add'><button class='mini' data-mop='addthing' data-id='"+p.id+"'>+ Add a thing</button></div>";
     return h+"</div>";
   }
@@ -184,7 +198,7 @@ var DesignerMap=(function(){
   function html(bp){
     if(!H)return "";/* not handed its host yet: an empty pane, never a page that fails to start */
     /* another blueprint is open: nothing of the last one's pane carries over, least of all a draft waiting to be applied */
-    if(S.doc!==H.doc()){S.doc=H.doc();closeIconModal();S.iconAsk="";S.proposal=S.refusal=S.cache=null;S.open={};S.active="region";S.fresh=true;S.view="gm";S.zoom=false;S.pane="facts";S.scroll={};S.slide="";S.look=null;}
+    if(S.doc!==H.doc()){S.doc=H.doc();closeIconModal();S.iconAsk="";S.proposal=S.refusal=S.cache=null;S.open={};S.active="region";S.fresh=true;S.view="gm";S.zoom=false;S.pane="facts";S.scroll={};S.slide="";S.look=null;S.shut={};}
     if(bp.moduleMap!==undefined&&bp.moduleMap!==null&&!shaped(bp.moduleMap))return unreadable(bp);
     var st=ModuleMap.state(bp),m=bp.moduleMap,h="<div id='map-pane'>"+head(st)+proposal(),i;
     if(!m)return h+"<div class='empty'>Press <b>Draft the map</b>. The model reads your premise and your locations and writes what they state: what each place is, the ways between them, and the things in them. You then correct it and approve it. Until a map is approved, this module plays as it does today.</div></div>";
@@ -727,7 +741,7 @@ var DesignerMap=(function(){
       el=document.querySelector("#map-pane [data-place='"+p.id+"'] .map-ph");
     }else{
       if(!t||narrow())return false;/* a thing's row is in the facts, which a narrow page is not showing */
-      S.open[t.place]=true;H.rerender();
+      S.open[t.place]=true;delete S.shut[t.id];H.rerender();
       el=document.querySelector("#map-pane [data-row='"+t.id+"']");
     }
     if(el&&el.offsetParent!==null&&el.scrollIntoView)el.scrollIntoView({block:"center"});
@@ -767,6 +781,7 @@ var DesignerMap=(function(){
     }
     if(!m)return;
     if(op==="open"){if(id!=="region"&&!byId(m.places,id))return;S.active=id;if(id!=="region")S.open[id]=true;H.rerender();return;}/* the title bar: select it, and expand it */
+    if(op==="foldthing"){if(S.shut[id])delete S.shut[id];else if(byId(m.things,id))S.shut[id]=true;H.rerender();return;}/* a thing's bar: fold its pane, or open it */
     if(op==="fold"){if(S.open[id])delete S.open[id];else if(byId(m.places,id))S.open[id]=true;H.rerender();return;}/* the triangle: expand or collapse, select nothing */
     if(op==="view"){S.view=id==="arrival"?"arrival":"gm";H.rerender();return;}
     if(op==="zoom"){S.zoom=!S.zoom;H.rerender();return;}
@@ -776,7 +791,7 @@ var DesignerMap=(function(){
     if(op==="lookfit"){S.look=null;lookApply();return;}
     if(op==="goto"){
       p=byId(m.places,id);w=byId(m.ways,id);t=byId(m.things,id);
-      i=p?p.id:w?w.from:t?t.place:null;if(i){S.open[i]=true;S.active=i;}S.pane="facts";H.rerender();/* #812: a finding leads to its row, which is in the facts */
+      i=p?p.id:w?w.from:t?t.place:null;if(t)delete S.shut[t.id];/* #817: a finding opens its thing's pane */if(i){S.open[i]=true;S.active=i;}S.pane="facts";H.rerender();/* #812: a finding leads to its row, which is in the facts */
       el=document.querySelector("[data-row='"+id+"']")||(i?document.querySelector("[data-place='"+i+"']"):null);if(el&&el.scrollIntoView)el.scrollIntoView({block:"center"});
       return;
     }
@@ -816,12 +831,13 @@ var DesignerMap=(function(){
     root.addEventListener("gesturestart",function(e){if(onDrawing(e))e.preventDefault();});/* Safari's own pinch of the page, where the style is not enough */
     if(window.ResizeObserver&&H.header&&H.header())new ResizeObserver(fit).observe(H.header());/* the header grew or shrank (a status line, a wrapped row): the pin follows it *//* Dark mode switched: the drawing is drawn again in the other style */
     root.addEventListener("keydown",function(e){/* a title bar is a button: Enter and Space press it */
-      var t=(e.key==="Enter"||e.key===" ")&&e.target&&e.target.classList&&e.target.classList.contains("map-ph")?e.target:null;
+      var t=(e.key==="Enter"||e.key===" ")&&e.target&&e.target.classList&&(e.target.classList.contains("map-ph")||e.target.classList.contains("map-th"))?e.target:null;
       if(t){e.preventDefault();click(t.getAttribute("data-mop"),t.getAttribute("data-id"),t);}
     });
     root.addEventListener("input",function(e){/* a name, as it is typed */
       var a=e.target&&e.target.tagName==="INPUT"&&e.target.type!=="checkbox"&&e.target.getAttribute?e.target.getAttribute("data-mset"):null,x;
       if(!a)return;x=a.split("|");edit(x[0],x[1],x.slice(2).join("|"),e.target,true);
+      if(x[0]==="thing"&&x[2]==="name"){var pane=e.target.closest(".map-thing"),bar=pane?pane.querySelector(".map-th b"):null;if(bar)bar.textContent=e.target.value;}/* #817: the pane's bar follows the name as it is typed */
     });
     root.addEventListener("change",function(e){
       var a=e.target&&e.target.getAttribute?e.target.getAttribute("data-mset"):null,x;

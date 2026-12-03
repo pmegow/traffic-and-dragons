@@ -76,6 +76,10 @@ main.wide{max-width:1380px;}/* the Maps tab: a table beside a drawing */
 .map-box.bad{border-color:var(--red);}.map-box .note,.map-box .warn{color:var(--t2);}.map-box .map-actions{margin-top:8px;}
 .map-cols{display:flex;gap:16px;align-items:flex-start;}
 .map-table{flex:1 1 52%;min-width:0;}.map-side{flex:1 1 48%;min-width:0;position:sticky;top:150px;}
+/* #817: a thing is a pane of its own inside its place: a bar that folds it, and its rows under the bar */
+.map-thing{margin-top:10px;border:1px solid var(--brd2);border-radius:var(--r);}
+.map-th{cursor:pointer;user-select:none;padding:7px 10px;font-size:12.5px;color:var(--t1);background:var(--bg2);border-radius:var(--r);}.map-thing:not(.shut)>.map-th{border-bottom:1px solid var(--brd);border-radius:var(--r) var(--r) 0 0;}.map-th:hover,.map-th:focus-visible{color:var(--t0);}.map-thtri{display:inline-block;min-width:16px;color:var(--t2);}
+.map-thing>.map-row{border-top:0;margin-top:0;padding:8px 10px;}
 .map-panes{display:none;}
 html{overscroll-behavior-x:none;}/* #812: a sideways swipe is the Maps tab's; in Chrome it otherwise goes back or forward in history, out of the Designer */
 @media(max-width:900px){.map-cols{display:block;}.map-side{position:static;margin-top:0;}
@@ -279,7 +283,7 @@ textarea.bpf{resize:vertical;line-height:21px;height:65px;min-height:65px;paddin
 // Designer version — SEPARATE from the game's APP_VERSION (user call 2026-07-05; the designer
 // is its own tool). Bump on every designer change; the engine version rides as a suffix in the
 // header because blueprint schema compatibility tracks the ENGINE, not this page.
-var BP_DESIGNER_VERSION="v1.04";
+var BP_DESIGNER_VERSION="v1.05";
 var ARC_TYPES=["","combat","investigation","exploration","social"];
 var bp=null,dirty=false,editionBaseline=null,editionSaving=false;
 /* audit 2026-11-19, X6/X7: bpDoc counts the DOCUMENTS this page has held — it goes up when the working copy is replaced by

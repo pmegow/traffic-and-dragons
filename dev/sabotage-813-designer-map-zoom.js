@@ -39,7 +39,7 @@ var code = [
   { label: "a drawing made again loses its zoom (a fresh draw)", find: "el.innerHTML=h;lookApply();fullButton();/* #813", replace: "el.innerHTML=h;fullButton();/* #813", mustFail: KEPT },
   { label: "another section is opened at the last one's zoom", find: 'function lookNow(b){var L=S.look&&S.look.key===lookKey()?S.look:null;', replace: "function lookNow(b){var L=S.look?S.look:null;", mustFail: KEPT },
   { label: "the player's view is opened at the whole map's zoom", find: 'function lookKey(){return S.active+"|"+S.view;}', replace: "function lookKey(){return S.active;}", mustFail: KEPT },
-  { label: "another blueprint is opened at the last one's zoom", find: 'S.slide="";S.look=null;}', replace: 'S.slide="";}', mustFail: KEPT },
+  { label: "another blueprint is opened at the last one's zoom", find: 'S.slide="";S.look=null;S.shut={};}', replace: 'S.slide="";S.shut={};}', mustFail: KEPT },
   { label: "two fingers are not heard", find: 'root.addEventListener("touchmove",lookTouchMove,{passive:false});', replace: "", mustFail: TOUCH },
   { label: "two fingers zoom the wrong way", find: "if(S.pinch.d>0&&p.d>0)lookZoom(p.x,p.y,p.d/S.pinch.d);", replace: "if(S.pinch.d>0&&p.d>0)lookZoom(p.x,p.y,S.pinch.d/p.d);", mustFail: TOUCH },
   { label: "two fingers zoom about the middle of the drawing", find: "if(S.pinch.d>0&&p.d>0)lookZoom(p.x,p.y,p.d/S.pinch.d);", replace: "if(S.pinch.d>0&&p.d>0)lookStep(p.d/S.pinch.d);", mustFail: TOUCH },

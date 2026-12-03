@@ -798,6 +798,63 @@ const tests = []; function test(name, fn) { tests.push([name, fn]); }
       } finally { await desk(); }
     });
 
+    // ── #817 (owner 2026-12-02, a screenshot of The Down Below): "each of these sections should have their own collapsible
+    // frame, with them all piled together under 'The down below' it's very difficult to see where one ends and the next
+    // begins. Still nest them under their current header, just give each its own pane."
+    const things = pid => page.evaluate(pid => Array.from(document.querySelectorAll('[data-place="' + pid + '"] .map-thing')).map(el => { const bar = el.querySelector('.map-th'), r = el.getBoundingClientRect(), cs = getComputedStyle(el); return { id: el.getAttribute('data-thing'), name: bar.querySelector('b').textContent, sum: bar.querySelector('.map-sum').textContent, open: bar.getAttribute('aria-expanded'), role: bar.getAttribute('role'), tab: bar.getAttribute('tabindex'), rows: Array.from(el.querySelectorAll('[data-row]')).map(x => x.getAttribute('data-row')), fields: el.querySelectorAll('input,select').length, top: Math.round(r.top), bottom: Math.round(r.bottom), border: parseFloat(cs.borderTopWidth), badge: (el.querySelector('.map-bad,.map-warn') || {}).textContent || '' }; }), pid);
+
+    test('each thing of a place stands in its own pane under the place: a bar with its name and what it is, a frame, and its own rows', async () => {
+      await open(true); const m7 = await idOf('The Down Below'); await page.evaluate(id => { DesignerMap.click('open', id); window.scrollTo(0, 0); }, m7);
+      const want = await page.evaluate(id => bp.moduleMap.things.filter(t => t.place === id).map(t => [t.id, t.name]), m7), got = await things(m7);
+      assert.ok(want.length >= 4, 'the cave has several things: ' + want.length); assert.deepEqual(got.map(g => [g.id, g.name]), want, 'one pane a thing, in the map\'s order, each under its own name');
+      for (const g of got) { assert.deepEqual(g.rows, [g.id], g.name + ': its own row and no other thing\'s'); assert.deepEqual([g.open, g.role, g.tab], ['true', 'button', '0'], g.name + ': open, and its bar is a button the keyboard reaches'); assert.ok(g.border >= 1, g.name + ': a frame'); assert.ok(g.fields >= 4, g.name + ': its fields are inside'); }
+      for (let i = 1; i < got.length; i++) assert.ok(got[i].top >= got[i - 1].bottom + 6, 'a gap between ' + got[i - 1].name + ' and ' + got[i].name + ': ' + got[i - 1].bottom + ' then ' + got[i].top);
+      assert.ok(await page.evaluate(id => Array.from(document.querySelectorAll('.map-thing')).every(el => el.closest('.map-place')) && !!document.querySelector('[data-place="' + id + '"] > .map-ph'), m7), 'still nested under the place\'s own header');
+      // what the bar says of a thing, without opening it
+      const gate = got.find(g => g.name === 'cart entrance'); assert.match(gate.sum, /a way in from The Old Mine Road/); assert.match(gate.sum, /joins 1/);
+      const m1 = await idOf('The Boundary Clearing'); await page.evaluate(id => { const t = bp.moduleMap.things.find(x => x.place === id); t.bearing = 'NE'; t.known = 'arrival'; DesignerMap.click('open', id); }, m1);
+      assert.equal((await things(m1))[0].sum, 'NE, seen on arrival', 'a thing in open country: its direction and what the player knows');
+      // a way is a row, as before: only things are panes
+      assert.equal(await page.evaluate(() => Array.from(document.querySelectorAll('.map-thing [data-row]')).some(r => bp.moduleMap.ways.some(w => w.id === r.getAttribute('data-row')))), false);
+      await page.evaluate(id => DesignerMap.click('open', id), m7); await page.evaluate(id => { document.querySelector('[data-place="' + id + '"] .map-thing').scrollIntoView({ block: 'start' }); window.scrollBy(0, -260); }, m7); await page.screenshot({ path: path.join(shots, 'maps-thing-panes.png') });
+    });
+
+    test('a thing\'s bar folds its pane and opens it again, by a click and by the keyboard; folding changes no fact and reaches no file; a typed name shows on the bar', async () => {
+      await open(true); const m7 = await idOf('The Down Below'); await page.evaluate(id => { DesignerMap.click('open', id); window.scrollTo(0, 0); }, m7);
+      const before = await page.evaluate(() => JSON.stringify(bp.moduleMap)), all = await things(m7), a = all[0], b = all[1];
+      await click('.map-thing[data-thing="' + a.id + '"] .map-th'); let now = await things(m7);
+      assert.deepEqual([now[0].open, now[0].rows, now[0].fields], ['false', [], 0], 'folded: the bar alone'); assert.equal(now[0].name, a.name, 'still named'); assert.deepEqual([now[1].open, now[1].rows], ['true', [b.id]], 'the next pane is as it was');
+      assert.ok(now[0].bottom - now[0].top < 50, 'a folded pane is one bar high: ' + (now[0].bottom - now[0].top));
+      assert.equal(await page.evaluate(() => JSON.stringify(bp.moduleMap)), before, 'folding changes no fact'); assert.equal(await page.evaluate(() => JSON.stringify(fileOut()).indexOf('"shut"')), -1, 'and is not in the file'); assert.equal(await page.evaluate(() => ModuleMap.state(bp).state), 'approved', 'the map is still approved');
+      // the keyboard: Enter opens it, Space folds it, and the page does not scroll under Space
+      const key = (id, k) => page.evaluate(({ id, k }) => { const bar = document.querySelector('.map-thing[data-thing="' + id + '"] .map-th'); bar.focus(); const e = new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }); bar.dispatchEvent(e); return e.defaultPrevented; }, { id, k });
+      assert.equal(await key(a.id, 'Enter'), true); assert.equal((await things(m7))[0].open, 'true', 'Enter opens it'); assert.equal(await key(a.id, ' '), true, 'Space is taken'); assert.equal((await things(m7))[0].open, 'false', 'Space folds it'); assert.equal(await key(a.id, 'a'), false, 'another key is left alone'); assert.equal((await things(m7))[0].open, 'false');
+      // the triangle is part of the bar
+      await click('.map-thing[data-thing="' + a.id + '"] .map-thtri'); assert.equal((await things(m7))[0].open, 'true', 'the triangle opens it');
+      // a pane folded stays folded while the facts are edited; another blueprint starts with every pane open
+      await click('.map-thing[data-thing="' + b.id + '"] .map-th'); await setSel('.map-thing[data-thing="' + a.id + '"] select[data-mset$="|known"]', 'common'); now = await things(m7); assert.deepEqual([now[0].open, now[1].open], ['true', 'false'], 'an edit elsewhere leaves a folded pane folded'); assert.match(now[0].sum, /commonly known/, 'and the bar says the new fact');
+      // a name as it is typed: the bar follows at once, before anything is drawn again
+      const typed = await page.evaluate(id => { const pane = document.querySelector('.map-thing[data-thing="' + id + '"]'), inp = pane.querySelector('input.map-name'); pane.__same = true; inp.value = 'The great cart gate'; inp.dispatchEvent(new Event('input', { bubbles: true })); const still = document.querySelector('.map-thing[data-thing="' + id + '"]'); return { bar: still.querySelector('.map-th b').textContent, same: still.__same === true, fact: bp.moduleMap.things.find(t => t.id === id).name }; }, a.id);
+      assert.deepEqual(typed, { bar: 'The great cart gate', same: true, fact: 'The great cart gate' }, 'the bar shows the name as typed, and the field being typed in was not replaced');
+      await open(true); await page.evaluate(id => DesignerMap.click('open', id), m7); assert.ok((await things(m7)).every(g => g.open === 'true'), 'another blueprint: every pane open');
+    });
+
+    test('a folded pane still says what is wrong with its thing; a finding of the checker, and a double-click on the drawing, open it at its row', async () => {
+      await open(true); const m7 = await idOf('The Down Below'); await page.evaluate(id => { DesignerMap.click('open', id); window.scrollTo(0, 0); }, m7);
+      const hall = await thingOf('Grist\'s hall');
+      // a fault on a thing whose pane is folded: its name is made another thing's
+      await page.evaluate(id => { const m = bp.moduleMap, t = m.things.find(x => x.id === id), o = m.things.find(x => x.place === t.place && x.id !== id); t.name = o.name; DesignerMap.click('foldthing', id); }, hall);
+      let g = (await things(m7)).find(x => x.id === hall); assert.equal(g.open, 'false'); assert.match(g.badge, /problem|to look at/, 'the folded bar carries the finding\'s count: ' + JSON.stringify(g.badge));
+      const finding = await page.evaluate(id => { const el = Array.from(document.querySelectorAll('#map-check [data-mop="goto"]')).find(x => x.getAttribute('data-id') === id); if (!el) return false; el.click(); return true; }, hall);
+      assert.equal(finding, true, 'the checker lists a finding for that thing'); g = (await things(m7)).find(x => x.id === hall); assert.equal(g.open, 'true', 'the finding opens the pane'); assert.equal(await seen('[data-row="' + hall + '"]'), true, 'at its row');
+      // the drawing: a double-click on a thing whose pane is folded opens it
+      await open(true); await long(); await page.evaluate(({ m7, hall }) => { DesignerMap.click('open', m7); DesignerMap.click('foldthing', hall); window.scrollTo(0, 0); }, { m7, hall });
+      assert.equal((await things(m7)).find(x => x.id === hall).open, 'false'); const p = await spot(hall); await dbl(p.x, p.y);
+      assert.equal((await things(m7)).find(x => x.id === hall).open, 'true', 'the double-click opens the pane'); assert.equal(await seen('[data-row="' + hall + '"]'), true, 'and shows its row');
+      // a bar that names nothing folds nothing
+      await page.evaluate(() => DesignerMap.click('foldthing', 'no-such-thing')); assert.equal(await page.evaluate(() => Object.keys(DesignerMap.view().shut).length), 0);
+    });
+
     // LAST IN THE FILE. Two fingers moved together off the drawing are the browser's own gesture, and in this emulation they
     // leave a finger down afterwards: nothing that needs one finger may follow in the same run.
     test('the phone: two fingers off the drawing are not a swipe', async () => {

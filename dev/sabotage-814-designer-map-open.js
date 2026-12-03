@@ -30,7 +30,7 @@ var cases = [
   { label: "a way opens the place the party is already in", find: "if(w&&here)p=byId(m.places,w.from===here?w.to:w.from);", replace: "if(w&&here)p=byId(m.places,w.from);", mustFail: SHEET },
   { label: "an entrance leads nowhere", find: "if(t&&t.leads)p=byId(m.places,t.leads);", replace: "", mustFail: SHEET },
   { label: "a thing's row is not shown", find: '      el=document.querySelector("#map-pane [data-row=\'"+t.id+"\']");\n', replace: "", mustFail: SHEET },
-  { label: "a thing's place is not expanded for its row", find: "      S.open[t.place]=true;H.rerender();\n", replace: "      H.rerender();\n", mustFail: SHEET },
+  { label: "a thing's place is not expanded for its row", find: "      S.open[t.place]=true;delete S.shut[t.id];H.rerender();\n", replace: "      delete S.shut[t.id];H.rerender();\n", mustFail: SHEET },
   { label: "the player's view opens a place it does not show", find: "      hits=hitsOf(sdoc||rdoc);", replace: '      hits=hitsOf(sdoc||ModuleMapLayout.draw(plan,"region"));', mustFail: SHEET },
   { label: "on a narrow page a thing swallows the double-click", find: "      if(!t||narrow())return false;", replace: "      if(!t)return false;", mustFail: SHEET }
 ];
