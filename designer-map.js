@@ -12,7 +12,8 @@
 //                            The drawing's column is pinned beside the table and is always whole: under the header,
 //                            no taller than the window (fit). On a narrow page the tab shows the facts OR the map
 //                            (#812): a switch above, and a swipe left or right. The drawing zooms and moves
-//                            (#813): the wheel, a drag and a double-click; two fingers; the + , - and Fit buttons.
+//                            (#813): the wheel, a drag and a double-click; two fingers. A full-screen icon in its
+//                            corner gives it the full width (#816).
 //                            A double-click on a place opens its section and its sheet (#814).
 //   DesignerMap.importSvg(text, name)  with the icon picker open: an SVG file's text made into a draft icon (the file
 //                            button calls it; so can a test, with no file picker)
@@ -191,7 +192,6 @@ var DesignerMap=(function(){
     if(S.active!=="region"&&!byId(m.places,S.active))S.active="region";
     var side="<div class='map-side'>"+checker(st.check)
       +"<div class='map-view'><button class='mini"+(S.view==="gm"?" on":"")+"' data-mop='view' data-id='gm' title='Everything the map states'>The whole map</button><button class='mini"+(S.view==="arrival"?" on":"")+"' data-mop='view' data-id='arrival' title='The selected section as a player first sees it: only what you marked as seen on arrival or commonly known'>The player, on arrival</button></div>"
-      +"<div class='map-zoomer'><button class='mini' data-mop='lookin' title='Zoom in. Also: the wheel over the drawing, a double-click on empty ground, two fingers. A double-click on a place opens it' aria-label='Zoom in'>+</button><button class='mini' data-mop='lookout' title='Zoom out' aria-label='Zoom out'>&minus;</button><button class='mini' data-mop='lookfit' title='The whole sheet'>Fit</button><button class='mini map-big' data-mop='zoom' title='"+(S.zoom?"Put the drawing back beside the table":"Give the drawing the full width, above the table")+"'>"+(S.zoom?"Beside the table":"Enlarge")+"</button></div>"
       +"<div class='map-draw' id='map-draw'><div class='empty'>Drawing&hellip;</div></div></div>";
     var table="<div class='map-table'>"+regionBlock(bp,m);
     for(i=0;i<m.places.length;i++)table+=placeBlock(m,m.places[i],st.check);
@@ -242,7 +242,7 @@ var DesignerMap=(function(){
     if(!el||!m)return;
     S.undrawn=el.offsetParent===null;if(S.undrawn)return;/* #812: the facts are showing on a narrow page; the map is drawn when it is shown */
     var key=ModuleMap.key(m)+"|"+S.view+"|"+S.active+"|"+bp.startingLocation+"|"+bp.startingRegion+"|"+mapStyle();
-    if(S.cache&&S.cache.key===key){el.innerHTML=S.cache.html;lookApply();return;}
+    if(S.cache&&S.cache.key===key){el.innerHTML=S.cache.html;lookApply();fullButton();return;}
     var h="",plan,arrival=S.view==="arrival",names={},sid,sh,at,know,first,rp,rdoc=null,heard,v,sdoc=null,lost,ni,hits=[],drawable={};
     try{
       plan=ModuleMapLayout.plan(bp);
@@ -283,7 +283,7 @@ var DesignerMap=(function(){
       /* what the layout says is shown, not kept to itself (review finding 9) */
       if(plan.notes.length){h+="<div class='map-note' id='map-notes'>";for(ni=0;ni<plan.notes.length;ni++)h+="<div>"+esc(plan.notes[ni])+"</div>";h+="</div>";}
     }catch(e){h+="<div class='empty' id='map-draw-why'>The map library refused: "+esc(e&&e.message||e)+"</div>";}
-    S.cache={key:key,html:h,hits:hits,drawable:drawable};el.innerHTML=h;lookApply();/* #813: drawn again, the drawing keeps the zoom it had */
+    S.cache={key:key,html:h,hits:hits,drawable:drawable};el.innerHTML=h;lookApply();fullButton();/* #813: drawn again, the drawing keeps the zoom it had; #816: and wears its full-screen button */
   }
 
   /* ---- THE ICON PICKER (#809, owner 2026-11-30). A thing on an open-country sheet wears a mark. Its row carries a small
@@ -618,10 +618,11 @@ var DesignerMap=(function(){
      The mouse: the wheel over the drawing zooms toward the pointer and the page stays where it is; with nothing to
      zoom out of (the fit) the wheel is the page's again. A drag moves a zoomed drawing; a double-click zooms in once
      (on empty ground, since #814: on a place it opens the place).
-     Enlarge is a button now: it used to be a click on the drawing, which a double-click pressed twice.
+     Enlarge is a button (#816: an icon in the drawing's corner): it used to be a click on the drawing, which a
+     double-click pressed twice.
      Touch: two fingers on the drawing zoom and move IT, never the page; one finger moves a zoomed drawing; at the fit
      one finger scrolls the page or swipes between the two views as before (the style gives the browser the vertical
-     pan at the fit and nothing once zoomed). The buttons + , - and Fit do the same from the middle.
+     pan at the fit and nothing once zoomed). There are no zoom buttons (#816).
      S.look = {key, k, cx, cy}: how many times larger, and the point of the sheet at the middle; null at the fit. It is
      kept while the facts are edited and the pane is drawn again, and dropped for another section or the other view. */
   var LOOK_MAX=100000,LOOK_STEP=1.6,LOOK_WHEEL=0.0016,LOOK_PINCH=0.01;
@@ -657,7 +658,22 @@ var DesignerMap=(function(){
     L=S.look;L.cx-=dx/r.width*(b.w/L.k);L.cy-=dy/r.height*(b.h/L.k);lookApply();
   }
   function lookStep(f){var w=lookWrap(),r=w?w.getBoundingClientRect():null;if(r)lookZoom(r.left+r.width/2,r.top+r.height/2,f);}
-  function onDrawing(e){return e.target&&e.target.closest?e.target.closest("#map-draw .map-svg"):null;}
+  /* ---- THE FULL-SCREEN BUTTON (#816, owner 2026-12-02, a screenshot with the row + , - , Fit , Enlarge struck out:
+     "We don't need the controls ... Rather than 'Enlarge', just put a full screen icon in the bottom right corner") ----
+     One icon button in the drawing's bottom right corner gives the drawing the full width above the table, and puts
+     it back. It is set into the drawing each time the drawing is put on the page (never into the kept copy, since it
+     says which way it goes). The wheel, a drag, a double-click and two fingers zoom; there are no zoom buttons. The
+     ops lookin, lookout and lookfit stay for a host and the tests (DesignerMap.click). */
+  var FULL_OUT="<svg viewBox='0 0 20 20' width='18' height='18' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M3 8V3h5M12 3h5v5M17 12v5h-5M8 17H3v-5'/></svg>",
+    FULL_IN="<svg viewBox='0 0 20 20' width='18' height='18' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M8 3v5H3M17 8h-5V3M12 17v-5h5M3 12h5v5'/></svg>";
+  function fullButton(){
+    var wrap=lookWrap(),b,say;
+    if(!wrap)return;
+    say=S.zoom?"Put the drawing back beside the table":"Give the drawing the full width";
+    b=document.createElement("button");b.type="button";b.className="map-full";b.setAttribute("data-mop","zoom");b.setAttribute("aria-label",say);b.setAttribute("aria-pressed",S.zoom?"true":"false");b.title=say;b.innerHTML=S.zoom?FULL_IN:FULL_OUT;
+    wrap.appendChild(b);
+  }
+  function onDrawing(e){return e.target&&e.target.closest&&!e.target.closest(".map-full")?e.target.closest("#map-draw .map-svg"):null;}/* the full-screen button stands on the drawing and is not the drawing */
   function lookWheel(e){
     var d,f;
     if(!onDrawing(e))return;
@@ -686,14 +702,15 @@ var DesignerMap=(function(){
     return out;
   }
   function lookHit(e){
-    var wrap=onDrawing(e),svg=wrap?wrap.querySelector("svg"):null,hits=S.cache&&S.cache.hits||[],r,vb,x,y,per,txt,name,i,d,n,best=null,bd=0,named=false;
+    var wrap=onDrawing(e),svg=wrap?wrap.querySelector("svg"):null,hits=S.cache&&S.cache.hits||[],r,vb,x,y,per,txt,name,toName,i,d,n,best=null,bd=0,named=false;
     if(!svg||!hits.length)return null;
     r=svg.getBoundingClientRect();vb=(svg.getAttribute("viewBox")||"").trim().split(/[\s,]+/).map(Number);
     if(!r.width||!r.height||vb.length!==4)return null;
     x=vb[0]+(e.clientX-r.left)/r.width*vb[2];y=vb[1]+(e.clientY-r.top)/r.height*vb[3];per=vb[2]/r.width;/* the point of the sheet, and how much of the sheet one pixel is */
     txt=e.target&&e.target.closest?e.target.closest("text"):null;name=txt?ModuleMap.fold(txt.textContent):null;
+    toName=txt?ModuleMap.fold(String(txt.textContent).replace(/^\s*to\s+/i,"")):null;/* a way at a sheet's edge is labelled "to The Twilight Marsh" */
     for(i=0;i<hits.length;i++){
-      d=Math.sqrt((hits[i].x-x)*(hits[i].x-x)+(hits[i].y-y)*(hits[i].y-y));n=name!==null&&ModuleMap.fold(hits[i].name)===name;
+      d=Math.sqrt((hits[i].x-x)*(hits[i].x-x)+(hits[i].y-y)*(hits[i].y-y));n=name!==null&&(ModuleMap.fold(hits[i].name)===name||ModuleMap.fold(hits[i].name)===toName);
       if(n?(!named||d<bd):(!named&&d<=HIT_PX*per&&(!best||d<bd))){best=hits[i];bd=d;named=n;}/* a name that was double-clicked wins over a nearer point */
     }
     return best;

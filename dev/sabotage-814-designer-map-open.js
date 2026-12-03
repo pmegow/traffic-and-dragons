@@ -25,6 +25,7 @@ var cases = [
   { label: "the place's section is not brought into view", find: '    if(el&&el.offsetParent!==null&&el.scrollIntoView)el.scrollIntoView({block:"center"});\n    return true;', replace: "    return true;", mustFail: REGION },
   { label: "a chamber takes the drawing away", find: "      if(S.cache.drawable[p.id])S.active=p.id;", replace: "      S.active=p.id;", mustFail: SHEET },
   { label: "no place counts as having a sheet of its own", find: "if(plan.sheets[p.id]&&!plan.sheets[p.id].skipped)drawable[p.id]=true;", replace: "", mustFail: REGION },
+  { label: "a way's own label, \"to …\", is not read as the way", find: "||ModuleMap.fold(hits[i].name)===toName);", replace: ");", mustFail: SHEET },
   { label: "a way out of a place opens nothing", find: "if(w&&here)p=byId(m.places,w.from===here?w.to:w.from);", replace: "", mustFail: SHEET },
   { label: "a way opens the place the party is already in", find: "if(w&&here)p=byId(m.places,w.from===here?w.to:w.from);", replace: "if(w&&here)p=byId(m.places,w.from);", mustFail: SHEET },
   { label: "an entrance leads nowhere", find: "if(t&&t.leads)p=byId(m.places,t.leads);", replace: "", mustFail: SHEET },

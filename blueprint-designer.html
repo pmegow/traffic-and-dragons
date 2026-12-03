@@ -82,7 +82,7 @@ html{overscroll-behavior-x:none;}/* #812: a sideways swipe is the Maps tab's; in
   /* #812: a narrow page shows the facts OR the map, with a switch above and a swipe between them */
   .map-panes{display:flex;gap:6px;margin-bottom:10px;}.map-panes .mini{flex:1;min-height:36px;font-size:12px;}.map-panes .mini.on{border-color:var(--acc);color:var(--acc);}
   .map-cols.pane-facts .map-side,.map-cols.pane-map .map-table{display:none;}
-  .map-side .map-zoomer .mini{min-width:44px;min-height:36px;}.map-side .map-zoomer .map-big{display:none;}/* #813: a thumb's size; a narrow page has no table beside the drawing to enlarge over */
+  .map-side .map-full{display:none;}/* #816: a narrow page has no table beside the drawing to enlarge over */
   .map-cols.slide-next>*{animation:map-pane-next .18s ease-out;}.map-cols.slide-prev>*{animation:map-pane-prev .18s ease-out;}}
 @keyframes map-pane-next{from{transform:translateX(28px);opacity:.3;}}
 @keyframes map-pane-prev{from{transform:translateX(-28px);opacity:.3;}}
@@ -102,7 +102,10 @@ html{overscroll-behavior-x:none;}/* #812: a sideways swipe is the Maps tab's; in
 .map-cap{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--t2);margin:10px 0 4px;}
 /* #813: the drawing zooms and moves. At the fit the browser keeps the vertical pan (the page scrolls under a finger); zoomed, every touch is the drawing's */
 .map-svg{touch-action:pan-y;}.map-svg.zoomed{touch-action:none;cursor:grab;}.map-svg.zoomed:active{cursor:grabbing;}
-.map-zoomer{display:flex;gap:6px;margin-bottom:8px;}.map-zoomer .mini{min-width:34px;min-height:28px;}.map-zoomer .map-big{margin-left:auto;}
+/* #816: the full-screen button, in the drawing's bottom right corner */
+.map-svg{position:relative;}.map-svg:has(>svg[style*="width"]){width:fit-content;margin:0 auto;}/* a drawing made narrower to fit the window (fit) is hugged, so the corner is the drawing's */
+/* in the drawing's corner; when that corner is below the window (an enlarged drawing is taller than it), the button rides the window's foot instead, so the way back is always on screen: it stands in the flow after the drawing, pulled up over it, and sticks */
+.map-full{position:sticky;bottom:8px;margin:-40px 8px 8px auto;width:32px;height:32px;padding:0;display:flex;align-items:center;justify-content:center;background:var(--bg1);border:1px solid var(--brd2);border-radius:var(--r);color:var(--t1);cursor:pointer;opacity:.85;}.map-full:hover,.map-full:focus-visible{opacity:1;border-color:var(--acc);color:var(--acc);}.map-full svg{display:block;width:18px;height:18px;margin:0;border-radius:0;}
 .map-svg svg{display:block;width:100%;height:auto;margin:0 auto;border-radius:var(--r);}
 /* the icon a thing wears, and its picker (#809) */
 .mini.map-ico{padding:2px;line-height:0;min-width:28px;min-height:28px;display:inline-flex;align-items:center;justify-content:center;}.map-ico svg{display:block;}.map-ico-none{font-size:18px;line-height:22px;color:var(--t2);}
@@ -276,7 +279,7 @@ textarea.bpf{resize:vertical;line-height:21px;height:65px;min-height:65px;paddin
 // Designer version — SEPARATE from the game's APP_VERSION (user call 2026-07-05; the designer
 // is its own tool). Bump on every designer change; the engine version rides as a suffix in the
 // header because blueprint schema compatibility tracks the ENGINE, not this page.
-var BP_DESIGNER_VERSION="v1.03";
+var BP_DESIGNER_VERSION="v1.04";
 var ARC_TYPES=["","combat","investigation","exploration","social"];
 var bp=null,dirty=false,editionBaseline=null,editionSaving=false;
 /* audit 2026-11-19, X6/X7: bpDoc counts the DOCUMENTS this page has held — it goes up when the working copy is replaced by

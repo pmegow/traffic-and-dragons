@@ -10,7 +10,7 @@
 var sabotage = require("./sabotage.js"), verdict = require("./battery-verdict.js"), chrome = require("./cdp-browser.js").locateChrome();
 var P = "FAIL #806 designer maps ", CMD = ["node", ["dev/tests-806-designer-maps-browser.js"]];
 var WHEEL = P + "the desktop: the wheel over the drawing zooms toward the pointer and the page stays; off the drawing, and at the fit turned the other way, the wheel is the page's",
-  MOUSE = P + "the desktop: a drag moves a zoomed drawing and nothing at the fit; a double-click zooms in once and enlarges nothing; Enlarge, + , - and Fit are buttons",
+  MOUSE = P + "the desktop: a drag moves a zoomed drawing and nothing at the fit; a double-click zooms in once and enlarges nothing; one full-screen button stands in the drawing's corner and there are no zoom buttons",
   KEPT = P + "the zoom has no ceiling short of 100,000 times and stays on the sheet; it is kept while the facts are edited, and dropped for another section, the other view or another blueprint",
   TOUCH = P + "the phone: two fingers on the drawing zoom and move it, and the page is not pinched; one finger moves a zoomed drawing and flips nothing; at the fit one finger still swipes";
 var code = [
@@ -33,11 +33,10 @@ var code = [
   { label: "+ does nothing", find: '    if(op==="lookin"){lookStep(LOOK_STEP);return;}\n', replace: "", mustFail: MOUSE },
   { label: "- zooms in", find: 'if(op==="lookout"){lookStep(1/LOOK_STEP);return;}', replace: 'if(op==="lookout"){lookStep(LOOK_STEP);return;}', mustFail: MOUSE },
   { label: "Fit leaves the zoom", find: 'if(op==="lookfit"){S.look=null;lookApply();return;}', replace: 'if(op==="lookfit"){lookApply();return;}', mustFail: MOUSE },
-  { label: "the Enlarge button does not say which way it goes", find: '+(S.zoom?"Beside the table":"Enlarge")+', replace: '+"Enlarge"+', mustFail: MOUSE },
   { label: "the zoom stops at a browser's five times", find: "var LOOK_MAX=100000,", replace: "var LOOK_MAX=5,", mustFail: KEPT },
   { label: "the zoom has no ceiling at all", find: "k=Math.min(LOOK_MAX,L.k*f);", replace: "k=L.k*f;", mustFail: KEPT },
-  { label: "a drawing shown again loses its zoom (nothing changed)", find: "el.innerHTML=S.cache.html;lookApply();return;}", replace: "el.innerHTML=S.cache.html;return;}", mustFail: KEPT },
-  { label: "a drawing made again loses its zoom (a fresh draw)", find: "el.innerHTML=h;lookApply();/* #813", replace: "el.innerHTML=h;/* #813", mustFail: KEPT },
+  { label: "a drawing shown again loses its zoom (nothing changed)", find: "el.innerHTML=S.cache.html;lookApply();fullButton();return;}", replace: "el.innerHTML=S.cache.html;fullButton();return;}", mustFail: KEPT },
+  { label: "a drawing made again loses its zoom (a fresh draw)", find: "el.innerHTML=h;lookApply();fullButton();/* #813", replace: "el.innerHTML=h;fullButton();/* #813", mustFail: KEPT },
   { label: "another section is opened at the last one's zoom", find: 'function lookNow(b){var L=S.look&&S.look.key===lookKey()?S.look:null;', replace: "function lookNow(b){var L=S.look?S.look:null;", mustFail: KEPT },
   { label: "the player's view is opened at the whole map's zoom", find: 'function lookKey(){return S.active+"|"+S.view;}', replace: "function lookKey(){return S.active;}", mustFail: KEPT },
   { label: "another blueprint is opened at the last one's zoom", find: 'S.slide="";S.look=null;}', replace: 'S.slide="";}', mustFail: KEPT },
@@ -52,8 +51,7 @@ var code = [
 var style = [
   { label: "the browser pinches the page under two fingers on the drawing", find: ".map-svg{touch-action:pan-y;}", replace: ".map-svg{touch-action:auto;}", mustFail: TOUCH },
   { label: "a zoomed drawing gives one finger back to the page", find: ".map-svg.zoomed{touch-action:none;cursor:grab;}", replace: ".map-svg.zoomed{cursor:grab;}", mustFail: TOUCH },
-  { label: "the buttons are too small for a thumb", find: "  .map-side .map-zoomer .mini{min-width:44px;min-height:36px;}", replace: "  ", mustFail: TOUCH },
-  { label: "Enlarge shows on a narrow page", find: ".map-side .map-zoomer .map-big{display:none;}", replace: "", mustFail: TOUCH }
+  { label: "the full-screen button shows on a narrow page", find: "  .map-side .map-full{display:none;}/* #816", replace: "  /* #816", mustFail: TOUCH }
 ];
 var failed = sabotage.prove({ file: "designer-map.js", skip: !chrome.path, command: CMD, only: P, cases: code });
 if (!failed) failed = sabotage.prove({ file: "blueprint-designer.html", skip: !chrome.path, command: CMD, only: P, cases: style });
