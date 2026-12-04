@@ -32,7 +32,7 @@ test('the region: the start in the middle, each stated direction where the text 
   assert.deepEqual(plan.notes, ['"drain" is in "The Iron Cells", a chamber of "The Down Below". A chamber\'s own things are not drawn.', '"iron ward anchors" is in "The Iron Cells", a chamber of "The Down Below". A chamber\'s own things are not drawn.'], 'the only things the answer key\'s map cannot draw are said (review finding 10)');
   const story = plan.region.params.story;
   assert.deepEqual(story.places.map(p => [p.id, p.name]), plan.region.order.map(x => [x, bp.moduleMap.places.find(p => p.id === x).name]), 'the region\'s places carry the map\'s ids');
-  assert.deepEqual(story.links.map(l => l.sure), [true, true, true, true, false], 'a stated direction is a sure way, an unstated one a dotted way');
+  assert.deepEqual(story.links.map(l => l.sure), [true, true, true, true, true], 'a way between two places that are set is drawn as a way, its direction stated or the map\'s own (#824)');
   assert.ok(story.links.every(l => bp.moduleMap.ways.some(w => w.id === l.id)), 'a link carries its way\'s id');
   assert.deepEqual([plan.region.params.seed, plan.region.params.width, plan.region.params.height, plan.region.params.title], ['silence-between-leaves/region', 1600, 1100, bp.startingRegion]);
   assert.deepEqual([plan.region.params.landmass, plan.region.params.relief, plan.region.params.moisture], ['inland', 0.3, 0.7], 'the region\'s own facts shape the ground');
@@ -188,7 +188,7 @@ test('what the joins do not reach is routed, never dropped: a spare chamber by d
 
 // THE GAME SIDE, step 0 (DOC/DESIGN_806_module_maps_in_play.md, section 9): the map is the authority in play, the positions
 // the layout chose included. So a way the text gives no direction must leave each sheet where the region drew it.
-test('a way with no stated direction leaves by the direction the region drew, on both sheets, and is still drawn as not the text\'s own', () => {
+test('a way with no stated direction takes the direction the region drew, on both sheets, and is drawn as any other way', () => {
   const OPP = { N: 'S', NE: 'SW', E: 'W', SE: 'NW', S: 'N', SW: 'NE', W: 'E', NW: 'SE' };
   const bp = fresh(), clearing = id(bp, 'The Boundary Clearing'), arch = id(bp, 'The Waystone Arch'), way = bp.moduleMap.ways.find(w => w.to === arch); delete way.bearing; way.src = author;
   const plan = L.plan(bp), drawn = TnDMaps.geom.bearing(plan.region.spots[clearing].at, plan.region.spots[arch].at).name;
@@ -197,7 +197,7 @@ test('a way with no stated direction leaves by the direction the region drew, on
   assert.deepEqual([back.bearing, back.stated], [OPP[drawn], false], 'and from the arch: the same way, turned round');
   assert.equal(plan.sheets[clearing].exits.filter(e => e.stated).length, 3, 'the three ways the text states are still its own');
   const doc = L.draw(plan, clearing), portal = doc.portals.find(p => p.id === way.id), stated = doc.portals.find(p => p.name === 'The Ironwood Heart');
-  assert.deepEqual([portal.bearing, portal.sure], [drawn, false], 'on the drawing: at that edge, and dotted'); assert.deepEqual([stated.bearing, stated.sure], ['W', true]);
+  assert.deepEqual([portal.bearing, portal.sure], [drawn, true], 'on the drawing: at that edge, and drawn as a way (#824, owner 2026-12-03: the direction is set from the map)'); assert.deepEqual([stated.bearing, stated.sure], ['W', true]);
   // the answer key: the mine road's way to the mine has no stated direction, and the mine lies where the region set it
   const key = fresh(), kp = L.plan(key), road = id(key, 'The Old Mine Road'), mine = id(key, 'The Down Below'), toMine = kp.sheets[road].exits.find(e => e.to === 'The Down Below');
   assert.deepEqual([toMine.bearing, toMine.stated], [TnDMaps.geom.bearing(kp.region.spots[road].at, kp.region.spots[mine].at).name, false]);

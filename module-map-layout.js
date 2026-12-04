@@ -96,7 +96,7 @@ var ModuleMapLayout=(function(){
     var unset=world.filter(function(id){return !spots[id];});
     unset.forEach(function(id){notes.push("\""+places[id].name+"\" has no way back to the starting place. It is not set before play and stays story-led.");});
     var links=[];
-    for(k=0;k<map.ways.length;k++){w=map.ways[k];if(spots[w.from]&&spots[w.to])links.push({id:w.id,from:w.from,to:w.to,sure:!blank(w.bearing)});}
+    for(k=0;k<map.ways.length;k++){w=map.ways[k];if(spots[w.from]&&spots[w.to])links.push({id:w.id,from:w.from,to:w.to,sure:true});}/* #824: both places are set, so the way has a direction, stated or the map's own: it is drawn as a way */
     var story={places:set.map(function(id){var o={id:id,name:places[id].name,at:spots[id].at};if(places[id].ground)o.ground=places[id].ground;return o;}),links:links};
     var region={params:regionParams(story),spots:spots,order:set,unset:unset};
 
@@ -159,7 +159,9 @@ var ModuleMapLayout=(function(){
        its parent's sheet set it, so the parent is read first whatever the order of the rows.
        A way with no stated direction takes THE DIRECTION THE REGION DREW (the two spots), so the sheet and the region
        agree; the way back out of a place inside open country is where the parent's sheet set that place, turned round.
-       Such a way is not the text's own (sure: false): it is drawn dotted, at that direction. */
+       #824 (owner 2026-12-03: "If no direction is given, and the two locations are on the map. Set the direction from
+       the map."): such a way has that direction and is drawn as any other way. Only a way with no direction at all (sure:
+       false) is dotted. `stated` keeps what the text itself said. */
     var memoWays=dict(),memoDirs=dict();
     function waysOf(id){
       if(memoWays[id])return memoWays[id];
@@ -170,11 +172,11 @@ var ModuleMapLayout=(function(){
         if(far===parent){if(stated){back=d;backStated=true;}continue;}/* stated the other way round below: where this place lies in its parent */
         if(inner(places[far])!==parent)continue;/* only a way to a place on this sheet's own level is an exit: a place inside this one is a mark on it, a place on another sheet is not drawn (the checker says so), and so no way is ever drawn to a place that is not set */
         if(!stated&&parent===null&&spots[id]&&spots[far])d=T.geom.bearing(spots[id].at,spots[far].at).name;
-        ways.push({id:wy.id,key:places[far].name,name:places[far].name,bearing:d,sure:stated,lean:null,to:places[far].name});
+        ways.push({id:wy.id,key:places[far].name,name:places[far].name,bearing:d,sure:d!==null,stated:stated,lean:null,to:places[far].name});
       }
       if(parent!==null){
         if(!backStated&&DRAWS[places[parent].kind]==="wild"&&spots[outermost(id)]){mark=dirsOf(parent).bearingOf[id];if(mark)back=OPP[mark];}
-        ways.unshift({id:"back-"+id,key:places[parent].name,name:places[parent].name,bearing:back,sure:backStated,lean:null,to:places[parent].name});
+        ways.unshift({id:"back-"+id,key:places[parent].name,name:places[parent].name,bearing:back,sure:back!==null,stated:backStated,lean:null,to:places[parent].name});
       }
       memoWays[id]=ways;return ways;
     }
@@ -284,7 +286,7 @@ var ModuleMapLayout=(function(){
       if(lost&&lost.length)notes.push("On the sheet of \""+pl.name+"\" these found no room: "+lost.join(", ")+".");
       for(k=0;k<S.byLayout.length;k++)S.byLayout[k].bearing=bearingOf[S.byLayout[k].id];
       S.generator=recipe.generator;S.params=recipe.params;S.recipe={arg:arg,feats:feats,ways:ways,marks:marks};/* what this sheet was built from: the player's copy is built from the same */
-      S.exits=ways.map(function(x){return {id:x.id,to:x.name,bearing:x.bearing,stated:x.sure!==false};});/* stated: false = the text gave no direction; the layout drew this one */
+      S.exits=ways.map(function(x){return {id:x.id,to:x.name,bearing:x.bearing,stated:x.stated===true};});/* stated: false = the text gave no direction; the layout drew this one */
       S.features=feats.map(function(f){return {id:f.id,name:f.label,bearing:f.bearing};});
       return S;
     }

@@ -194,6 +194,7 @@ var SUITES = [
   "dev/tests-docs-only.js",/* a documentation-only commit skips the engine suite in the hook, and only such a commit; any doubt runs it */
   "dev/tests-806-module-map.js",/* #806 step 1: a module's map, the format, the checker and the approval key; a blueprint carrying one changes nothing in the game */
   "dev/tests-806-module-map-draft.js",/* #806 step 4: the draft of a module's map, the request and the reading of a model's reply; the three recorded replies */
+  "dev/tests-824-way-direction-from-map.js",/* #824: a way with no stated direction takes it from the map and is drawn as a way, in the Designer and in play */
   "dev/tests-806-module-map-layout.js",/* #806 step 3: the layout of a module's map, where each place is set and what each sheet holds; the stage 0 answer key */
   "dev/tests-806-module-map-view.js",/* #806, the game side: the player's copy of a module's map, only what the story has shown, and nothing drawn moves */
   "dev/tests-806-module-map-sheets.js",/* #806, the game side, step 2: the public map draws a declared place from the module's map, hidden until shown; the leak test */

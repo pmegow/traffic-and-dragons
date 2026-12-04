@@ -135,7 +135,7 @@ var ModuleMapView=(function(){
     }
     for(i=0;i<X.map.ways.length;i++){
       w=X.map.ways[i];if(!state[w.from]||!state[w.to]||!wayOn(K,w))continue;
-      l={id:w.id,from:w.from,to:w.to,sure:!blank(w.bearing)};
+      l={id:w.id,from:w.from,to:w.to,sure:true};/* #824: both ends are set on the region, so the way has the map's direction */
       if(!K.travelled[w.id])l.mode="reported";
       links.push(l);
     }

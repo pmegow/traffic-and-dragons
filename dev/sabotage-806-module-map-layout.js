@@ -20,7 +20,7 @@ var cases = [
   { label: "on the region a way is read from the wrong end", find: "dir=blank(w.bearing)?null:(w.from===other?w.bearing:OPP[w.bearing]);", replace: "dir=blank(w.bearing)?null:w.bearing;", mustFail: L1 },
   { label: "the region takes no landmass from the map", find: "if(!blank(R.landmass))out.landmass=R.landmass;", replace: "", mustFail: L1 },
   { label: "relief is passed as a word, not a level", find: "if(LEVEL[R.relief])out.relief=LEVEL[R.relief];", replace: "if(LEVEL[R.relief])out.relief=R.relief;", mustFail: L1 },
-  { label: "a way with no stated direction is drawn as sure", find: "sure:!blank(w.bearing)});", replace: "sure:true});", mustFail: L1 },
+  { label: "a way with no stated direction is dotted on the region (#824: it has the map's)", find: "links.push({id:w.id,from:w.from,to:w.to,sure:true});}", replace: "links.push({id:w.id,from:w.from,to:w.to,sure:!blank(w.bearing)});}", mustFail: L1 },
   { label: "a place's ground is not asked for on the region", find: "var o={id:id,name:places[id].name,at:spots[id].at};if(places[id].ground)o.ground=places[id].ground;return o;", replace: "var o={id:id,name:places[id].name,at:spots[id].at};return o;", mustFail: L1 },
   { label: "the region is titled with the module's name, not its region's", find: '(typeof bp.startingRegion==="string"&&bp.startingRegion.trim())?bp.startingRegion:(bp.name||"")', replace: '(bp.name||"")', mustFail: L1 },
   { label: "a way with no direction is called a stated one", find: 'best.dir?"a stated direction":"a way with no stated direction: set beside"', replace: '"a stated direction"', mustFail: L1 },

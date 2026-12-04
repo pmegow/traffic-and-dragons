@@ -37,7 +37,7 @@ var cases = [
   { label: "a way nobody showed is drawn", find: "if(!state[w.from]||!state[w.to]||!wayOn(K,w))continue;", replace: "if(!state[w.from]||!state[w.to])continue;", mustFail: V4 },
   { label: "a way not travelled is drawn as travelled", find: 'if(!K.travelled[w.id])l.mode="reported";', replace: "", mustFail: V4 },
   { label: "a place is set off the layout's spot", find: "at:[s.at[0],s.at[1]]};", replace: "at:[s.at[0]+1,s.at[1]]};", mustFail: V4 },
-  { label: "a way the text gives no direction is drawn as sure", find: "l={id:w.id,from:w.from,to:w.to,sure:!blank(w.bearing)};", replace: "l={id:w.id,from:w.from,to:w.to,sure:true};", mustFail: V4 },
+  { label: "a way the text gives no direction is dotted on the player's region (#824: it has the map's)", find: "l={id:w.id,from:w.from,to:w.to,sure:true};", replace: "l={id:w.id,from:w.from,to:w.to,sure:!blank(w.bearing)};", mustFail: V4 },
   { label: "the story's own places are left off the region", find: "if(extra&&Array.isArray(extra.places))for(i=0;i<extra.places.length;i++)places.push(clone(extra.places[i]));", replace: "", mustFail: V4 },
   { label: "the story's own ways are left off the region", find: "if(extra&&Array.isArray(extra.links))for(i=0;i<extra.links.length;i++)links.push(clone(extra.links[i]));", replace: "", mustFail: V4 },
   { label: "the region is drawn on another ground than the module's", find: "P=clone(plan.region.params),places=[],links=[],state=dict()", replace: 'P={seed:"other",width:1600,height:1100,title:plan.region.params.title},places=[],links=[],state=dict()', mustFail: V4 },

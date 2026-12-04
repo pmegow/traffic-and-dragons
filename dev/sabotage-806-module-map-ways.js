@@ -1,12 +1,12 @@
 // dev/sabotage-806-module-map-ways.js — proves the guards of step 0 of the game side of a module's map (#806,
 // DOC/DESIGN_806_module_maps_in_play.md section 9): a way with no stated direction leaves each sheet where the region
-// drew it and is still drawn as not the text's own; the way out of a place inside open country is where its parent's
+// drew it and is drawn as any other way (#824), while the plan still says the text did not state it; the way out of a place inside open country is where its parent's
 // sheet set it, turned round; the game's sheet recipe lets a way say so; and the checker says a way into a cave that
 // no entrance leads to. Each clause plants one regression and runs its own test.
 //   node dev/sabotage-806-module-map-ways.js
 var sabotage = require("./sabotage.js");
 var P = "FAIL #806 map layout ", CMD = ["node", ["dev/tests-806-module-map-layout.js"]];
-var W1 = P + "a way with no stated direction leaves by the direction the region drew, on both sheets, and is still drawn as not the text's own",
+var W1 = P + "a way with no stated direction takes the direction the region drew, on both sheets, and is drawn as any other way",
   W2 = P + "the way out of a place inside open country is where its parent's sheet set it, turned round, whatever the order of the rows",
   R1 = P + "the game's sheet recipe: a way may be set at a direction and still say the direction is not the story's own; a way of the story's is read as before";
 var PC = "FAIL #806 module map ", CMDC = ["node", ["dev/tests-806-module-map.js"]],
@@ -14,12 +14,13 @@ var PC = "FAIL #806 module map ", CMDC = ["node", ["dev/tests-806-module-map.js"
 var layout = [
   { label: "a way with no stated direction is given none", find: "if(!stated&&parent===null&&spots[id]&&spots[far])d=T.geom.bearing(spots[id].at,spots[far].at).name;", replace: "", mustFail: W1 },
   { label: "the region's direction is read from the far end", find: "d=T.geom.bearing(spots[id].at,spots[far].at).name;", replace: "d=T.geom.bearing(spots[far].at,spots[id].at).name;", mustFail: W1 },
-  { label: "a direction the layout drew is called the text's own", find: "name:places[far].name,bearing:d,sure:stated,lean:null,", replace: "name:places[far].name,bearing:d,sure:true,lean:null,", mustFail: W1 },
-  { label: "a direction the text states is called the layout's", find: "name:places[far].name,bearing:d,sure:stated,lean:null,", replace: "name:places[far].name,bearing:d,sure:false,lean:null,", mustFail: W1 },
-  { label: "the plan does not say which ways the text states", find: "return {id:x.id,to:x.name,bearing:x.bearing,stated:x.sure!==false};});", replace: "return {id:x.id,to:x.name,bearing:x.bearing,stated:true};});", mustFail: W1 },
+  { label: "a direction the layout drew is called the text's own", find: "bearing:d,sure:d!==null,stated:stated,lean:null,", replace: "bearing:d,sure:d!==null,stated:true,lean:null,", mustFail: W1 },
+  { label: "a direction the text states is called the layout's", find: "bearing:d,sure:d!==null,stated:stated,lean:null,", replace: "bearing:d,sure:d!==null,stated:false,lean:null,", mustFail: W1 },
+  { label: "a way with the map's direction is drawn dotted on its sheet (#824)", find: "bearing:d,sure:d!==null,stated:stated,lean:null,", replace: "bearing:d,sure:stated,stated:stated,lean:null,", mustFail: W1 },
+  { label: "the plan does not say which ways the text states", find: "return {id:x.id,to:x.name,bearing:x.bearing,stated:x.stated===true};});", replace: "return {id:x.id,to:x.name,bearing:x.bearing,stated:true};});", mustFail: W1 },
   { label: "the way out of a place inside does not read its parent's sheet", find: "mark=dirsOf(parent).bearingOf[id];if(mark)back=OPP[mark];", replace: "mark=null;", mustFail: W2 },
   { label: "the way out of a place inside leads the way the place lies", find: "mark=dirsOf(parent).bearingOf[id];if(mark)back=OPP[mark];", replace: "mark=dirsOf(parent).bearingOf[id];if(mark)back=mark;", mustFail: W2 },
-  { label: "the way out the layout drew is called the text's own", find: "bearing:back,sure:backStated,lean:null,", replace: "bearing:back,sure:true,lean:null,", mustFail: W2 },
+  { label: "the way out the layout drew is called the text's own", find: "bearing:back,sure:back!==null,stated:backStated,lean:null,", replace: "bearing:back,sure:back!==null,stated:true,lean:null,", mustFail: W2 },
   { label: "a way in the author states is not called the text's own", find: "if(stated){back=d;backStated=true;}", replace: "if(stated){back=d;}", mustFail: W2 }
 ];
 var recipe = [

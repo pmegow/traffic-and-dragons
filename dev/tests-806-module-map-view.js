@@ -87,7 +87,7 @@ test('the region for the player: the module\'s ground, a visited place and a pla
   const unstated = fresh(); delete way(unstated, 'The Boundary Clearing', 'The Waystone Arch').bearing; way(unstated, 'The Boundary Clearing', 'The Waystone Arch').src = author;
   const up = L.plan(unstated), wa = way(unstated, 'The Boundary Clearing', 'The Waystone Arch');
   assert.deepEqual(V.region(unstated, up, know({ visited: [id(unstated, 'The Boundary Clearing')] })).story, { places: [{ id: id(unstated, 'The Boundary Clearing'), name: 'The Boundary Clearing', at: up.region.spots[id(unstated, 'The Boundary Clearing')].at, ground: 'heath' }], links: [] }, 'a way nobody showed leads to a place nobody heard of: neither is drawn');
-  assert.equal(V.region(unstated, up, know({ visited: [id(unstated, 'The Boundary Clearing'), id(unstated, 'The Waystone Arch')], travelled: [wa.id] })).story.links[0].sure, false, 'a way the text gives no direction is dotted');
+  assert.equal(V.region(unstated, up, know({ visited: [id(unstated, 'The Boundary Clearing'), id(unstated, 'The Waystone Arch')], travelled: [wa.id] })).story.links[0].sure, true, 'a way the text gives no direction has the map\'s and is drawn as a way (#824)');
 });
 
 test('open country, everything hidden: the ground and nothing of the module\'s; then each thing and way where the whole layout has it, and nothing drawn moves', () => {

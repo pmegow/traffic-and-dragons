@@ -1,6 +1,7 @@
 {
-  "version": "v1.1531",
+  "version": "v1.1532",
   "actions": [
+    "On a module's map, a road whose direction the author left unset is drawn as a road, not a faint dotted line.",
     "The GM no longer gives away that a character is in disguise before the story reveals it.",
     "Maps are easier to read: trees, mountains and rivers are muted, and place names sit on lighter plaques with a shadow.",
     "A scene render now paints characters who are present but not in your party from their own sheet or description.",

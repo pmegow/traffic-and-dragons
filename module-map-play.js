@@ -456,7 +456,7 @@ function moduleMapRegion(A){
   on=ModuleMapView.named(_moduleMapMemo.bp,K.know);/* review 2026-12-01, finding 2: only a way whose far end the player knows joins two places on the region; a way known under another name is on its sheet alone */
   for(i=0;i<store.map.ways.length;i++){
     w=store.map.ways[i];if(on.indexOf(w.id)<0||!store.spots[w.from]||!store.spots[w.to])continue;
-    out.ways.push({id:w.id,a:K.keyOf[w.from],b:K.keyOf[w.to],stated:!(w.bearing===undefined||w.bearing===null),travelled:K.know.travelled.indexOf(w.id)>=0});
+    out.ways.push({id:w.id,a:K.keyOf[w.from],b:K.keyOf[w.to],stated:true/* #824: both ends are set, so the way has a direction, the text's or the map's: drawn as a way */,travelled:K.know.travelled.indexOf(w.id)>=0});
   }
   return out;
 }
