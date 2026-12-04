@@ -4096,9 +4096,13 @@ function npcDiscovered(n,mem){
   mem=mem||{};
   return !!(n.dead||n.introduced||n.met>0||n.status||(n.statusTurn||0)>0||mem.firstEncounter||mem.lastSeenAt||mem.lastMentioned);
 }
-/* The panel's character rows, pure: the non-party characters the player has discovered, each with its status and
-   relation ("unknown" is not printed) and its factions as play filed them ([NPC_FACTION:] → memory.npcGraph.npcFactions).
-   Only a LIST is read as a character's factions (a character named "toString" finds an inherited function, not a list). */
+/* The panel's character rows, pure: the non-party characters the player has discovered, each with its mood (the status)
+   and its factions as play filed them ([NPC_FACTION:] → memory.npcGraph.npcFactions).
+   Only a LIST is read as a character's factions (a character named "toString" finds an inherited function, not a list).
+   #827 (owner 2026-12-04: "just as damaging to the narrative to know going in if an NPC is a ally as it is an
+   antagonist"; ruled: never show it): a row NEVER carries the stance (`rel`: a blueprint's role, or what the GM's
+   [NPC:] tag files). It is the GM's working note; the two #821 playtests printed "antagonist" beside a disguised
+   courier the moment they appeared. The record and the GM's roster keep it; the player judges from the story. */
 function worldStateNpcRows(npcs,memNpcs,npcFactions){
   var out=[],i,n,bits,facs;
   for(i=0;i<(npcs||[]).length;i++){
@@ -4107,7 +4111,6 @@ function worldStateNpcRows(npcs,memNpcs,npcFactions){
     if(!npcDiscovered(n,memNpcs?memNpcs[n.name]:null))continue;
     bits=[];
     if(n.status)bits.push(n.status);
-    if(n.rel&&n.rel!=="unknown")bits.push(n.rel);
     facs=(npcFactions&&Array.isArray(npcFactions[n.name]))?npcFactions[n.name].filter(function(e){return !!e&&typeof e==="object"&&!!e.faction;}):[];/* audit 2026-11-19, U13: a null entry threw and blanked the panel */
     out.push({name:n.name,shown:(typeof npcShownName==="function")?npcShownName(n.name):n.name,/* #786: the label; `name` stays the key */text:bits.join(" / "),faction:facs.map(function(e){return e.faction+(e.role?" ["+e.role+"]":"");}).join(", ")});
   }

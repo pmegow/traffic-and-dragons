@@ -17,13 +17,13 @@ var pure = [
     replace: "n.met>0||", mustFail: S + "every play signal discovers a character" },
   { label: "the rows list undiscovered characters again",
     find: "    if(!npcDiscovered(n,memNpcs?memNpcs[n.name]:null))continue;\n",
-    replace: "", mustFail: S + "the rows are blank at the start, skip the party, and carry status, relation and faction" },
+    replace: "", mustFail: S + "the rows are blank at the start, skip the party, and carry the mood and the faction, never the stance" },
   { label: "the party is listed among the characters",
     find: "    if(!n||n.partyMember)continue;",
-    replace: "    if(!n)continue;", mustFail: S + "the rows are blank at the start, skip the party, and carry status, relation and faction" },
+    replace: "    if(!n)continue;", mustFail: S + "the rows are blank at the start, skip the party, and carry the mood and the faction, never the stance" },
   { label: "the faction's role is dropped from the row",
     find: "return e.faction+(e.role?\" [\"+e.role+\"]\":\"\");}).join(\", \")});",
-    replace: "return e.faction;}).join(\", \")});", mustFail: S + "the rows are blank at the start, skip the party, and carry status, relation and faction" },
+    replace: "return e.faction;}).join(\", \")});", mustFail: S + "the rows are blank at the start, skip the party, and carry the mood and the faction, never the stance" },
   { label: "an inherited function is read as a character's factions (a character named toString breaks the panel)",
     find: "facs=(npcFactions&&Array.isArray(npcFactions[n.name]))?npcFactions[n.name].filter(function(e){return !!e&&typeof e===\"object\"&&!!e.faction;}):[];",/* #777 U13: the line as it reads now */
     replace: "facs=(npcFactions&&npcFactions[n.name])?npcFactions[n.name]:[];", mustFail: S + "a character named like an object property reads no inherited faction or memory" }
@@ -36,7 +36,7 @@ var panel = [
   { label: "the panel drops the faction from the row",
     find: "var _sbText=[_sbRows[i].text,_sbRows[i].faction].filter(",
     replace: "var _sbText=[_sbRows[i].text].filter(",
-    mustFail: "#740 a discovered character is listed with its relation and faction" }
+    mustFail: "#740 a discovered character is listed with its faction and never its stance" }
 ];
 var failed = sabotage.prove({ file: "helpers.js", command: ["node", ["dev/run-tests.js", "#740"]], cases: pure });
 if (!failed) failed = sabotage.prove({ file: "ui-panels.js", skip: !chrome.path, command: ["node", ["dev/tests-611-mobile-browser.js"]], cases: panel });

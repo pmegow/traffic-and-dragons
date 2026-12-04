@@ -36827,7 +36827,7 @@ t("#527(15) own speaker stays exempt and current memories remain available",func
     if(!npcDiscovered(base(),{lastMentioned:7}))bad.push("lastMentioned");
     return bad.length?"not discovered by: "+bad.join(", "):true;
   });
-  t("#740 the rows are blank at the start, skip the party, and carry status, relation and faction",function(){
+  t("#740 the rows are blank at the start, skip the party, and carry the mood and the faction, never the stance",function(){
     var npcs=[
       {name:"Baron Vey",status:"",statusTurn:0,rel:"villain",met:0,partyMember:false},
       {name:"Tam",status:"ally",rel:"companion",met:0,partyMember:true},
@@ -36839,9 +36839,9 @@ t("#527(15) own speaker stays exempt and current memories remain available",func
     var mem={"Old Ferrin":{lastSeenAt:"Harrow"}},fac={"Mara":[{faction:"Ash Wardens",role:"scout"},{faction:"The Tithe",role:""}],"Baron Vey":[{faction:"Crown",role:"lord"}]};
     var rows=worldStateNpcRows(npcs,mem,fac);
     if(rows.map(function(r){return r.name;}).join()!=="Mara,Old Ferrin")return "wrong rows: "+JSON.stringify(rows);
-    if(rows[0].text!=="wounded / ally")return "status and relation: "+rows[0].text;
+    if(rows[0].text!=="wounded")return "the mood alone, never the stance (#827): "+rows[0].text;
     if(rows[0].faction!=="Ash Wardens [scout], The Tithe")return "faction: "+rows[0].faction;
-    if(rows[1].text!==""||rows[1].faction!=="")return "an unknown relation or no faction prints something: "+JSON.stringify(rows[1]);
+    if(rows[1].text!==""||rows[1].faction!=="")return "no mood or no faction prints something: "+JSON.stringify(rows[1]);
     if(worldStateNpcRows(null,null,null).length)return "no roster is not an empty list";
     return true;
   });

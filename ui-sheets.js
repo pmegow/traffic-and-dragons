@@ -539,7 +539,7 @@ function showNpcSheet(name){
   var pcRel=worldState&&worldState.character?relationshipFind(worldState.character,name,null):null;
   if(pcRel&&pcRel.bond)statusBlock+=csKv("Bond from "+escHtml(worldState.character.name),escHtml(pcRel.bond));/* H9 */
   if(pcRel&&pcRel.dynamic)statusBlock+=csKv("Current dynamic from "+escHtml(worldState.character.name),escHtml(pcRel.dynamic));
-  if(wsNpc&&wsNpc.rel&&wsNpc.rel!=="unknown")statusBlock+=csKv("NPC stance toward player",escHtml(wsNpc.rel));
+  /* #827: the stance (wsNpc.rel) is never printed here; the hero's own bond and dynamic above are the player's record. */
   var nfEntries=memory&&memory.npcGraph&&memory.npcGraph.npcFactions?memory.npcGraph.npcFactions[name]||[]:[];
   if(nfEntries.length)statusBlock+=csKv("Factions",escHtml(nfEntries.map(function(e){return e.faction+(e.role?" ["+e.role+"]":"");}).join(", ")));
   var npcLinks2="";if(memory&&memory.npcGraph&&memory.npcGraph.edges){var nlEdges=memory.npcGraph.edges;for(var nle=0;nle<nlEdges.length;nle++){var e2=nlEdges[nle];if(e2.a===name)npcLinks2+=(npcLinks2?", ":"")+e2.b+" ("+e2.rel+")";else if(e2.b===name)npcLinks2+=(npcLinks2?", ":"")+e2.a+" ("+e2.rel+")";}}

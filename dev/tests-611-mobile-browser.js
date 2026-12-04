@@ -178,5 +178,5 @@ function fixture(){const e=require('./load-engine.js');e.loadEngine();e.makeTest
   worldState.npcs[1].met=3;memory.npcGraph.npcFactions.Mara=[{faction:'Ash Wardens',role:'scout'}];syncUI();const later=rows();
   worldState.npcs=keep.npcs;memory.npcGraph=keep.g;memory.npcs=keep.m;syncUI();return {start,later};});
  assert.deepEqual(sb740.start,[],'#740 the character list is blank before the story has touched anyone');
- assert.deepEqual(sb740.later,['Maraally · Ash Wardens [scout]'],'#740 a discovered character is listed with its relation and faction; the seeded one is not');
+ assert.deepEqual(sb740.later,['MaraAsh Wardens [scout]'],'#740 a discovered character is listed with its faction and never its stance (#827); the seeded one is not');
  }finally{await browser.close();}})().catch(e=>{console.error(e.stack||e);process.exitCode=1;});
