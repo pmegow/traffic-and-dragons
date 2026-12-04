@@ -1,11 +1,11 @@
-/* TnD Maps 0.32.0 — assembled from src/ by dev/bundle.js; edit src/, not this file. */
+/* TnD Maps 0.33.0 — assembled from src/ by dev/bundle.js; edit src/, not this file. */
 /* ───── 00-core.js ───── */
 /* 00-core.js — the TnDMaps namespace, version marker, loud failure, seeded PRNG, hashing, base64 and small utilities.
    Every module attaches to root.TnDMaps; nothing here touches the DOM. ES5.1 only (dev/check-es5.js). */
 (function (root) {
   "use strict";
   var NS = root.TnDMaps = root.TnDMaps || {};
-  NS.VERSION = "0.32.0";
+  NS.VERSION = "0.33.0";
   NS.DOC_FORMAT = "tndmap";
   NS.DOC_VER = 6;
 
@@ -7224,27 +7224,47 @@
   var SERIF = "Georgia, 'Palatino Linotype', 'Book Antiqua', 'Times New Roman', serif";
 
   /* THE PALETTES (v0.31.0). A style is ONE shape of keys, widths and faces, filled from a palette: every colour a
-     drawing wears is one of these sixteen names, so a second palette is a second style and nothing else differs.
+     drawing wears is one of these eighteen names, so a second palette is a second style and nothing else differs.
+     faint (v0.33.0) is the colour of the terrain's own marks: the trees, mountains, hills and reeds a generator stamps
+     on the ground say what the ground is and nothing a player acts on, so they are drawn between the ink and the land
+     and the names, the places and the ways stand out in full ink. shade (v0.33.0) is the colour of the shadow a
+     name's plaque or ribbon casts on the sheet.
      backdrop is what the view paints outside the sheet; mark is the view's own selection line, as "r, g, b". */
   var PALETTES = {
-    ink: { ink: "#2a2219", paper: "#f2e8d3", sea: "#e8dcc0", land: "#f6efdc", soft: "#5a4a38", ward: "#e4d8bc", house: "#d3c4a4", stone: "#bfae8c", pond: "#d9cba8", red: "#8a2e1e", wood: "#e8ddc0", thicket: "#dccfae", rock: "#cdbf9e", snow: "#fbf7ee", backdrop: "#d9d0bd", mark: "160, 60, 30" },
+    /* v0.33.0: the ground is DARKER than a name's plaque. Every tone of the sheet itself (paper, sea, land, the fills of a
+       ward, a house, stone, a pond, a wood, a thicket, rock) is what 0.32.0 drew, times 0.92; snow, the lightest thing on
+       the sheet and the parchment of a plaque (PLAQUES below), is as it was. So a plaque is lighter than the land it
+       lies on and still of the same paper. */
+    ink: { ink: "#2a2219", paper: "#dfd5c2", sea: "#d5cab1", land: "#e2dcca", soft: "#5a4a38", ward: "#d2c7ad", house: "#c2b497", stone: "#b0a081", pond: "#c8bb9b", red: "#8a2e1e", wood: "#d5cbb1", thicket: "#cabea0", rock: "#bdb091", snow: "#fbf7ee", faint: "#8a7f68", shade: "#3b3024", backdrop: "#d9d0bd", mark: "160, 60, 30" },
     /* night: the same map on dark paper, for a dark page. Water is the darkest tone, land a step above the paper, and
        the ink is a warm light grey (13:1 on the paper). */
-    night: { ink: "#dcd6c6", paper: "#191c25", sea: "#10131a", land: "#20242f", soft: "#a39b88", ward: "#2a2f3c", house: "#3b4152", stone: "#4c5365", pond: "#141922", red: "#e08a72", wood: "#1f2b2a", thicket: "#1a2424", rock: "#3a404d", snow: "#3a4250", backdrop: "#0c0d11", mark: "236, 150, 110" }
+    night: { ink: "#dcd6c6", paper: "#191c25", sea: "#10131a", land: "#20242f", soft: "#a39b88", ward: "#2a2f3c", house: "#3b4152", stone: "#4c5365", pond: "#141922", red: "#e08a72", wood: "#1f2b2a", thicket: "#1a2424", rock: "#3a404d", snow: "#3a4250", faint: "#726f68", shade: "#07080b", backdrop: "#0c0d11", mark: "236, 150, 110" }
+  };
+  /* v0.33.0: WHAT A NAME'S PLAQUE WEARS. A plaque or a ribbon is a piece of parchment LAID ON the map, so it is drawn
+     in colours of its own: `fill` the parchment, `ink` the letters, the outline and the nails, `soft` the quiet letters
+     and a ribbon's folds, `red` a marker's name. Each names a colour of that style's palette. On the ink sheet the
+     parchment is the lightest tone there is and the rest are the sheet's own. On the night sheet a plaque is LIGHT with
+     DARK letters (the owner, 2026-12-03: "make the slips dark text on light slip ... use the lighter color from the
+     map"): the parchment is the night's ink, the letters its paper. A new style is a row here. */
+  var PLAQUES = {
+    ink: { fill: "snow", ink: "ink", soft: "soft", red: "red" },
+    night: { fill: "ink", ink: "paper", soft: "stone", red: "paper" }
   };
   function styleOf(name) {
-    var P = PALETTES[name], ink = P.ink, paper = P.paper, sea = P.sea, land = P.land, soft = P.soft, ward = P.ward, house = P.house, stone = P.stone, pond = P.pond, red = P.red;
-    return {
+    var P = PALETTES[name], ink = P.ink, paper = P.paper, sea = P.sea, land = P.land, soft = P.soft, ward = P.ward, house = P.house, stone = P.stone, pond = P.pond, red = P.red, faint = P.faint;
+    var PL = PLAQUES[name], onFill = P[PL.fill], onInk = P[PL.ink], onSoft = P[PL.soft], onRed = P[PL.red];
+    var st = {
       name: name, paper: paper, ink: ink, backdrop: P.backdrop, mark: P.mark,
       ui: { unplaced: { background: paper, color: ink, border: soft, divider: house, selected: ward, status: soft, font: SERIF, size: 14 } },
       paths: {
         sea: { fill: sea },
+        ground: { fill: land },   /* v0.33.0: the sheet of a region that has no sea */
         ripple0: { stroke: ink, width: 0.75, alpha: 0.5 },
         ripple1: { stroke: ink, width: 0.6, alpha: 0.34 },
         ripple2: { stroke: ink, width: 0.5, alpha: 0.2 },
         land: { fill: land, stroke: ink, width: 1.7, fillRule: "evenodd", join: "round" },
         lake: { fill: sea, stroke: ink, width: 1.1, join: "round" },
-        river: { fill: ink },
+        river: { fill: faint },   /* v0.33.0: a river is the ground's own, like its trees: faint, so a way of the story is the darkest line */
         road: { stroke: ink, width: 1.0, dash: [4, 3], cap: "round" },
         track: { stroke: ink, width: 0.75, dash: [1.5, 3], cap: "round" },
         way: { stroke: ink, width: 1.3, dash: [5, 3], cap: "round", join: "round" },   /* v0.28.0: a way of the story on its region */
@@ -7254,6 +7274,12 @@
         glyph: { fill: land, stroke: ink, width: 0.9, join: "round" },
         glyphLine: { stroke: ink, width: 0.65, cap: "round" },
         glyphThin: { stroke: ink, width: 0.5, cap: "round" },
+        /* v0.33.0: the same three pens for the TERRAIN (scene.terrain): the trees and mountains of the ground itself are
+           faint; a thing of the story drawn as a tree (a great tree, a snag) keeps the ink above. The land's fill still
+           hides what stands behind a mark. */
+        terrain: { fill: land, stroke: faint, width: 0.9, join: "round" },
+        terrainLine: { stroke: faint, width: 0.65, cap: "round" },
+        terrainThin: { stroke: faint, width: 0.5, cap: "round" },
         placeDot: { fill: ink },
         placeRing: { fill: land, stroke: ink, width: 1.4 },
         placeRingHeard: { fill: paper, stroke: soft, width: 1.2, dash: [2.2, 1.8] },   /* v0.30.0: a place only heard of — an open, broken ring */
@@ -7361,12 +7387,20 @@
         /* label slips: the parchment under a name — a nailed plaque, a ribbon banner or a plain slip (70-scene SLIPS) */
         slip: { fill: land, stroke: ink, width: 0.7, join: "round" },
         slipSea: { fill: sea, stroke: ink, width: 0.7, join: "round" },
-        slipNail: { fill: ink },
-        slipFold: { fill: soft, stroke: ink, width: 0.5, join: "round" },
+        /* v0.33.0: a plaque or a ribbon, its nails, its folds and the icon beside its name wear PLAQUES' colours */
+        plaque: { fill: onFill, stroke: onInk, width: 0.7, join: "round" },
+        slipNail: { fill: onInk },
+        /* v0.33.0: the shadow a plaque or a ribbon casts (70-scene SLIP.shadow): a few faint copies of the slip, each a
+           little further down and to the right, so the name lifts off the sheet. No blur: both renderers draw it alike. */
+        slipShadow: { fill: P.shade, alpha: 0.085 },
+        slipFold: { fill: onSoft, stroke: onInk, width: 0.5, join: "round" },
         /* icons beside a name (61-icons) */
         icon: { fill: land, stroke: ink, width: 0.65, join: "round" },
         iconInk: { fill: ink, stroke: ink, width: 0.4, join: "round" },
         iconLine: { stroke: ink, width: 0.7, cap: "round", join: "round" },
+        plaqueIcon: { fill: onFill, stroke: onInk, width: 0.65, join: "round" },   /* v0.33.0: the same three, for an icon that stands on a plaque (70-scene textCommand) */
+        plaqueIconInk: { fill: onInk, stroke: onInk, width: 0.4, join: "round" },
+        plaqueIconLine: { stroke: onInk, width: 0.7, cap: "round", join: "round" },
         /* markers: the party, its members, new places, notes — drawn over the finished map */
         markerInk: { fill: ink, stroke: ink, width: 0.8, join: "round" },
         markerRed: { fill: red, stroke: ink, width: 0.9, join: "round" },
@@ -7428,6 +7462,16 @@
         hudCrumbSep: { font: SERIF, size: 10, letterSpacing: 0.6, fill: soft, halo: paper, haloWidth: 2.5 }
       }
     };
+    /* v0.33.0: a name on a plaque or a ribbon is written in the plaque's colours, on the plaque's own pen; a name on a
+       plain slip (written on the ground or the water) is as it was. One rule for every text style, so a new one that
+       names a plaque needs nothing more. */
+    Object.keys(st.text).forEach(function (k) {
+      var ts = st.text[k];
+      if (!ts.back || (ts.back.shape !== "plaque" && ts.back.shape !== "banner")) return;
+      ts.back.s = "plaque"; ts.halo = onFill;
+      ts.fill = ts.fill === red ? onRed : ts.fill === soft ? onSoft : onInk;
+    });
+    return st;
   }
 
   /* ADVANCES: the advance width of every Latin-1 character (codes 32–126, then 160–255) in 1/1000 em, measured once
@@ -7462,7 +7506,7 @@
     return w * ts.size / 1000 + Math.max(0, t.length - 1) * (ts.letterSpacing || 0);
   }
 
-  NS.style = { STYLES: STYLES, PALETTES: PALETTES, ADVANCES: ADVANCES, get: get, textWidth: textWidth, names: function () { return Object.keys(STYLES); } };
+  NS.style = { STYLES: STYLES, PALETTES: PALETTES, PLAQUES: PLAQUES, ADVANCES: ADVANCES, get: get, textWidth: textWidth, names: function () { return Object.keys(STYLES); } };
 })(typeof self !== "undefined" ? self : typeof global !== "undefined" ? global : this);
 
 /* ───── 61-icons.js ───── */
@@ -7616,6 +7660,12 @@
     out.push({ t: "path", pts: [[x, y], [x + j * 0.1 * s, y - 0.35 * s], [tx, ty]], closed: false, s: "glyphLine" });
     for (k = 0; k < 5; k++) { a = -Math.PI * 0.9 + Math.PI * 0.8 * k / 4 + jitter(x, y, k + 3) * 0.2; out.push({ t: "path", pts: [[tx, ty], [tx + Math.cos(a) * 0.22 * s, ty + Math.sin(a) * 0.22 * s - 0.05 * s], [tx + Math.cos(a) * 0.36 * s, ty + Math.sin(a) * 0.36 * s + 0.08 * s]], closed: false, s: "glyphThin" }); }
   }
+  /* v0.33.0: THE TERRAIN IS FAINT. The stamps above are drawn by the three glyph pens; a layer that is the ground's own
+     decoration (a region's relief, a sheet's trees, a town's trees, a schematic's landscape) hands its items here and
+     they take the terrain pens instead, so the names, the places and the ways stand out in full ink. A thing of the
+     story that is drawn with a stamp is not handed here and keeps the ink. `from`: the first item to change. */
+  var TERRAIN_PEN = { glyph: "terrain", glyphLine: "terrainLine", glyphThin: "terrainThin" };
+  function terrain(items, from) { var i; for (i = from || 0; i < items.length; i++) if (NS.own(TERRAIN_PEN, items[i].s)) items[i].s = TERRAIN_PEN[items[i].s]; return items; }
   var GLYPHS = { mtn: mountainGlyph, hill: hillGlyph, tree: treeGlyph, reed: reedGlyph, dune: duneGlyph, rock: rockGlyph, scrub: scrubGlyph, snag: snagGlyph, palm: palmGlyph };
 
   /* ── river ribbon: a tapered polygon from the [x, y, w] polyline ── */
@@ -7664,7 +7714,11 @@
      geometry is computed ONCE here, in the label's own coordinates (origin at the anchor point, x along the text), and
      shared by the layout (collision box) and the command (slip polygons, icon, shifted text), so what is reserved is
      exactly what is drawn. All sizes are fractions of the font size. */
-  var SLIP = { padX: 0.5, top: 0.92, bot: 0.34, iconW: 1.0, iconGap: 0.3, tail: 0.75, tailDrop: 0.2, notch: 0.3, nail: 0.07, nailInset: 0.24, wobble: 0.045 };
+  var SLIP = { padX: 0.5, top: 0.92, bot: 0.34, iconW: 1.0, iconGap: 0.3, tail: 0.75, tailDrop: 0.2, notch: 0.3, nail: 0.07, nailInset: 0.24, wobble: 0.045,
+    /* v0.33.0: the shadow under a plaque or a ribbon: `shadowSteps` copies of the slip's body, the k-th moved k times
+       `shadow` of the font size down and to the right ON THE SHEET (never turned with a slanted name). A plain slip,
+       which is a name written on the ground or the water, casts none. */
+    shadow: 0.085, shadowSteps: 4, shadowOn: { plaque: 1, banner: 1 } };
   function labelGeometry(text, ts, anchor, icon) {
     /* `icon`: one icon name, or a list drawn side by side before the text (a grate and the arrow of its direction) */
     var icons = icon ? [].concat(icon) : [], n = icons.length, size = ts.size, w = NS.style.textWidth(text, ts), one = size * SLIP.iconW, step = one + size * SLIP.iconGap * 0.5;
@@ -7701,6 +7755,7 @@
       return items;
     }
   };
+  var PLAQUE_PEN = { icon: "plaqueIcon", iconInk: "plaqueIconInk", iconLine: "plaqueIconLine" };
   function textCommand(text, styleKey, x, y, anchor, rot, style, meta, icon) {
     var ts = style.text[styleKey]; NS.assert(ts, "style has no text key", { key: styleKey });
     anchor = anchor || "middle"; rot = rot || 0;
@@ -7710,11 +7765,18 @@
       var shape = SLIPS[ts.back.shape]; NS.assert(shape, "unknown slip shape", { shape: ts.back.shape, known: Object.keys(SLIPS) });
       items = shape(g, ts.back.s, NS.Rng("slip:" + styleKey + ":" + text), g.size * SLIP.wobble);
     }
+    var onPlaque = !!ts.back && !!NS.own(SLIP.shadowOn, ts.back.shape), firstIcon = items.length;
     g.icons.forEach(function (ic, k) { NS.icons.draw(ic, g.iconX + k * g.iconStep, g.iconY, g.iconW, items); });
+    if (onPlaque) items.forEach(function (it, k) { if (k >= firstIcon && NS.own(PLAQUE_PEN, it.s)) it.s = PLAQUE_PEN[it.s]; });   /* v0.33.0: an icon on a plaque wears the plaque's colours */
     if (items.length) cmd.back = items.map(function (it) {
       if (it.t === "circle") return { t: "circle", x: x + it.x * c - it.y * s, y: y + it.x * s + it.y * c, r: it.r, s: it.s };
       return { t: "path", pts: it.pts.map(function (p) { return [x + p[0] * c - p[1] * s, y + p[0] * s + p[1] * c]; }), closed: it.closed, s: it.s };
     });
+    if (ts.back && NS.own(SLIP.shadowOn, ts.back.shape) && style.paths.slipShadow) {
+      var body = cmd.back.filter(function (it) { return it.t === "path" && it.s === ts.back.s; }), shadows = [], k, d;
+      for (k = SLIP.shadowSteps; k >= 1; k--) { d = g.size * SLIP.shadow * k; body.forEach(function (it) { shadows.push({ t: "path", pts: it.pts.map(function (q) { return [q[0] + d, q[1] + d * 1.15]; }), closed: true, s: "slipShadow" }); }); }
+      cmd.back = shadows.concat(cmd.back);   /* under the slip, so only its lower right edge shows */
+    }
     return cmd;
   }
 
@@ -7897,6 +7959,9 @@
     [2, 1, 0].forEach(function (lvl) { doc.ripples.forEach(function (r) { if (r.level === lvl) rip.push({ t: "path", pts: r.pts, closed: r.closed, s: "ripple" + lvl }); }); });
     var land = layer("land");
     if (doc.coast.length) land.push({ t: "path", subpaths: doc.coast, closed: true, s: "land" });
+    /* v0.33.0: a region with NO SEA (an inland one: no coast) was painted in the sea's colour from edge to edge, the one
+       sheet under everything, so its ground was the colour of its lakes. It is land. */
+    else if (!doc.sea || !doc.sea.present) land.push({ t: "path", pts: [[0, 0], [W, 0], [W, H], [0, H]], closed: true, s: "ground" });
     var lakes = layer("lakes");
     doc.lakes.forEach(function (lk) { lakes.push({ t: "path", pts: lk, closed: true, s: "lake" }); });
     var rivers = layer("rivers");
@@ -7904,6 +7969,7 @@
     /* glyphs back to front so a nearer stamp occludes a farther one */
     var gly = layer("glyphs"), sorted = doc.glyphs.slice().sort(function (a, b) { return a.y - b.y || a.x - b.x; });
     sorted.forEach(function (gl) { var fn = GLYPHS[gl.k]; NS.assert(fn, "unknown glyph kind", { k: gl.k }); fn(gl, u, gly); });
+    terrain(gly);
     var roads = layer("roads");
     doc.roads.forEach(function (r) {
       roads.push({ t: "path", pts: r.pts, closed: false, s: r.kind, meta: { id: r.id } });
@@ -7991,7 +8057,7 @@
     return null;
   }
 
-  NS.scene = { build: build, BUILDERS: BUILDERS, HIT_SOURCES: HIT_SOURCES, hitTarget: hitTarget, GLYPHS: GLYPHS, ribbon: ribbon,
+  NS.scene = { build: build, BUILDERS: BUILDERS, HIT_SOURCES: HIT_SOURCES, hitTarget: hitTarget, GLYPHS: GLYPHS, terrain: terrain, ribbon: ribbon,
     common: { jitter: jitter, Layout: Layout, textCommand: textCommand, hitBox: hitBox, labelGeometry: labelGeometry, SLIP: SLIP, SLIPS: SLIPS, compassRose: compassRose, scaleBar: scaleBar, scaleChoice: scaleChoice, furniture: furniture, hudScene: hudScene, plainText: plainText } };
 })(typeof self !== "undefined" ? self : typeof global !== "undefined" ? global : this);
 
@@ -8125,6 +8191,7 @@
     /* trees and reeds */
     var gly = layer("glyphs"), trees = doc.trees.slice().sort(function (a, b) { return a[1] - b[1] || a[0] - b[0]; });
     trees.forEach(function (t) { (t[3] === 1 ? GLYPHS.reed : GLYPHS.tree)({ x: t[0], y: t[1], s: t[2] }, TREE_UNIT, gly); });
+    NS.scene.terrain(gly);   /* v0.33.0: the town's trees are terrain */
 
     /* furniture and labels */
     var frameL = layer("frame"), furn = layer("furniture"), labels = layer("labels"), featureLabels = layer("featureLabels");
@@ -8931,6 +8998,7 @@
     /* the glyphs, back to front */
     var gly = layer("glyphs"), sorted = doc.glyphs.slice().sort(function (a, b) { return a.y - b.y || a.x - b.x; });
     sorted.forEach(function (gl) { var fn = GLYPHS[gl.k]; NS.assert(fn, "unknown glyph kind", { k: gl.k }); fn(gl, TREE_UNIT, gly); });
+    NS.scene.terrain(gly);   /* v0.33.0: the ground's own trees and rocks are faint; a FEATURE drawn as a tree (below) keeps the ink */
     /* the points of interest and the portals: marks and hits (a portal's hit first, so a click on a mouth is the way in) */
     var marks = layer("features");
     doc.portals.forEach(function (p) {
@@ -9247,6 +9315,7 @@
   }
   function glyph(kind, x, y, size, terrain, out) {
     var cmds = []; NS.own(NS.scene.GLYPHS, kind)({ x: x, y: y, s: 1 }, size, cmds);
+    NS.scene.terrain(cmds);   /* v0.33.0: a schematic's landscape is terrain */
     cmds.forEach(function (c) { c.meta = { terrain: terrain, illustrative: true }; out.push(c); });
   }
   function scatter(terrain, glyphKind, step, size, routes, out, ground) {

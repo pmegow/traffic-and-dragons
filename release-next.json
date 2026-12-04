@@ -1,6 +1,7 @@
 {
-  "version": "v1.1529",
+  "version": "v1.1530",
   "actions": [
+    "Maps are easier to read: trees, mountains and rivers are muted, and place names sit on lighter plaques with a shadow.",
     "A scene render now paints characters who are present but not in your party from their own sheet or description.",
     "Loading a cloud campaign while signed out now asks you to sign in, then loads it; cloud and library actions do the same.",
     "A place with a very long name no longer stops its map from being drawn.",
