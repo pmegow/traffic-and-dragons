@@ -205,6 +205,10 @@ jobs:
         run: node dev/tests-818-connect-modal-browser.js
         env:
           CONNECT_SCREENSHOTS: /tmp/tnd-shots/818-connect
+      - name: Designer map, every field named (#823)
+        run: node dev/tests-823-designer-map-labels-browser.js
+        env:
+          LABEL_SCREENSHOTS: /tmp/tnd-shots/823-designer-map-labels
       - name: Designer map, a rewritten module (#822)
         run: node dev/tests-822-designer-map-stale-quote-browser.js
         env:

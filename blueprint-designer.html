@@ -98,6 +98,9 @@ html{overscroll-behavior-x:none;}/* #812: a sideways swipe is the Maps tab's; in
    It used to state colours of its own: the page's darkest tone, which on the light page made dark boxes that read badly. */
 .map-row select,.map-row input.map-name{max-width:100%;width:auto;flex:0 1 auto;}
 .map-row input.map-name{flex:1 1 150px;min-width:120px;}.map-what{flex:1 1 150px;}
+/* #823: a field of the facts wears its name above it; the row's fields, texts and buttons sit on one base line */
+.map-row{align-items:flex-end;}.map-f{display:flex;flex-direction:column;gap:2px;flex:0 1 auto;min-width:0;max-width:100%;}.map-f.wide{flex:1 1 150px;min-width:120px;}
+.map-fl{font-size:11px;line-height:1.2;color:var(--t2);white-space:nowrap;}.map-f>select,.map-f>input.map-name{width:100%;min-width:0;flex:0 0 auto;}.map-what{padding-bottom:8px;}
 .map-src{flex-basis:100%;font-size:11.5px;color:var(--t2);font-style:italic;overflow-wrap:anywhere;}.map-src.mine{font-style:normal;}
 .map-site{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:12px;color:var(--t1);}.map-joins label{margin-left:4px;white-space:nowrap;}
 .map-check{font-size:12.5px;line-height:1.5;margin-bottom:10px;overflow-y:auto;}.map-check .p{color:var(--red);cursor:pointer;}.map-check .w{color:var(--wrn);cursor:pointer;}.map-check .ok{color:var(--grn);}
@@ -284,7 +287,7 @@ textarea.bpf{resize:vertical;line-height:21px;height:65px;min-height:65px;paddin
 // Designer version — SEPARATE from the game's APP_VERSION (user call 2026-07-05; the designer
 // is its own tool). Bump on every designer change; the engine version rides as a suffix in the
 // header because blueprint schema compatibility tracks the ENGINE, not this page.
-var BP_DESIGNER_VERSION="v1.07";
+var BP_DESIGNER_VERSION="v1.08";
 var ARC_TYPES=["","combat","investigation","exploration","social"];
 var bp=null,dirty=false,editionBaseline=null,editionSaving=false;
 /* audit 2026-11-19, X6/X7: bpDoc counts the DOCUMENTS this page has held — it goes up when the working copy is replaced by

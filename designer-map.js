@@ -63,7 +63,10 @@ var DesignerMap=(function(){
     for(i=0;i<list.length;i++){v=typeof list[i]==="string"?list[i]:list[i][0];t=typeof list[i]==="string"?(says&&says[v]||v):list[i][1];h+="<option value='"+esc(v)+"'"+(v===value?" selected":"")+">"+esc(t)+"</option>";}
     return h;
   }
-  function sel(kind,id,field,list,value,none,says,title){return "<select data-mset='"+kind+"|"+id+"|"+field+"' title='"+esc(title||field)+"' aria-label='"+esc(title||field)+"'>"+options(list,value,none,says)+"</select>";}
+  /* #823 (owner 2026-12-03, a screenshot of a thing's pane: "We need labels for these inputs"): every field of the facts
+     wears its name above it, in words, where it used to be a tooltip and a screen reader's label only. */
+  function labelled(says,field,cls){return "<span class='map-f"+(cls?" "+cls:"")+"'><span class='map-fl' aria-hidden='true'>"+esc(says)+"</span>"+field+"</span>";}
+  function sel(kind,id,field,list,value,none,says,title){return labelled(title||field,"<select data-mset='"+kind+"|"+id+"|"+field+"' title='"+esc(title||field)+"' aria-label='"+esc(title||field)+"'>"+options(list,value,none,says)+"</select>");}
   function source(row){return row.src&&row.src.by==="draft"?"<div class='map-src' title='the words of your module this came from'>&ldquo;"+esc(row.src.quote)+"&rdquo;</div>":"<div class='map-src mine'>yours</div>";}
   function findings(list,id){return list.filter(function(f){return f.id===id;});}
 
@@ -179,7 +182,7 @@ var DesignerMap=(function(){
     var head="<div class='map-thing"+(shut?" shut":"")+"' data-thing='"+t.id+"'><div class='map-th' data-mop='foldthing' data-id='"+t.id+"' role='button' tabindex='0' aria-expanded='"+(shut?"false":"true")+"' title='"+(shut?"Expand":"Collapse")+"'><span class='map-thtri'>"+(shut?"&#9656;":"&#9662;")+"</span> <b>"+esc(t.name)+"</b> <span class='map-sum'>"+esc(sum.join(", "))+"</span>"
       +(bad?" <span class='map-bad'>"+bad+" problem"+(bad===1?"":"s")+"</span>":"")+(warn?" <span class='map-warn'>"+warn+" to look at</span>":"")+"</div>";
     if(shut)return head+"</div>";
-    var h=head+"<div class='map-row' data-row='"+t.id+"'><input class='map-name' data-mset='thing|"+t.id+"|name' maxlength='"+ModuleMap.NAME_MAX+"' value='"+esc(t.name)+"' aria-label='name'>"
+    var h=head+"<div class='map-row' data-row='"+t.id+"'>"+labelled("name","<input class='map-name' data-mset='thing|"+t.id+"|name' maxlength='"+ModuleMap.NAME_MAX+"' value='"+esc(t.name)+"' aria-label='name'>","wide")
       +sel("thing",t.id,"bearing",ModuleMap.BEARINGS,t.bearing||"","no direction: the layout chooses",null,"direction within the place")
       +sel("thing",t.id,"near",others.concat(m.places.filter(function(x){return x.id!==p.id;}).map(function(x){return [x.id,x.name];})),t.near||"","beside nothing",null,"beside")
       +sel("thing",t.id,"known",ModuleMap.KNOWN,t.known||"",KNOWN_SAYS[""],KNOWN_SAYS,"what the player knows")
