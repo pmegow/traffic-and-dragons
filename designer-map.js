@@ -19,13 +19,14 @@
 //   DesignerMap.importSvg(text, name)  with the icon picker open: an SVG file's text made into a draft icon (the file
 //                            button calls it; so can a test, with no file picker)
 //   DesignerMap.settle(bp)   the map follows the Locations tab: a renamed location renames its place, a deleted one takes
-//                            its place, ways and things with it. Returns how many rows went.
+//                            its place, ways and things with it. Returns how many rows went. A drafted row whose quoted
+//                            words are no longer in the module becomes the author's, and the pane says which (#822).
 //   DesignerMap.wire(root)   the pane's clicks and edits, once.
 // View state lives here and in `_mid` on a location (the id of its place; stripped from every file like all `_` fields).
 var DesignerMap=(function(){
   /* open: the sections that are expanded, any number. active: the ONE section that is selected, "region" or a place's id;
      only the active section is drawn (owner 2026-11-30). */
-  var H=null,S={icon:null,iconDraft:null,iconBusy:false,iconAsk:"",open:{},active:"region",fresh:true,proposal:null,refusal:null,view:"gm",zoom:false,busy:false,cache:null,linked:{},gone:0,sdoc:null,pane:"",scroll:{},slide:"",touch:null,undrawn:false,look:null,drag:null,pinch:null,finger:null,shut:{}};/* shut: the things whose panes are folded (#817) *//* pane: set when a blueprint is opened (html) */
+  var H=null,S={icon:null,iconDraft:null,iconBusy:false,iconAsk:"",open:{},active:"region",fresh:true,proposal:null,refusal:null,view:"gm",zoom:false,busy:false,cache:null,linked:{},gone:0,kept:[],keptNew:0,sdoc:null,pane:"",scroll:{},slide:"",touch:null,undrawn:false,look:null,drag:null,pinch:null,finger:null,shut:{}};/* shut: the things whose panes are folded (#817) *//* pane: set when a blueprint is opened (html) */
   var ROW_ID=/^m[1-9][0-9]{0,8}$/;
   /* A MAP THIS PAGE CAN SHOW (review 2026-11-29, findings 4 and 21): three lists of rows, each row an object under an id of
      the format's own shape. Anything else came from a damaged or hostile file. An id goes into the page's markup, so
@@ -68,11 +69,16 @@ var DesignerMap=(function(){
 
   /* ---- the map follows the Locations tab ---- */
   function settle(bp){
+    var gone=follow(bp),m=bp&&bp.moduleMap;
+    if(shaped(m))quotes(bp,m);/* #822: after the rows of a deleted location have gone */
+    return gone;
+  }
+  function follow(bp){
     var m=bp&&bp.moduleMap,locs=bp&&Array.isArray(bp.locations)?bp.locations:[],i,j,p,l,linked={},gone=0,dead={};
-    if(H&&S.sdoc!==H.doc()){S.sdoc=H.doc();S.linked={};}/* another blueprint: what was linked in the last one says nothing here */
+    if(H&&S.sdoc!==H.doc()){S.sdoc=H.doc();S.linked={};S.kept=[];S.keptNew=0;}/* another blueprint: what was linked in the last one says nothing here */
     if(!shaped(m)){/* no map, or one this page cannot read: no link outlives it (a new map starts its ids again at m1; review finding 1) */
       for(i=0;i<locs.length;i++)if(locs[i]&&locs[i]._mid)delete locs[i]._mid;
-      S.linked={};return 0;
+      S.linked={};S.kept=[];S.keptNew=0;return 0;
     }
     for(i=0;i<locs.length;i++)if(locs[i]&&locs[i]._mid){if(byId(m.places,locs[i]._mid)&&!linked[locs[i]._mid])linked[locs[i]._mid]=locs[i];else delete locs[i]._mid;}
     for(i=0;i<m.places.length;i++){p=m.places[i];if(linked[p.id])continue;for(j=0;j<locs.length;j++)if(locs[j]&&!locs[j]._mid&&locs[j].name===p.name){locs[j]._mid=p.id;linked[p.id]=locs[j];break;}}
@@ -92,6 +98,36 @@ var DesignerMap=(function(){
     });
     for(i in dead)delete S.open[i];/* a selection that went is handed to the region where the pane is built */
     S.gone+=gone;return gone;/* counted for the page to say, wherever the rows went: a render, a save, an edition check (review finding 5) */
+  }
+  /* #822 (owner 2026-12-03, The Silence Between Leaves: "uh oh. The maps aren't drawing"). A drafted row carries the words of
+     the module it was read from, and the checker refuses the map when those words are not in the module's text. That rule is
+     what stops a model inventing a fact; it also refused the whole map, with no way on, the moment the AUTHOR rewrote a
+     description after the draft (two rows of the Old Mine Road quoted a sentence that was gone, and nothing was drawn).
+     The owner's ruling: the row is kept and becomes the author's, as a row the author edits by hand does (`mine`), and the
+     pane says which rows. The key of the map changes with the source, so an approved map then needs approving again:
+     the module changed, and the author looks. Only a quote that is MISSING from the text is taken over; a quote that is
+     empty, too long or malformed stays the checker's to name. A model's draft never passes through here unread:
+     ModuleMapDraft.read checks a reply against the text and refuses it whole before anything is applied. */
+  function quoteLost(row,text){
+    var s=row&&row.src,q;
+    if(!s||typeof s!=="object"||s.by!=="draft"||typeof s.quote!=="string")return false;
+    q=ModuleMap.norm(s.quote);return !!q&&text.indexOf(q)<0;
+  }
+  function quotes(bp,m){
+    var text=ModuleMap.source(bp);
+    function pn(id){var q=byId(m.places,id);return q?"\u201c"+q.name+"\u201d":"a place that is gone";}
+    function keep(row,label){if(!quoteLost(row,text))return;row.src={by:"author"};S.kept.push(label);S.keptNew++;}
+    if(m.region&&typeof m.region==="object"&&!Array.isArray(m.region))keep(m.region,"the region");
+    m.places.forEach(function(q){keep(q,"the place "+pn(q.id));});
+    m.ways.forEach(function(w){keep(w,"the way from "+pn(w.from)+" to "+pn(w.to));});
+    m.things.forEach(function(t){keep(t,"the thing \u201c"+t.name+"\u201d in "+pn(t.place));});
+  }
+  var KEPT_SHOWN=12;
+  function keptNote(){
+    var n=S.kept.length,names;
+    if(!n)return "";
+    names=S.kept.slice(0,KEPT_SHOWN).join("; ")+(n>KEPT_SHOWN?"; and "+(n-KEPT_SHOWN)+" more":"");
+    return "<div class='map-box' id='map-kept' role='status'><b>The module's text changed.</b> "+(n===1?"One row of the map was":n+" rows of the map were")+" drafted from words that are no longer in it, so "+(n===1?"it is":"they are")+" yours now: "+esc(names)+". Read "+(n===1?"it":"them")+", then approve the map again.</div>";
   }
 
   /* ---- the pane ---- */
@@ -200,7 +236,7 @@ var DesignerMap=(function(){
     /* another blueprint is open: nothing of the last one's pane carries over, least of all a draft waiting to be applied */
     if(S.doc!==H.doc()){S.doc=H.doc();closeIconModal();S.iconAsk="";S.proposal=S.refusal=S.cache=null;S.open={};S.active="region";S.fresh=true;S.view="gm";S.zoom=false;S.pane="facts";S.scroll={};S.slide="";S.look=null;S.shut={};}
     if(bp.moduleMap!==undefined&&bp.moduleMap!==null&&!shaped(bp.moduleMap))return unreadable(bp);
-    var st=ModuleMap.state(bp),m=bp.moduleMap,h="<div id='map-pane'>"+head(st)+proposal(),i;
+    var st=ModuleMap.state(bp),m=bp.moduleMap,h="<div id='map-pane'>"+head(st)+proposal()+keptNote(),i;
     if(!m)return h+"<div class='empty'>Press <b>Draft the map</b>. The model reads your premise and your locations and writes what they state: what each place is, the ways between them, and the things in them. You then correct it and approve it. Until a map is approved, this module plays as it does today.</div></div>";
     if(S.fresh&&m.places.length){S.fresh=false;S.open[m.places[0].id]=true;}/* a map just opened: its first place is expanded, and the region is the selection */
     if(S.active!=="region"&&!byId(m.places,S.active))S.active="region";
@@ -777,7 +813,7 @@ var DesignerMap=(function(){
       /* the reply is read again, onto the map as it is NOW: what the author did while the draft waited is kept (review finding 3) */
       var again=ModuleMapDraft.read(bp,S.proposal.reply,{seed:S.proposal.read.map.seed});S.proposal=null;
       if(!again.ok){S.refusal=again.problems.map(function(x){return x.text;});H.rerender();H.status("The map changed while the draft waited, and the draft no longer fits it. Nothing changed.","err");return;}
-      bp.moduleMap=again.map;settle(bp);H.changed();H.status("The draft is applied. Read it, correct it, then approve.","ok");return;
+      S.kept=[];S.keptNew=0;bp.moduleMap=again.map;settle(bp);H.changed();H.status("The draft is applied. Read it, correct it, then approve.","ok");return;
     }
     if(!m)return;
     if(op==="open"){if(id!=="region"&&!byId(m.places,id))return;S.active=id;if(id!=="region")S.open[id]=true;H.rerender();return;}/* the title bar: select it, and expand it */
@@ -798,9 +834,9 @@ var DesignerMap=(function(){
     if(op==="ground"){m.seed=newSeed();H.changed();H.status("New ground. Look at the drawing, then approve.","");return;}
     if(op==="approve"){
       st=ModuleMap.state(bp);if(!st.check.ok){H.status("The map has problems. Fix them before approving.","err");return;}
-      m.approved=st.key;H.changed();H.status("The map is approved"+(st.check.stats.unset?"; "+st.check.stats.unset+" place"+(st.check.stats.unset===1?" stays":"s stay")+" story-led":"")+".","ok");return;
+      S.kept=[];S.keptNew=0;/* read and approved: the note has been answered (#822) */m.approved=st.key;H.changed();H.status("The map is approved"+(st.check.stats.unset?"; "+st.check.stats.unset+" place"+(st.check.stats.unset===1?" stays":"s stay")+" story-led":"")+".","ok");return;
     }
-    if(op==="remove"){if(!H.confirm("Remove the map from this blueprint? The module then plays story-led."))return;delete bp.moduleMap;S.open={};S.active="region";S.fresh=true;S.cache=null;H.changed();return;}
+    if(op==="remove"){if(!H.confirm("Remove the map from this blueprint? The module then plays story-led."))return;delete bp.moduleMap;S.kept=[];S.keptNew=0;S.open={};S.active="region";S.fresh=true;S.cache=null;H.changed();return;}
     if(op==="delway"){for(i=m.ways.length-1;i>=0;i--)if(m.ways[i].id===id)m.ways.splice(i,1);H.changed();return;}
     if(op==="delthing"){
       for(i=m.things.length-1;i>=0;i--)if(m.things[i].id===id)m.things.splice(i,1);
@@ -846,5 +882,5 @@ var DesignerMap=(function(){
   }
   /* what publishing says of the map: nothing when it is approved */
   function publishNote(bp){var s=ModuleMap.state(bp).state;return s==="approved"?"":s==="none"?"This module has no map and will play story-led.":"This module's map is not approved, so it will play story-led.";}
-  return {host:host,html:html,paint:paint,importSvg:importSvg,svgShapes:svgShapes,settle:settle,gone:function(){var g=S.gone;S.gone=0;return g;},wire:wire,click:click,edit:edit,publishNote:publishNote,view:function(){return S;}};
+  return {host:host,html:html,paint:paint,importSvg:importSvg,svgShapes:svgShapes,settle:settle,gone:function(){var g=S.gone;S.gone=0;return g;},kept:function(){var k=S.keptNew;S.keptNew=0;return k;},wire:wire,click:click,edit:edit,publishNote:publishNote,view:function(){return S;}};
 })();

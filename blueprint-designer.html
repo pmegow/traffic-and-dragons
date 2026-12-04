@@ -284,7 +284,7 @@ textarea.bpf{resize:vertical;line-height:21px;height:65px;min-height:65px;paddin
 // Designer version — SEPARATE from the game's APP_VERSION (user call 2026-07-05; the designer
 // is its own tool). Bump on every designer change; the engine version rides as a suffix in the
 // header because blueprint schema compatibility tracks the ENGINE, not this page.
-var BP_DESIGNER_VERSION="v1.06";
+var BP_DESIGNER_VERSION="v1.07";
 var ARC_TYPES=["","combat","investigation","exploration","social"];
 var bp=null,dirty=false,editionBaseline=null,editionSaving=false;
 /* audit 2026-11-19, X6/X7: bpDoc counts the DOCUMENTS this page has held — it goes up when the working copy is replaced by
@@ -744,7 +744,12 @@ function render(){
   if(tabOn("maps"))DesignerMap.paint();
   var _mapGone=DesignerMap.gone();/* counted wherever the rows went: this render, a save, or the edition check a delete button runs first */
   if(_mapGone)setStatus("A location was removed, and "+_mapGone+" row"+(_mapGone===1?"":"s")+" of the map went with it.","warn");
+  var _mapKept=DesignerMap.kept();/* #822: rows drafted from words that are no longer in the module are the author's now; the Maps tab lists them */
+  mapKeptAtRender=_mapKept;/* a load says its own line after this render, and carries this one with it */
+  if(_mapKept)setStatus((_mapGone?"A location was removed, and its rows went from the map. ":"")+mapKeptText(_mapKept),"warn");
 }
+var mapKeptAtRender=0;
+function mapKeptText(n){return "The module\u2019s text changed: "+n+" row"+(n===1?"":"s")+" of the map "+(n===1?"is":"are")+" yours now. See the Maps tab, then approve the map again.";}
 function updateCounts(){
   updateEdition();
   var arcs=0,i;for(i=0;i<bp.acts.length;i++)arcs+=(bp.acts[i].arcs||[]).length;
@@ -962,7 +967,9 @@ function loadBlueprintObject(obj){
   bp=next;bpDoc++;editionBaseline=BlueprintEdition.baseline(bp);activeTab="meta";
   collapseAll(); // existing blueprints open folded — scroll relief + spoiler cover
   dirty=false;render();
-  setStatus(err?("Loaded with issues — "+err):"Loaded: "+bp.name,err?"err":"ok");
+  var _kept=mapKeptAtRender;/* #822: the map's rows were taken over as this file opened; say so beside the load, and the file is no longer what was opened */
+  if(_kept)markDirty();
+  setStatus((err?("Loaded with issues — "+err):"Loaded: "+bp.name)+(_kept?". "+mapKeptText(_kept):""),err?"err":_kept?"warn":"ok");
 }
 document.getElementById("designer-tabs").addEventListener("click",function(e){
   var b=e.target&&e.target.closest?e.target.closest(".tab"):null;if(b)setTab(b.getAttribute("data-tab"));

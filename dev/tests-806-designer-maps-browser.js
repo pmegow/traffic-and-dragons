@@ -147,9 +147,16 @@ const tests = []; function test(name, fn) { tests.push([name, fn]); }
       assert.equal(await page.evaluate(() => document.querySelector('[data-mop="approve"]').disabled), false, 'a warning does not stand in the way');
       await click('[data-mop="approve"]'); s = await st(); assert.equal(s.state, 'approved'); assert.match(s.words, /^Approved\./); assert.match(s.status, /The map is approved\./);
       assert.equal(JSON.parse(s.map).approved, await page.evaluate(() => ModuleMap.stamp(bp)));
-      await page.evaluate(() => { const l = bp.locations[0]; l.description = l.description.replace('Forest road west', 'A forest road leads away'); __bpdTest.rerender(); });
+      // something changed under an approved map: a character now bears a thing's name. The approval stands; the map does not.
+      await page.evaluate(() => { bp.npcs.push({ name: 'Mossy Stones', notes: 'A hermit.' }); __bpdTest.rerender(); });
       s = await st(); assert.equal(s.state, 'stale'); assert.match(s.words, /Approved, but something changed under it/);
-      assert.match(await page.evaluate(() => document.querySelector('#map-check .p').textContent), /its quote is not in the module's text/, 'a location\'s text edited under the map names the row whose words are gone');
+      assert.match(await page.evaluate(() => document.querySelector('#map-check .p').textContent), /is a character, not a thing/, 'the panel names what changed under the map');
+      await page.evaluate(() => { bp.npcs.pop(); __bpdTest.rerender(); }); assert.equal((await st()).state, 'approved', 'and it is approved again once that is undone');
+      // #822 (owner ruling 2026-12-03): a location's text edited under the map no longer stops it. The row whose words are gone
+      // is the author's now, the tab says so, and the map waits for its approval again. The whole case: dev/tests-822-designer-map-stale-quote-browser.js.
+      await page.evaluate(() => { const l = bp.locations[0]; l.description = l.description.replace('Forest road west', 'A forest road leads away'); __bpdTest.rerender(); });
+      s = await st(); assert.equal(s.state, 'unapproved'); assert.equal(await page.evaluate(() => document.querySelectorAll('#map-check .p').length), 0, 'the checker names no problem');
+      assert.match(await page.evaluate(() => document.getElementById('map-kept').textContent), /One row of the map was drafted from words that are no longer in it/, 'a location\'s text edited under the map: the row is kept and named');
     });
 
     test('the drawing: the region and a sheet from the facts and the seed; New ground redraws and asks again; a place not drawn says why', async () => {
