@@ -205,6 +205,8 @@ jobs:
         run: node dev/tests-818-connect-modal-browser.js
         env:
           CONNECT_SCREENSHOTS: /tmp/tnd-shots/818-connect
+      - name: Designer map, its names are not selectable (#825)
+        run: node dev/tests-825-designer-map-text-browser.js
       - name: Designer map, every field named (#823)
         run: node dev/tests-823-designer-map-labels-browser.js
         env:

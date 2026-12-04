@@ -114,6 +114,8 @@ html{overscroll-behavior-x:none;}/* #812: a sideways swipe is the Maps tab's; in
 /* in the drawing's corner; when that corner is below the window (an enlarged drawing is taller than it), the button rides the window's foot instead, so the way back is always on screen: it stands in the flow after the drawing, pulled up over it, and sticks */
 .map-full{position:sticky;bottom:8px;margin:-40px 8px 8px auto;width:32px;height:32px;padding:0;display:flex;align-items:center;justify-content:center;background:var(--bg1);border:1px solid var(--brd2);border-radius:var(--r);color:var(--t1);cursor:pointer;opacity:.85;}.map-full:hover,.map-full:focus-visible{opacity:1;border-color:var(--acc);color:var(--acc);}.map-full svg{display:block;width:18px;height:18px;margin:0;border-radius:0;}
 .map-svg svg{display:block;width:100%;height:auto;margin:0 auto;border-radius:var(--r);}
+/* #825: the names on a drawing are part of the drawing: a drag or a double click selects none of them */
+.map-svg,.map-svg svg,.map-svg svg text{-webkit-user-select:none;user-select:none;}
 /* the icon a thing wears, and its picker (#809) */
 .mini.map-ico{padding:2px;line-height:0;min-width:28px;min-height:28px;display:inline-flex;align-items:center;justify-content:center;}.map-ico svg{display:block;}.map-ico-none{font-size:18px;line-height:22px;color:var(--t2);}
 .map-icons{max-height:calc(100dvh - 110px);overflow-y:auto;padding-right:4px;}/* a long picker scrolls inside itself, so every button can be reached */
@@ -287,7 +289,7 @@ textarea.bpf{resize:vertical;line-height:21px;height:65px;min-height:65px;paddin
 // Designer version — SEPARATE from the game's APP_VERSION (user call 2026-07-05; the designer
 // is its own tool). Bump on every designer change; the engine version rides as a suffix in the
 // header because blueprint schema compatibility tracks the ENGINE, not this page.
-var BP_DESIGNER_VERSION="v1.09";
+var BP_DESIGNER_VERSION="v1.10";
 var ARC_TYPES=["","combat","investigation","exploration","social"];
 var bp=null,dirty=false,editionBaseline=null,editionSaving=false;
 /* audit 2026-11-19, X6/X7: bpDoc counts the DOCUMENTS this page has held — it goes up when the working copy is replaced by
