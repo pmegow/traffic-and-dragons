@@ -1,6 +1,7 @@
 {
-  "version": "v1.1530",
+  "version": "v1.1531",
   "actions": [
+    "The GM no longer gives away that a character is in disguise before the story reveals it.",
     "Maps are easier to read: trees, mountains and rivers are muted, and place names sit on lighter plaques with a shadow.",
     "A scene render now paints characters who are present but not in your party from their own sheet or description.",
     "Loading a cloud campaign while signed out now asks you to sign in, then loads it; cloud and library actions do the same.",

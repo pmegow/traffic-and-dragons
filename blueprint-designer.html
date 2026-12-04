@@ -180,6 +180,7 @@ textarea.bpf{resize:vertical;line-height:21px;height:65px;min-height:65px;paddin
 .form-start-title{color:var(--t2);font-size:12px;}
 .form-choice{display:inline-flex;align-items:center;gap:6px;min-height:32px;cursor:pointer;}
 .form-choice input{width:auto;margin:0;}
+.form-spoil{color:var(--wrn);font-size:12px;line-height:1.5;margin:4px 0 10px;}
 .creature-image-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:12px;}
 .creature-image-heading h2{margin:0;font-size:16px;color:var(--acc);}
 #creature-image-close{min-height:44px;}
@@ -283,7 +284,7 @@ textarea.bpf{resize:vertical;line-height:21px;height:65px;min-height:65px;paddin
 // Designer version — SEPARATE from the game's APP_VERSION (user call 2026-07-05; the designer
 // is its own tool). Bump on every designer change; the engine version rides as a suffix in the
 // header because blueprint schema compatibility tracks the ENGINE, not this page.
-var BP_DESIGNER_VERSION="v1.05";
+var BP_DESIGNER_VERSION="v1.06";
 var ARC_TYPES=["","combat","investigation","exploration","social"];
 var bp=null,dirty=false,editionBaseline=null,editionSaving=false;
 /* audit 2026-11-19, X6/X7: bpDoc counts the DOCUMENTS this page has held — it goes up when the working copy is replaced by
@@ -582,7 +583,7 @@ function render(){
       +fld("Public name (optional disguise)",txt("creature",i,0,"displayName",C.displayName||"","Name used on screen; canonical Name stays the combat identity"))
       +fld("Environment",creatureChoiceField("environment",i,C))
       +creatureActsMenu(C,bp.acts,i)
-      +fldB(creatureDescLabel(C),"creature",i,0,"desc","Creature appearance: "+(C.name||"creature"),ta("creature",i,0,"desc",C.desc||"","Only what the hero can perceive; no concealed truth"))
+      +fldB(creatureDescLabel(C),"creature",i,0,"desc","Creature appearance: "+(C.name||"creature"),ta("creature",i,0,"desc",C.desc||"","Only what the hero can perceive; no concealed truth"))+formSpoilNote("creature",i,"desc",C.desc)
       +fldB("GM-only notes (nature, behaviour, tactics, weaknesses)","creature",i,0,"notes","Creature: "+(C.name||"notes"),ta("creature",i,0,"notes",C.notes||"","what makes this creature ITSELF — habits, hunting style, what it fears, how it dies"))
       +entityAbilitiesField("creature",i,C);
       h+=designerPortraitActions("creature",C,i)+formFields("creature",i,C);
@@ -802,6 +803,7 @@ function onField(e){
   var i=parseInt(t.getAttribute("data-i"),10)||0,j=parseInt(t.getAttribute("data-j"),10)||0,k=t.getAttribute("data-k");
   var v=t.type==="checkbox"?t.checked:t.value;
   bpFieldSet(sec,i,j,k,v);
+  if((sec==="npc"||sec==="creature")&&(k==="desc"||k==="altDesc"))formSpoilPaint(sec,i,k,v);/* #821 */
   markDirty();
   if(sec==="rule"||k==="name"&&sec!=="meta")return; // card labels refresh on next structural render
   updateCounts();
@@ -1239,13 +1241,28 @@ function creatureDescLabel(c){
    the three-way starting form (R9) and the second portrait slot. Open when the entry has an alternate. An absent startsAs
    shows the engine's own default (formStart) checked and is written only when the author chooses. */
 var FORM_START_CHOICES=[["true","True form"],["alternate","Alternate form"],["story","As serves the story"]];
+/* #821 (owner 2026-12-03: an alternate appearance written "Disguised initially as a squirrel fey messenger" was narrated
+   as "a courier wearing a squirrel disguise"). An appearance is read by the player and narrated from by the GM, so a word
+   in it that says there is another form gives the secret away. The three appearance fields (a creature's, an NPC's, the
+   alternate's) carry ONE note under them, painted when the card is drawn and on every keystroke (the large editor
+   writes through the same handler, so the note is right when it closes). The words are the engine's (formSpoilerWords, helpers.js). A warning
+   only: nothing is refused and nothing is rewritten. */
+function formSpoilText(text){
+  var w=formSpoilerWords(text);
+  return w.length?"The player reads this, and the GM narrates from it. "+w.map(function(x){return "“"+x+"”";}).join(", ")+(w.length>1?" give":" gives")+" the other form away: describe only what the hero would see.":"";
+}
+function formSpoilNote(sec,i,k,text){var t=formSpoilText(text);return "<p class='form-spoil' role='status' data-spoil='"+sec+"-"+i+"-"+k+"'"+(t?"":" hidden")+">"+esc(t)+"</p>";}
+function formSpoilPaint(sec,i,k,text){
+  var el=document.querySelector("[data-spoil='"+sec+"-"+i+"-"+k+"']");if(!el)return;
+  var t=formSpoilText(text);el.textContent=t;el.hidden=!t;
+}
 function formFields(sec,i,o){
   var start=formStart(o),label=o.name||(sec==="npc"?"NPC":"creature"),radios="";
   FORM_START_CHOICES.forEach(function(c){radios+="<label class='form-choice'><input type='radio' name='starts-"+sec+"-"+i+"' data-sec='"+sec+"' data-i='"+i+"' data-j='0' data-k='startsAs' value='"+c[0]+"'"+(start===c[0]?" checked":"")+"> "+c[1]+"</label>";});
-  return (sec==="npc"?fldB("Appearance (the true form; shown on the sheet while in that form)",sec,i,0,"desc","Appearance: "+label,ta(sec,i,0,"desc",o.desc||"","Only what the hero can perceive")):"")
+  return (sec==="npc"?fldB("Appearance (the true form; shown on the sheet while in that form)",sec,i,0,"desc","Appearance: "+label,ta(sec,i,0,"desc",o.desc||"","Only what the hero can perceive"))+formSpoilNote(sec,i,"desc",o.desc):"")
     +"<details class='form-block' data-form='"+sec+"'"+(formHasAlternate(o)||o.altWhen||o.altPortrait||o.startsAs?" open":"")+"><summary>Alternate form — a disguise, a transformation, a later self</summary>"
     +(DesignerCreatures.legacyMask(o)?"<p class='creature-help'>This entry has a public name and one description, so the game reads that description as the alternate form’s. <button type='button' class='mini' data-op='formmove' data-form-sec='"+sec+"' data-i='"+i+"' data-j='0'>Move description to alternate</button>"+(o.portrait&&!o.altPortrait?" <button type='button' class='mini' data-op='formmove' data-form-portrait='1' data-form-sec='"+sec+"' data-i='"+i+"' data-j='0'>Move description and portrait (the portrait shows the disguise)</button>":"")+"</p>":"")
-    +fldB("Alternate appearance (what the hero sees; the alternate portrait is drawn from this text alone)",sec,i,0,"altDesc","Alternate appearance: "+label,ta(sec,i,0,"altDesc",o.altDesc||"","e.g. A handsome woman in a grey travelling cloak"))
+    +fldB("Alternate appearance (what the hero sees; the alternate portrait is drawn from this text alone)",sec,i,0,"altDesc","Alternate appearance: "+label,ta(sec,i,0,"altDesc",o.altDesc||"","e.g. A handsome woman in a grey travelling cloak"))+formSpoilNote(sec,i,"altDesc",o.altDesc)
     +fldB("Cue for the GM (when it takes or drops the alternate form; never shown to the player)",sec,i,0,"altWhen","Form cue: "+label,ta(sec,i,0,"altWhen",o.altWhen||"","e.g. Drops the disguise when cornered or touched by cold iron"))
     +"<div class='form-start' role='radiogroup' aria-label='Starting form'><span class='form-start-title'>Starts as</span>"+radios+"</div>"
     +designerPortraitActions(sec,o,i,"alternate")+"</details>";

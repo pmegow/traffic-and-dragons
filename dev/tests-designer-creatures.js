@@ -126,7 +126,7 @@ await test('#743 review: the assistant\'s before and after panel never prints an
  assert(!/BYTES|base64/.test(shown),shown);assert(shown.includes('Alternate appearance: A fair woman.')&&shown.includes('Starts as: story')&&shown.includes('Form cue (GM-only): When struck.'));
 });
 await test('#743 the card renders both slots, the alternate fields and the three starting forms',()=>{
- const engine=require('./load-engine.js');engine.loadEngine('game.js');const c=fixture();Object.assign(c,{esc:escHtml,safeImgSrc,formStart,formHasAlternate,fldB:(l,s,i,j,k,short,inner)=>'<fld '+k+'>'+l+inner,ta:(s,i,j,k,v)=>'<ta '+s+' '+k+'>'+v});
+ const engine=require('./load-engine.js');engine.loadEngine('game.js');const c=fixture();Object.assign(c,{esc:escHtml,safeImgSrc,formStart,formHasAlternate,formSpoilerWords,fldB:(l,s,i,j,k,short,inner)=>'<fld '+k+'>'+l+inner,ta:(s,i,j,k,v)=>'<ta '+s+' '+k+'>'+v});
  const png='data:image/png;base64,AAAA',hag={name:'Hag',displayName:'Woman',desc:'A crone.',altDesc:'A fair woman.',altWhen:'When struck.',startsAs:'story',portrait:png,altPortrait:png};
  let h=c.formFields('creature',2,hag);assert(/<details class='form-block' data-form='creature' open>/.test(h),'open when an alternate exists');
  for(const v of ['true','alternate','story'])assert(h.includes("data-k='startsAs' value='"+v+"'"+(v==='story'?' checked':'')+'>'),'radio '+v);assert.equal(h.split(' checked').length-1,1,'exactly one starting form checked');

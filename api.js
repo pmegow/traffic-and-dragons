@@ -2546,13 +2546,23 @@ function buildEngineNotes(){
 function formTagPair(name){return "[FORM:"+name+"|true] or [FORM:"+name+"|alternate]";}
 /* What the GM is told about a CREATURE entry's forms — appended to its bestiary line (stable half: authored, never live
    state). GM-only: the cue and the other form's look never reach a player surface. */
+/* #821 (owner 2026-12-03, turn 19 of The Silence Between Leaves: "A courier wearing a squirrel disguise leaps from an
+   overhead bough" - "jeeze. Talk about a SPOILER"). The GM was told a character's two looks and told not to describe
+   the OTHER one; it was never told not to say that there IS another. The entry's own words for the look ("Disguised
+   initially as a squirrel fey messenger") went to it as "Alternate appearance", and it repeated them. The rule now says
+   what must not be said: that a form is a disguise at all, the other form, and a word that gives it away - until the
+   player has seen the change (after that it is no secret, and the rule lets go). One sentence for a roster character
+   (the volatile FORMS block) and one for a creature entry (its bestiary line). The tags and the cue are untouched. */
+var FORM_SECRET="Until the player has seen one change, narrate it as what the form it is in now simply is: never say or hint that it is a disguise, a glamour, a mask, an illusion or a false shape, never describe or name the other form, and never call it by a word that gives the other form away";
+var FORM_SECRET_CREATURE=" Until the player has seen an individual change, narrate it as what the form it is in simply is: never say or hint that it is a disguise, a glamour or a false shape, and never describe the other form.";
 function formGmNote(rec){
   var st=formStart(rec),mask=!!(typeof rec.displayName==="string"&&rec.displayName.trim()&&!rec.altDesc),tags=formTagPair(rec.name);
   return " | FORMS: it has a TRUE form and an ALTERNATE form"
     +(rec.altDesc?" (the appearance above is the true form's; alternate appearance: "+formSentence(rec.altDesc).replace(/[.!?]$/,"")+")":mask&&rec.desc?" (the appearance above is the alternate's \u2014 the mask)":"")
     +". Each individual holds its own form and starts "+(st==="story"?"as serves the story \u2014 state it with "+tags+" once it is in a fight":"in its "+st+" form")+"."
     +(rec.altWhen?" Cue: "+formSentence(rec.altWhen):"")
-    +" Emit "+tags+" the moment an individual changes form; the player's card shows only the current form. A group shares one form \u2014 give individuals in the other form their own [COMBAT_START:] entry"+(rec.displayName?" (an entry started under its public name is in its alternate form, whatever it starts as under its own)":"")+". In a fight, use the tag printed on that foe's own line.";
+    +" Emit "+tags+" the moment an individual changes form; the player's card shows only the current form. A group shares one form \u2014 give individuals in the other form their own [COMBAT_START:] entry"+(rec.displayName?" (an entry started under its public name is in its alternate form, whatever it starts as under its own)":"")+". In a fight, use the tag printed on that foe's own line."
+    +FORM_SECRET_CREATURE;/* #821 */
 }
 /* The combat line's form clause for one foe: "" when its entry has no alternate (the line is byte-identical), else the
    form showing — and, while unstated, the ask (every turn until the GM files it, like the #612 headcount). */
@@ -2570,10 +2580,16 @@ function foeFormLine(foe){
    the tag. GM-only and live (a form changes in play), so the VOLATILE half; "" when no character has one, so a campaign
    without forms is byte-identical. The dead are left out. */
 function buildNpcFormsBlock(){
-  var rows=(worldState&&worldState.npcs)||[],out=[],i,n;
+  var rows=(worldState&&worldState.npcs)||[],out=[],i,n,f,seen,hidden;
   for(i=0;i<rows.length;i++){n=rows[i];if(!n||n.dead||!formHasAlternate(n))continue;
-    out.push("\u2022 "+n.name+" \u2014 now in the "+(formOf(n,n)||"unstated")+" form."+(n.desc?" True appearance: "+formSentence(n.desc):"")+(n.altDesc?" Alternate appearance: "+formSentence(n.altDesc):"")+(n.altWhen?" Cue: "+formSentence(n.altWhen):"")+" Emit "+formTagPair(n.name)+" the moment they change.");}
-  return out.length?"FORMS (GM-only \u2014 these characters have a true form and an alternate; the player's sheet shows only the current one, so never describe the other as seen until they change):\n"+out.join("\n")+"\n\n":"";
+    /* #821: the look of the form it is IN is "what the player sees"; the other is marked hidden. An unstated form has
+       neither, so both looks are named as before. */
+    f=formOf(n,n);seen=f?formView(n,f).desc:"";hidden=f?formView(n,f==="true"?"alternate":"true").desc:"";
+    out.push("\u2022 "+n.name+" \u2014 now in the "+(f||"unstated")+" form."
+      +(f?(seen?" The player sees: "+formSentence(seen):"")+(hidden?" Hidden until they change (the "+(f==="true"?"alternate":"true")+" form): "+formSentence(hidden):"")
+         :(n.desc?" True appearance: "+formSentence(n.desc):"")+(n.altDesc?" Alternate appearance: "+formSentence(n.altDesc):""))
+      +(n.altWhen?" Cue: "+formSentence(n.altWhen):"")+" Emit "+formTagPair(n.name)+" the moment they change.");}
+  return out.length?"FORMS (GM-only \u2014 these characters have a true form and an alternate; the player's sheet shows only the current one. "+FORM_SECRET+"):\n"+out.join("\n")+"\n\n":"";
 }
 /* #760: how a listed creature is named in a fight (the bestiary block's header). The foe's name is the engine's only way to
    the entry's record, portrait and description — said to the GM as the reason. */

@@ -205,6 +205,10 @@ jobs:
         run: node dev/tests-818-connect-modal-browser.js
         env:
           CONNECT_SCREENSHOTS: /tmp/tnd-shots/818-connect
+      - name: Designer spoiler warning (#821)
+        run: node dev/tests-821-designer-spoiler-browser.js
+        env:
+          SPOILER_SCREENSHOTS: /tmp/tnd-shots/821-designer-spoiler
       - name: Designer sign-in (#811)
         run: node dev/tests-811-designer-signin-browser.js
         env:

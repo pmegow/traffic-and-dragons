@@ -54,6 +54,7 @@ var SUITES = [
   "dev/tests-754-damage-only.js",/* #754: the damage-only roll — a breath weapon has no d20 of the hero's */
   "dev/tests-752-field-fixes.js",/* #752: a plural foe name finds its bestiary entry; #753: the fallback suggestion knows a fight is open */
   "dev/tests-751-ability-uses.js",/* #751: limited ability uses — the recharge table, the two tags, rests and fights, the roll, the prompt, the panel */
+  "dev/tests-821-form-secret.js",/* #821: a form is not given away — what the GM is told of a look in use and a hidden one, the rule, the Designer's word list */
   "dev/tests-743-forms.js",/* #743: two forms — the starting form, what each form shows, the label, the card, the blueprint doors */
   "dev/tests-684-atlas-engine.js",/* #684: the atlas engine — recipes, entry by exact name, the never-guess rule, We are here, drift, the fixture gate */
   "dev/tests-684-atlas.js",/* #684: the atlas — the TnD Maps pin, the one global, one seed one document, the load order */

@@ -3869,6 +3869,22 @@ function foeCreatureUnstated(foe){
    disguise); a starting form of true alone is not. */
 function formHasAlternate(rec){return !!(rec&&(rec.altDesc||rec.altPortrait||(typeof rec.displayName==="string"&&rec.displayName.trim())||rec.startsAs==="alternate"||rec.startsAs==="story"));}
 function formSentence(text){var s=String(text||"").trim();return s?s+(/[.!?]$/.test(s)?"":"."):"";}
+/* #821: an APPEARANCE is read by the player (the sheet, the card) and handed to the GM as what the hero sees, so a word
+   in it that says there is another form gives the secret away ("Disguised initially as a squirrel fey messenger" was
+   narrated as "a courier wearing a squirrel disguise"). formSpoilerWords(text) names the words found, in the order
+   written, a row's first find only; ONE table, a new giveaway is a row. Strong signals only: a look may say "appears
+   to be in her fifties" or "wears a wooden mask" without a warning. The Designer warns with it and never refuses the text. */
+var FORM_SPOILER_WORDS=[
+  /\bdisguis\w*/i,/\bglamou?r(?:s|ed|ing)?\b/i,/\billusion\w*/i,/\billusory\b/i,/\bsecretly\b/i,/\bin truth\b/i,/\bin reality\b/i,
+  /\btrue (?:form|shape|self|nature|face|identity)\b/i,/\b(?:really|actually) an? \w+/i,/\bpos(?:es|ing) as\b/i,
+  /\bpretend\w*/i,/\bmasquerad\w*/i,/\bshape[- ]?(?:shift|chang)\w*/i,/\bfalse (?:face|shape|form)\b/i,/\bunder the (?:guise|mask) of\b/i,/\bin the guise of\b/i
+];
+function formSpoilerWords(text){
+  var s=String(text||""),hits=[],i,m;
+  for(i=0;i<FORM_SPOILER_WORDS.length;i++){m=FORM_SPOILER_WORDS[i].exec(s);if(m)hits.push({at:m.index,word:m[0]});}
+  hits.sort(function(a,b){return a.at-b.at;});
+  return hits.map(function(h){return h.word;});
+}
 /* The NPC sheet's portrait editor edits the TRUE portrait (slot 1). It is held while a character with an authored alternate
    is not in its true form: the editor would show the true face and overwrite it under an alternate one. */
 function npcPortraitEditorHeld(n){return !!(n&&formHasAlternate(n)&&npcFormView(n).form!=="true");}
