@@ -205,6 +205,10 @@ jobs:
         run: node dev/tests-818-connect-modal-browser.js
         env:
           CONNECT_SCREENSHOTS: /tmp/tnd-shots/818-connect
+      - name: Designer assistant changes the map (#826)
+        run: node dev/tests-826-designer-assistant-map-browser.js
+        env:
+          ASSISTANT_MAP_SHOTS: /tmp/tnd-shots/826-designer-assistant-map
       - name: Designer map, its names are not selectable (#825)
         run: node dev/tests-825-designer-map-text-browser.js
       - name: Designer map, every field named (#823)

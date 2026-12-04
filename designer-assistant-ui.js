@@ -24,7 +24,10 @@ function openAsk(seedFinding){
   var modal=modalShell('ask-modal',html,{maxWidth:780,boxBg:'var(--bg1)',boxExtra:'max-height:90vh;overflow:auto;',closeId:'ask-x',onClose:closeAsk});session.modal=modal;
   var input=modal.querySelector('#ask-inp'),sendButton=modal.querySelector('#ask-send'),applyButton=modal.querySelector('#ask-apply'),status=modal.querySelector('#ask-status'),reply=modal.querySelector('#ask-reply'),changes=modal.querySelector('#ask-changes');
   function live(){return designerAssistantSession===session;}
-  var host={previous:function(){return session.previous;},current:function(){return live()?bp:null;},key:BlueprintEdition.key,merge:applyPatches,normalize:function(value){return normalizeBlueprint(value,{preserveProse:true});},validate:validateBlueprintDraft/* #777 review: unnamed rows in progress do not refuse a proposal */,fields:blueprintTextFields,caps:IMPORT_CAPS,repair:repairModelJson,model:designerModel,ask:function(msg,sys,tokens,model,opts){return callGM(msg,sys,tokens,model,opts);}};
+  var host={previous:function(){return session.previous;},current:function(){return live()?bp:null;},key:BlueprintEdition.key,merge:applyPatches,normalize:function(value){return normalizeBlueprint(value,{preserveProse:true});},validate:validateBlueprintDraft/* #777 review: unnamed rows in progress do not refuse a proposal */,fields:blueprintTextFields,caps:IMPORT_CAPS,repair:repairModelJson,model:designerModel,ask:function(msg,sys,tokens,model,opts){return callGM(msg,sys,tokens,model,opts);},
+    /* #826: the assistant may change the module's map, by operations the map's own checker passes whole. With no map yet it is told so, and to send the author to the Maps tab. */
+    mapOps:function(candidate,ops){return DesignerMapOps.into(candidate,ops);},
+    mapSays:function(source){return DesignerMapOps.saysFor(source);}};
   function error(e){console.warn('[designer assistant] '+e.message);status.textContent=e.message;status.className='err';}
   async function send(){
     if(!live()||session.busy)return;
@@ -39,7 +42,9 @@ function openAsk(seedFinding){
         var detail=document.createElement('details'),summary=document.createElement('summary');summary.textContent=change.label;detail.appendChild(summary);
         [{label:'Before',value:change.before},{label:'After',value:change.after}].forEach(function(part){var label=document.createElement('h3'),text=document.createElement('div');label.textContent=part.label;text.className='assistant-change';text.textContent=assistantValue(part.value);detail.appendChild(label);detail.appendChild(text);});changes.appendChild(detail);
       });
-      applyButton.hidden=!proposal.patches.length;status.textContent=proposal.patches.length?'Review '+proposal.patches.length+' proposed change(s). Your draft has not changed.':'Advice only. Your draft has not changed.';
+      (proposal.warnings||[]).forEach(function(w){var note=document.createElement('div');note.className='assistant-warn';note.textContent='The map, after these changes: '+w;changes.appendChild(note);});
+      var count=proposal.patches.length+proposal.map.length;
+      applyButton.hidden=!count;status.textContent=count?'Review '+count+' proposed change(s)'+(proposal.map.length?', '+proposal.map.length+' of them to the map':'')+'. Your draft has not changed.':'Advice only. Your draft has not changed.';
     }catch(e){if(live()){if(session.timer)session.timer.stop();session.timer=null;error(e);}}
     finally{if(live()){session.busy=false;sendButton.disabled=false;input.disabled=false;input.focus();}}
   }
@@ -47,7 +52,7 @@ function openAsk(seedFinding){
   input.addEventListener('keydown',function(ev){if(ev.key==='Enter'&&(ev.ctrlKey||ev.metaKey)){ev.preventDefault();send();}});
   applyButton.addEventListener('click',function(){
     if(!live()||!session.proposal||session.busy)return;
-    try{var next=DesignerAssistant.apply(session.proposal,bp,host);bp=next;session.proposal=null;applyButton.hidden=true;markDirty();render();status.textContent='Applied to your draft. Save or publish when ready.';status.className='ok';}
+    try{var mapped=session.proposal.map.length,next=DesignerAssistant.apply(session.proposal,bp,host);bp=next;session.proposal=null;applyButton.hidden=true;markDirty();render();status.textContent='Applied to your draft.'+(mapped?' The map changed: open the Maps tab, read it, and approve it again.':'')+' Save or publish when ready.';status.className='ok';}
     catch(e){session.proposal=null;applyButton.hidden=true;error(e);}
   });
   input.focus();

@@ -51,7 +51,7 @@
     if(i>=0){if(newName)bp.availableClasses[i]=newName;else bp.availableClasses.splice(i,1);}
     else if(!oldName&&newName)bp.availableClasses.push(newName);
   }
-  function prepare(bp,patches,host){
+  function prepare(bp,patches,host,mapOps){
     if(!Array.isArray(patches)||patches.length>40)throw new Error('A proposal may contain at most 40 item edits.');
     var candidate=copy(bp),changes=[],seen=Object.create(null);
     var rosterBefore=copy(bp.availableClasses||null);
@@ -115,27 +115,37 @@
     error=host.validate(candidate);if(error)throw new Error('Invalid proposal: '+error);
     changes.forEach(function(change){if(change.top)change.after=candidate[change.top];delete change.top;});
     if(!same(rosterBefore,candidate.availableClasses||null))changes.push({label:'Available classes',before:rosterBefore,after:candidate.availableClasses});
-    return {candidate:candidate,changes:changes};
+    /* #826: the map's operations come last, on the blueprint as the patches leave it, and are refused whole with their reasons */
+    var warnings=[];
+    if(mapOps&&mapOps.length){
+      if(typeof host.mapOps!=='function')throw new Error('This Designer cannot change the map. Edit it in the Maps tab.');
+      var mapped=host.mapOps(candidate,mapOps);/* the door puts the map that passed on the candidate */changes=changes.concat(mapped.changes);warnings=mapped.warnings||[];
+    }
+    return {candidate:candidate,changes:changes,warnings:warnings};
   }
   function current(source,stamp,host){if(host.current()!==source||host.key(source)!==stamp)throw new Error('The blueprint changed or this assistant was closed. Ask again using the current draft.');}
-  function system(caps){return 'You are the AI assistant for a TTRPG blueprint author. Answer questions and design requested content that respects the supplied campaign canon. Advice-only questions return patches: []. When asked to add or change content, propose only those edits; the author reviews and applies them. Never claim edits are already applied. Do not invent external canon; distinguish existing facts from proposed ideas. Return ONLY JSON {"reply":"clear concise answer","patches":[]}. At most 40 item patches. Each patch has action (add/update/delete), section, name (exact existing target for update/delete), item (object, or string for rules/top fields). An add uses a new name in item. Supported named sections and fields: '+JSON.stringify(named)+'. Custom classes: hd is 6/8/10/12; prime is STR/DEX/CON/INT/WIS/CHA; statPriority lists all six once; abilities is [{nm,ds}], at least one; features is [{lvl,nm,ds}] levels 2..20; skillSeeds is [] unless a known engine skill is certain; gear and desc are text. New custom classes are added to an existing restricted playable-class roster. Never duplicate a base class. NPC and creature abilities are optional text for spells, special attacks, resistances and their limits, separate from notes and appearance; they are GM guidance, never a list of class ability objects. Creatures: environment is habitat text; availableActs is exact unique existing 1-based act numbers (omit for unrestricted, [] for none), never combine with legacy revealAct; notes are GM-only, desc is visible appearance, displayName is the public disguise name. Fields for acts: '+shapes.acts+'; update only, never add/delete/reorder acts or embed arcs. Arcs: '+shapes.arcs+'; include act: exact parent title. Rules: item is text, name is the EXACT full old rule to edit/delete. Top-level string sections (update only): '+top.join(', ')+'. No images, metadata, new fields or whole-section replacements. Preserve existing detail; omitted update fields stay unchanged. Keep new narrative text fields within '+caps.field+' characters, environment within '+caps.environment+', premise within '+caps.premise+', rules within '+caps.rule+'. Describe ideas as suggestions; only requested changes become patches.';}
+  function system(caps,mapSays){return 'You are the AI assistant for a TTRPG blueprint author. Answer questions and design requested content that respects the supplied campaign canon. Advice-only questions return patches: []. When asked to add or change content, propose only those edits; the author reviews and applies them. Never claim edits are already applied. Do not invent external canon; distinguish existing facts from proposed ideas. Return ONLY JSON {"reply":"clear concise answer","patches":[]}. At most 40 item patches. Each patch has action (add/update/delete), section, name (exact existing target for update/delete), item (object, or string for rules/top fields). An add uses a new name in item. Supported named sections and fields: '+JSON.stringify(named)+'. Custom classes: hd is 6/8/10/12; prime is STR/DEX/CON/INT/WIS/CHA; statPriority lists all six once; abilities is [{nm,ds}], at least one; features is [{lvl,nm,ds}] levels 2..20; skillSeeds is [] unless a known engine skill is certain; gear and desc are text. New custom classes are added to an existing restricted playable-class roster. Never duplicate a base class. NPC and creature abilities are optional text for spells, special attacks, resistances and their limits, separate from notes and appearance; they are GM guidance, never a list of class ability objects. Creatures: environment is habitat text; availableActs is exact unique existing 1-based act numbers (omit for unrestricted, [] for none), never combine with legacy revealAct; notes are GM-only, desc is visible appearance, displayName is the public disguise name. Fields for acts: '+shapes.acts+'; update only, never add/delete/reorder acts or embed arcs. Arcs: '+shapes.arcs+'; include act: exact parent title. Rules: item is text, name is the EXACT full old rule to edit/delete. Top-level string sections (update only): '+top.join(', ')+'. No images, metadata, new fields or whole-section replacements. Preserve existing detail; omitted update fields stay unchanged. Keep new narrative text fields within '+caps.field+' characters, environment within '+caps.environment+', premise within '+caps.premise+', rules within '+caps.rule+'. Describe ideas as suggestions; only requested changes become patches.'+(mapSays?' '+mapSays:'');}
   async function request(bp,question,host,finding){
     if(typeof question!=='string'||!question.trim()||question.length>4000)throw new Error('Enter a request of 1 to 4,000 characters.');
     var stamp=host.key(bp),opts={noHistory:true,kind:'other',finish:{}},payload=text(bp);
-    var response=await host.ask('CURRENT BLUEPRINT:\n'+JSON.stringify(payload)+'\n'+(finding?'REVIEW QUESTION CONTEXT:\n'+JSON.stringify(text(finding))+'\n':'')+(host.previous&&host.previous()?'PREVIOUS EXCHANGE (context only; current blueprint is authoritative):\n'+JSON.stringify(host.previous())+'\n':'')+'AUTHOR REQUEST:\n'+question,system(host.caps),16000,host.model?host.model():undefined,opts);
+    var mapSays=typeof host.mapSays==='function'?host.mapSays(bp):'';
+    var response=await host.ask('CURRENT BLUEPRINT:\n'+JSON.stringify(payload)+'\n'+(finding?'REVIEW QUESTION CONTEXT:\n'+JSON.stringify(text(finding))+'\n':'')+(host.previous&&host.previous()?'PREVIOUS EXCHANGE (context only; current blueprint is authoritative):\n'+JSON.stringify(host.previous())+'\n':'')+'AUTHOR REQUEST:\n'+question,system(host.caps,mapSays),16000,host.model?host.model():undefined,opts);
     current(bp,stamp,host);
     if(opts.finish&&opts.finish.cut)throw new Error('The model response ended early ('+(opts.finish.reason||'truncated')+'). Request a smaller change and try again.');
     if(typeof response!=='string'||response.length>200000)throw new Error('The assistant response is missing or too large.');
     var parsed=JSON.parse(host.repair(response));
     if(!parsed||typeof parsed.reply!=='string'||parsed.reply.length>12000||!Array.isArray(parsed.patches))throw new Error('The assistant must return a reply (at most 12,000 characters) and an item patch list.');
-    var prepared=parsed.patches.length?prepare(bp,parsed.patches,host):{changes:[]};
-    return {source:bp,stamp:stamp,reply:parsed.reply,patches:copy(parsed.patches),changes:prepared.changes};
+    var ops=parsed.map===undefined||parsed.map===null?[]:parsed.map;
+    if(!Array.isArray(ops))throw new Error('The assistant\'s map operations must be a list.');
+    var prepared=(parsed.patches.length||ops.length)?prepare(bp,parsed.patches,host,ops):{changes:[],warnings:[]};
+    return {source:bp,stamp:stamp,reply:parsed.reply,patches:copy(parsed.patches),map:copy(ops),changes:prepared.changes,warnings:prepared.warnings};
   }
   function apply(proposal,bp,host){
     if(proposal.source!==bp)throw new Error('The blueprint changed. Ask again using the current draft.');
     current(bp,proposal.stamp,host);
-    if(!proposal.patches.length)throw new Error('This reply contains advice only.');
-    return prepare(bp,proposal.patches,host).candidate;
+    var ops=proposal.map||[];
+    if(!proposal.patches.length&&!ops.length)throw new Error('This reply contains advice only.');
+    return prepare(bp,proposal.patches,host,ops).candidate;
   }
   var api={request:request,apply:apply,prepare:prepare,text:text};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.DesignerAssistant=api;

@@ -216,7 +216,7 @@ test('a way into a cave that no entrance leads to is said: the map cannot show w
   const key = fresh(); assert.equal(M.check(key).warnings.length, 0, 'the answer key: the cart entrance leads to the Old Mine Road');
   const cart = bp => bp.moduleMap.things.find(t => t.name === 'cart entrance');
   const blind = fresh(), mine = place(blind, 'The Down Below'); delete cart(blind).leads;
-  const r = warning(blind, /^No entrance of "The Down Below" leads to "The Old Mine Road"\. The map cannot show which way in a party from there comes by; set "leads" on that entrance\.$/, mine.id);
+  const r = warning(blind, /^No entrance of "The Down Below" leads to "The Old Mine Road"\. The map cannot show which way in a party from there comes by; on one of its ways in, set "opens onto" to that place\.$/, mine.id);
   assert.equal(r.ok, true, 'a warning, never a refusal'); assert.equal(r.warnings.length, 1, 'one warning for the one way in');
   const wrong = fresh(); cart(wrong).leads = place(wrong, 'The Twilight Marsh').id;
   assert.equal(warning(wrong, /No entrance of "The Down Below" leads to "The Old Mine Road"/).warnings.length, 1, 'an entrance that leads elsewhere does not answer for this way');
@@ -228,7 +228,7 @@ test('a way into a cave that no entrance leads to is said: the map cannot show w
   assert.deepEqual(M.check(sealed).warnings.map(w => w.text), ['The place "The Down Below" has joined chambers and no entrance.']);
   // a second way in from another place is asked for by name
   const two = fresh(); two.moduleMap.ways.push({ id: M.newId(two.moduleMap), from: place(two, 'The Twilight Marsh').id, to: place(two, 'The Down Below').id, src: { by: 'author' } });
-  assert.deepEqual(M.check(two).warnings.map(w => w.text), ['No entrance of "The Down Below" leads to "The Twilight Marsh". The map cannot show which way in a party from there comes by; set "leads" on that entrance.']);
+  assert.deepEqual(M.check(two).warnings.map(w => w.text), ['No entrance of "The Down Below" leads to "The Twilight Marsh". The map cannot show which way in a party from there comes by; on one of its ways in, set "opens onto" to that place.']);
 });
 
 test('the starting place: a location inside another starts at its outermost place; a start off the map is said', () => {
@@ -346,7 +346,7 @@ test('portable: the file names nothing of the game or the page, is plain ASCII a
 
 // THE READERS of the blueprint's map field. A new reader is an entry here, added on purpose: the game reading the map
 // is the drift surface (a prompt block, a store, the reveal) and takes its review first (CLAUDE.md, the drift decree).
-const READERS = ['module-map.js', 'module-map-draft.js', 'module-map-layout.js', 'designer-map.js', 'module-map-view.js', 'module-map-play.js'];
+const READERS = ['module-map.js', 'module-map-draft.js', 'module-map-layout.js', 'designer-map.js', 'module-map-view.js', 'module-map-play.js', 'designer-map-ops.js'/* #826: the operations the Designer's AI assistant may make on the map */];
 test('only the listed files name the field: nothing of the game or the Designer reads a module\'s map yet', () => {
   const tracked = cp.execFileSync('git', ['ls-files'], { cwd: ROOT, encoding: 'utf8' }).split('\n').filter(f => /^[^/]+\.(js|html)$/.test(f));
   assert.ok(tracked.indexOf('game.js') >= 0 && tracked.indexOf('blueprint-designer.html') >= 0 && tracked.length > 100, 'the scan sees the game and the Designer');

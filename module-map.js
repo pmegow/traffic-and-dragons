@@ -320,7 +320,7 @@ var ModuleMap=(function(){
       if(door)for(j=0;j<lists.ways.length;j++){
         w=lists.ways[j];if(!isObj(w)||typeof w.from!=="string"||typeof w.to!=="string"||!places[w.from]||!places[w.to])continue;
         q=w.from===id?w.to:(w.to===id?w.from:null);if(!q||places[q].inside===id)continue;
-        if(!thingOrder.some(function(x){return things[x].place===id&&things[x].entrance===true&&things[x].leads===q;}))warn(id,"No entrance of \""+places[id].name+"\" leads to \""+places[q].name+"\". The map cannot show which way in a party from there comes by; set \"leads\" on that entrance.");
+        if(!thingOrder.some(function(x){return things[x].place===id&&things[x].entrance===true&&things[x].leads===q;}))warn(id,"No entrance of \""+places[id].name+"\" leads to \""+places[q].name+"\". The map cannot show which way in a party from there comes by; on one of its ways in, set \"opens onto\" to that place.");
       }
     }
     return done();

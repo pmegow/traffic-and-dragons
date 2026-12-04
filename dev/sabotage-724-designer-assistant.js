@@ -24,7 +24,7 @@ rc|=sabotage.prove({file:'blueprint-designer.html',command:cmd,cases:[{label:'as
 rc|=sabotage.prove({file:'designer-assistant-ui.js',skip:!chrome.path,command:['node',['dev/tests-724-designer-assistant-browser.js']],cases:[
  {label:'assistant reply executes markup',find:'reply.textContent=proposal.reply;',replace:'reply.innerHTML=proposal.reply;',mustFail:'#724 reply is rendered as text'},
  {label:'late error changes reopened window',find:'catch(e){if(live()){',replace:'catch(e){if(true){status=document.querySelector("#ask-status")||status;',mustFail:'#724 closed requests cannot populate a new modal'},
- {label:'advice offers misleading Apply',find:'applyButton.hidden=!proposal.patches.length;',replace:'applyButton.hidden=false;',mustFail:'#724 advice offers no apply action'}
+ {label:'advice offers misleading Apply',find:'applyButton.hidden=!count;',replace:'applyButton.hidden=false;',mustFail:'#724 advice offers no apply action'}
 ]});
 if(!chrome.path&&!rc){verdict.reportSkip('sabotage-724-designer-assistant.js',3,chrome.why);process.exit(verdict.SKIP_EXIT);}
 process.exit(rc?1:0);
