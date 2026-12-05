@@ -165,7 +165,7 @@ function modalShell(id,innerHtml,opts){
   var opener=inherited||(typeof document!=="undefined"&&document.activeElement)||null;
   var baseClose=opts.onClose||function(){modal.remove();};
   var close=function(){baseClose();if(modal._restoreFocus)modal._restoreFocus();};/* every close the shell wires restores the opener's focus */
-  modalFocusContain(modal,{escape:opts.wireClose!==false&&!opts.noEscape,close:close,opener:opener});
+  modalFocusContain(modal,{escape:opts.wireClose!==false&&!opts.noEscape,close:close,opener:opener,focusId:opts.focusId});
   if(opts.wireClose!==false){
     if(opts.closeId){var xb=document.getElementById(opts.closeId);if(xb)xb.addEventListener("click",close);}
     if(opts.outside)modal.addEventListener("click",function(e){if(e.target===modal)close();});
@@ -178,7 +178,12 @@ function modalFocusContain(modal,o){
   o=o||{};if(!modal||typeof modal.querySelectorAll!=="function"||typeof modal.addEventListener!=="function")return;/* a scaffold stub without a DOM (the #14 parity suite) — nothing to contain */
   var box=modal.firstChild;
   if(box&&box.setAttribute)box.setAttribute("tabindex","-1");
-  var first=modalFocusables(modal)[0];
+  /* #828 (owner 2026-12-04, the phone: "let's not drop the menu down upon entering the map tab"): a dialog may NAME the
+     element that takes the focus (opts.focusId, an element inside it). The default is the first control, and a phone
+     opens a select's list when the select is focused inside a tap, so a dialog whose first control is a select opened
+     with its list dropped. A name that finds nothing inside the dialog falls back to the first control. */
+  var named=o.focusId&&typeof document!=="undefined"?document.getElementById(o.focusId):null;
+  var first=(named&&modal.contains&&modal.contains(named)&&named.focus)?named:modalFocusables(modal)[0];
   if(first&&first.focus)first.focus();else if(box&&box.focus)box.focus();
   modal.addEventListener("keydown",function(e){
     if(e.key==="Tab"){

@@ -1,6 +1,7 @@
 {
-  "version": "v1.1534",
+  "version": "v1.1535",
   "actions": [
+    "The full-screen map no longer opens with its list of places dropped, and the list marks the sheet you are on.",
     "The World State panel and a character's sheet no longer show whether a character is an ally or an enemy; the story tells you.",
     "The Blueprint Designer's AI assistant can now change a module's map; you review each change and approve the map again.",
     "On a module's map, a road whose direction the author left unset is drawn as a road, not a faint dotted line.",

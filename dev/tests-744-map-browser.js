@@ -91,7 +91,8 @@ let pass=0,fail=0;
    const items=sc.layers.flatMap(l=>l.items),c=document.getElementById('atlas-canvas');
    const labels=items.filter(x=>x.t==='text'&&x.meta&&['feature','marker'].includes(x.meta.kind)).map(x=>({name:x.text,size:style.text[x.s].size*t.k,box:x.box&&x.box.map((n,i)=>n*t.k+(i%2?t.y:t.x))}));
    const rows=Array.from(document.querySelectorAll('button[data-tnd-unplaced-id]')).map(b=>{const r=b.getBoundingClientRect();return {text:b.textContent,size:parseFloat(getComputedStyle(b).fontSize),left:r.left,right:r.right,top:r.top,bottom:r.bottom};});
-   return {zone:p.zone,current:worldState.atlas.at,seed:worldState.atlas.seed,title:d.title,featureNames:d.features.map(f=>f.name),features:d.features.map(f=>({id:f.id,name:f.name,x:f.x,y:f.y})),zones:atlasZones(),markers:p.markers,trail:p.trail,
+   const zs=document.getElementById('atlas-zones');
+   return {opts:zs?Array.from(zs.options).map(o=>({v:o.value,t:o.text,off:o.disabled})):[],zone:p.zone,current:worldState.atlas.at,seed:worldState.atlas.seed,title:d.title,featureNames:d.features.map(f=>f.name),features:d.features.map(f=>({id:f.id,name:f.name,x:f.x,y:f.y})),zones:atlasZones(),markers:p.markers,trail:p.trail,
     terrain:items.filter(x=>x.meta&&x.meta.terrain).map(x=>x.meta.terrain),routes:items.filter(x=>x.meta&&x.meta.route).map(x=>x.meta.routeKind),labels,rows,width:c.clientWidth,height:c.clientHeight,dropped:sc.dropped,painted:__mapDrawnText.join('\n'),readers:JSON.stringify({d,svg:TnDMaps.renderSVG(sc),digest:TnDMaps.digest(d),zones:atlasZones(),where:atlasWhere(),keys:atlasPaneKeyList(p.zone),prompt:atlasMapBlock(),help:buildGeoBlock('player')})};
   });}
   function visible(r){
@@ -103,6 +104,9 @@ let pass=0,fail=0;
   function privateSafe(r){assert.doesNotMatch(r.readers+r.painted,/Stalgind|secret cellar|UNDISCLOSED|PRIVATE/);assert.doesNotMatch(r.readers,/\d+ m\b|kmPerUnit|on foot/);}
   await page.goto('http://map744.test/index.html');await page.waitForFunction(()=>typeof commitGmTurn==='function'&&typeof showAtlasFull==='function');await stub();
   await page.evaluate(f=>{worldState=f.world;worldState.ver=SAVE_VER;memory=f.memory;sessionLog=[];showGame();if(typeof initReplaySession==='function')initReplaySession();atlasCreate('744-browser');worldState.atlas.drawn=false;/* #771: this suite guards the PIN sheets' travel and reload; the drawn sheet has dev/tests-771-place-sheet*.js */const r=atlasPublicEnable();if(!r.ok)throw Error(r.reason);atlasFollow();syncUI();showAtlasFull();},fx);
+  await check('#828 the full map opens with the focus on the map, not on the Mapped places select',async()=>{
+   const id=await page.evaluate(()=>document.activeElement&&document.activeElement.id);assert.equal(id,'atlas-canvas','a phone opens a select that takes the focus inside a tap: the list dropped by itself');
+  });
   await commit('You stand in The Boundary Clearing. Forest Road leads west, Old Mine Track north, Marsh Causeway east, and Waystone Arch Hill southeast.\n[MAP_REVEAL:new|Forest Road|W|observed]\n[MAP_REVEAL:new|Old Mine Track|N|observed]\n[MAP_REVEAL:new|Marsh Causeway|E|observed]\n[MAP_REVEAL:new|Waystone Arch Hill|SE|observed]',true);
   let clearing,forest,marsh,clearingFeatures,noteId;
   await check('opening disclosures show on the current phone sheet without private scenery',async()=>{
@@ -122,9 +126,14 @@ let pass=0,fail=0;
   await check('travel accumulates three stable sheets and scopes the current scenery',async()=>{
    const r=await snapshot();marsh=r.current;assert.equal(r.zones.length,3);assert.equal(new Set(r.zones.map(z=>z.id)).size,3);assert.notEqual(marsh,forest);assert.equal(r.zone,marsh);assert.deepEqual(r.featureNames,['reed bank']);assert.ok(r.terrain.includes('marsh'));assert.equal(r.markers.length,1);privateSafe(r);await capture('marsh-arrival');
   });
+  await check('#828 the Mapped places list says which sheet the party is on',async()=>{
+   const r=await snapshot(),here=r.opts.filter(o=>/you are here/i.test(o.t));
+   assert.equal(here.length,1,'exactly one sheet is marked: '+JSON.stringify(r.opts));assert.equal(here[0].v,marsh,'the marked sheet is where the party stands');assert.equal(here[0].t,'The Marsh — schematic · you are here');
+  });
   await page.locator('#atlas-zones').selectOption(clearing);await settle();
   await check('browsing a previous sheet restores its disclosures without a false party marker',async()=>{
-   const r=await snapshot();assert.equal(r.zone,clearing);assert.equal(r.current,marsh);assert.deepEqual(r.features,clearingFeatures);assert.equal(r.markers.length,0);assert.equal(r.title.name,'The Boundary Clearing');assert.match(JSON.stringify(r.trail),/The Marsh/);visible(r);privateSafe(r);await capture('browse-clearing');
+   const r=await snapshot();assert.equal(r.zone,clearing);assert.equal(r.current,marsh);assert.deepEqual(r.features,clearingFeatures);assert.equal(r.markers.length,0);assert.equal(r.title.name,'The Boundary Clearing');assert.match(JSON.stringify(r.trail),/The Marsh/);
+   {const here=r.opts.filter(o=>/you are here/i.test(o.t)),shown=r.opts.filter(o=>o.v===clearing)[0];assert.equal(here.length,1,'#828 looking at another sheet moves no mark: '+JSON.stringify(r.opts));assert.equal(here[0].v,marsh,'#828 the mark stays on the sheet the party is on while another is shown');assert.ok(shown.off&&!/you are here/i.test(shown.t),'#828 the sheet shown is not marked as the one the party is on');}visible(r);privateSafe(r);await capture('browse-clearing');
    const card=await page.evaluate(id=>__atlasTest.tap({id}),noteId);assert.equal(card.title,'Forest Road');assert.equal(card.note,'');
    await page.locator('#atlas-card [data-act="note"]').click();await page.locator('#atlas-note-text').fill('Return here for the northern track.');await page.locator('#atlas-note-save').click();
    assert.match(await page.evaluate(()=>document.getElementById('atlas-card').textContent),/Return here for the northern track/);
