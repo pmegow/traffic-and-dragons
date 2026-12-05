@@ -1,0 +1,227 @@
+{
+ "log": [
+  {
+   "turn": 1,
+   "action": "I draw my sword and step between the fighters, siding with the antlered forest spearguard: I turn the heron soldier's pike aside and tell it to back off.",
+   "narration": "Turn 1 | Day 1, 6:03 pmStrength checkd20+3 vs DC 13 · at stake: a turned blade and the pike point biting your mail · click to roll · or reconsiderYou see green timber to the west.You see stagnant water to the east.You see mossy boundary stones to the northeast.🔊Render",
+   "inv": [
+    "Longsword",
+    "Chainmail"
+   ],
+   "t": 1796481701160
+  },
+  {
+   "turn": 2,
+   "action": "(roll)",
+   "narration": "Turn 2 | Day 1, 6:04 pmYour northern steel rings loud against the slender marsh pike, the jar of iron striking ash rattling your wrists as you wrench the lunging point wide. The heron-crested soldier stumbles off-balance into the slick grass, pale eyes widening in shock at mortal mass and iron fury, while behind you the stag-crowned spearguard scrambles upright with knotted wood raised. Across the clearing, the clash of weapons falters as both lines hesitate, unnerved by an unbidden stranger standing waist-deep in their bitter feud. \"Hold your ground, mortal,\" the stag-crowned soldier gasps, blood dark on his living bark armor. \"The Fen Court has stolen our prince, and they will pay in red water.\"🔊RenderOrder both sides to lower their weapons.Attack the off-balance heron pikeguard.Press the attack on Heron-Crested Pikeguard.",
+   "t": 1796481709087
+  },
+  {
+   "turn": 3,
+   "action": "I lower my longsword, step back beside the forest warrior, and call loudly for both sides to stop: I am no enemy of either, and nobody needs to die over these stones.",
+   "narration": "Turn 3 | Day 1, 6:14 pmPersuasion checkd20+1 vs DC 12 · at stake: the marsh scouts renewing their charge and surrounding you both · click to roll · or reconsiderRender",
+   "inv": [
+    "Longsword",
+    "Chainmail"
+   ],
+   "t": 1796481712163
+  },
+  {
+   "turn": 4,
+   "action": "(roll)",
+   "narration": "Turn 4 | Day 1, 6:24 pmYour shout cuts through the damp twilight, cold and heavy as iron striking stone. The marsh pikeguards halt their retreat, eyeing your bloodied blade and northern posture with bitter suspicion, before slipping backward into the silent mist of the reed beds. Beside you, the stag-crowned spearguard lowers his notched wooden weapon, his chest heaving as the clearing settles into an uneasy, breathless quiet.\"You hold a steady tongue for an outsider,\" the stag soldier says, pressing a hand to his split bark cuirass. \"Few mortals walk through the boundary veil and choose to stand between spear-points. I am Theron Wyndfall. If you seek reason or coin, you will not find it spilled in these bogs, but our king listens to those who bleed upon his borders.\"High above, the raven stirs its soot-black plumage, watching in silence before launching into the canopy and vanishing toward the deep boughs. \"Walk with me to the Ironwood Heart,\" Theron urges, gesturing toward the western forest trail. \"King Rowan must hear that the Fen Court attacks our pickets in the open.\"🔊RenderAccept Theron's escort toward the Ironwood Heart.Talk things over with Theron Wyndfall.Search the fallen boundary stones for clues.Accept the offer: The Promise Beneath the Boughs.",
+   "t": 1796481722545
+  },
+  {
+   "turn": 5,
+   "action": "I thank the forest guardian, accept his help, and ask him to escort me to his King. I'll go with him west along the Forest Road.",
+   "narration": "Turn 5 | Day 1, 7:09 pmTheron binds his split bark cuirass with river-twine and leads you west beneath canopies so thick the dusk becomes night. The forest road climbs through silent groves where silver lichen clings to towering boles, untouched by birdcall or breeze. Soon the great timber widens into a living stronghold of pale moss and twisted bridges, a capital of bough and stone where slender forest fey watch your northern mail with solemn, shadowed eyes. \"Wait here in the lower bower, Northlander,\" Theron murmurs, nodding toward the root-carved halls before turning toward the high canopy. \"The horn-masters must announce an outlander before the sovereign seat. Do not wander far, for even the moss here remembers ancient blood.\"🔊RenderExplore the root-carved halls while you wait.Inspect the high palace boughs above.Press on toward The Boundary Clearing.",
+   "inv": [
+    "Longsword",
+    "Chainmail",
+    "Forest Safe-Conduct"
+   ],
+   "t": 1796481739713
+  },
+  {
+   "turn": 6,
+   "action": "I walk in to where the Forest King holds court, kneel respectfully, introduce myself as Korrag, and ask him to tell me about his son: when was he last seen, and what has become of him?",
+   "narration": "Turn 6 | Day 1, 7:29 pmYou mount the winding stairway of root and bough into the high hall, where dusk filters through leaves like bruised emerald. Upon a throne grown from heartwood sits the Forest King, crowned in living ivy, his eyes like autumn pools. Beside his left hand, a great limb of the royal timber hangs withered and bare of leaf, weeping sap that smells of winter frost.\"Rise, Korrag of the North,\" King Rowan speaks, the court boughs shivering at the weight of his grief. \"Auden walked the boundary thickets seven sunsets ago to tend the wild apple groves, and never returned. Now my pickets bleed, the birds have choked their throats with silence, and my living house decays from the root upward. A courier arrived with the twilight, bearing a seal from the sunken ditch: Stillwater holds my flesh in his drowned cages, demanding my crown bend to marsh water.\"🔊RenderLook over what's for sale here.Talk things over with Theron Wyndfall.Rest and take stock of the situation.Buy the Moss-Woven Salve (15 gp).",
+   "inv": [
+    "Longsword",
+    "Chainmail",
+    "Forest Safe-Conduct"
+   ],
+   "t": 1796481763011
+  },
+  {
+   "turn": 7,
+   "action": "I stay silent and wait, watching the King and the terrace above to see what comes next.",
+   "narration": "Turn 7 | Day 1, 7:34 pmA rustle of dried boughs stirs the quiet air above the high bower. Down from the interwoven branches scurries an adorable squirrel fey messenger, clutching a scroll tied with blackened rush. The creature drops to the heartwood dais with frantic haste, laying the roll before the King's worn boots. Grey wax seals the parchment, stamped with the crude mark of a jagged reed. \"From the border pickets, Majesty,\" the messenger gasps, eyes darting toward your heavy iron mail. \"Plucked from an arrow shaft driven into an elder trunk at the water's edge.\"King Rowan snaps the brittle wax with a trembling thumb, his hollow eyes scanning the strokes of ash-ink. \"Stillwater names his price in blood and yielded soil,\" the King murmurs, the living throne creaking beneath his tightening grip. \"My son festers in the sunken ditch, bound in iron beneath stagnant tide. He demands the forest pickets pull back ten leagues, or Auden's throat is slit before the dawn.\"🔊RenderLook over what's for sale here.Examine the sealed parchment and its ash-ink closely.Offer to cross into the marsh and find the drowned cages.Buy the Moss-Woven Salve (15 gp).",
+   "inv": [
+    "Longsword",
+    "Chainmail",
+    "Forest Safe-Conduct"
+   ],
+   "t": 1796481774177
+  },
+  {
+   "turn": 8,
+   "action": "Examine the courier's dropped letter on the dais.",
+   "narration": "Turn 8 | Day 1, 7:39 pmYou step forward to the dais, northern mail clinking softly in the hushed bower, and lift the dropped parchment from the heartwood floor. The rush paper is coarse and stiff, smelling faintly of coal smoke and wet slate rather than stagnant ditch water. Pressed into the grey, crumbly wax is the crude impression of an inverted, ragged leaf, stamped with hasty pressure. The ash-ink strokes are sharp and jagged, demanding the withdrawal of the bough-guards while naming the drowned cages of the Fen Court as Auden's tomb.\"You stare upon the ruin of my house, mortal,\" King Rowan murmurs, resting his heavy brow upon a palm of pale bark. \"The reed-king dares to demand my border lands while my boy starves in his muck.\"🔊RenderPoint out the smell of coal smoke on the letter.Offer to venture into the marsh to verify the cages.Look over what's for sale here.Buy the Moss-Woven Salve (15 gp).",
+   "inv": [
+    "Longsword",
+    "Chainmail",
+    "Forest Safe-Conduct"
+   ],
+   "t": 1796481811064
+  },
+  {
+   "turn": 9,
+   "action": "I ask the King's leave to hold the letter, then study the wax, the seal, the ink and the hand closely, and smell it. Is anything wrong with it?",
+   "narration": "Turn 9 | Day 1, 7:49 pmPerception checkd20 vs DC 12 · at stake: misinterpreting the crude wax and false scent as common fen craft · click to roll · or reconsiderYou hear of drowned cages of the Fen Court to the southeast.You hear of border lands to the east.🔊Render",
+   "inv": [
+    "Longsword",
+    "Chainmail",
+    "Forest Safe-Conduct"
+   ],
+   "t": 1796481820153
+  },
+  {
+   "turn": 10,
+   "action": "(roll)",
+   "narration": "Turn 10 | Day 1, 7:59 pmYou raise the stiff rush paper toward the dying dusk, bringing the brittle grey seal to your nose. The rank stench of stagnant fen water is wholly absent. Instead, an unmistakable reek of bitter coal hearths, soot, and chisel-cut slate clings to the rough fibers. Pressing a calloused thumb to the wax, you find it crumbly and parched, lacking the oily beeswax common to woodland or reed hives. The emblem stamped upon it is an inverted leaf, yet the cut of the die is crude and angular, struck with heavy, uneven iron rather than the delicate silver signets of sovereign houses. Most telling of all, the ash-ink was scratched in furious haste, the hand heavy and gouging deep into the pulp, as if held by fingers suited more to picks and hammers than courtly quills.\"You squint at it as though it were a northern blade with a cracked spine, sellsword. What does a mortal eye find in the venom of the marsh?\"🔊RenderExplain the smell of coal smoke and absence of marsh mud.Point out the crude iron die and heavy hand.Propose investigating the border pickets where the arrow landed.Buy the Moss-Woven Salve (15 gp).",
+   "t": 1796481827814
+  },
+  {
+   "turn": 11,
+   "action": "I ask the King to let me carry the letter with me, as proof of the demand, and I take it.",
+   "narration": "Turn 11 | Day 1, 8:04 pmKing Rowan bows his crowned head, a rustle of dying leaves stirring at his brow. \"Take the scrap, sellsword. Carry it into the muck if it serves your path, or cast it into the peat. If my Auden breathes beyond the border, bring him whole to these boughs. A king's oath binds the boughs: bring my blood back to the green, and the Waystone Arch shall part the veil to your mortal hearth.\"He slips a ring of woven silver and pale horn from his thumb, extending it toward you, though sorrow dims the gleam of the metal. \"Wear this Ring of Truth. It permits no falsehood to pass the lips of him who bears it, that the marsh court may know your tongue is clean of forest deceit. Go, before the dawn cuts down what little hope remains.\"🔊RenderAccept the Ring of Truth and depart south.Look over what's for sale here.Inquire about the stone elemental the stranger on the road.Buy the Moss-Woven Salve (15 gp).",
+   "inv": [
+    "Longsword",
+    "Chainmail",
+    "Forest Safe-Conduct",
+    "Sealed Letter",
+    "Ring of Truth"
+   ],
+   "t": 1796481840472
+  }
+ ],
+ "errors": [],
+ "raw": [
+  {
+   "turn": 0,
+   "raw": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[LOCATION:The Boundary Clearing]\n[LOCATION_DESC:Sunlit grass and a narrow path where forest meets marsh. Mossy stones mark the First Pact; a brief thinning of the boundary admitted the mortal. Forest road west, marsh causeway east, old mine track north; the Waystone Arch stands on the southern hill.]\n[LOCATION_SIZE:medium|15]\n[MAP_REVEAL:m19|Mossy stones|NE|observed]\n[MAP_REVEAL:m12|The Ironwood Heart|W|observed]\n[MAP_REVEAL:m13|The Twilight Marsh|E|observed]\n[MAP_REVEAL:m14|The Old Mine Road|N|observed]\n[MAP_REVEAL:m15|The Waystone Arch|S|observed]\n[EQUIPPED:Korrag|Chainmail|on]\n[EQUIPPED:Korrag|Longsword|on]\n[QUEST:The Wild Skirmish|active]\n[QUEST_STEP:The Wild Skirmish|Survive the border clash and reach safety|false]\n\nYou wake with cold loam pressed against your cheek and the bitter taste of ash upon your tongue, your northland iron heavy and real against your ribs. Above you, an unnatural stillness grips the high branches, for no birds sing in this pale, twilight country where green timber surrenders to stagnant water. The silence shatters into violence: antlered warriors in bark armor trade brutal spear-thrusts with reed-clad marsh scouts across the mossy boundary stones, their bright blood hissing like spilled grease upon the peat. High on an overhanging bough, a raven with oil-slick feathers watches the carnage in cool appraisal, while a hard-pressed forest guard with stag antlers stumbles back toward your boots beneath a rain of swamp darts.\n\n[SUGGEST:Parry the incoming darts with your longsword|Tackle the stag-crowned soldier into cover|Demand to know who pays for this blood]"
+  },
+  {
+   "turn": 1,
+   "raw": "[TIME_CHECK:evening]\n[TIME_ADVANCE:2m]\n[MAP_REVEAL:f6|green timber|W|observed]\n\nYou see green timber to the west.\n\n\n[MAP_REVEAL:f7|stagnant water|E|observed]\n\nYou see stagnant water to the east.\n\n\n[MAP_REVEAL:f8|mossy boundary stones|NE|observed]\n\nYou see mossy boundary stones to the northeast.\n\n\n[WARES:none]\n[COMBAT_START:Heron-Crested Pikeguard|18|13|+4|1d10+2|7]\n[COMBAT_STATS:STR:12|DEX:16|CON:12|INT:10|WIS:13|CHA:11|CR:1]\n[NPC:Theron Wyndfall|battered, grateful|ally]\n[NPC_SEEN_AS:Theron Wyndfall|the stag-crowned spearguard]\n[NPC_PRONOUN:Theron Wyndfall|he/him]\n\n[CHECK:Strength check|+3|DC 13|a turned blade and the pike point biting your mail]"
+  },
+  {
+   "turn": 2,
+   "raw": "[DICE:Strength check|d20 = 11 + 3 = 14|success]\n[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[COMBAT_ROUND:2]\n\nYour northern steel rings loud against the slender marsh pike, the jar of iron striking ash rattling your wrists as you wrench the lunging point wide. The heron-crested soldier stumbles off-balance into the slick grass, pale eyes widening in shock at mortal mass and iron fury, while behind you the stag-crowned spearguard scrambles upright with knotted wood raised. Across the clearing, the clash of weapons falters as both lines hesitate, unnerved by an unbidden stranger standing waist-deep in their bitter feud. \n\n[SAY:Theron Wyndfall|urgent, breathless]\"Hold your ground, mortal,\" the stag-crowned soldier gasps, blood dark on his living bark armor. \"The Fen Court has stolen our prince, and they will pay in red water.\"\n\n[SUGGEST:Order both sides to lower their weapons|Attack the off-balance heron pikeguard|Ask the stag guard where his prince was taken]"
+  },
+  {
+   "turn": 3,
+   "raw": "[TIME_CHECK:evening]\n[TIME_ADVANCE:10m]\n[COMBAT_END:truce]\n[NPC:Theron Wyndfall|guarded, weary|ally]\n[SCENE_CAST:Theron Wyndfall]\n[MAP_REVEAL:f10|bloodied reeds|E|observed]\n\n[CHECK:Persuasion check|+1|DC 12|the marsh scouts renewing their charge and surrounding you both]"
+  },
+  {
+   "turn": 4,
+   "raw": "[DICE:Persuasion check|d20 = 16 + 1 = 17|success]\n[TIME_CHECK:evening]\n[TIME_ADVANCE:10m]\n[SKILL_SUCCESS:Persuasion]\n[QUEST_STEP:The Wild Skirmish|Survive the border clash and reach safety|true]\n[QUEST:The Wild Skirmish|completed]\n[ARC_COMPLETE:The Wild Skirmish]\n[ITEM_GAINED:Forest Safe-Conduct]\n[QUEST:The Promise Beneath the Boughs|offered|Hear King Rowan, agree on a rescue bargain, and obtain a lead]\n[MAP_REVEAL:m16|SlumberCrag's Rest|NW|observed]\n\nYour shout cuts through the damp twilight, cold and heavy as iron striking stone. The marsh pikeguards halt their retreat, eyeing your bloodied blade and northern posture with bitter suspicion, before slipping backward into the silent mist of the reed beds. Beside you, the stag-crowned spearguard lowers his notched wooden weapon, his chest heaving as the clearing settles into an uneasy, breathless quiet.\n\n[SAY:Theron Wyndfall|speaking carefully, weary]\"You hold a steady tongue for an outsider,\" the stag soldier says, pressing a hand to his split bark cuirass. \"Few mortals walk through the boundary veil and choose to stand between spear-points. I am Theron Wyndfall. If you seek reason or coin, you will not find it spilled in these bogs, but our king listens to those who bleed upon his borders.\"\n\nHigh above, the raven stirs its soot-black plumage, watching in silence before launching into the canopy and vanishing toward the deep boughs. \n\n[SAY:Theron Wyndfall]\"Walk with me to the Ironwood Heart,\" Theron urges, gesturing toward the western forest trail. \"King Rowan must hear that the Fen Court attacks our pickets in the open.\"\n\n[SUGGEST:Accept Theron's escort toward the Ironwood Heart|Ask Theron what became of the missing prince|Search the fallen boundary stones for clues]"
+  },
+  {
+   "turn": 5,
+   "raw": "[TIME_CHECK:evening]\n[TIME_ADVANCE:45m]\n[ITEM_DEF:Forest Safe-Conduct|category=quest|effect=Grants peaceful passage through Glimmerveil forest patrols when displayed openly.|uses=unlimited|value=0 gp]\n[LOCATION:The Ironwood Heart]\n[LOCATION_DESC:A fey settlement woven into the living trunks of colossal ironwood trees. Bridges of twisted bough and pale lantern-moss span the heights, while cold mist pools among root-carved halls below. The high palace boughs lead above; forest paths exit east to the boundary and north toward SlumberCrag's Rest.]\n[LOCATION_SIZE:medium|20]\n[SCENE_CAST:Theron Wyndfall]\n[MAP_REVEAL:f11|twisted bough bridges|W|observed]\n[MAP_REVEAL:f12|root-carved halls|N|observed]\n[MAP_REVEAL:f13|high palace boughs|NW|observed]\n[WHISPER:Word runs along the boughs that a giant of iron tore three marsh herons apart with his bare fists to save our border watch.]\n[QUEST:The Promise Beneath the Boughs|active]\n[QUEST_STEP:The Promise Beneath the Boughs|Hear King Rowan, agree on a rescue bargain, and obtain a lead|false]\n\nTheron binds his split bark cuirass with river-twine and leads you west beneath canopies so thick the dusk becomes night. The forest road climbs through silent groves where silver lichen clings to towering boles, untouched by birdcall or breeze. Soon the great timber widens into a living stronghold of pale moss and twisted bridges, a capital of bough and stone where slender forest fey watch your northern mail with solemn, shadowed eyes. \n\n[SAY:Theron Wyndfall|weary, speaking carefully]\"Wait here in the lower bower, Northlander,\" Theron murmurs, nodding toward the root-carved halls before turning toward the high canopy. \"The horn-masters must announce an outlander before the sovereign seat. Do not wander far, for even the moss here remembers ancient blood.\"\n\n[SUGGEST:Explore the root-carved halls while you wait|Inspect the high palace boughs above|Question a passing forest fey about the missing prince]"
+  },
+  {
+   "turn": 6,
+   "raw": "[TIME_CHECK:dusk]\n[TIME_ADVANCE:20m]\n[WARES:Moss-Woven Salve|15 gp|Sold by Faye Caskwood in the lower bower; stanches bleed and soothes rot]\n[WARES:Ironwood Dagger|25 gp|Sold by Faye Caskwood in the lower bower; carved timber hard as tempered steel]\n[MAP_REVEAL:f11|forest road|E|observed]\n[MAP_REVEAL:f12|great timber|W|observed]\n[MAP_REVEAL:f13|living stronghold of pale moss and twisted bridges|W|observed]\n[MAP_REVEAL:f14|lower bower|S|observed]\n[MAP_REVEAL:f15|root-carved halls|N|observed]\n[MAP_REVEAL:f16|high canopy|NW|observed]\n[MAP_REVEAL:f17|sovereign seat|NW|observed]\n[SUBLOCATION:The Ironwood Heart — sovereign seat]\n[SCENE_CAST:King Rowan (The Forest King)]\n[NPC_NOTE:King Rowan (The Forest King)|Grieving father, desperate to recover Prince Auden without sparking open slaughter]\n\nYou mount the winding stairway of root and bough into the high hall, where dusk filters through leaves like bruised emerald. Upon a throne grown from heartwood sits the Forest King, crowned in living ivy, his eyes like autumn pools. Beside his left hand, a great limb of the royal timber hangs withered and bare of leaf, weeping sap that smells of winter frost.\n\n[SAY:King Rowan (The Forest King)|slow and measured, weary]\"Rise, Korrag of the North,\" King Rowan speaks, the court boughs shivering at the weight of his grief. \"Auden walked the boundary thickets seven sunsets ago to tend the wild apple groves, and never returned. Now my pickets bleed, the birds have choked their throats with silence, and my living house decays from the root upward. A courier arrived with the twilight, bearing a seal from the sunken ditch: Stillwater holds my flesh in his drowned cages, demanding my crown bend to marsh water.\"\n\n[SUGGEST:Ask to examine the courier's report|Offer to rescue Prince Auden in exchange for passage home|Ask why the King believes the Fen Court took him]"
+  },
+  {
+   "turn": 7,
+   "raw": "[TIME_CHECK:dusk]\n[TIME_ADVANCE:5m]\n[LOCATION_HOURS:none]\n[MAP_REVEAL:f20|boundary thickets|E|reported]\n[MAP_REVEAL:f21|wild apple groves|E|reported]\n[MAP_REVEAL:f22|sunken ditch|SE|reported]\n[MAP_REVEAL:f23|drowned cages|SE|reported]\n[SCENE_REF:courier|The Courier]\n[SCENE_CAST:King Rowan (The Forest King), The Courier]\n[NPC:The Courier|wary, delivering message|antagonist]\n[NPC_PRONOUN:The Courier|they/them]\n[NPC_SEEN_AS:The Courier|An adorable squirrel fey messenger]\n[ITEM_DEF:Sealed Parchment|category=quest|effect=A missive sealed with grey wax, accusing the Fen Court of holding Prince Auden in the sunken drowned cages.|uses=unlimited|value=0 gp]\n\nA rustle of dried boughs stirs the quiet air above the high bower. Down from the interwoven branches scurries an adorable squirrel fey messenger, clutching a scroll tied with blackened rush. The creature drops to the heartwood dais with frantic haste, laying the roll before the King's worn boots. Grey wax seals the parchment, stamped with the crude mark of a jagged reed. \n\n[SAY:The Courier|urgent, squeaking slightly]\"From the border pickets, Majesty,\" the messenger gasps, eyes darting toward your heavy iron mail. \"Plucked from an arrow shaft driven into an elder trunk at the water's edge.\"\n\nKing Rowan snaps the brittle wax with a trembling thumb, his hollow eyes scanning the strokes of ash-ink. \n\n[SAY:King Rowan (The Forest King)|cold, slow and measured]\"Stillwater names his price in blood and yielded soil,\" the King murmurs, the living throne creaking beneath his tightening grip. \"My son festers in the sunken ditch, bound in iron beneath stagnant tide. He demands the forest pickets pull back ten leagues, or Auden's throat is slit before the dawn.\"\n\n[SUGGEST:Ask King Rowan what he offers for his son's safe return|Examine the sealed parchment and its ash-ink closely|Offer to cross into the marsh and find the drowned cages]"
+  },
+  {
+   "turn": 8,
+   "raw": "[TIME_CHECK:dusk]\n[TIME_ADVANCE:5m]\n[LOCATION_DESC:A high bower woven from living heartwood high within the great timber, dominated by an ivy-crested royal seat and open to the darkening sky. A single winding stairway of roots descends south toward the lower halls, while open railings look out across the canopy.]\n[SOUNDSCAPE:The Ironwood Heart — sovereign seat|enclosure=covered;setting=interior;biome=temperate;quiet=hushed;allows=wind,voices;forbid=birds,insects]\n[MAP_REVEAL:f25|border pickets|E|reported]\n\nYou step forward to the dais, northern mail clinking softly in the hushed bower, and lift the dropped parchment from the heartwood floor. The rush paper is coarse and stiff, smelling faintly of coal smoke and wet slate rather than stagnant ditch water. Pressed into the grey, crumbly wax is the crude impression of an inverted, ragged leaf, stamped with hasty pressure. The ash-ink strokes are sharp and jagged, demanding the withdrawal of the bough-guards while naming the drowned cages of the Fen Court as Auden's tomb.\n\n[SAY:King Rowan (The Forest King)|slow and measured, cold]\"You stare upon the ruin of my house, mortal,\" King Rowan murmurs, resting his heavy brow upon a palm of pale bark. \"The reed-king dares to demand my border lands while my boy starves in his muck.\"\n\n[SUGGEST:Point out the smell of coal smoke on the letter|Offer to venture into the marsh to verify the cages|Ask what reward he offers for Auden's safe return]"
+  },
+  {
+   "turn": 9,
+   "raw": "[TIME_CHECK:dusk]\n[TIME_ADVANCE:10m]\n[MAP_REVEAL:f26|drowned cages of the Fen Court|SE|reported]\n\nYou hear of drowned cages of the Fen Court to the southeast.\n\n\n[MAP_REVEAL:f27|border lands|E|reported]\n\nYou hear of border lands to the east.\n\n\n\n[CHECK:Perception check|+0|DC 12|misinterpreting the crude wax and false scent as common fen craft]"
+  },
+  {
+   "turn": 10,
+   "raw": "[DICE:Perception check|d20 = 16|success]\n[TIME_CHECK:dusk]\n[TIME_ADVANCE:10m]\n[SKILL_SUCCESS:Perception]\n\nYou raise the stiff rush paper toward the dying dusk, bringing the brittle grey seal to your nose. The rank stench of stagnant fen water is wholly absent. Instead, an unmistakable reek of bitter coal hearths, soot, and chisel-cut slate clings to the rough fibers. \n\nPressing a calloused thumb to the wax, you find it crumbly and parched, lacking the oily beeswax common to woodland or reed hives. The emblem stamped upon it is an inverted leaf, yet the cut of the die is crude and angular, struck with heavy, uneven iron rather than the delicate silver signets of sovereign houses. Most telling of all, the ash-ink was scratched in furious haste, the hand heavy and gouging deep into the pulp, as if held by fingers suited more to picks and hammers than courtly quills.\n\n[SAY:King Rowan (The Forest King)|sound weary, speaking carefully]\"You squint at it as though it were a northern blade with a cracked spine, sellsword. What does a mortal eye find in the venom of the marsh?\"\n\n[SUGGEST:Explain the smell of coal smoke and absence of marsh mud|Point out the crude iron die and heavy hand|Propose investigating the border pickets where the arrow landed]"
+  },
+  {
+   "turn": 11,
+   "raw": "[TIME_CHECK:dusk]\n[TIME_ADVANCE:5m]\n[ITEM_GAINED:Sealed Letter]\n\nKing Rowan bows his crowned head, a rustle of dying leaves stirring at his brow. \n\n[SAY:King Rowan (The Forest King)|sound weary, slow and measured]\"Take the scrap, sellsword. Carry it into the muck if it serves your path, or cast it into the peat. If my Auden breathes beyond the border, bring him whole to these boughs. A king's oath binds the boughs: bring my blood back to the green, and the Waystone Arch shall part the veil to your mortal hearth.\"\n\nHe slips a ring of woven silver and pale horn from his thumb, extending it toward you, though sorrow dims the gleam of the metal. \n\n[SAY:King Rowan (The Forest King)|speaking carefully]\"Wear this Ring of Truth. It permits no falsehood to pass the lips of him who bears it, that the marsh court may know your tongue is clean of forest deceit. Go, before the dawn cuts down what little hope remains.\"\n\n[QUEST_STEP:The Promise Beneath the Boughs|Hear King Rowan, agree on a rescue bargain, and obtain a lead|true]\n[ARC_COMPLETE:The Promise Beneath the Boughs]\n[ITEM_GAINED:Ring of Truth]\n[ITEM_DEF:Ring of Truth|category=jewelry|effect=The wearer cannot knowingly speak a lie.|uses=constant|value=100 gp]\n[QUEST:Into the Heart of the Swamp|active]\n[QUEST_STEP:Into the Heart of the Swamp|Cross the changing borderlands and locate the Fen Court prison]\n\n[SUGGEST:Accept the Ring of Truth and depart south|Ask the King about the safe routes through the marsh|Inquire about the stone elemental SlumberCrag on the road]"
+  }
+ ],
+ "run": {
+  "campId": "camp_1796481657730_1466",
+  "campName": "PlaytestHarness829A",
+  "startedAt": 1796481658238,
+  "ver": "v1.1536",
+  "route": "server",
+  "provider": "gemini",
+  "model": "gemini-3.8-flash"
+ },
+ "meta": {
+  "run": "A",
+  "ver": "v1.1536",
+  "bp": {
+   "id": "the_silence_between_leaves",
+   "updatedAt": "2026-12-05 02:58:31",
+   "rev": 16
+  },
+  "skeletonBlock": "CAMPAIGN SKELETON — this is the overarching narrative structure. Every scene, quest, and encounter should serve this story. Do not invent unrelated side-plots that pull away from the current arc.\nGM-EYES ONLY: this skeleton is your private planning document. NO character in the world knows it. Companions and NPCs may reference only what the story has surfaced on-screen — never let future arcs, act goals, villain names, or premise secrets reach dialogue, narration, rumor, or suggestion before the fiction reveals them. To bring an upcoming beat into play, STAGE it in the world first (a rumor, a messenger, a discovery), then let characters react to what they actually witnessed.\nWHAT THE PLAYER READS: every name you write in a tag (an item, a quest and its steps, a place) and every [ITEM_DEF:] effect is printed for the player. Write what the thing APPEARS to be to Korrag now, never what you know it to be: 'Sealed Letter', not 'Forged Letter'. When the story reveals the truth, rename it then ([ITEM_RENAMED:old name|new name]).\nA CLUE WAITS FOR ITS ARC: evidence that gives away what an upcoming arc or a later act is there to reveal stays out of the story until that arc or act is CURRENT, however closely the player looks. Until then a close look earns true detail that fits what Korrag believes now: never a lie the reveal will contradict, never the detail that solves it. The CURRENT arc's clues are given freely.\nTHE HERO'S OWN STAKE IS NEVER A SECRET FROM THE PLAYER: whatever personal stake this premise gives Korrag — what they guard, what they lost, why they are here — is their own life, not a plot secret, and the player may not have read a word of it. If the story has not yet said it on screen, say it: plainly, early, in-fiction (a memory, a companion's word, the thing itself named) BEFORE narrating it as something already known. The antagonist's design, future acts and unrevealed turning points stay fenced as above.\nAUTHORED CAMPAIGN — this is \"The Silence Between Leaves\", a pre-written adventure the player deliberately chose. The acts and arcs below are its AUTHORED SPINE, not loose suggestions: steer scenes toward the CURRENT arc's objective and advance through the authored beats. Use the character's backstory, flaw, and personality to COLOR those beats — never to replace them with an unrelated emergent subplot. The player picked this story to live it; deliver it.\nPremise: The Forest Court of Glimmerveil and the Fen Court of the Stillwaters have kept an uneasy peace for centuries. Now Prince Auden is missing, each border incident is blamed on the other court, and the birds have begun to fall silent. A mortal caught at a thinning boundary wakes in the Fae Realm amid a skirmish. King Rowan (The Forest King) offers passage home in exchange for his son's safe return.\n\nAct I: Beneath the Green Crown. Survive the border clash, meet King Rowan (The Forest King), and follow a messenger's accusation into the beautiful, increasingly dangerous marsh. The supposed prison holds no prince.\n\nAct II: A Tale of Two Crowns. King Stillwater denies taking Auden: his daughter, Princess Willow, has vanished too. An identical accusation names King Rowan (The Forest King). Seek the Willow Mother's counsel, carry the second king's account back to Glimmerveil, and follow a goblin ambush to an abandoned mine beneath the disputed border.\n\nAct III: The Crown Below. Goblin King Grist has imprisoned both heirs in the Down Below. Forged messages, disguised raiders, and iron wards are driving the courts toward war so he can seize their exhausted kingdoms. In captivity Auden and Willow have become allies and fallen in love. Free them, expose the plot, and escape before the goblins finish provoking the armies.\n\nAct IV: Where the Silence Ends. Return the heirs and bring the evidence before both fathers. Auden and Willow choose to wed and unite their kingdoms, despite their fathers' objections. Help turn their intention into a workable peace, then choose between a life in the Fae Realm and the promised road home.\n\nGM truth: Grist is the kidnapper; neither father ordered an abduction. Both realms contain kindness, danger, and people who want the war stopped. Ebonfeather drew the mortal through the opening boundary hoping an outsider could act between the courts; his part is revealed in Act III. The outlined path is an invitation: honor clever shortcuts, negotiated access, early discoveries, and the consequences of failure. The heirs' feelings are their own; peace and the player's passage must not depend on forcing a wedding.\nLOAD-BEARING CHARACTERS (plot armor — GM-eyes only): Prince Auden (until Act 4 “The Door Between Leaves” opens); Princess Willow (until Act 4 “The Door Between Leaves” opens); The Willow Mother (until Act 4 “The Door Between Leaves” opens); SlumberCrag (until Act 3 “Under the Old Border” opens); Ebonfeather (until Act 3 “The Road Upward” opens); King Stillwater (until Act 2 “Two Letters, One Hand” opens); King Grist (until Act 3 “The King of Borrowed Banners” opens); The Courier (until Act 3 “The King of Borrowed Banners” opens); Tallow (until Act 3 “The King of Borrowed Banners” opens); King Rowan (The Forest King) (until Act 4 “The Door Between Leaves” opens). They CANNOT die before then: if cornered, struck down or executed, they get away — a leap into the dark, a rescue at the last instant, a capture alive, a fall no body confirms — always at a COST: they leave behind something the player can take (a key, a name, a wound, a lead). Never a free escape, never the same trick twice. After 2 escapes the armor is spent and the author's fallback carries the story.\nAct 1: Beneath the Green Crown [CURRENT] — Goal: Win an audience with King Rowan (The Forest King) and investigate the report that Prince Auden is held in the Fen Court prison.\n  Turning point (end of act): The alleged prison is empty, and the evidence does not support the accusation against the Fen Court.\n  ACT REWARD — when you emit [ACT_COMPLETE:Beneath the Green Crown], grant this in the SAME response via the matching tags ([ITEM_GAINED:]/[GOLD:]/[XP:]/[ABILITY_GAINED:]) and give the grant a scene worthy of an act's end: The Ring of Truth and a commission to seek Prince Auden.\n  Arc 1: The Wild Skirmish [DONE] (combat) — Survive the border clash and reach the Forest Court.\n  Arc 2: The Promise Beneath the Boughs [DONE] (social) — Hear King Rowan (The Forest King), agree on a rescue bargain, and obtain a lead.\n  Arc 3: Into the Heart of the Swamp [CURRENT] (exploration) — Cross the changing borderlands and locate the Fen Court prison.\n    HOW TO RUN THIS ARC: Meet SlumberCrag beside the old forest road. A joke, riddle, or freely offered story earns directions to the marsh causeway; he remembers the sealed mine road too, if asked. Beyond him are lantern flowers, kindly marsh households, giant dragonflies, turtles, and dangerous deep water. A Mire-Gilded Stalker threatens the causeway. Let observation reveal its brittle-light weakness, or allow bait, a detour, or local help. Its manufactured iron fittings are a clue, not proof of Fen guilt. Refugees can explain the route even if the player bypasses SlumberCrag. Reach the castle by boat or raised path.\n    ARC REWARD — when you emit [ARC_COMPLETE:Into the Heart of the Swamp], grant this in the SAME response via the matching tags ([ITEM_GAINED:]/[GOLD:]/[XP:]/[ABILITY_GAINED:]): A reliable route through the marsh and, if recovered, a manufactured iron fitting from the stalker.\n  Arc 4: The Empty Cell [upcoming] (investigation) — Investigate the alleged prison and establish whether Auden was held there.\nAct 2: A Tale of Two Crowns — Goal: Investigate both disappearances and locate the people manufacturing the feud.\nAct 3: The Crown Below — Goal: Free Auden and Willow, expose King Grist's scheme, and prevent the next forged attack.\nAct 4: Where the Silence Ends — Goal: Return the heirs, seek a lasting peace, and decide whether to stay in the Fae Realm or go home.\nPACING: Drive scenes toward the CURRENT arc's objective. When the objective is met, emit [ARC_COMPLETE:title]. When the act's turning point occurs, emit [ACT_COMPLETE:title]. Do not stall — if a scene has run 4+ turns without advancing the arc, push toward a transition or resolution.\n\n",
+  "inv": [
+   "Longsword",
+   "Chainmail",
+   "Forest Safe-Conduct",
+   "Sealed Letter",
+   "Ring of Truth"
+  ],
+  "itemCanon": null,
+  "pendingItemDefs": [
+   {
+    "key": "forest safe-conduct",
+    "name": "Forest Safe-Conduct",
+    "entry": {
+     "category": "quest",
+     "effect": "Grants peaceful passage through Glimmerveil forest patrols when displayed openly.",
+     "uses": "unlimited",
+     "value": "0 gp"
+    },
+    "turn": 5
+   },
+   {
+    "key": "sealed parchment",
+    "name": "Sealed Parchment",
+    "entry": {
+     "category": "quest",
+     "effect": "A missive sealed with grey wax, accusing the Fen Court of holding Prince Auden in the sunken drowned cages.",
+     "uses": "unlimited",
+     "value": "0 gp"
+    },
+    "turn": 7
+   },
+   {
+    "key": "ring of truth",
+    "name": "Ring of Truth",
+    "entry": {
+     "category": "jewelry",
+     "effect": "The wearer cannot knowingly speak a lie.",
+     "uses": "constant",
+     "value": "100 gp"
+    },
+    "turn": 11
+   }
+  ],
+  "quests": [
+   "The Promise Beneath the Boughs [active]",
+   "Into the Heart of the Swamp [active]"
+  ]
+ }
+}
