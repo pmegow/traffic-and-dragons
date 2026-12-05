@@ -296,7 +296,7 @@ textarea.bpf{resize:vertical;line-height:21px;height:65px;min-height:65px;paddin
 // Designer version — SEPARATE from the game's APP_VERSION (user call 2026-07-05; the designer
 // is its own tool). Bump on every designer change; the engine version rides as a suffix in the
 // header because blueprint schema compatibility tracks the ENGINE, not this page.
-var BP_DESIGNER_VERSION="v1.12";
+var BP_DESIGNER_VERSION="v1.13";
 var ARC_TYPES=["","combat","investigation","exploration","social"];
 var bp=null,dirty=false,editionBaseline=null,editionSaving=false;
 /* audit 2026-11-19, X6/X7: bpDoc counts the DOCUMENTS this page has held — it goes up when the working copy is replaced by
@@ -459,7 +459,7 @@ var HELD_SHOWS_NOTE="The player reads this almost word for word. Write what is t
 function heldFactsHtml(i,j,r){
   var rows=Array.isArray(r.heldFacts)?r.heldFacts:[],k,row,
       h="<div class='held' data-held='"+i+"-"+j+"'><div class='held-h'>Held until this arc opens (optional)</div>"
-       +"<small>A fact the story keeps back until this arc is the current one. Until then the GM is told to give no sign of it: not on a close look, not on a roll, not in a button or an item's name.</small>";
+       +"<small>A fact the story keeps back until this arc is the current one. Until then the GM is told to give no sign of it: not on a close look, not on a roll, not in a button or an item's name. The GM knows a held fact from the first turn; a truth the GM itself must not learn before an act opens belongs in an NPC's secret.</small>";
   for(k=0;k<rows.length;k++){row=rows[k]||{};
     h+="<div class='held-row' data-held-row='"+k+"'>"
       +fld("Held fact "+(k+1)+": what opens with this arc",ta("arc",i,j,"heldFacts."+k+".fact",typeof row.fact==="string"?row.fact:"","e.g. Both letters are forged by one hand, in the goblin mine."))
@@ -1492,7 +1492,7 @@ var ENGINE_CONTRACT="ENGINE CONTRACT — the game runtime ALREADY handles all of
   +"- Location descriptions: injected permanently and verbatim whenever the party is there; they need no delivery mechanism.\n"
   +"- Creatures: revealAct (optional 1-based act) withholds the whole entry until that act opens; desc is public appearance, notes are GM-only, displayName is an optional public combat label. NPCs and creatures may have an alternate form (a disguise or transformation): altDesc is its visible appearance, altWhen the GM-only cue for the change, startsAs is true, alternate or story; desc is then the TRUE form's appearance. Optional environment describes habitat. availableActs is an exact list of existing 1-based acts, absent for all, [] for none; do not combine it with legacy revealAct. Preserve these fields when revising a creature. NPC and creature abilities are optional prose describing spells, special attacks, resistances and limits; they are GM guidance, not public appearance or learned knowledge. Keep abilities separate from notes and preserve them in edits. NPC notes become the GM's private knowledge base; rules are injected every turn.\n"
   +"- Baseline stats, HP, XP and leveling are engine-side. NPC and creature ability effects and numeric limits are authored canon: retain ranges, durations, uses, damage and resistance amounts in abilities; do not remove them as redundant mechanics.\n"
-  +"THE SCHEMA IS FIXED. Never invent fields or structures. NPC notes hold immediately available guidance and early-act behavior. A gated hidden truth belongs ONLY in the supported singular secret field with revealAct (an integer, 1-based act number); the engine withholds it until that act opens. Keep its discovery conditions in secret too. Never duplicate the hidden truth in notes, premise, other NPC notes, or future-act titles/goals (those are visible early). Future-act arc objectives are delivered only when their act opens. For legacy files, propose moving a timed secret from notes into secret + revealAct, not duplicating it.";
+  +"THE SCHEMA IS FIXED. Never invent fields or structures. NPC notes hold immediately available guidance and early-act behavior. A gated hidden truth belongs ONLY in the supported singular secret field with revealAct (an integer, 1-based act number); the engine withholds it until that act opens. Keep its discovery conditions in secret too. Never duplicate the hidden truth in notes, premise, other NPC notes, or future-act titles/goals (those are visible early). Future-act arc objectives are delivered only when their act opens. For legacy files, propose moving a timed secret from notes into secret + revealAct, not duplicating it. An arc may carry heldFacts (a list of {fact, shows}): a supported field, the author's own. The GM is sent it from the first turn with the order to give no sign of the fact until that arc opens. Raise no finding about the field and never propose changing it.";
 // ── Chunked review (v0.22) ──────────────────────────────────────────────────────
 // One LLM pass per blueprint area instead of a single "MAX 10 findings" pass. The old
 // global cap silently truncated coverage on large blueprints (ToA: 11 arcs / 11 NPCs /
@@ -1605,6 +1605,10 @@ var _applyingAll=false; // suppresses per-finding Apply buttons + the Apply-all 
 // acts/arcs, substring for the string rules). Arrays never shrink here — items are replaced in place
 // or appended — so the old shrink guards are obsolete; validateBlueprint is still the backstop.
 var _PATCH_PRESERVE={creatures:DesignerCreatures.preserveCreature,npcs:DesignerCreatures.preserveEntity};
+/* #829, review of 0725e9f7: an arc's held facts are the AUTHOR'S. A fix returns the whole arc and is told the schema is fixed;
+   an arc was replaced outright, so a fix that reworded an objective took the held fact with it and said "Applied". The old
+   arc's list rides whatever the model returned (left out, echoed or reworded), and a fix never holds a fact of its own. */
+function _arcKeepHeld(old,item){if(old&&Array.isArray(old.heldFacts))item.heldFacts=old.heldFacts;else delete item.heldFacts;return item;}
 var _PATCH_BYNAME={npcs:1,locations:1,creatures:1,customClasses:1}; // arrays of objects keyed by .name
 /* audit 2026-11-19, D4: a section name is one of these tables' OWN keys. Read by bare bracket, "constructor" was a by-name section
    and a patch for it wrote a `constructor` array into the exported blueprint (the assistant's merge already used own keys). */
@@ -1656,9 +1660,9 @@ function applyPatches(bp,patches,deletedContext){
         else labels.push("arc: "+arcNm+" already absent");
       }else{
         if(!p.item||typeof p.item!=="object")throw new Error("arc patch missing an item object");
-        if(rx>=0){bp.acts[ax].arcs[rx]=p.item;labels.push("arc: "+arcNm);}
+        if(rx>=0){bp.acts[ax].arcs[rx]=_arcKeepHeld(bp.acts[ax].arcs[rx],p.item);labels.push("arc: "+arcNm);}
         else if(deletedBefore[aKey])labels.push("arc: skipped "+arcNm+" (removed earlier this run)");
-        else{bp.acts[ax].arcs.push(p.item);labels.push("arc: "+arcNm+" (new)");}
+        else{bp.acts[ax].arcs.push(_arcKeepHeld(null,p.item));labels.push("arc: "+arcNm+" (new)");}
       }
     }else if(sec==="acts"){
       var atNm=String(p.name||(p.item&&p.item.title)||"");if(!atNm)throw new Error("act patch missing a name");
@@ -1714,7 +1718,7 @@ async function applyFinding(idx){
       +"\n- a top-level string (premise/tone/startingLocation/…): {\"section\":\"premise\",\"item\":\"<new value>\"}"
       +"\n- to REMOVE an item (e.g. a duplicate): {\"section\":\"npcs\"|\"locations\"|\"creatures\"|\"acts\"|\"arcs\"|\"rules\",\"name\":\"<its name/title>\",\"delete\":true} (add \"act\":\"<act title>\" for an arc; \"name\" = a unique phrase for a rule) — no \"item\" needed."
       +"\nMatch \"name\" to an EXISTING item to edit it, or give a new name to add one. Include ONLY the items the fix actually touches — do NOT echo unchanged items."
-      +"\nTHE SCHEMA IS FIXED: use supported fields only. NPCs and creatures support abilities (optional text describing spells, special attacks, resistances and limits); preserve it separately from appearance and notes. Creatures support environment (habitat), availableActs (exact act-number list, [] means none, omit for all), desc (visible appearance), displayName (disguised combat label), altDesc (the alternate form's visible appearance), altWhen (GM-only cue for changing form), startsAs (true, alternate or story), and legacy revealAct (available from that act); never combine availableActs and revealAct. NPC secret (singular) and revealAct (1-based integer) are supported even if absent from a legacy input. Gated truths and discovery conditions go ONLY in secret, never duplicated in notes, premise, other NPC notes, or future-act titles/goals. Notes hold immediately available guidance and behavior."
+      +"\nTHE SCHEMA IS FIXED: use supported fields only. An arc's heldFacts list is the author's alone: leave it out of an arc you return, the page keeps it. NPCs and creatures support abilities (optional text describing spells, special attacks, resistances and limits); preserve it separately from appearance and notes. Creatures support environment (habitat), availableActs (exact act-number list, [] means none, omit for all), desc (visible appearance), displayName (disguised combat label), altDesc (the alternate form's visible appearance), altWhen (GM-only cue for changing form), startsAs (true, alternate or story), and legacy revealAct (available from that act); never combine availableActs and revealAct. NPC secret (singular) and revealAct (1-based integer) are supported even if absent from a legacy input. Gated truths and discovery conditions go ONLY in secret, never duplicated in notes, premise, other NPC notes, or future-act titles/goals. Notes hold immediately available guidance and behavior."
       // No-new-holes clause (v0.32): an applied fix that name-drops an undefined entity or
       // contradicts an unedited section just becomes the NEXT review's finding — churn.
       +"\nNO NEW HOLES: this blueprint is a CLOSED WORLD. Every person, place, faction, god, item, or event your patched text mentions must either already be defined in the blueprint or be fully defined by another patch in THIS same response — never name-drop something you leave undefined. Do not contradict sections you are not editing. The result must survive a fresh review of this issue with zero new findings.";

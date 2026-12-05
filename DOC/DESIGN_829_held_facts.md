@@ -93,7 +93,29 @@ What follows for the build:
 - `validateBlueprint` names the arc in each refusal; `normalizeBlueprint` drops an empty row and leaves no empty list.
 - The Designer (v1.12): under each arc, "Held until this arc opens", with the note that the player reads the second text almost word for word.
 - Checked on three of the owner's saves (The Silence t7 and t22, Frizwick t136): the cached half is byte-identical; the per-turn half loses exactly the abstract line.
-- Not done: a played run on the built engine; an independent review; the published blueprint has no held fact yet (the author writes them).
+- Not done: a played run on the built engine; the published blueprint has no held fact yet (the author writes them).
+
+## Independent review of 0725e9f7 (2026-12-05) and v1.1538
+
+One reviewer, read-only, given the code and no verdict. The prompt logic, the save round trip and every player-facing reader were found sound. Fixed in v1.1538 (Designer v1.13), each with a test and a battery clause:
+
+| Finding | Fix |
+|---|---|
+| A Designer review fix that rewrote an arc replaced it outright: the held facts went with the old arc and the page said "Applied". | The author's list rides whatever the model returned (`_arcKeepHeld`); a fix never holds a fact of its own. The review and the fixer are told the field is the author's. |
+| `normalizeBlueprint` threw on an act that is text or a number (a regression: validation used to name it). | The tidy skips an act with no arcs list; validation names it as before. |
+| The 600-character cut at import was silent and could land mid-sentence. | A cut is said: a Console line by count, the paths on the browser console, never the text. For every capped field, not only this one. |
+| A row with nothing written (the Designer's own button adds one) refused every assistant proposal, and the Home hand-off refused a file that file import accepted. | Such a row is no content at any door: one predicate, `heldFactBlank`, read by the check and the tidy. A row with only the second text is still refused, with its arc named. |
+| The head named `[CHECK:]` and `[SUGGEST:]` whether or not the prompt taught them. The player's rolls are off by default, so in most campaigns it was the only `[CHECK:` in the prompt. | The head names a tag only where it is taught. With both taught it is the tried text byte for byte. |
+| An author is not told that the GM is sent a held fact from the first turn. | The Designer says so under the heading, and points a truth the GM must not know to an NPC's secret. |
+| A line break in a fact or a title could start a line of its own; two facts of one opened arc ran together; the cut line said "later arcs" of rows on the same arc. | Every text is one line; `NOW IN PLAY` lists one fact a line; the cut line says "more held, not listed". |
+
+Left as found, by decision:
+
+- A row with only the second text rolls back an unrelated review fix. It is unfinished content and the refusal names it.
+- An exported blueprint shares the `heldFacts` list with the live campaign. No caller changes an export.
+- Typing into a row that a hand-edited file made a string is discarded; the load already reports that row.
+- A quote in a title prints as written: blueprint text is the author's, like the premise.
+- Not checked by the reviewer: whether the server's blueprint endpoint keeps a field it does not know.
 
 ## Not in the first build
 

@@ -1,6 +1,7 @@
 {
-  "version": "v1.1537",
+  "version": "v1.1538",
   "actions": [
+    "A held fact survives the Designer's review fixes, and a text cut short on import is now said.",
     "An adventure's author can hold a fact back until its chapter opens; until then the storyteller gives no sign of it.",
     "The storyteller no longer names a thing for a secret you have not found out, and holds a later chapter's clue until that chapter.",
     "The full-screen map no longer opens with its list of places dropped, and the list marks the sheet you are on.",

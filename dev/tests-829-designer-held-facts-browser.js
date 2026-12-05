@@ -81,6 +81,37 @@ const tests = []; function test(name, fn) { tests.push([name, fn]); }
       assert.equal(await page.evaluate(() => designerValidate()), 'Act 1, arc 1 ("The Ford"): held fact 1 has no fact written. Write what opens with this arc, or remove the row.');
     });
 
+    test('a row with nothing written is no complaint: the button that adds it never blocks a fix or a proposal', async () => {
+      await fresh();
+      await click("button[data-op='addheld'][data-i='0'][data-j='0']");
+      assert.deepEqual((await arc(0, 0)).heldFacts, [{ fact: '', shows: '' }], 'the row is on the arc');
+      assert.ok(!(await page.evaluate(() => designerValidate())), 'Save: ' + await page.evaluate(() => designerValidate()));
+      assert.ok(!(await page.evaluate(() => validateBlueprintDraft(bp))), 'a fix or a proposal is checked against the draft: ' + await page.evaluate(() => validateBlueprintDraft(bp)));
+    });
+
+    test('a review fix that rewrites an arc keeps the held facts the author wrote, whatever the model returned', async () => {
+      await fresh();
+      const acts = await page.evaluate(() => {
+        applyPatches(bp, [
+          { section: 'arcs', act: 'Two', name: 'Two Letters', item: { title: 'Two Letters', objective: 'Set them side by side.' } },
+          { section: 'arcs', act: 'One', name: 'The Ford', item: { title: 'The Ford', objective: 'Wade it.', heldFacts: [{ fact: 'The model wrote this.', shows: 'x' }] } },
+          { section: 'arcs', act: 'One', name: 'The Mill', item: { title: 'The Mill', objective: 'Search it.', heldFacts: [{ fact: 'Invented.', shows: 'x' }] } }], {});
+        return JSON.parse(JSON.stringify(bp.acts));
+      });
+      assert.deepEqual([acts[1].arcs[1].objective, acts[1].arcs[1].heldFacts], ['Set them side by side.', [{ fact: FACT, shows: SHOWS }]], 'the fix reworded the arc and the held fact went with the old one');
+      assert.ok(!('heldFacts' in acts[0].arcs[0]), 'the model held a fact on an arc the author held none on');
+      assert.deepEqual([acts[0].arcs[2].title, 'heldFacts' in acts[0].arcs[2]], ['The Mill', false], 'a new arc arrives holding a fact the author never wrote');
+      const changed = await page.evaluate(() => { applyPatches(bp, [{ section: 'arcs', act: 'Two', name: 'Two Letters', item: { title: 'Two Letters', objective: 'o', heldFacts: [{ fact: 'Reworded by the model.', shows: 'y' }] } }], {}); return JSON.parse(JSON.stringify(bp.acts[1].arcs[1].heldFacts)); });
+      assert.deepEqual(changed, [{ fact: FACT, shows: SHOWS }], 'a fix reworded the held fact itself');
+    });
+
+    test('the review and its fixer are told the field is the author\'s, and the author is told the GM knows a held fact from the first turn', async () => {
+      await fresh();
+      const t = await page.evaluate(() => ({ contract: ENGINE_CONTRACT, hint: document.querySelector("[data-held='0-0'] small").textContent }));
+      assert.ok(/heldFacts/.test(t.contract) && /Raise no finding/.test(t.contract), 'the reviewer is told "never invent fields" and is not told of this one');
+      assert.ok(/from the first turn/.test(t.hint) && /secret/.test(t.hint), 'the author is not told where a truth the GM must not know belongs: ' + t.hint);
+    });
+
     test('removing a held fact takes that row alone, and the last one leaves no field', async () => {
       await fresh();
       await click("button[data-op='addheld'][data-i='1'][data-j='1']");

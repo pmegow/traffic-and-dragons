@@ -2996,9 +2996,12 @@ function buildSysPrompt(){
    Nearest arcs first, capped at HELD_FACTS_CAP characters of entries with the cut said. Defensive by design: a library
    blueprint reaches a campaign without validateBlueprint, so a row that is not a fact prints nothing and throws nothing. */
 var HELD_FACTS_CAP=3000;
+/* Review of 0725e9f7: one line. A line break inside an author's text could start a line of its own in the prompt and read as
+   a second entry or a section's header. */
+function heldFactText(s){return (typeof s==="string")?s.replace(/\s+/g," ").trim():"";}
 function heldFactRows(arc){
   var hf=(arc&&arc.heldFacts instanceof Array)?arc.heldFacts:[],out=[],k,h;
-  for(k=0;k<hf.length;k++){h=hf[k];if(h&&typeof h==="object"&&typeof h.fact==="string"&&h.fact.trim())out.push({fact:h.fact.trim(),shows:(typeof h.shows==="string")?h.shows.trim():""});}
+  for(k=0;k<hf.length;k++){h=hf[k];if(h&&typeof h==="object"&&typeof h.fact==="string"&&h.fact.trim())out.push({fact:heldFactText(h.fact),shows:heldFactText(h.shows)});}
   return out;
 }
 function buildHeldFactsLines(heroName){
@@ -3008,15 +3011,21 @@ function buildHeldFactsLines(heroName){
     for(j=0;j<arcs.length;j++){var arc=arcs[j];if(!arc||arc.status==="active"||arc.status==="completed")continue;
       var rows=heldFactRows(arc);
       for(k=0;k<rows.length;k++){
-        var e="- HELD until \""+arc.title+"\" opens (Act "+(i+1)+", arc "+(j+1)+"): "+rows[k].fact+(rows[k].shows?"\n  UNTIL THEN, all that any look, question or roll finds: "+rows[k].shows:"");
+        var e="- HELD until \""+heldFactText(""+arc.title)+"\" opens (Act "+(i+1)+", arc "+(j+1)+"): "+rows[k].fact+(rows[k].shows?"\n  UNTIL THEN, all that any look, question or roll finds: "+rows[k].shows:"");
         if(cut||(out.length&&used+e.length>HELD_FACTS_CAP)){cut++;continue;}
         out.push(e);used+=e.length;
       }
     }
   }
   if(!out.length)return out;
-  if(cut)out.push("- ("+cut+" more held for later arcs are not listed: the list is cut at its limit.)");
-  out.unshift("HELD FACTS (GM-eyes only): each fact below is NOT in play yet. Until the arc named opens it stays out of everything the player reads: narration, dialogue, a tag's name, a [SUGGEST:] button, a [CHECK:] stake. This holds however closely "+(heroName||"the hero")+" looks, whatever is asked and whatever is rolled: a success earns the UNTIL THEN detail, told well, and never the held fact or a sign that points to it. Offer no button and no roll whose point is to find it.");
+  if(cut)out.push("- ("+cut+" more held, not listed: the list is cut at its limit.)");
+  /* Review of 0725e9f7: the head names a tag only where the prompt teaches it. The player's rolls are OFF by default, and
+     with them off no other line of the prompt holds [CHECK:; a GM that wrote one would have it stripped unread. With both
+     tags taught this is, byte for byte, the head that was tried in play. */
+  var reads=["narration","dialogue","a tag's name"];
+  if(typeof suggestInband==="undefined"||suggestInband)reads.push("a [SUGGEST:] button");
+  if(typeof playerRollsDice!=="undefined"&&playerRollsDice)reads.push("a [CHECK:] stake");
+  out.unshift("HELD FACTS (GM-eyes only): each fact below is NOT in play yet. Until the arc named opens it stays out of everything the player reads: "+reads.join(", ")+". This holds however closely "+(heroName||"the hero")+" looks, whatever is asked and whatever is rolled: a success earns the UNTIL THEN detail, told well, and never the held fact or a sign that points to it. Offer no button and no roll whose point is to find it.");
   return out;
 }
 function buildSkeletonBlock(){
@@ -3072,7 +3081,7 @@ function buildSkeletonBlock(){
         var typeHint=arc.type?" ("+arc.type+")":"";
         lines.push("  Arc "+(j+1)+": "+arc.title+" ["+as+"]"+typeHint+" — "+arc.objective
           +(arc.status==="active"&&arc.dnaHint?"\n    HOW TO RUN THIS ARC: "+arc.dnaHint:"")
-          +(arc.status==="active"&&heldFactRows(arc).length?"\n    NOW IN PLAY (held back until this arc opened; stage its discovery in the fiction): "+heldFactRows(arc).map(function(h){return h.fact;}).join(" "):"")/* #829: a fact opens with its arc, and the arc that opened carries it */
+          +(arc.status==="active"&&heldFactRows(arc).length?"\n    NOW IN PLAY (held back until this arc opened; stage its discovery in the fiction):"+heldFactRows(arc).map(function(h){return "\n      - "+h.fact;}).join(""):"")/* #829: a fact opens with its arc, and the arc that opened carries it */
           // Arc reward (v1.176): grant travels WITH the [ARC_COMPLETE:] emission — same-response
           // tags, so completing an arc always pays out (loot, gold, or the prop a later arc needs).
           +(arc.status==="active"&&arc.reward?"\n    ARC REWARD — when you emit [ARC_COMPLETE:"+arc.title+"], grant this in the SAME response via the matching tags ([ITEM_GAINED:]/[GOLD:]/[XP:]/[ABILITY_GAINED:]): "+arc.reward:""));

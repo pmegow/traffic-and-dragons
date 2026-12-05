@@ -3400,6 +3400,10 @@ function _attachGMErrorUI(em,retryFn,msg){
    rolled back and every proposal refused for a complaint it did not cause. A row nobody has named yet is not content: this
    view of the draft leaves blank-named NPC and location rows out, and everything else (a null, a duplicate, a name the
    story cannot address, in the draft or in the change) is judged as usual. Save and publish use validateBlueprint itself. */
+/* #829, review of 0725e9f7: a held-fact row with nothing written in either text is not content. The Designer's own button
+   adds one, and its Save writes it; doors that check before they tidy (the Home hand-off, an assistant proposal) refused
+   the whole blueprint for it while doors that tidy first let it through. ONE predicate, read by the check and the tidy. */
+function heldFactBlank(h){return !!(h&&typeof h==="object"&&(h.fact===undefined||typeof h.fact==="string"&&!h.fact.trim())&&(h.shows===undefined||typeof h.shows==="string"&&!h.shows.trim()));}
 function validateBlueprintDraft(bp){
   if(!bp||typeof bp!=="object")return validateBlueprint(bp);
   var view={},k;for(k in bp)if(Object.prototype.hasOwnProperty.call(bp,k))view[k]=bp[k];
@@ -3426,6 +3430,7 @@ function validateBlueprint(bp){
           if(!Array.isArray(_hf))return _hw+"held facts must be a list.";
           for(_hk=0;_hk<_hf.length;_hk++){
             if(!_hf[_hk]||typeof _hf[_hk]!=="object")return _hw+"held fact "+(_hk+1)+" is not an entry.";
+            if(heldFactBlank(_hf[_hk]))continue;/* nothing written: tidied away on the way in, never a complaint */
             if(typeof _hf[_hk].fact!=="string"||!_hf[_hk].fact.trim())return _hw+"held fact "+(_hk+1)+" has no fact written. Write what opens with this arc, or remove the row.";
             if(_hf[_hk].shows!==undefined&&typeof _hf[_hk].shows!=="string")return _hw+"held fact "+(_hk+1)+" needs text for what a look finds until then.";
           }
@@ -3554,9 +3559,9 @@ function normalizeBlueprint(bp,opts){
   for(var _ai=0;_ai<bp.acts.length;_ai++){if(bp.acts[_ai]&&!Array.isArray(bp.acts[_ai].arcs))bp.acts[_ai].arcs=[];}
   /* #829 held facts. ABSENT STAYS ABSENT: a row with nothing written is dropped and an emptied list leaves no field, so a
      blueprint that holds nothing never grows one. Anything that is not a list of entries is left for validation to name. */
-  bp.acts.forEach(function(a){if(!a)return;a.arcs.forEach(function(r){
+  bp.acts.forEach(function(a){if(!a||!Array.isArray(a.arcs))return;/* an act that is text or a number has no arcs: validation names it */a.arcs.forEach(function(r){
     if(!r||typeof r!=="object"||!Array.isArray(r.heldFacts))return;
-    r.heldFacts=r.heldFacts.filter(function(h){return !(h&&typeof h==="object"&&(h.fact===undefined||typeof h.fact==="string"&&!h.fact.trim())&&(h.shows===undefined||typeof h.shows==="string"&&!h.shows.trim()));});
+    r.heldFacts=r.heldFacts.filter(function(h){return !heldFactBlank(h);});
     if(!r.heldFacts.length)delete r.heldFacts;
   });});
   if(!Array.isArray(bp.npcs))bp.npcs=[];
@@ -3590,7 +3595,15 @@ function normalizeBlueprint(bp,opts){
   }
   // Runtime imports remain bounded; the authoring editor keeps complete text for revision.
   if(!(opts&&opts.preserveProse)&&typeof clampStr==="function"&&typeof IMPORT_CAPS!=="undefined"){
-    blueprintTextFields(bp).forEach(function(f){f.owner[f.key]=clampStr(f.owner[f.key],f.limit);});
+    /* Review of 0725e9f7: a cut is SAID. A held fact's limit is 600 where a notes field has 20,000, so a hand-edited file can
+       reach it, and a fact cut mid-sentence would be sent on every turn with nobody told. By count on screen, by path in the
+       console; never the text. */
+    var _cutTexts=[];
+    blueprintTextFields(bp).forEach(function(f){var _v=f.owner[f.key];f.owner[f.key]=clampStr(f.owner[f.key],f.limit);if(f.owner[f.key]!==_v)_cutTexts.push(f.path+" ("+_v.length+" characters, cut to "+f.owner[f.key].length+")");});
+    if(_cutTexts.length){
+      console.warn("[blueprint] "+_cutTexts.length+" text(s) were longer than the game's limit and were cut: "+_cutTexts.join(", "));
+      if(typeof showToast==="function")showToast("This adventure had "+_cutTexts.length+" text"+(_cutTexts.length===1?"":"s")+" longer than the game takes. Each was cut at its limit.");
+    }
   }
   return bp;
 }
