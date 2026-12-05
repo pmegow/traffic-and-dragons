@@ -146,6 +146,7 @@ var SUITES = [
   "dev/tests-449-boot-reconcile-row.js",
   "dev/tests-453-npc-portrait.js",
   "dev/tests-827-npc-stance.js",/* #827: the stance is never shown to the player */
+  "dev/tests-829-clue-timing.js",/* #829: a coined name says what a thing appears to be; a clue waits for its arc */
   "dev/tests-456-inworld-character.js",
   "dev/tests-459-register-gate.js",
   "dev/tests-481-c7-record-names.js",

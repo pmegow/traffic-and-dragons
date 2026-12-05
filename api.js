@@ -2997,11 +2997,18 @@ function buildSkeletonBlock(){
   // is known-imperfect for this class, but it names the rule everything else (staging notes,
   // suggestion gate) enforces mechanically.
   lines.push("GM-EYES ONLY: this skeleton is your private planning document. NO character in the world knows it. Companions and NPCs may reference only what the story has surfaced on-screen — never let future arcs, act goals, villain names, or premise secrets reach dialogue, narration, rumor, or suggestion before the fiction reveals them. To bring an upcoming beat into play, STAGE it in the world first (a rumor, a messenger, a discovery), then let characters react to what they actually witnessed.");
+  var _hn=(worldState.character&&worldState.character.name)||"the hero";
+  /* #829 (owner 2026-12-04, The Silence Between Leaves t21: a close look at the courier's letter in Act I, arc 3 was answered
+     with Act II's clue, and the item was filed as "Forged Fen Missive"). The fence above lists dialogue, narration, rumor and
+     suggestion; it never listed the NAMES the GM writes in tags, which the player reads on the sheet, in the journal and in
+     the changes line, and it never said WHEN a discovery may be staged. Two lines, volatile half, ""-clean without a
+     skeleton. The clue line is dropped in an epilogue: no arc is current, so nothing is left to wait for. */
+  lines.push("WHAT THE PLAYER READS: every name you write in a tag (an item, a quest and its steps, a place) and every [ITEM_DEF:] effect is printed for the player. Write what the thing APPEARS to be to "+_hn+" now, never what you know it to be: 'Sealed Letter', not 'Forged Letter'. When the story reveals the truth, rename it then ([ITEM_RENAMED:old name|new name]).");
+  if(!(typeof codaState==="function"&&codaState()))lines.push("A CLUE WAITS FOR ITS ARC: evidence that gives away what an upcoming arc or a later act is there to reveal stays out of the story until that arc or act is CURRENT, however closely the player looks. Until then a close look earns true detail that fits what "+_hn+" believes now: never a lie the reveal will contradict, never the detail that solves it. The CURRENT arc's clues are given freely.");
   /* #425 (the_fae_crysalis t33, 2026-09-20): the fence above guards the PLOT; it must not swallow the hero's own life.
      A freeform premise can hand the hero a stake the player never wrote (a twin, a guardianship, a loss), and the GM
      narrated one from turn 7 as a thing the player already knew. The hero's stake is player-facing canon: surface it
      on screen before treating it as known. Names the hero so the line reads as theirs; volatile half, ""-safe. */
-  var _hn=(worldState.character&&worldState.character.name)||"the hero";
   lines.push("THE HERO'S OWN STAKE IS NEVER A SECRET FROM THE PLAYER: whatever personal stake this premise gives "+_hn+" — what they guard, what they lost, why they are here — is their own life, not a plot secret, and the player may not have read a word of it. If the story has not yet said it on screen, say it: plainly, early, in-fiction (a memory, a companion's word, the thing itself named) BEFORE narrating it as something already known. The antagonist's design, future acts and unrevealed turning points stay fenced as above.");
   /* #426: the player's own words at Begin — theirs to know, the GM's to honour; ""-clean for every save without one. */
   var _ps=String(worldState.stake||"").trim();if(_ps)lines.push("THE PLAYER'S OWN STAKE (their words at the start of this campaign — theirs to know, yours to honour on screen): "+_ps);

@@ -1,6 +1,7 @@
 {
-  "version": "v1.1535",
+  "version": "v1.1536",
   "actions": [
+    "The storyteller no longer names a thing for a secret you have not found out, and holds a later chapter's clue until that chapter.",
     "The full-screen map no longer opens with its list of places dropped, and the list marks the sheet you are on.",
     "The World State panel and a character's sheet no longer show whether a character is an ally or an enemy; the story tells you.",
     "The Blueprint Designer's AI assistant can now change a module's map; you review each change and approve the map again.",
