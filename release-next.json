@@ -1,6 +1,7 @@
 {
-  "version": "v1.1536",
+  "version": "v1.1537",
   "actions": [
+    "An adventure's author can hold a fact back until its chapter opens; until then the storyteller gives no sign of it.",
     "The storyteller no longer names a thing for a secret you have not found out, and holds a later chapter's clue until that chapter.",
     "The full-screen map no longer opens with its list of places dropped, and the list marks the sheet you are on.",
     "The World State panel and a character's sheet no longer show whether a character is an ally or an enemy; the story tells you.",

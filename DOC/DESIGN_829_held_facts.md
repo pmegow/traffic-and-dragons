@@ -5,8 +5,8 @@ Design record. Row: TODO.md #829. Played test of the first attempt: [audits/AUDI
 ## Where this stands
 
 - **Names** (a name the GM coins says what the thing appears to be): built in v1.1536, held in 4 of 4 played runs.
-- **Clue timing, first attempt** (one abstract line, `A CLUE WAITS FOR ITS ARC`): built in v1.1536, lost 4 of 4 played runs. It is still in the prompt until this design replaces or removes it.
-- **Held facts** (this record): designed, rulings taken, tried in play in memory (the forgery held 3 of 3), **not built**. The build waits for the owner's go.
+- **Clue timing, first attempt** (one abstract line, `A CLUE WAITS FOR ITS ARC`): built in v1.1536, lost 4 of 4 played runs. Removed in v1.1537.
+- **Held facts** (this record): designed, rulings taken, tried in play in memory (the forgery held 3 of 3), **built in v1.1537** (owner 2026-12-05: "Build it"; Designer v1.12). Not yet played on the built engine with a blueprint an author wrote.
 
 ## Why the abstract line lost
 
@@ -82,7 +82,18 @@ What follows for the build:
 
 - The author's `shows` sentence is what the player reads. The Designer says so beside the field: write what is true of the thing, and deny nothing the arc will later show.
 - The second rung (a note beside the player's action) was not run: the list did not lose to the probe.
-- Not yet decided by the owner: whether one run in three naming a held sign is good enough to build on.
+- Decided by the owner (2026-12-05, "Build it"): one run in three naming a held sign is good enough to build on.
+
+## As built (v1.1537)
+
+- `buildHeldFactsLines` and `heldFactRows` (api.js). The head and the two labels are the trial's words, pinned by test.
+- **Added to the design:** an arc that is ACTIVE carries its facts on its own line (`NOW IN PLAY (held back until this arc opened; stage its discovery in the fiction)`). Without it a fact written only as a held fact would leave the prompt at the moment it may be told. This line was not tried in play.
+- **Added to the design:** a cap. Entries are listed nearest arc first up to `HELD_FACTS_CAP` (3,000 characters); the rest are counted in one line. Each text is cut at 600 characters on the way in (`IMPORT_CAPS.heldFact`), where a notes field has 20,000: a held fact is sent on every turn.
+- The abstract line is removed for every campaign. A campaign with no held fact has no clue-timing text.
+- `validateBlueprint` names the arc in each refusal; `normalizeBlueprint` drops an empty row and leaves no empty list.
+- The Designer (v1.12): under each arc, "Held until this arc opens", with the note that the player reads the second text almost word for word.
+- Checked on three of the owner's saves (The Silence t7 and t22, Frizwick t136): the cached half is byte-identical; the per-turn half loses exactly the abstract line.
+- Not done: a played run on the built engine; an independent review; the published blueprint has no held fact yet (the author writes them).
 
 ## Not in the first build
 

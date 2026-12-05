@@ -162,6 +162,10 @@ textarea.bpf{resize:vertical;line-height:21px;height:65px;min-height:65px;paddin
 .mini.del:hover{border-color:var(--dng);color:var(--dng);}
 .addbtn{padding:7px 14px;font-size:12px;font-family:var(--font);background:none;border:1px dashed var(--brd2);border-radius:var(--r);color:var(--t2);cursor:pointer;width:100%;}
 .addbtn:hover{border-color:var(--acc);color:var(--acc);}
+.held{margin-top:10px;padding-top:8px;border-top:1px solid var(--brd);}
+.held-h{font-size:12px;color:var(--t2);margin-bottom:2px;}
+.held small{display:block;color:var(--t2);font-size:11px;line-height:1.4;margin:0 0 8px;}
+.held-row{margin:0 0 10px;padding:8px 0 2px 10px;border-left:2px solid var(--brd2);}
 .fld{margin-bottom:8px;}
 .chk{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--t1);cursor:pointer;margin-bottom:8px;}
 .chk input{accent-color:var(--acc);width:14px;height:14px;cursor:pointer;}
@@ -292,7 +296,7 @@ textarea.bpf{resize:vertical;line-height:21px;height:65px;min-height:65px;paddin
 // Designer version — SEPARATE from the game's APP_VERSION (user call 2026-07-05; the designer
 // is its own tool). Bump on every designer change; the engine version rides as a suffix in the
 // header because blueprint schema compatibility tracks the ENGINE, not this page.
-var BP_DESIGNER_VERSION="v1.11";
+var BP_DESIGNER_VERSION="v1.12";
 var ARC_TYPES=["","combat","investigation","exploration","social"];
 var bp=null,dirty=false,editionBaseline=null,editionSaving=false;
 /* audit 2026-11-19, X6/X7: bpDoc counts the DOCUMENTS this page has held — it goes up when the working copy is replaced by
@@ -446,6 +450,25 @@ function fldB(label,sec,i,j,k,short,inner){
 }
 function txt(sec,i,j,k,val,ph){return "<input type='text' data-sec='"+sec+"' data-i='"+i+"' data-j='"+j+"' data-k='"+k+"' value='"+esc(val)+"'"+(ph?" placeholder='"+esc(ph)+"'":"")+"/>";}
 function ta(sec,i,j,k,val,ph){return "<textarea class='bpf' data-sec='"+sec+"' data-i='"+i+"' data-j='"+j+"' data-k='"+k+"'"+(ph?" placeholder='"+esc(ph)+"'":"")+">"+esc(val)+"</textarea>";}
+/* #829 HELD FACTS (owner 2026-12-05: written on the arc that opens it). A fact the story keeps back until this arc is the
+   current one, and what a look finds until then. The rows live on the arc (`heldFacts: [{fact, shows}]`), so moving or
+   removing an arc can never leave one pointing at another arc. A field is addressed as heldFacts.<row>.<fact|shows>
+   through the page's one field boundary (bpFieldGet / bpFieldSet). The engine prints them (buildHeldFactsLines, api.js). */
+var HELD_FIELD=/^heldFacts\.(\d+)\.(fact|shows)$/;
+var HELD_SHOWS_NOTE="The player reads this almost word for word. Write what is true of the thing, and deny nothing this arc will later show.";
+function heldFactsHtml(i,j,r){
+  var rows=Array.isArray(r.heldFacts)?r.heldFacts:[],k,row,
+      h="<div class='held' data-held='"+i+"-"+j+"'><div class='held-h'>Held until this arc opens (optional)</div>"
+       +"<small>A fact the story keeps back until this arc is the current one. Until then the GM is told to give no sign of it: not on a close look, not on a roll, not in a button or an item's name.</small>";
+  for(k=0;k<rows.length;k++){row=rows[k]||{};
+    h+="<div class='held-row' data-held-row='"+k+"'>"
+      +fld("Held fact "+(k+1)+": what opens with this arc",ta("arc",i,j,"heldFacts."+k+".fact",typeof row.fact==="string"?row.fact:"","e.g. Both letters are forged by one hand, in the goblin mine."))
+      +fld("Until then, a look finds",ta("arc",i,j,"heldFacts."+k+".shows",typeof row.shows==="string"?row.shows:"","e.g. A sealed accusation in ash-grey wax, written in a hurried hand."))
+      +"<small data-held-note='1'>"+esc(HELD_SHOWS_NOTE)+"</small>"
+      +"<button class='mini del' data-op='delheld' data-i='"+i+"' data-j='"+j+"' data-r='"+k+"'>Remove held fact "+(k+1)+"</button></div>";
+  }
+  return h+"<button class='addbtn' data-op='addheld' data-i='"+i+"' data-j='"+j+"'>+ Hold a fact until this arc opens</button></div>";
+}
 function movBtns(op,i,j){
   return "<button class='mini sq' data-op='up"+op+"' data-i='"+i+"' data-j='"+j+"' title='Move up'>&#9650;</button>"
        +"<button class='mini sq' data-op='down"+op+"' data-i='"+i+"' data-j='"+j+"' title='Move down'>&#9660;</button>"
@@ -542,7 +565,8 @@ function render(){
           h+="<div class='grid2'>"+fld("Title *",txt("arc",i,j,"title",r.title,""))+fld("Type","<select data-sec='arc' data-i='"+i+"' data-j='"+j+"' data-k='type'>"+typeOpts+"</select>")+"</div>"
           +fldB("Objective *","arc",i,j,"objective","Arc "+(i+1)+"."+(j+1)+" objective",txt("arc",i,j,"objective",r.objective,"what completing this arc means"))
           +fldB("Arc reward (optional)","arc",i,j,"reward","Arc "+(i+1)+"."+(j+1)+" reward",txt("arc",i,j,"reward",r.reward||"","loot, gold, an ability — or the prop a later arc needs; granted when the arc completes"))
-          +fldB("DNA hint (how the GM should RUN this arc — optional)","arc",i,j,"dnaHint","Arc "+(i+1)+"."+(j+1)+" DNA hint",ta("arc",i,j,"dnaHint",r.dnaHint||"","author-sensibility directive; blank = generic type hint at play time"));
+          +fldB("DNA hint (how the GM should RUN this arc — optional)","arc",i,j,"dnaHint","Arc "+(i+1)+"."+(j+1)+" DNA hint",ta("arc",i,j,"dnaHint",r.dnaHint||"","author-sensibility directive; blank = generic type hint at play time"))
+          +heldFactsHtml(i,j,r);
         }
         h+="</div>";
       }
@@ -791,6 +815,7 @@ function bpFieldGet(sec,i,j,k){
   var f=FIELD_ROOTS[sec],o=f&&f(i,j);
   if(!o)return "";
   if(sec==="cclass"&&(k==="statPriority"||k==="skillSeeds"))return (o[k]||[]).join(", "); // #192 canonical arrays render as CSV
+  var hm=sec==="arc"?HELD_FIELD.exec(String(k)):null;if(hm){var hrow=Array.isArray(o.heldFacts)?o.heldFacts[Number(hm[1])]:null;return hrow&&typeof hrow[hm[2]]==="string"?hrow[hm[2]]:"";}/* #829 */
   return o[k]||"";
 }
 // #192 — the custom-class routing subtleties live HERE, at the single field boundary (the
@@ -802,6 +827,7 @@ function bpFieldSet(sec,i,j,k,v){
   var f=FIELD_ROOTS[sec],o=f&&f(i,j);
   if(!o)return;
   if(sec==="creature"&&k==="environment"&&v==="Any environment"){delete o.environment;return;}
+  var hm=sec==="arc"?HELD_FIELD.exec(String(k)):null;if(hm){var hrow=Array.isArray(o.heldFacts)?o.heldFacts[Number(hm[1])]:null;if(hrow&&typeof hrow==="object")hrow[hm[2]]=v;return;}/* #829: a held fact's two texts; never a key named "heldFacts.0.fact" on the arc */
   if((sec==="npc"||sec==="creature")&&(k==="altDesc"||k==="altWhen"||sec==="npc"&&k==="desc")&&!String(v).trim()){delete o[k];return;}/* #743 (review 2026-11-14): a space left in Alternate appearance made the game stop reading a legacy disguise's description as the mask */
   if((sec==="npc"||sec==="creature")&&k==="revealAct"){if(sec==="creature"&&!String(v).trim())delete o[k];else o[k]=/^\d+$/.test(String(v).trim())?Number(v):v;return;}
   if(sec==="cclass"&&k==="name"){var _oldNm=o.name;o.name=v;availRename(_oldNm,v);return;}
@@ -869,6 +895,9 @@ document.addEventListener("click",function(e){
   }
   else if(op==="addarc")bp.acts[i].arcs.push(blankArc());
   else if(op==="delarc"){if(bp.acts[i].arcs.length<=1&&!confirm("Every act needs at least one arc — remove anyway?"))return;bp.acts[i].arcs.splice(j,1);}
+  else if(op==="addheld"){var ha=bp.acts[i]&&bp.acts[i].arcs[j];if(!ha)return;if(!Array.isArray(ha.heldFacts))ha.heldFacts=[];ha.heldFacts.push({fact:"",shows:""});}/* #829 */
+  // Drop the field when the last row goes: an arc that holds nothing carries no empty list into the file.
+  else if(op==="delheld"){var hd=bp.acts[i]&&bp.acts[i].arcs[j],hr=parseInt(t.getAttribute("data-r"),10);if(!hd||!Array.isArray(hd.heldFacts)||!(hr>=0&&hr<hd.heldFacts.length))return;hd.heldFacts.splice(hr,1);if(!hd.heldFacts.length)delete hd.heldFacts;}
   else if(op==="uparc")move(bp.acts[i].arcs,j,-1);
   else if(op==="downarc")move(bp.acts[i].arcs,j,1);
   else if(op==="addnpc")bp.npcs.push({name:"",role:"neutral",pronouns:"they/them",armor:"",agenda:"",agendaKind:"",notes:"",secret:"",revealAct:""});/* #319 armor · #330 agenda */

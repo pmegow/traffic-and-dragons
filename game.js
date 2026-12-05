@@ -3419,7 +3419,18 @@ function validateBlueprint(bp){
     var i,j;for(i=0;i<bp.acts.length;i++){
       var a=bp.acts[i];if(!a||typeof a!=="object")return"Act "+(i+1)+" is not an act entry.";/* audit 2026-11-19, C14: a null entry threw here instead of giving a reason */if(!a.title||!a.goal)return"Act "+(i+1)+" is missing a title or goal.";
       if(!a.arcs||!a.arcs.length)return"Act "+(i+1)+" has no arcs.";
-      for(j=0;j<a.arcs.length;j++){if(!a.arcs[j]||typeof a.arcs[j]!=="object")return"Act "+(i+1)+", arc "+(j+1)+" is not an arc entry.";if(!a.arcs[j].title||!a.arcs[j].objective)return"Act "+(i+1)+", arc "+(j+1)+" is missing a title or objective.";}
+      for(j=0;j<a.arcs.length;j++){if(!a.arcs[j]||typeof a.arcs[j]!=="object")return"Act "+(i+1)+", arc "+(j+1)+" is not an arc entry.";if(!a.arcs[j].title||!a.arcs[j].objective)return"Act "+(i+1)+", arc "+(j+1)+" is missing a title or objective.";
+        /* #829: an arc's held facts ride every turn of the prompt until the arc opens. Refused with the arc named. */
+        var _hf=a.arcs[j].heldFacts,_hw="Act "+(i+1)+", arc "+(j+1)+" (\""+a.arcs[j].title+"\"): ",_hk;
+        if(_hf!==undefined){
+          if(!Array.isArray(_hf))return _hw+"held facts must be a list.";
+          for(_hk=0;_hk<_hf.length;_hk++){
+            if(!_hf[_hk]||typeof _hf[_hk]!=="object")return _hw+"held fact "+(_hk+1)+" is not an entry.";
+            if(typeof _hf[_hk].fact!=="string"||!_hf[_hk].fact.trim())return _hw+"held fact "+(_hk+1)+" has no fact written. Write what opens with this arc, or remove the row.";
+            if(_hf[_hk].shows!==undefined&&typeof _hf[_hk].shows!=="string")return _hw+"held fact "+(_hk+1)+" needs text for what a look finds until then.";
+          }
+        }
+      }
     }
   }
   /* audit 2026-11-19, C13–C15: the cast and the places. A null entry threw inside applyBlueprint, in the middle of starting
@@ -3541,6 +3552,13 @@ function normalizeBlueprint(bp,opts){
   // Every act needs an arcs array (audit E19) — applyBlueprint iterates act.arcs unconditionally,
   // and the cloud-library path skips validateBlueprint, so a missing arcs crashed startGame.
   for(var _ai=0;_ai<bp.acts.length;_ai++){if(bp.acts[_ai]&&!Array.isArray(bp.acts[_ai].arcs))bp.acts[_ai].arcs=[];}
+  /* #829 held facts. ABSENT STAYS ABSENT: a row with nothing written is dropped and an emptied list leaves no field, so a
+     blueprint that holds nothing never grows one. Anything that is not a list of entries is left for validation to name. */
+  bp.acts.forEach(function(a){if(!a)return;a.arcs.forEach(function(r){
+    if(!r||typeof r!=="object"||!Array.isArray(r.heldFacts))return;
+    r.heldFacts=r.heldFacts.filter(function(h){return !(h&&typeof h==="object"&&(h.fact===undefined||typeof h.fact==="string"&&!h.fact.trim())&&(h.shows===undefined||typeof h.shows==="string"&&!h.shows.trim()));});
+    if(!r.heldFacts.length)delete r.heldFacts;
+  });});
   if(!Array.isArray(bp.npcs))bp.npcs=[];
   bp.npcs.forEach(function(n){if(n&&typeof n.revealAct==="string"&&/^\d+$/.test(n.revealAct.trim()))n.revealAct=Number(n.revealAct);});
   if(!Array.isArray(bp.locations))bp.locations=[];
@@ -3581,7 +3599,9 @@ function blueprintTextFields(bp){
   var out=[],caps=IMPORT_CAPS;
   function add(obj,keys,prefix,limit){if(!obj||typeof obj!=="object")return;keys.forEach(function(key){out.push({owner:obj,key:key,path:prefix+key,limit:limit,identity:/^(name|title|author|startingLocation|startingRegion|startingTime)$/.test(key)});});}
   add(bp,["premise"],"",caps.premise);add(bp,["startingLocation","startingRegion","startingTime","author","name"],"",caps.field);
-  (bp.acts||[]).forEach(function(a,i){if(!a)return;add(a,["title","goal","dnaHint","desc"],"acts."+i+".",caps.field);(a.arcs||[]).forEach(function(r,j){add(r,["title","objective","dnaHint","desc"],"acts."+i+".arcs."+j+".",caps.field);});});
+  (bp.acts||[]).forEach(function(a,i){if(!a)return;add(a,["title","goal","dnaHint","desc"],"acts."+i+".",caps.field);(a.arcs||[]).forEach(function(r,j){add(r,["title","objective","dnaHint","desc"],"acts."+i+".arcs."+j+".",caps.field);
+    if(r&&Array.isArray(r.heldFacts))r.heldFacts.forEach(function(h,k){if(!h||typeof h!=="object")return;["fact","shows"].forEach(function(key){if(h[key]!==undefined)add(h,[key],"acts."+i+".arcs."+j+".heldFacts."+k+".",caps.heldFact);});});/* #829 */
+  });});
   ["npcs","locations","creatures"].forEach(function(section){(bp[section]||[]).forEach(function(o,i){add(o,["name","notes","secret","desc","role","status","relation","sizeNote"],section+"."+i+".",caps.field);});});
   ["npcs","creatures"].forEach(function(section){(bp[section]||[]).forEach(function(o,i){if(o&&o.abilities!==undefined)add(o,["abilities"],section+"."+i+".",caps.field);});});
   (bp.creatures||[]).forEach(function(c,i){if(c&&c.displayName!==undefined)add(c,["displayName"],"creatures."+i+".",caps.field);});

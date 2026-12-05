@@ -1,44 +1,92 @@
-// dev/sabotage-829-clue-timing.js — proves the #829 guards: the two lines that ride the skeleton's GM-EYES fence (a name
-// written in a tag says only what the thing appears to be; a clue waits until its arc is current) and the same sentence
-// in the sheet's Define item request. Each clause plants one regression; the named test must fail.
+// dev/sabotage-829-clue-timing.js — proves the #829 guards: the names line that rides the skeleton's GM-EYES fence (a name
+// written in a tag says only what the thing appears to be), the HELD FACTS of every arc that has not opened (what is held,
+// until which arc, what a look finds now; a fact opens with its arc; capped, the cut said), the checks a blueprint's held
+// facts pass on the way in, and the same sentence in the sheet's Define item request. Each clause plants one regression;
+// the named test must fail.
 //   node dev/sabotage-829-clue-timing.js
 var sabotage = require("./sabotage.js");
 var SUITE = ["node", ["dev/tests-829-clue-timing.js"]];
-var CLUE_GATE = "if(!(typeof codaState===\"function\"&&codaState()))lines.push(\"A CLUE WAITS FOR ITS ARC:";
+var NAMES = "#829 the names line", HELD = "#829 a held fact of an arc that has not opened", OPENS = "#829 a fact opens with its arc", CAP = "#829 the list is capped",
+  CHECKED = "#829 a blueprint's held fact is checked", TIDIED = "#829 a blueprint is tidied on the way in";
 var block = [
   { label: "the names line is gone (a coined name may say what the GM knows)",
     find: "  lines.push(\"WHAT THE PLAYER READS:", replace: "  if(0)lines.push(\"WHAT THE PLAYER READS:",
-    mustFail: "#829 the names line" },
+    mustFail: NAMES },
   { label: "the names line leaves out the item definition the player also reads",
     find: " and every [ITEM_DEF:] effect is printed for the player.", replace: " is printed for the player.",
-    mustFail: "#829 the names line" },
+    mustFail: NAMES },
   { label: "the names line no longer says how a name changes once the truth is out",
     find: " When the story reveals the truth, rename it then ([ITEM_RENAMED:old name|new name]).", replace: "",
-    mustFail: "#829 the names line" },
-  { label: "the clue line is gone (a close look is answered with a later arc's clue)",
-    find: CLUE_GATE, replace: "if(0)lines.push(\"A CLUE WAITS FOR ITS ARC:",
-    mustFail: "#829 the clue line" },
-  { label: "the clue line starves the arc being played (its own clues are no longer given freely)",
-    find: " The CURRENT arc's clues are given freely.", replace: "",
-    mustFail: "#829 the clue line" },
-  { label: "the clue line allows a lie where a close look comes too early",
-    find: " never a lie the reveal will contradict, never the detail that solves it.", replace: " never the detail that solves it.",
-    mustFail: "#829 the clue line" },
-  { label: "the clue line rides an epilogue, where no arc is current",
-    find: CLUE_GATE, replace: "lines.push(\"A CLUE WAITS FOR ITS ARC:",
-    mustFail: "#829 an epilogue keeps the names line and drops the clue line" },
-  { label: "the names line is dropped in an epilogue with the clue line",
-    find: "  lines.push(\"WHAT THE PLAYER READS:", replace: "  if(!(typeof codaState===\"function\"&&codaState()))lines.push(\"WHAT THE PLAYER READS:",
-    mustFail: "#829 an epilogue keeps the names line and drops the clue line" },
-  { label: "the lines ride below the hero's own stake, which reads \"stay fenced as above\"",
-    find: "  lines.push(\"WHAT THE PLAYER READS:", replace: "  lines.push(\"THE HERO'S OWN STAKE (moved)\");lines.push(\"WHAT THE PLAYER READS:",
-    mustFail: "#829 both lines ride right after the GM-EYES fence" }
+    mustFail: NAMES },
+  { label: "the abstract clue line is back beside the list (it lost every played run)",
+    find: "  var _held=buildHeldFactsLines(_hn),_hi;", replace: "  lines.push(\"A CLUE WAITS FOR ITS ARC: evidence waits.\");var _held=buildHeldFactsLines(_hn),_hi;",
+    mustFail: "#829 the abstract clue line is gone" },
+  { label: "the held facts are built and never sent",
+    find: "for(_hi=0;_hi<_held.length;_hi++)lines.push(_held[_hi]);", replace: "for(_hi=0;_hi<0;_hi++)lines.push(_held[_hi]);",
+    mustFail: HELD },
+  { label: "the head loses its last sentence (the GM may offer a button or a roll whose point is to find the fact)",
+    find: " Offer no button and no roll whose point is to find it.\");", replace: "\");",
+    mustFail: HELD },
+  { label: "the head no longer names a roll's stake among what the player reads",
+    find: ", a [SUGGEST:] button, a [CHECK:] stake. This holds", replace: ", a [SUGGEST:] button. This holds",
+    mustFail: HELD },
+  { label: "an entry no longer says what a look finds until then",
+    find: "+(rows[k].shows?\"\\n  UNTIL THEN, all that any look, question or roll finds: \"+rows[k].shows:\"\");", replace: ";",
+    mustFail: HELD },
+  { label: "an entry no longer names the arc that opens it",
+    find: "var e=\"- HELD until \\\"\"+arc.title+\"\\\" opens (Act \"+(i+1)+\", arc \"+(j+1)+\"): \"+rows[k].fact", replace: "var e=\"- HELD: \"+rows[k].fact",
+    mustFail: HELD },
+  { label: "the list rides below the hero's own stake, which reads \"stay fenced as above\"",
+    find: "  var _held=buildHeldFactsLines(_hn),_hi;", replace: "  lines.push(\"THE HERO'S OWN STAKE (moved)\");var _held=buildHeldFactsLines(_hn),_hi;",
+    mustFail: "#829 the list rides right after the names line" },
+  { label: "a fact is still held after its arc opened",
+    find: "var arc=arcs[j];if(!arc||arc.status===\"active\"||arc.status===\"completed\")continue;\n      var rows=heldFactRows(arc);", replace: "var arc=arcs[j];if(!arc||arc.status===\"completed\")continue;\n      var rows=heldFactRows(arc);",
+    mustFail: OPENS },
+  { label: "the arc that opened does not carry its fact (the GM loses it the moment it may be told)",
+    find: "+(arc.status===\"active\"&&heldFactRows(arc).length?", replace: "+(false&&heldFactRows(arc).length?",
+    mustFail: OPENS },
+  { label: "a pending arc prints its fact as in play",
+    find: "+(arc.status===\"active\"&&heldFactRows(arc).length?", replace: "+(heldFactRows(arc).length?",
+    mustFail: "#829 a pending arc of the CURRENT act holds its facts too" },
+  { label: "an arc left pending in a completed act still holds its fact",
+    find: "var act=acts[i];if(!act||act.status===\"completed\")continue;\n    var arcs=(act.arcs instanceof Array)?act.arcs:[];", replace: "var act=acts[i];if(!act)continue;\n    var arcs=(act.arcs instanceof Array)?act.arcs:[];",
+    mustFail: "#829 a pending arc of the CURRENT act holds its facts too" },
+  { label: "a row that is not a fact reaches the prompt builder unchecked",
+    find: "if(h&&typeof h===\"object\"&&typeof h.fact===\"string\"&&h.fact.trim())out.push(", replace: "if(h&&h.fact)out.push(",
+    mustFail: "#829 a fact with nothing written for the look" },
+  { label: "the list has no cap",
+    find: "        if(cut||(out.length&&used+e.length>HELD_FACTS_CAP)){cut++;continue;}\n", replace: "",
+    mustFail: CAP },
+  { label: "the cut is not said",
+    find: "  if(cut)out.push(\"- (\"+cut+\" more held", replace: "  if(0)out.push(\"- (\"+cut+\" more held",
+    mustFail: CAP },
+  { label: "after the cut a later, shorter fact is let in over a nearer one",
+    find: "if(cut||(out.length&&used+e.length>HELD_FACTS_CAP)){cut++;continue;}", replace: "if(out.length&&used+e.length>HELD_FACTS_CAP){cut++;continue;}",
+    mustFail: CAP }
 ];
-var define = [
+var blueprint = [
+  { label: "a held fact with no fact written is saved",
+    find: "if(typeof _hf[_hk].fact!==\"string\"||!_hf[_hk].fact.trim())return _hw+", replace: "if(0)return _hw+",
+    mustFail: CHECKED },
+  { label: "held facts that are not a list are read as one",
+    find: "          if(!Array.isArray(_hf))return _hw+\"held facts must be a list.\";\n", replace: "",
+    mustFail: CHECKED },
+  { label: "a held fact whose second text is not text is saved",
+    find: "            if(_hf[_hk].shows!==undefined&&typeof _hf[_hk].shows!==\"string\")return _hw+\"held fact \"+(_hk+1)+\" needs text for what a look finds until then.\";\n", replace: "",
+    mustFail: CHECKED },
+  { label: "an emptied list leaves an empty field in every saved blueprint",
+    find: "    if(!r.heldFacts.length)delete r.heldFacts;\n", replace: "",
+    mustFail: TIDIED },
+  { label: "an empty row is kept",
+    find: "    r.heldFacts=r.heldFacts.filter(function(h){return !(h&&typeof h===\"object\"&&(h.fact===undefined", replace: "    r.heldFacts=r.heldFacts.filter(function(h){return !(0&&h&&typeof h===\"object\"&&(h.fact===undefined",
+    mustFail: TIDIED },
+  { label: "a held fact takes the 20,000-character limit of a notes field, on every turn of the prompt",
+    find: "\"acts.\"+i+\".arcs.\"+j+\".heldFacts.\"+k+\".\",caps.heldFact);", replace: "\"acts.\"+i+\".arcs.\"+j+\".heldFacts.\"+k+\".\",caps.field);",
+    mustFail: TIDIED },
   { label: "the Define item request no longer holds the definition to what the hero has learned",
     find: "    +\"Say only what \"+((worldState.character&&worldState.character.name)||\"the hero\")+\" has learned on screen, never what you know from the campaign skeleton: a thing the hero takes for genuine is not defined as false. \"/* #829 */\n",
     replace: "", mustFail: "#829 the sheet's Define item request says the same" }
 ];
 var failed = sabotage.prove({ file: "api.js", command: SUITE, cases: block });
-if (!failed) failed = sabotage.prove({ file: "game.js", command: SUITE, cases: define });
+if (!failed) failed = sabotage.prove({ file: "game.js", command: SUITE, cases: blueprint });
 process.exit(failed ? 1 : 0);

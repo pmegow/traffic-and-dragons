@@ -219,6 +219,10 @@ jobs:
         run: node dev/tests-822-designer-map-stale-quote-browser.js
         env:
           STALE_SCREENSHOTS: /tmp/tnd-shots/822-designer-map-stale
+      - name: Designer held facts (#829)
+        run: node dev/tests-829-designer-held-facts-browser.js
+        env:
+          HELD_SCREENSHOTS: /tmp/tnd-shots/829-designer-held-facts
       - name: Designer spoiler warning (#821)
         run: node dev/tests-821-designer-spoiler-browser.js
         env:

@@ -2987,6 +2987,38 @@ function buildSysPrompt(){
           :" PERSON: second person — 'you' is "+c.name+"; companions are third person by name.")));
   return {stable:stable,volatile:volatile_};
 }
+/* #829 HELD FACTS (owner 2026-12-05: "Yes, design it", "Build it"). An arc may carry heldFacts [{fact, shows}]: the fact that
+   opens with the arc, and what any look finds until then. The GM keeps the whole truth (the spine names the plot on purpose);
+   what it lacked was WHAT to hold and UNTIL WHEN. One abstract line ("A CLUE WAITS FOR ITS ARC") lost 4 of 4 played runs; this
+   list, one concrete entry per fact, held the forgery in 3 of 3 (audits/AUDIT_playtest_v11536_829_held_facts_trial.md). The
+   head and the two labels are the words that were tried: change them only with a played test. A fact is held while its arc
+   is neither active nor completed and its act is not completed; nothing is stored, the arc's status decides at every build.
+   Nearest arcs first, capped at HELD_FACTS_CAP characters of entries with the cut said. Defensive by design: a library
+   blueprint reaches a campaign without validateBlueprint, so a row that is not a fact prints nothing and throws nothing. */
+var HELD_FACTS_CAP=3000;
+function heldFactRows(arc){
+  var hf=(arc&&arc.heldFacts instanceof Array)?arc.heldFacts:[],out=[],k,h;
+  for(k=0;k<hf.length;k++){h=hf[k];if(h&&typeof h==="object"&&typeof h.fact==="string"&&h.fact.trim())out.push({fact:h.fact.trim(),shows:(typeof h.shows==="string")?h.shows.trim():""});}
+  return out;
+}
+function buildHeldFactsLines(heroName){
+  var sk=(typeof worldState!=="undefined"&&worldState)?worldState.skeleton:null,acts=(sk&&sk.acts instanceof Array)?sk.acts:[],out=[],used=0,cut=0,i,j,k;
+  for(i=0;i<acts.length;i++){var act=acts[i];if(!act||act.status==="completed")continue;
+    var arcs=(act.arcs instanceof Array)?act.arcs:[];
+    for(j=0;j<arcs.length;j++){var arc=arcs[j];if(!arc||arc.status==="active"||arc.status==="completed")continue;
+      var rows=heldFactRows(arc);
+      for(k=0;k<rows.length;k++){
+        var e="- HELD until \""+arc.title+"\" opens (Act "+(i+1)+", arc "+(j+1)+"): "+rows[k].fact+(rows[k].shows?"\n  UNTIL THEN, all that any look, question or roll finds: "+rows[k].shows:"");
+        if(cut||(out.length&&used+e.length>HELD_FACTS_CAP)){cut++;continue;}
+        out.push(e);used+=e.length;
+      }
+    }
+  }
+  if(!out.length)return out;
+  if(cut)out.push("- ("+cut+" more held for later arcs are not listed: the list is cut at its limit.)");
+  out.unshift("HELD FACTS (GM-eyes only): each fact below is NOT in play yet. Until the arc named opens it stays out of everything the player reads: narration, dialogue, a tag's name, a [SUGGEST:] button, a [CHECK:] stake. This holds however closely "+(heroName||"the hero")+" looks, whatever is asked and whatever is rolled: a success earns the UNTIL THEN detail, told well, and never the held fact or a sign that points to it. Offer no button and no roll whose point is to find it.");
+  return out;
+}
 function buildSkeletonBlock(){
   if(!worldState.skeleton)return"";
   var sk=worldState.skeleton,lines=[],i,j;
@@ -3001,10 +3033,10 @@ function buildSkeletonBlock(){
   /* #829 (owner 2026-12-04, The Silence Between Leaves t21: a close look at the courier's letter in Act I, arc 3 was answered
      with Act II's clue, and the item was filed as "Forged Fen Missive"). The fence above lists dialogue, narration, rumor and
      suggestion; it never listed the NAMES the GM writes in tags, which the player reads on the sheet, in the journal and in
-     the changes line, and it never said WHEN a discovery may be staged. Two lines, volatile half, ""-clean without a
-     skeleton. The clue line is dropped in an epilogue: no arc is current, so nothing is left to wait for. */
+     the changes line, and it never said WHAT is held or UNTIL WHEN. The names line, then the held facts of every arc that
+     has not opened (buildHeldFactsLines: none for a campaign that holds nothing). Volatile half, ""-clean without a skeleton. */
   lines.push("WHAT THE PLAYER READS: every name you write in a tag (an item, a quest and its steps, a place) and every [ITEM_DEF:] effect is printed for the player. Write what the thing APPEARS to be to "+_hn+" now, never what you know it to be: 'Sealed Letter', not 'Forged Letter'. When the story reveals the truth, rename it then ([ITEM_RENAMED:old name|new name]).");
-  if(!(typeof codaState==="function"&&codaState()))lines.push("A CLUE WAITS FOR ITS ARC: evidence that gives away what an upcoming arc or a later act is there to reveal stays out of the story until that arc or act is CURRENT, however closely the player looks. Until then a close look earns true detail that fits what "+_hn+" believes now: never a lie the reveal will contradict, never the detail that solves it. The CURRENT arc's clues are given freely.");
+  var _held=buildHeldFactsLines(_hn),_hi;for(_hi=0;_hi<_held.length;_hi++)lines.push(_held[_hi]);
   /* #425 (the_fae_crysalis t33, 2026-09-20): the fence above guards the PLOT; it must not swallow the hero's own life.
      A freeform premise can hand the hero a stake the player never wrote (a twin, a guardianship, a loss), and the GM
      narrated one from turn 7 as a thing the player already knew. The hero's stake is player-facing canon: surface it
@@ -3040,6 +3072,7 @@ function buildSkeletonBlock(){
         var typeHint=arc.type?" ("+arc.type+")":"";
         lines.push("  Arc "+(j+1)+": "+arc.title+" ["+as+"]"+typeHint+" — "+arc.objective
           +(arc.status==="active"&&arc.dnaHint?"\n    HOW TO RUN THIS ARC: "+arc.dnaHint:"")
+          +(arc.status==="active"&&heldFactRows(arc).length?"\n    NOW IN PLAY (held back until this arc opened; stage its discovery in the fiction): "+heldFactRows(arc).map(function(h){return h.fact;}).join(" "):"")/* #829: a fact opens with its arc, and the arc that opened carries it */
           // Arc reward (v1.176): grant travels WITH the [ARC_COMPLETE:] emission — same-response
           // tags, so completing an arc always pays out (loot, gold, or the prop a later arc needs).
           +(arc.status==="active"&&arc.reward?"\n    ARC REWARD — when you emit [ARC_COMPLETE:"+arc.title+"], grant this in the SAME response via the matching tags ([ITEM_GAINED:]/[GOLD:]/[XP:]/[ABILITY_GAINED:]): "+arc.reward:""));
