@@ -1,0 +1,218 @@
+{
+ "log": [
+  {
+   "turn": 1,
+   "action": "Draw my longsword and charge the slavers.",
+   "kind": "random",
+   "skipped": null,
+   "narration": "Turn 1 | Day 1, 6:11 pmLongsword attackd20+5 vs DC 13 · 1d8+3 on a hit · at stake: taking a spiked lash across the face · click to roll · or reconsiderRender",
+   "hp": 14,
+   "maxHp": 14,
+   "xp": 0,
+   "combat": {
+    "engaged": null,
+    "foes": [
+     {
+      "name": "Theron Wyndfall",
+      "hp": 18,
+      "down": null
+     }
+    ]
+   },
+   "sessionTokensApprox": 959,
+   "t": 1796536002259
+  },
+  {
+   "turn": 2,
+   "action": "I take stock of my surroundings and press on.",
+   "kind": "random",
+   "skipped": null,
+   "narration": "Turn 2 | Day 1, 6:13 pmYou hold your blade high and sidestep the burning ditch, reading the butchers as they work. The scarred marauder snaps his lash against the broken timber of the wagon, his insolent grin freezing as the firelight catches your square jaw. \"Look at this, boys,\" the scarred brute barks, resting his heavy boot upon a moaning merchant. \"The Northlander dog still breathes. Valerius swore you choked on your own blood in the fighting pits, but here you stand, playing at freedom.\"He does not signal the rush, choosing instead to motion his lackeys toward the bound captives while keeping his wicked eyes fixed on you. The stench of burned pitch and Northlander sweat clogs the air, marking this bloody encounter as no random raid.🔊RenderDemand what Valerius is doing in Ashenveil.Strike down the scarred marauder while he gloats.Free the merchant pinned beneath his boot.Accept the offer: An Unwanted Reunion.",
+   "hp": 14,
+   "maxHp": 14,
+   "xp": 0,
+   "combat": null,
+   "sessionTokensApprox": 1638,
+   "t": 1796536039879
+  },
+  {
+   "turn": 3,
+   "action": "Strike down the scarred marauder while he gloats.",
+   "kind": "random",
+   "skipped": null,
+   "narration": "Turn 3 | Day 1, 6:14 pmLongsword attackd20+5 vs DC 13 · 1d8+3 on a hit · at stake: taking the spiked lash across the jaw · click to roll · or reconsiderYou hear of fighting pits; its precise position is not established.🔊Render",
+   "hp": 14,
+   "maxHp": 14,
+   "xp": 0,
+   "combat": {
+    "engaged": null,
+    "foes": [
+     {
+      "name": "Theron Wyndfall",
+      "hp": 18,
+      "down": null
+     }
+    ]
+   },
+   "sessionTokensApprox": 2405,
+   "t": 1796536043083
+  },
+  {
+   "turn": 4,
+   "action": "I take stock of my surroundings and press on.",
+   "kind": "random",
+   "skipped": null,
+   "narration": "Turn 4 | Day 1, 6:15 pmYou pull back your steel and refuse the marauder's bait. The scarred brute roars with laughter, spitting into the burning ditch while his lackeys drag three bound captives toward the eastern trail. \"Run then, dog! Valerius will take your hide in Ashenveil soon enough!\"The South Road lies open toward the looming towers of Ashenveil, while the shrieks of the captives fade into the dark scrub along the eastern trail.🔊RenderStalk the slavers down the eastern trail.March south toward the High Gate of Ashenveil.Search the wrecked wagon for supplies.Accept the offer: An Unwanted Reunion.",
+   "hp": 14,
+   "maxHp": 14,
+   "xp": 0,
+   "combat": null,
+   "sessionTokensApprox": 568,
+   "t": 1796536084897
+  },
+  {
+   "turn": 5,
+   "action": "Accept the offer: An Unwanted Reunion.",
+   "kind": "random",
+   "skipped": null,
+   "narration": "Turn 5 | Day 1, 6:20 pmMemory surges like bile in your throat, cold and sharp. You know the barbed irons and the black pitch from your years beneath the lash. The scarred marauder with the spiked lash wheels around in the dirt, dragging a sobbing merchant by the collar. \"Word reached the docks that an escaped gladiator tore through four arena wardens with bare fists. Valerius laughed, said a rabid beast always runs straight back to the slaughterhouse.\"He spits a thick glob of red onto the stones, gesturing with his spiked lash toward the gloom of the eastern trail.\"Last chance, pit-dog. Throw down the blade and take the chain, or feed the ditch.\"🔊RenderDraw your longsword and charge the scarred marauder.Demand to know where Valerius hides his ring.Circle wide to cut off the eastern trail.",
+   "hp": 14,
+   "maxHp": 14,
+   "xp": 0,
+   "combat": null,
+   "sessionTokensApprox": 1466,
+   "t": 1796536091488
+  },
+  {
+   "turn": 6,
+   "action": "Demand to know where Valerius hides his ring.",
+   "kind": "random",
+   "skipped": null,
+   "narration": "Turn 6 | Day 1, 6:22 pmYou step over the charred spokes of the wagon, longsword angled low and steady. \"Still barking like a tethered hound,\" the scarred marauder with the spiked lash rasps, his iron boot grinding hard into the merchant's ribs. \"Valerius runs the cellar pens beneath the city now. He wears the black signet openly, and he pays good silver for Northlander meat.\"The slaver snaps the barbed leather through the air, daring you to take another stride into the muck. \"You want the priest, Northlander? Walk through the High Gate and choke on the ash, or cross this ditch and bleed.\"🔊RenderCut down the scarred marauder before he moves.Drive your blade into the mud and draw steel closer.Leap the burning ditch to reach the captives.",
+   "hp": 14,
+   "maxHp": 14,
+   "xp": 0,
+   "combat": null,
+   "sessionTokensApprox": 1747,
+   "t": 1796536099104
+  },
+  {
+   "turn": 7,
+   "action": "Drive my blade into the mud and draw steel closer.",
+   "kind": "random",
+   "skipped": null,
+   "narration": "Turn 7 | Day 1, 6:23 pmLongsword attackd20+5 vs DC 13 · 1d8+3 on a hit · at stake: taking the spiked lash across the jaw · click to roll · or reconsiderYou hear of cellar pens to the south.You hear of the city to the south.You hear of High Gate to the south.🔊Render",
+   "hp": 14,
+   "maxHp": 14,
+   "xp": 0,
+   "combat": {
+    "engaged": null,
+    "foes": [
+     {
+      "name": "Theron Wyndfall",
+      "hp": 18,
+      "down": null
+     }
+    ]
+   },
+   "sessionTokensApprox": 1875,
+   "t": 1796536101419
+  },
+  {
+   "turn": 8,
+   "action": "I take stock of my surroundings and press on.",
+   "kind": "random",
+   "skipped": null,
+   "narration": "Turn 8 | Day 1, 6:24 pmYou wrench your steel back from the sodden earth, refusing to give the slaver the bloody brawl he wants. The scarred marauder with the spiked lash snarls, spitting into the burning ditch before hauling the gasping merchant up by his hair. \"Valerius will have you back in the irons soon enough, pit-dog. Walk the South Road if you have the stomach for it, or starve in the muck!\"He and his curs drag the chained captives eastward into the rising dark, their boots squelching heavily through the mud. The crossroads falls quiet save for the hiss of dying embers and the cold wind rattling through the broken wagon spokes.🔊RenderMarch south toward the High Gate of Ashenveil.Pursue the marauder down the eastern trail.Scavenge the burned wagon for usable supplies.",
+   "hp": 14,
+   "maxHp": 14,
+   "xp": 0,
+   "combat": null,
+   "sessionTokensApprox": 2484,
+   "t": 1796536136527
+  },
+  {
+   "turn": 9,
+   "action": "March south toward the High Gate of Ashenveil.",
+   "kind": "random",
+   "skipped": null,
+   "narration": "Turn 9 | Day 1, 7:09 pmYou leave the burning ditch behind and strike south along the rutted highway. The wind drives black grit against your skin until the colossal ramparts of Ashenveil rise out of the dusk like broken teeth. Beneath the iron arch of the High Gate, halberdiers in dented breastplates watch the sullen trickle of commoners passing beneath iron portcullises. The reek of coal smoke, offal, and cheap tallow washes over you as your boots hit the city's slick cobbles. Every shadow between the leaning tenements feels like a noose, but Valerius and his blood-soaked ring are somewhere in this maze.🔊RenderPush into the Lower Wards to find an alehouse.Head east toward the reek of the slaughterhouse district.Approach the gate guards to ask about cellar pens.",
+   "hp": 14,
+   "maxHp": 14,
+   "xp": 50,
+   "combat": null,
+   "sessionTokensApprox": 816,
+   "t": 1796536155863
+  },
+  {
+   "turn": 10,
+   "action": "Push into the Lower Wards to find an alehouse.",
+   "kind": "random",
+   "skipped": null,
+   "narration": "Turn 10 | Day 1, 7:34 pmYou shove through the dripping archway of the High Gate and plunge into the gullet of the Lower Wards. The tenements lean inward like crooked teeth, blocking the dying gray light and trapping the reek of boiled cabbage and wet iron. Your heavy boots churn black grease in the gutters as you follow the low hum of drunken shouting. Ahead, a cracked wooden shingle swinging over a low door marks The Rotted Plank Tavern. Pale tallow light spills through warped shutters, accompanied by the clatter of pewter mugs and the smell of sour mash.🔊RenderKick open the tavern door and step inside.Circle the tavern to watch the back alley.Listen at the shutters for talk of the fighting pits.",
+   "hp": 14,
+   "maxHp": 14,
+   "xp": 110,
+   "combat": null,
+   "sessionTokensApprox": 1630,
+   "t": 1796536165444
+  }
+ ],
+ "errors": [],
+ "raw": [
+  {
+   "turn": 0,
+   "raw": "[TIME_CHECK:evening]\n[TIME_ADVANCE:10m]\n[SCENE_CAST:none]\n[LOCATION_DESC:A desolate three-way fork of packed earth and gray ash. The South Road leads south to the High Gate of Ashenveil, the North Road leads north into the wilderness, and a narrow wagon trail winds east into the Blighted Reach.]\n[LOCATION_SIZE:medium|20]\n[LOCATION_HOURS:none]\n[WARES:none]\n[MAP_REVEAL:new|High Gate of Ashenveil|S|reported]\n[MAP_REVEAL:new|Blighted Reach wagon trail|E|observed]\n[MAP_REVEAL:new|Wilderness North Road|N|observed]\nA bitter wind whips gray grit across the rutted clay of the fork, stinging your weathered neck above the chainmail. The iron stench of fresh slaughter cuts through the ash before the screams even carry down the eastern trail. Through the swirling murk, a shattered merchant wagon tilts into a ditch, its canvas burning with foul black fire that crackles like dry bones. Half a dozen armored brutes swarm the wreckage with barbed nets and iron manacles, dragging kicking survivors into the mud. Among them struts a broad-shouldered marauder barking orders, a spiked slave-driver's lash coiled around his scarred fist.\n\n[QUEST:Survive the Slaver Ambush|active]\n[QUEST_STEP:Survive the Slaver Ambush|Repel the slaver ambush on the wagon trail]\n[SUGGEST:Draw your longsword and charge the slavers|Take cover and assess the enemy numbers|Shout a challenge to draw them off the captives]"
+  },
+  {
+   "turn": 1,
+   "raw": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[EQUIPPED:Korrag|Longsword|on]\n[SCENE_CAST:Theron Wyndfall]\n[NPC:Theron Wyndfall|hostile, mocking|enemy]\n[NPC_SEEN_AS:Theron Wyndfall|scarred marauder with spiked lash]\n[NPC_PRONOUN:Theron Wyndfall|he/him]\n[COMBAT_START:Theron Wyndfall|18|13|+4|1d8+2|10]\n[COMBAT_STATS:STR:15|DEX:12|CON:14|INT:10|WIS:10|CHA:12|CR:1]\n[CHECK:Longsword attack|+5|DC 13|1d8+3|taking a spiked lash across the face]"
+  },
+  {
+   "turn": 2,
+   "raw": "[TIME_CHECK:evening]\n[TIME_ADVANCE:2m]\n[COMBAT_END:disengaged]\n[QUEST:An Unwanted Reunion|offered|Survive a targeted ambush on a merchant caravan and identify the attackers as slavers from your past.]\n\nYou hold your blade high and sidestep the burning ditch, reading the butchers as they work. The scarred marauder snaps his lash against the broken timber of the wagon, his insolent grin freezing as the firelight catches your square jaw. \n\n[SAY:Theron Wyndfall|mocking, amused]\"Look at this, boys,\" the scarred brute barks, resting his heavy boot upon a moaning merchant. [SAY:Theron Wyndfall|low and gravelly]\"The Northlander dog still breathes. Valerius swore you choked on your own blood in the fighting pits, but here you stand, playing at freedom.\"\n\nHe does not signal the rush, choosing instead to motion his lackeys toward the bound captives while keeping his wicked eyes fixed on you. The stench of burned pitch and Northlander sweat clogs the air, marking this bloody encounter as no random raid.\n\n[SUGGEST:Demand what Valerius is doing in Ashenveil|Strike down the scarred marauder while he gloats|Free the merchant pinned beneath his boot]"
+  },
+  {
+   "turn": 3,
+   "raw": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[LOCATION_STATE:Shattered merchant wagon burned with dark fire in the ditch]\n[SOUNDSCAPE:The Crossroads of Ashenveil|enclosure=open;setting=wilderness;biome=temperate;quiet=normal;allows=wind,fire,voices;forbid=birds,insects]\n[MAP_REVEAL:f7|fighting pits|unknown|reported]\n\nYou hear of fighting pits; its precise position is not established.\n\n\n[COMBAT_START:Theron Wyndfall|18|13|+4|1d8+2|10]\n[COMBAT_STATS:STR:15|DEX:12|CON:14|INT:10|WIS:10|CHA:12|CR:1]\n[CHECK:Longsword attack|+5|DC 13|1d8+3|taking the spiked lash across the jaw]"
+  },
+  {
+   "turn": 4,
+   "raw": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[COMBAT_END:disengaged]\n[MAP_REVEAL:f7|fighting pits|unknown|reported]\n\nYou pull back your steel and refuse the marauder's bait. The scarred brute roars with laughter, spitting into the burning ditch while his lackeys drag three bound captives toward the eastern trail. \n\n[SAY:Theron Wyndfall|loud, mocking]\"Run then, dog! Valerius will take your hide in Ashenveil soon enough!\"\n\nThe South Road lies open toward the looming towers of Ashenveil, while the shrieks of the captives fade into the dark scrub along the eastern trail.\n\n[SUGGEST:Stalk the slavers down the eastern trail|March south toward the High Gate of Ashenveil|Search the wrecked wagon for supplies]"
+  },
+  {
+   "turn": 5,
+   "raw": "[TIME_CHECK:evening]\n[TIME_ADVANCE:5m]\n[QUEST:An Unwanted Reunion|active]\n[QUEST_STEP:An Unwanted Reunion|Identify the slavers' master and survive the encounter|false]\n[MAP_REVEAL:f8|Ashenveil|S|reported]\n[MAP_REVEAL:f9|South Road|S|observed]\n[MAP_REVEAL:f10|looming towers of Ashenveil|S|observed]\n[MAP_REVEAL:f11|dark scrub|E|observed]\n\nMemory surges like bile in your throat, cold and sharp. You know the barbed irons and the black pitch from your years beneath the lash. \n\nThe scarred marauder with the spiked lash wheels around in the dirt, dragging a sobbing merchant by the collar. \n\n[SAY:Theron Wyndfall|sneering, low and gravelly]\"Word reached the docks that an escaped gladiator tore through four arena wardens with bare fists. Valerius laughed, said a rabid beast always runs straight back to the slaughterhouse.\"\n\nHe spits a thick glob of red onto the stones, gesturing with his spiked lash toward the gloom of the eastern trail.\n\n[SAY:Theron Wyndfall|harsh, mocking]\"Last chance, pit-dog. Throw down the blade and take the chain, or feed the ditch.\"\n\n[WHISPER:Theron sneers that an escaped gladiator slaughtered four wardens bare-handed before fleeing south.]\n[SUGGEST:Draw your longsword and charge the scarred marauder|Demand to know where Valerius hides his ring|Circle wide to cut off the eastern trail]"
+  },
+  {
+   "turn": 6,
+   "raw": "[TIME_CHECK:evening]\n[TIME_ADVANCE:2m]\n[NPC_SEEN_AS:Theron Wyndfall|scarred marauder with spiked lash]\n[MAP_REVEAL:f7|fighting pits|S|reported]\n[MAP_REVEAL:f12|the docks|S|reported]\n[MAP_REVEAL:f13|slaughterhouse|S|reported]\n\nYou step over the charred spokes of the wagon, longsword angled low and steady. \n\n[SAY:Theron Wyndfall|harsh, mocking]\"Still barking like a tethered hound,\" the scarred marauder with the spiked lash rasps, his iron boot grinding hard into the merchant's ribs. [SAY:Theron Wyndfall|low and gravelly]\"Valerius runs the cellar pens beneath the city now. He wears the black signet openly, and he pays good silver for Northlander meat.\"\n\nThe slaver snaps the barbed leather through the air, daring you to take another stride into the muck. \n\n[SAY:Theron Wyndfall|mocking, speaking carefully]\"You want the priest, Northlander? Walk through the High Gate and choke on the ash, or cross this ditch and bleed.\"\n\n[SUGGEST:Cut down the scarred marauder before he moves|Drive your blade into the mud and draw steel closer|Leap the burning ditch to reach the captives]"
+  },
+  {
+   "turn": 7,
+   "raw": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[MAP_REVEAL:f14|cellar pens|S|reported]\n\nYou hear of cellar pens to the south.\n\n\n[MAP_REVEAL:f15|the city|S|reported]\n\nYou hear of the city to the south.\n\n\n[MAP_REVEAL:f16|High Gate|S|reported]\n\nYou hear of High Gate to the south.\n\n\n[COMBAT_START:Theron Wyndfall|18|13|+4|1d8+2|10]\n[COMBAT_STATS:STR:15|DEX:12|CON:14|INT:10|WIS:10|CHA:12|CR:1]\n[CHECK:Longsword attack|+5|DC 13|1d8+3|taking the spiked lash across the jaw]"
+  },
+  {
+   "turn": 8,
+   "raw": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[COMBAT_END:disengaged]\n\nYou wrench your steel back from the sodden earth, refusing to give the slaver the bloody brawl he wants. The scarred marauder with the spiked lash snarls, spitting into the burning ditch before hauling the gasping merchant up by his hair. \n\n[SAY:Theron Wyndfall|harsh, mocking]\"Valerius will have you back in the irons soon enough, pit-dog. Walk the South Road if you have the stomach for it, or starve in the muck!\"\n\nHe and his curs drag the chained captives eastward into the rising dark, their boots squelching heavily through the mud. The crossroads falls quiet save for the hiss of dying embers and the cold wind rattling through the broken wagon spokes.\n\n[SUGGEST:March south toward the High Gate of Ashenveil|Pursue the marauder down the eastern trail|Scavenge the burned wagon for usable supplies]"
+  },
+  {
+   "turn": 9,
+   "raw": "[TIME_CHECK:evening]\n[TIME_ADVANCE:45m]\n[QUEST_STEP:Survive the Slaver Ambush|Repel the slaver ambush on the wagon trail|true]\n[QUEST:Survive the Slaver Ambush|completed]\n[QUEST_STEP:An Unwanted Reunion|Identify the slavers' master and survive the encounter|true]\n[ARC_COMPLETE:An Unwanted Reunion]\n[LOCATION:Ashenveil]\n[LOCATION_DESC:A sprawling, soot-choked city of blackened stone and iron grates, hemmed in by massive granite ramparts. The High Gate pierces the northern wall under the watchful eyes of armored sentries, opening into a muddy thoroughfare choked with coal smoke and desperate crowds. The road leads south into the Lower Wards, east toward the slaughterhouse district, and west toward the merchant stalls.]\n[LOCATION_SIZE:large|40]\n[LOCATION_HOURS:none]\n[SUBLOCATION:High Gate of Ashenveil]\n[MAP_REVEAL:new|High Gate|N|observed]\n[MAP_REVEAL:new|Lower Wards|S|observed]\n[MAP_REVEAL:new|slaughterhouse district|E|observed]\n[MAP_REVEAL:new|merchant stalls|W|observed]\n[QUEST:The Gilded Cage|offered|Infiltrate the clandestine fighting pits of Ashenveil to find the source of the fighters' unnatural strength.]\n[QUEST:The Gilded Cage|active]\n[QUEST_STEP:The Gilded Cage|Locate the entrance to the clandestine fighting pits]\n\nYou leave the burning ditch behind and strike south along the rutted highway. The wind drives black grit against your skin until the colossal ramparts of Ashenveil rise out of the dusk like broken teeth. \n\nBeneath the iron arch of the High Gate, halberdiers in dented breastplates watch the sullen trickle of commoners passing beneath iron portcullises. The reek of coal smoke, offal, and cheap tallow washes over you as your boots hit the city's slick cobbles. \n\nEvery shadow between the leaning tenements feels like a noose, but Valerius and his blood-soaked ring are somewhere in this maze. \n\n[SUGGEST:Push into the Lower Wards to find an alehouse|Head east toward the reek of the slaughterhouse district|Approach the gate guards to ask about cellar pens]"
+  },
+  {
+   "turn": 10,
+   "raw": "[TIME_CHECK:dusk]\n[TIME_ADVANCE:25m]\n[QUEST:An Unwanted Reunion|completed]\n[XP:10]\n[SUBLOCATION:Lower Wards]\n[LOCATION_DESC:A reeking tangle of leaning timber shacks and muddy alleys huddled beneath the granite high walls. Runoff from the upper city gathers in stagnant gutters, thick with refuse and coal dust. The narrow lanes twist south toward the dark port docks, west toward the market square, and east toward the blood-drained ditches of the slaughterhouse.]\n[LOCATION_SIZE:large|35]\n[LOCATION_HOURS:none]\n[MAP_REVEAL:new|The Rotted Plank Tavern|S|observed]\n[SCENE_CAST:none]\n\nYou shove through the dripping archway of the High Gate and plunge into the gullet of the Lower Wards. The tenements lean inward like crooked teeth, blocking the dying gray light and trapping the reek of boiled cabbage and wet iron. \n\nYour heavy boots churn black grease in the gutters as you follow the low hum of drunken shouting. Ahead, a cracked wooden shingle swinging over a low door marks The Rotted Plank Tavern. Pale tallow light spills through warped shutters, accompanied by the clatter of pewter mugs and the smell of sour mash.\n\n[SUGGEST:Kick open the tavern door and step inside|Circle the tavern to watch the back alley|Listen at the shutters for talk of the fighting pits]"
+  }
+ ],
+ "run": {
+  "campId": "camp_1796535974581_5057",
+  "campName": "modelTestCampaign_gemini38flash_v11540",
+  "startedAt": 1796535974593,
+  "ver": "v1.1540",
+  "route": "server",
+  "provider": "gemini",
+  "model": "gemini-3.8-flash"
+ },
+ "note": "raw[] as captured held 8 responses from two earlier campaigns of the same day (the #832 live turns); they were removed here. The 11 kept are this run: the opening and turns 1-10."
+}
