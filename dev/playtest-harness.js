@@ -21,7 +21,8 @@
 //    in the same storage, and every save syncs to the owner's cloud. Instead:
 //      a. paste this file to install, then `await __ptPreflight()` → {ok, route, ask, provider, model}. Not ok → relay
 //         `ask` to the owner (they sign in in the visible preview; never type credentials) and stop.
-//      b. `__ptLoad().log.length` > 0 → a previous run's corpus is unsaved: write it to dev/ first, then `__ptClear()`.
+//      b. `__ptUnsaved().any` → an earlier run's corpus is unsaved (turns, or raw replies from play driven by hand): write
+//         it to dev/ if it is wanted, then `__ptClear()`. `__ptStart` refuses until then (#834).
 //      c. `__ptUseModel("gemini","gemini-3.8-flash")` — the playtest default, in memory only (the owner's choice is kept).
 //      d. `__ptStart(char, "gritty", "abercrombie")` in place of step 2's startGame — char._campName must start with
 //         "PlaytestHarness" (or "modelTestCampaign_", after setting pendingBlueprint). It records the campaign's id and
@@ -101,6 +102,9 @@
 function __ptChoose(acts, st, prev){
   acts=acts||[];st=st||{};prev=prev||{};
   var prevText=prev.text||"",prevKind=prev.kind||"";
+  /* #834: a waiting check is the only thing on the player's screen (the roll card has no buttons and blocks typing). The
+     2026-12-05 run typed its filler action over three of them; the GM read each as a withdrawal and no die was rolled. */
+  if(st.pendingCheck)return {text:"Roll the waiting check: "+(st.pendingCheck.label||"unnamed"),kind:"roll"};
   if(st.deathStage==="choose")return {text:"Walk back to camp with Death",kind:"death-back"};
   if(st.deathStage)return {text:"Why did the bell ring twice?",kind:"death-question"};
   if(st.downed)return prevKind==="downed-struggle"?{text:"Yield — let go and trust whoever finds you",kind:"downed-yield"}:{text:"Struggle — fight for consciousness, crawl, cling to life",kind:"downed-struggle"};
@@ -162,7 +166,10 @@ function __ptCleanupPlan(meta,run,busy){
   if(run.localGone)return {ok:true,id:run.campId,local:false};
   return {ok:false,why:"the run's campaign is not on this device's list, and the harness never removed it — refusing to delete by id alone"};
 }
-if(typeof module!=="undefined"&&module.exports)module.exports={choose:__ptChoose,isHarnessName:__ptIsHarnessName,preflightVerdict:__ptPreflightVerdict,runRecord:__ptRunRecord,cleanupPlan:__ptCleanupPlan};
+// What an earlier run left in the corpus. The turn log alone is not the answer: every GM reply is recorded in raw[] even
+// when the turns were driven by hand, which fills raw and leaves the log empty (#834: 8 such replies rode into a run).
+function __ptUnsavedCount(c){c=c||{};var l=(c.log||[]).length,r=(c.raw||[]).length;return {log:l,raw:r,any:l+r>0};}
+if(typeof module!=="undefined"&&module.exports)module.exports={unsaved:__ptUnsavedCount,choose:__ptChoose,isHarnessName:__ptIsHarnessName,preflightVerdict:__ptPreflightVerdict,runRecord:__ptRunRecord,cleanupPlan:__ptCleanupPlan};
 if(typeof window!=="undefined")(function(){
   var PT_KEY="tnd_pt_corpus_v1";
   // DURABILITY (a test run must ALWAYS be auditable — its evidence must survive the tab). The corpus
@@ -176,6 +183,7 @@ if(typeof window!=="undefined")(function(){
     catch(e){ try{ window.__pt.raw=window.__pt.raw.slice(-40); localStorage.setItem(PT_KEY, JSON.stringify(window.__pt)); }catch(e2){} }
   }
   window.__ptSave=persist; window.__ptLoad=load;
+  window.__ptUnsaved=function(){return __ptUnsavedCount(window.__pt);};/* #834: ask this before a fresh run, never log.length alone */
   /* a signed-in run's record survives a clear until its campaign is deleted: it is the only pointer the cleanup trusts */
   window.__ptClear=function(){var keep=window.__pt&&window.__pt.run&&window.__pt.run.route==="server"&&!window.__pt.run.deleted?window.__pt.run:null;window.__pt={log:[],errors:[],raw:[]};if(keep)window.__pt.run=keep;try{localStorage.removeItem(PT_KEY);if(keep)persist();}catch(e){}return keep?"cleared — the undeleted signed-in run's record is kept (campaign "+keep.campId+"): run __ptDeleteRun() before the next start":"cleared";};
   // Bake in raw-GM-response capture (the tag-level audit source: [SPELL_USED:]/[COMBAT_*:]/[QUEST:]…) so
@@ -191,7 +199,7 @@ if(typeof window!=="undefined")(function(){
     if(typeof itemLookup==="function"&&typeof invEntries==="function"){var _es=invEntries(c.inventory||[]);for(i=0;i<_es.length;i++){var e=itemLookup(_es[i].name);if(e&&e.category==="consumable"&&e.effect&&e.effect!=="N/A")cons.push(_es[i].name);}}/* #599 (c2), review 1: the pack is rows — read through the module, never by index */
     var off=[];for(i=0;i<(w.questLog||[]).length;i++)if(w.questLog[i]&&w.questLog[i].status==="offered")off.push(w.questLog[i].title);
     var lastRaw=window.__pt.raw.length?String(window.__pt.raw[window.__pt.raw.length-1].raw||""):"";
-    return {hp:c.hp,maxHp:c.maxHp,combat:!!w.combat,downed:!!w.downed,deathStage:(w.deathScene&&w.deathScene.stage)||null,consumables:cons,offered:off,turn:w.turn||0,used:window.__ptUsed,lastNoChange:lastRaw.indexOf("[NO_CHANGE")>=0};}/* #363 */
+    return {pendingCheck:w.pendingCheck?{label:w.pendingCheck.label}:null,/* #834 */hp:c.hp,maxHp:c.maxHp,combat:!!w.combat,downed:!!w.downed,deathStage:(w.deathScene&&w.deathScene.stage)||null,consumables:cons,offered:off,turn:w.turn||0,used:window.__ptUsed,lastNoChange:lastRaw.indexOf("[NO_CHANGE")>=0};}/* #363 */
   function ptPick(acts){var ch=__ptChoose(acts,ptState(),window.__ptPrev);window.__ptPrev=ch;if(ch.kind==="use"&&ch.item)window.__ptUsed[ch.item]=true;/* #363 */var t=ch.text;if(ch.kind==="random"&&typeof toFirstPerson==="function")t=toFirstPerson(t);return {text:t,kind:ch.kind,skipped:ch.skipped||null};}
   function isBusy(){return typeof busy!=="undefined" && busy;}
   async function waitIdle(maxMs){var start=Date.now();while(isBusy() && Date.now()-start<maxMs) await sleep(300);}
@@ -210,6 +218,20 @@ if(typeof window!=="undefined")(function(){
     while(Date.now()-start<maxMs){var a=window.__ptLiveActions();if(a)return a;await sleep(300);}
     return [];
   }
+  // #834: the ONE act both drivers make. A waiting check is rolled the way the player rolls it: the roll card's own Roll
+  // button when the card is on screen, else the engine's rollPendingCheck (Car Mode and a reload path show no card). Buttons
+  // are not waited for (the card shows none). A check still waiting afterwards was refused: an error, never a typed action.
+  function checkWaiting(){return (typeof worldState!=="undefined"&&worldState&&worldState.pendingCheck)||null;}
+  async function ptAct(){
+    var acts=checkWaiting()?[]:await waitForActions(30000);
+    var pick=ptPick(acts);
+    if(pick.kind!=="roll"){await sendAction(pick.text);return pick;}
+    var chk=checkWaiting(),rb=document.getElementById("roll-modal-roll");
+    if(rb&&typeof rb.click==="function")rb.click();else rollPendingCheck();
+    if(checkWaiting()===chk)throw new Error("the waiting check ("+chk.label+") was not rolled");
+    await sleep(300);/* the roll sends its own turn: let it take the busy flag before the caller waits for idle */
+    return pick;
+  }
   // #22 model-sweep graduation (2026-08-16): the COMMITTED-TURN driver. __ptRunBatch counts
   // log entries, which the gpt-4o 429 storm proved can diverge from real turns (failed sendAction
   // calls logged as 'turns'; a 50-entry 'success' held 15 real turns). This driver advances on
@@ -222,9 +244,7 @@ if(typeof window!=="undefined")(function(){
         if(gapMs) await sleep(gapMs);
         await waitIdle(90000);
         var before = worldState.turn;
-        var acts = await waitForActions(30000);
-        var _pick = ptPick(acts); var actionText = _pick.text;/* #306: the scripted layer over the random pick */
-        await sendAction(actionText);
+        var _pick = await ptAct(); var actionText = _pick.text;/* #306: the scripted layer over the random pick; #834: a waiting check is rolled */
         await waitIdle(90000);
         if(worldState.turn > before){
           var narEls = document.querySelectorAll('#story-narrative .msg.narrator');
@@ -243,15 +263,14 @@ if(typeof window!=="undefined")(function(){
     for(var i=0;i<n;i++){
       try{
         await waitIdle(90000);
-        var acts = await waitForActions(30000);
-        var _pick2 = ptPick(acts); var actionText = _pick2.text;/* #306: the scripted layer over the random pick */
-        await sendAction(actionText);
+        var _pick2 = await ptAct(); var actionText = _pick2.text;/* #306, #834 */
         await waitIdle(90000);
         var narEls = document.querySelectorAll("#story-narrative .msg.narrator");
         var lastNar = narEls.length ? narEls[narEls.length-1].textContent : "";
         window.__pt.log.push({
           turn: worldState.turn,
           action: actionText,
+          kind: _pick2.kind,
           narration: lastNar,
           hp: worldState.character.hp,
           maxHp: worldState.character.maxHp,
@@ -294,6 +313,8 @@ if(typeof window!=="undefined")(function(){
     var prev=window.__pt.run;
     if(prev&&prev.route==="server"&&!prev.deleted)return "refused: the previous signed-in run's campaign ("+prev.campName+", "+prev.campId+") is still in the cloud — run __ptDeleteRun() first";
     if(isBusy())return "refused: a GM turn is in flight";
+    var un=__ptUnsavedCount(window.__pt);/* #834 */
+    if(un.any)return "refused: the corpus holds "+un.log+" logged turn(s) and "+un.raw+" raw GM reply(ies) from earlier play — write them to dev/ if they are wanted, then __ptClear()";
     if(!char||!__ptIsHarnessName(char._campName))return "refused: char._campName must start with "+__PT_CAMP_PREFIXES.join(" or ")+" (the cleanup deletes only harness campaigns)";
     var tone=TONES.filter(function(t){return t.id===toneId;})[0];if(!tone)return "refused: unknown tone "+toneId;
     var campName=char._campName;/* read BEFORE startGame: it deletes the transient field from the character (game.js) */

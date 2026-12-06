@@ -29,7 +29,8 @@ share the browser storage, and every save syncs to the owner's cloud. So a signe
 - **never wipes storage** (step 1's wipe is for key-only runs);
 - installs the harness first, then `await __ptPreflight()` → `{ok, route, ask, provider, model}`;
   not ok → relay `ask` and stop;
-- saves any unsaved previous corpus (`__ptLoad().log.length > 0`) to `dev/` before `__ptClear()`;
+- saves any unsaved previous corpus (`__ptUnsaved().any`: logged turns, or raw replies from play driven by hand) to `dev/`
+  before `__ptClear()`; `__ptStart` refuses until the corpus is empty (#834);
 - sets the model with `__ptUseModel("gemini","gemini-3.8-flash")` (in memory only; the owner's
   saved choice is untouched);
 - starts with `__ptStart(char, toneId, authorId)` instead of `startGame` — `char._campName` must
