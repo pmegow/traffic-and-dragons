@@ -8,6 +8,7 @@ var T1 = P + "a real turn: the owner's two lines leave the story, the stored tur
   T3 = P + "the Console names what changed, once: new, heard of, a direction settled — never a repeat, scenery or the place itself",
   T5 = P + "the standing rule: nothing is added to the narration, no formulaic line, no reciting unless the player asks",
   T6 = P + "a reply of map tags alone is never a turn with nothing to show: the receipts are its narration",
+  T8 = P + "a reply of map tags and a roll shows the roll card alone: no receipt line beside it",
   T7 = P + "the Console line is bounded, and judges the place's own name against the resolved place";
 var cases = [
   { label: "the reply's own receipt lines stay in the stored turn", find: "shown=atlasKnowledgeUnsaid(raw,q.items);/* #775: the story gains no line */", replace: "shown=raw;", mustFail: T1 },
@@ -21,7 +22,9 @@ var cases = [
   { label: "each feature is said on a line of its own", find: "    if(lines.length&&typeof showToast===\"function\")showToast(", replace: "    for(i=0;i<lines.length;i++)if(typeof showToast===\"function\")showToast(\"Map: \"+lines[i]+\".\",5000);if(false)showToast(", mustFail: T1 },
   { label: "review: the Console line has no bound", find: "lines.slice(0,ATLAS_KNOWLEDGE_NEWS_MAX).join(\"; \")+(lines.length>ATLAS_KNOWLEDGE_NEWS_MAX?", replace: "lines.join(\"; \")+(false?", mustFail: T7 },
   { label: "review: the place's own name is judged against the unresolved filing key", find: "atlasKnowledgeSelfLabel(typeof locResolve===\"function\"?locResolve(f.container):f.container,f.label)", replace: "atlasKnowledgeSelfLabel(f.container,f.label)", mustFail: T7 },
-  { label: "review: a reply of map tags alone is left with nothing to show", find: "    if(!cleanTxt(shown).trim())shown=out;", replace: "    ", mustFail: T6 },
+  { label: "review: a reply of map tags alone is left with nothing to show", find: "    if(!cleanTxt(shown).trim()&&!atlasKnowledgeAsksRoll(shown))shown=out;", replace: "    ", mustFail: T6 },
+  { label: "#833: a roll reply gets the receipts as its narration again", find: "if(!cleanTxt(shown).trim()&&!atlasKnowledgeAsksRoll(shown))shown=out;", replace: "if(!cleanTxt(shown).trim())shown=out;", mustFail: T8 },
+  { label: "#833 review: a dice record alone counts as a roll asked for", find: '.replace(/\\[DICE:[^\\]]*\\]/g,"")', replace: "", mustFail: T8 },
   { label: "the GM is not told that nothing is added to its narration", find: "The directive puts the feature on the player's map; nothing is added to your narration for it. ", replace: "", mustFail: T5 },
   { label: "the GM is not told to leave the map's details to the map", find: ", and do not recite a place's features or their directions unless the player asks or the scene calls for it", replace: "", mustFail: T5 },
   { label: "the GM is not told never to write the formulaic line", find: "never write a formulaic \\\"You see/hear of [label] to the [direction]\\\" line (older turns show some; do not imitate them)", replace: "narrate freely", mustFail: T5 },

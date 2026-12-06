@@ -31,6 +31,6 @@ var cases = [
   { label: "review: any line beginning \"You see\" is stepped over as a receipt", find: "m=ATLAS_KNOWLEDGE_RECEIPT_LINE.exec(rest);", replace: "m=/^You (?:see|hear of) [^\\r\\n]*/.exec(rest);", mustFail: T6 },
   { label: "review: one position is cut twice — the prose after it is eaten", find: "if(at>=0&&!seen[at]){seen[at]=1;", replace: "if(at>=0){seen[at]=1;", mustFail: T7 },
   { label: "review: a lone carriage return is left where the last line was cut", find: ":text.slice(0,ls>0?ls-1:0).replace(/\\r$/,\"\");", replace: ":text.slice(0,ls>0?ls-1:0);", mustFail: T7 },
-  { label: "review: a reply of map tags alone is left with nothing to show", find: "    if(!cleanTxt(shown).trim())shown=out;", replace: "    ", mustFail: T8 }
+  { label: "review: a reply of map tags alone is left with nothing to show", find: "    if(!cleanTxt(shown).trim()&&!atlasKnowledgeAsksRoll(shown))shown=out;", replace: "    ", mustFail: T8 }
 ];
 process.exit(sabotage.prove({ file: "atlas-knowledge.js", command: CMD, only: P, cases: cases }) ? 1 : 0);

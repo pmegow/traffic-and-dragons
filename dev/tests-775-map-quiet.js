@@ -72,6 +72,25 @@ test('a reply of map tags alone is never a turn with nothing to show: the receip
   }
 });
 
+/* #833 (playtests 2026-12-05, three sightings): a reply that asks for a roll has the roll card to show, so it is not "a
+   reply of map tags alone"; the fallback above printed "You hear of cellar pens to the south." beside the card. What the
+   fallback guards is a turn with nothing to show, which is exactly what isBookkeepingResponse tests: no prose and no dice. */
+test('a reply of map tags and a roll shows the roll card alone: no receipt line beside it', () => {
+  const CHECK = '[CHECK:Longsword attack|+5|DC 13|1d8+3|a parried thrust]';
+  for (const raw of [GATE + '\n' + MARSH + '\n' + CHECK, GATE + '\n\nYou see Crossroads Keep Gate to the north.\n\n\n' + MARSH + '\n\nYou see Blighted Reach Marshland to the east.\n\n\n' + CHECK]) {
+    setup(); commitGmTurn(raw, { userMsg: 'I strike.', playerTxt: 'I strike.' });
+    const book = (worldState.transcript || []).map(t => String(t.x || '')).join(' '), gm = sessionLog[sessionLog.length - 1];
+    assert.ok(!/You see/.test(book), 'what the player reads beside the roll card, and the book keeps: ' + JSON.stringify(book));/* a reply of a roll alone puts no line in the book (logTranscript: no text, no entry); neither does this one */
+    assert.ok(!/You see/.test(gm.content), 'the receipts entered the GM\'s history: ' + gm.content);
+    assert.ok(/\[CHECK:Longsword attack/.test(gm.content) && !gm.bk, 'the roll reply stays in the GM\'s history');
+    assert.equal(labels().length, 2, 'both declarations were filed');
+  }
+  /* a dice RECORD is not a roll asked for (the independent review): the record of the player's own roll rides in front of
+     the reply to it and is then taken off the page (#793), so a reply of map tags and that record keeps its receipts */
+  setup(); const t = reveal('[DICE:Longsword attack|d20 = 11 + 5 = 16|success]\n' + GATE);
+  assert.ok(/You see Crossroads Keep Gate to the north\./.test(t), 'a reply of a dice record and map tags lost its only line: ' + t); assert.equal(labels().length, 1);
+});
+
 test('the Console line is bounded, and judges the place\'s own name against the resolved place', () => {
   setup();
   reveal('Stones everywhere. ' + ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'].map(n => '[MAP_REVEAL:new|stone ' + n + '|N|observed]').join(''));

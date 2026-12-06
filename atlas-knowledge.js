@@ -277,6 +277,13 @@ function atlasKnowledgeSay(reason){
 }
 /* A detached candidate is installed only when every scoped group passes. The narrated turn is stored as the reply
    wrote it (#775: no receipt line; one the reply wrote itself is taken out); cleanTxt later strips the directive. */
+/* #833: does this reply ask the player for a roll, with a card to show for it? The card of a [CHECK:] alone: a [DICE:]
+   record is set aside first, because the record of the player's own roll rides in front of every reply to it (sendAction)
+   and is then taken off the page as a repeat of the card already there (#793), which would leave a reply of map tags and
+   that record with nothing on screen (the independent review, 2026-12-05). */
+function atlasKnowledgeAsksRoll(text){
+  return typeof diceTxt==="function"&&!!String(diceTxt(String(text||"").replace(/\[DICE:[^\]]*\]/g,""))||"").trim();
+}
 function atlasKnowledgeCommitResult(raw,parsed,opts){
   var result={text:raw,accepted:[],refusal:null,skipped:[]};
   function saySkipped(stood){if(result.skipped.length)atlasKnowledgeSay("not filed: "+result.skipped.map(function(x){return (x.label||"(no label)")+" ("+x.reason+")";}).join("; ")+(stood?". The turn's other map declarations stand":""));}/* #832 */
@@ -309,7 +316,7 @@ function atlasKnowledgeCommitResult(raw,parsed,opts){
     problem=atlasKnowledgeCollision(s,groups,s0);if(problem)return refuse("state",problem,"; these map declarations were not filed");
     accepted=JSON.parse(JSON.stringify(items));
     shown=atlasKnowledgeUnsaid(raw,q.items);/* #775: the story gains no line */
-    if(!cleanTxt(shown).trim())shown=out;/* …unless the reply holds NOTHING else: a turn of map tags alone would show no narration, offer no buttons and leave the GM's history (the bookkeeping rule). The receipts are its narration then, as they were before #775. */
+    if(!cleanTxt(shown).trim()&&!atlasKnowledgeAsksRoll(shown))shown=out;/* …unless the reply has NOTHING to show: a turn of map tags alone would show no narration, offer no buttons and leave the GM's history (the bookkeeping rule). The receipts are its narration then, as they were before #775. #833: a reply that ASKS FOR A ROLL shows its roll card and is no such turn; before, the receipts were printed beside the card. */
     memory.map.geography=s;/* installed last: nothing after this line can fail and report a refusal for what was filed */
     if(typeof moduleMapSlipsFile==="function")moduleMapSlipsFile(token);/* #806 step 4: a direction the GM stated against the module's map is counted now, never for a refused turn; never throws */
     result.text=shown;result.accepted=accepted;

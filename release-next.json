@@ -1,6 +1,7 @@
 {
-  "version": "v1.1540",
+  "version": "v1.1541",
   "actions": [
+    "A roll no longer shows map lines such as \"You hear of the city to the south\" beside its card.",
     "One oddly worded map direction no longer loses the turn's other map discoveries; a thing in the middle of a place is listed.",
     "A held fact survives the Designer's review fixes, and a text cut short on import is now said.",
     "An adventure's author can hold a fact back until its chapter opens; until then the storyteller gives no sign of it.",
