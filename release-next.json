@@ -1,6 +1,7 @@
 {
-  "version": "v1.1538",
+  "version": "v1.1539",
   "actions": [
+    "One oddly worded map direction no longer loses the turn's other map discoveries; a thing in the middle of a place is listed.",
     "A held fact survives the Designer's review fixes, and a text cut short on import is now said.",
     "An adventure's author can hold a fact back until its chapter opens; until then the storyteller gives no sign of it.",
     "The storyteller no longer names a thing for a secret you have not found out, and holds a later chapter's clue until that chapter.",

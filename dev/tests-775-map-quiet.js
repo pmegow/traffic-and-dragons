@@ -84,7 +84,7 @@ test('the Console line is bounded, and judges the place\'s own name against the 
 
 test('a refused group says its refusal and announces no marker', () => {
   setup();
-  const r = atlasKnowledgeCommitResult(GATE + '[MAP_REVEAL:new|a spring|impossible|observed]', null, { commit: 'gm:0:bad' });
+  const r = atlasKnowledgeCommitResult(GATE + '[MAP_REVEAL:new|a spring|observed]', null, { commit: 'gm:0:bad' });/* #832: short a field; an unknown bearing alone is dropped alone now */
   assert.ok(r.refusal, 'the group should have been refused'); assert.equal(labels().length, 0);
   assert.ok(said.length >= 1 && !said.some(m => / lies to the | is said to lie | \(position not established\)/.test(m)), JSON.stringify(said));
 });

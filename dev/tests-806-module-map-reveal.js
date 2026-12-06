@@ -102,8 +102,8 @@ test('a handle that names nothing in this place is dropped and said, and the res
   go('[LOCATION:Hollow Marsh]'); r = commit('[MAP_REVEAL:' + court + '|a court|N|observed]'); assert.equal(r.refusal, null); assert.ok(!rec('a court'));
   // no module's map: the handle is not a handle
   begin(fresh(false), false); r = commit('[MAP_REVEAL:m21|a court|N|observed]');
-  assert.deepEqual(r.refusal && r.refusal.reason, 'invalid feature handle', 'as before step 3'); assert.equal(feats().length, 0);
-  begin(fresh(), false); r = commit('[MAP_REVEAL:m21|a court|N|observed]'); assert.deepEqual(r.refusal && r.refusal.reason, 'invalid feature handle', 'the switch off: the same');
+  assert.equal(r.refusal, null, '#832: a handle the map cannot read is dropped alone, never a refusal of the turn'); assert.deepEqual(r.skipped.map(x => x.reason), ['invalid feature handle'], 'not a handle, as before step 3'); assert.equal(feats().length, 0);
+  begin(fresh(), false); r = commit('[MAP_REVEAL:m21|a court|N|observed]'); assert.equal(r.refusal, null); assert.deepEqual(r.skipped.map(x => x.reason), ['invalid feature handle'], 'the switch off: the same');
 });
 
 test('the private field cannot be forged: a directive that claims to be a declared thing is cleared, and a link to a thing of another place counts for nothing at the read', () => {

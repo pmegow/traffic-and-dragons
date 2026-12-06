@@ -51,6 +51,7 @@ var SUITES = [
   "dev/tests-759-dice-reveal.js",/* #759: the dice reveal the roll — no number before its die lands; the reply waits on the dice */
   "dev/tests-757-journey.js",/* #757: the journey — visited places and travelled ways from public facts; its sheet retired into the region (#771 P4) */
   "dev/tests-756-map-directions.js",/* #756: a place is not a feature of itself; the GM is asked for the directions the map owes */
+  "dev/tests-832-map-bad-bearing.js",/* #832: a map declaration the map cannot read is dropped alone; the middle of a place is no direction */
   "dev/tests-754-damage-only.js",/* #754: the damage-only roll — a breath weapon has no d20 of the hero's */
   "dev/tests-752-field-fixes.js",/* #752: a plural foe name finds its bestiary entry; #753: the fallback suggestion knows a fight is open */
   "dev/tests-751-ability-uses.js",/* #751: limited ability uses — the recharge table, the two tags, rests and fights, the roll, the prompt, the panel */

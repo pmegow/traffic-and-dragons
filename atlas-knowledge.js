@@ -59,17 +59,55 @@ function atlasKnowledgeOwed(container,features){var shown=atlasKnowledgeShown(co
 function atlasKnowledgeOwedLine(container,features){
   var owed=atlasKnowledgeOwed(container,features),parts=[],i;if(!owed.length)return "";
   for(i=0;i<owed.length&&i<ATLAS_KNOWLEDGE_OWED_CAP;i++)parts.push("[MAP_REVEAL:"+owed[i].id+"|"+owed[i].label+"|<bearing>|"+owed[i].mode+"]");
-  return "DIRECTION OWED: "+owed.length+" feature"+(owed.length>1?"s":"")+" here "+(owed.length>1?"are":"is")+" known without a direction, so the player's map can only list "+(owed.length>1?"them":"it")+". You are the author of this world: a feature the party can SEE lies somewhere, so decide where each observed one lies from this place and settle it THIS turn, once, with its handle and a real bearing; a reported one waits until its direction is told: "+parts.join(" ")+(owed.length>ATLAS_KNOWLEDGE_OWED_CAP?" (and "+(owed.length-ATLAS_KNOWLEDGE_OWED_CAP)+" more)":"")+". Keep to what the narration already implies; where it implies nothing, your choice becomes the fact. Leave one alone only when it is this place itself, a phrase that only describes it, or a thing with no fixed position.\n";/* #766 (owner 2026-11-15: "any way we can force the GM to give direction?" — both: this rule, and atlas-directions.js behind it) */
+  return "DIRECTION OWED: "+owed.length+" feature"+(owed.length>1?"s":"")+" here "+(owed.length>1?"are":"is")+" known without a direction, so the player's map can only list "+(owed.length>1?"them":"it")+". You are the author of this world: a feature the party can SEE lies somewhere, so decide where each observed one lies from this place and settle it THIS turn, once, with its handle and a real bearing; a reported one waits until its direction is told: "+parts.join(" ")+(owed.length>ATLAS_KNOWLEDGE_OWED_CAP?" (and "+(owed.length-ATLAS_KNOWLEDGE_OWED_CAP)+" more)":"")+". Keep to what the narration already implies; where it implies nothing, your choice becomes the fact. Leave one alone only when it is this place itself, a phrase that only describes it, a thing with no fixed position, or a thing that stands in the middle of this place.\n";/* #766 (owner 2026-11-15: "any way we can force the GM to give direction?" — both: this rule, and atlas-directions.js behind it) */
 }
 var ATLAS_KNOWLEDGE_DIRECTIONS={N:"north",NE:"northeast",E:"east",SE:"southeast",S:"south",SW:"southwest",W:"west",NW:"northwest"};
 function atlasKnowledgeReceipt(e){
   var label=String(e.label||""),direction=Object.prototype.hasOwnProperty.call(ATLAS_KNOWLEDGE_DIRECTIONS,e.bearing)?ATLAS_KNOWLEDGE_DIRECTIONS[e.bearing]:null;
   return (e.mode==="reported"?"You hear of ":"You see ")+label+(direction?" to the "+direction+".":"; its precise position is not established.");
 }
+/* #832 (live turns 2026-12-05: the GM wrote `center` for a signpost at a crossroads and for a brazier in a room, and every
+   map declaration of both replies was thrown away). The core's table of bearings is closed and a reply was read all or
+   nothing, so one word outside the table cost the readable declarations beside it. Three parts, all in this adapter (the
+   core is untouched):
+   (1) a word for the MIDDLE (ATLAS_KNOWLEDGE_MIDDLE) is read as no direction: the map has no bearing for the centre of a
+       place, so the thing is filed and listed, as any feature without a direction is;
+   (2) a declaration the map cannot read (a bearing, a mode or a handle outside its vocabulary) is dropped ALONE and said by
+       name (atlasKnowledgeSkipReason, in the commit): the scenery rule's shape, never a refusal of the turn. So is the
+       middle stated for a thing whose direction the map already holds, which the core would refuse the whole turn for;
+   (3) the prompt names the middle and says what to write for it.
+   What is still refused whole: a directive that is not four or five fields, nested, truncated, or without a place; and
+   everything the core refuses for the STATE (a direction stated against an established one, an unknown handle here). */
+var ATLAS_KNOWLEDGE_MIDDLE={center:1,centre:1,central:1,middle:1,mid:1,midst:1};
+function atlasKnowledgeMiddle(word){return Object.prototype.hasOwnProperty.call(ATLAS_KNOWLEDGE_MIDDLE,String(word==null?"":word).trim().toLowerCase());}
+/* The bearing as the directive wrote it ("" when it is not a MAP_REVEAL of four or five fields). */
+function atlasKnowledgeStatedBearing(directive){
+  var m=/^\[MAP_REVEAL:([^\[\]\r\n]*)\]$/.exec(String(directive||"")),fields=m?m[1].split("|"):[];
+  return fields.length===4?fields[2].trim():fields.length===5?fields[3].trim():"";
+}
+function atlasKnowledgeEventProblem(e){return MapKnowledge.eventProblem(atlasKnowledgeModuleHandle(e.id)?{op:e.op,id:"new",label:e.label,proposalKind:e.proposalKind,bearing:e.bearing,mode:e.mode,quote:e.quote}:e);}/* #806: a module handle is checked as the disclosure it is; the step before the writer says which record it means */
+/* Why ONE queued MAP_REVEAL is dropped alone, or "" (s is the store as it stood before the turn; `stated` holds the
+   directions the reply's own earlier declarations give, by atlasKnowledgeStatedKeys). An EXIT is never dropped here. A
+   handle that is not of this place is left to the core, which refuses the turn for it as it always did. */
+function atlasKnowledgeStatedKeys(item){
+  var e=item.event,out=[JSON.stringify(["label",item.container,String(e.label).replace(/\s+/g," ").toLowerCase()])];
+  if(e.id!=="new")out.push(JSON.stringify(["id",e.id]));
+  return out;
+}
+function atlasKnowledgeSkipReason(item,s,stated){
+  if(!item||typeof item.directive!=="string"||item.directive.indexOf("[MAP_REVEAL:")!==0)return "";
+  var e=item.event,p=atlasKnowledgeEventProblem(e),word=atlasKnowledgeStatedBearing(item.directive),ids,i,f,target=null;
+  if(p)return p==="unknown bearing"?p+" \""+word.slice(0,20)+"\"":p;
+  if(!atlasKnowledgeMiddle(word))return "";
+  if(stated&&atlasKnowledgeStatedKeys(item).some(function(k){return Object.prototype.hasOwnProperty.call(stated,k);}))return "the map already holds its direction";
+  if(e.id!=="new")target=Object.prototype.hasOwnProperty.call(s.features,e.id)&&s.features[e.id].container===item.container?s.features[e.id]:null;
+  else{ids=Object.keys(s.features);for(i=0;i<ids.length&&!target;i++){f=s.features[ids[i]];if(f.container===item.container&&f.label.replace(/\s+/g," ").toLowerCase()===e.label.replace(/\s+/g," ").toLowerCase())target=f;}}
+  return target&&target.bearing!=="unknown"?"the map already holds its direction":"";
+}
 /* Five-field directives are retained for old model context; their type is private provenance. */
 function atlasKnowledgeFields(fields){
   if(fields.length!==4&&fields.length!==5)return null;
-  var old=fields.length===5,e={op:"disclose",id:fields[0],label:fields[1],proposalKind:old?fields[2]:"",bearing:fields[old?3:2],mode:fields[old?4:3],quote:""};
+  var old=fields.length===5,e={op:"disclose",id:fields[0],label:fields[1],proposalKind:old?fields[2]:"",bearing:atlasKnowledgeMiddle(fields[old?3:2])?"unknown":fields[old?3:2],mode:fields[old?4:3],quote:""};
   e.quote=atlasKnowledgeReceipt(e);return e;
 }
 /* The parser's location timeline supplies scope at the directive, before later arrivals overwrite
@@ -85,7 +123,7 @@ function atlasKnowledgeRead(raw,R){
     if(fields.length!==4&&fields.length!==5){out.reason="MAP_REVEAL needs handle, public label, bearing, and observed/reported";break;}
     fields=fields.map(function(x){return x.trim();});
     e=atlasKnowledgeFields(fields);
-    out.reason=MapKnowledge.eventProblem(atlasKnowledgeModuleHandle(e.id)?{op:e.op,id:"new",label:e.label,proposalKind:e.proposalKind,bearing:e.bearing,mode:e.mode,quote:e.quote}:e);if(out.reason)break;/* #806: a module handle is checked as the disclosure it is; the step before the writer says which record it means */
+    /* #832: a declaration whose fields the map cannot read is queued all the same; the commit drops it alone (atlasKnowledgeSkipReason) */
     st=R&&typeof R.placeAt==="function"?R.placeAt(m.index):null;k=st&&st.key?st.key:atlasKnowledgeContext();
     if(k&&typeof locResolve==="function")k=locResolve(k);
     var publicFeatures=memory&&memory.map&&memory.map.geography&&memory.map.geography.features,existing,featureKeys,fi,match=null;
@@ -238,11 +276,12 @@ function atlasKnowledgeSay(reason){
 /* A detached candidate is installed only when every scoped group passes. The narrated turn is stored as the reply
    wrote it (#775: no receipt line; one the reply wrote itself is taken out); cleanTxt later strips the directive. */
 function atlasKnowledgeCommitResult(raw,parsed,opts){
-  var result={text:raw,accepted:[],refusal:null};
-  function refuse(kind,reason,suffix){result.refusal={kind:kind,reason:reason};atlasKnowledgeSay(reason+(suffix||""));return result;}
+  var result={text:raw,accepted:[],refusal:null,skipped:[]};
+  function saySkipped(stood){if(result.skipped.length)atlasKnowledgeSay("not filed: "+result.skipped.map(function(x){return (x.label||"(no label)")+" ("+x.reason+")";}).join("; ")+(stood?". The turn's other map declarations stand":""));}/* #832 */
+  function refuse(kind,reason,suffix){result.refusal={kind:kind,reason:reason};atlasKnowledgeSay(reason+(suffix||""));saySkipped(false);return result;}
   if(!atlasKnowledgeActive())return result;
   try{
-    var q=parsed||atlasKnowledgeRead(raw),s=memory&&memory.map&&memory.map.geography,s0=s,problem=MapKnowledge.problem(s),groups=[],lookup=Object.create(null),i,j,item,group,r,token,visible,out,items,accepted,shown;
+    var q=parsed||atlasKnowledgeRead(raw),s=memory&&memory.map&&memory.map.geography,s0=s,problem=MapKnowledge.problem(s),groups=[],lookup=Object.create(null),i,j,item,group,r,token,visible,out,items,accepted,shown,stated;
     if(q.reason)return refuse("source",q.reason,"; no new map discoveries were filed");
     if(q.raw!==String(raw||""))return refuse("source","the queued map disclosure source changed","; no new map discoveries were filed");
     if(!Array.isArray(q.items))return refuse("source","the queued map disclosures are malformed","; no new map discoveries were filed");
@@ -250,9 +289,11 @@ function atlasKnowledgeCommitResult(raw,parsed,opts){
     atlasKnowledgePublish(raw,q.items);/* Validate every queued source before any coalescing can hide a changed declaration. */
     if(problem)return refuse("state",problem,"; existing map data was preserved");
     token=(opts&&opts.commit)||("gm:"+worldState.turn+":"+Date.now().toString(36)+":"+Math.random().toString(36).slice(2));
-    items=typeof atlasKnowledgeExitSelect==="function"?atlasKnowledgeExitSelect(q.items,s,token):q.items;
+    stated=Object.create(null);
+    items=q.items.filter(function(x){var why=atlasKnowledgeSkipReason(x,s,stated);if(!why){if(x.directive.indexOf("[MAP_REVEAL:")===0&&x.event.bearing!=="unknown")atlasKnowledgeStatedKeys(x).forEach(function(k){stated[k]=1;});return true;}result.skipped.push({label:String(x.event.label||"").slice(0,60),reason:why});return false;});/* #832: dropped alone, before an EXIT of the same name could be silenced by it; said below, never a refusal */
+    items=typeof atlasKnowledgeExitSelect==="function"?atlasKnowledgeExitSelect(items,s,token):items;
     items=items.filter(function(x){if(x.directive.indexOf("[MAP_REVEAL:")!==0||!atlasKnowledgeScenery(x.event.label)||atlasKnowledgeModuleHandle(x.event.id))return true;if(typeof console!=="undefined")console.info("[map knowledge] #770 '"+x.event.label+"' is scenery, not a place; not filed");return false;});/* #770: skipped, never a refusal — the rest of the turn's declarations stand */
-    if(!items.length)return result;
+    if(!items.length){saySkipped(false);return result;}
     for(i=0;i<items.length;i++){
       item=items[i];
       if(!Object.prototype.hasOwnProperty.call(lookup,item.container)){lookup[item.container]=groups.length;groups.push({container:item.container,events:[]});}
@@ -271,6 +312,7 @@ function atlasKnowledgeCommitResult(raw,parsed,opts){
     if(typeof moduleMapSlipsFile==="function")moduleMapSlipsFile(token);/* #806 step 4: a direction the GM stated against the module's map is counted now, never for a refused turn; never throws */
     result.text=shown;result.accepted=accepted;
     atlasKnowledgeNews(s0,s);
+    saySkipped(true);
     return result;
   }catch(e){return refuse("source","the discovery could not be recorded: "+((e&&e.message)||e));}
 }
@@ -342,7 +384,7 @@ function atlasKnowledgePrompt(){
     (mm?mm.rule:"PUBLIC MAP DISCLOSURES: world facts and accepted changes constrain the map; a generated layout never overrules the story.\n")+
     "On EVERY narrated turn, disclose newly introduced FIXED geographic features that help the player navigate or act: distinctive trees or stones, buildings, paths, exits, and destinations. Include features described in NPC dialogue, directions, EXIT descriptions, and SUGGEST targets, even while the party stands still. Exclude the place the party stands in and any phrase that only describes it, NPCs, creatures (including a living stone elemental), portable items, ordinary terrain texture, and absent, removed, or hypothetical structures. Suggestion-only utility calls are read-only: no new map facts or MAP_REVEAL.\n"+
     "Before finalizing, check each such feature against PLAYER-KNOWN GEOGRAPHY. For a new feature emit [MAP_REVEAL:new|public label|bearing|observed]; use reported instead of observed for testimony. For an existing feature use its f-handle only when disclosing a new name or other newly learned attribute, or to settle a direction listed under DIRECTION OWED. Do not repeat unchanged discoveries or declare an existing feature as new. Do not change its established direction.\n"+
-    "Bearings: N, NE, E, SE, S, SW, W, NW, unknown. A feature the party perceives (observed) lies somewhere: give it a real bearing. You are the author; where the narration has not said, decide, and your choice becomes the fact. unknown is only for testimony (reported) whose direction was not told. A direction is not a distance. Disclose only the label actually learned. Do not classify its type; the map uses neutral labelled pins. Seeing a hut reveals neither owner nor interior; keep a generic label until its name is learned. Testimony remains reported until the party actually perceives the feature; do not narrate a reported destination as newly seen.\n"+
+    "Bearings: N, NE, E, SE, S, SW, W, NW, unknown. A feature the party perceives (observed) lies somewhere: give it a real bearing. You are the author; where the narration has not said, decide, and your choice becomes the fact. unknown is only for testimony (reported) whose direction was not told. The one exception: there is no bearing for the middle, so a feature that stands at the centre of this place itself takes unknown and the map lists it; never write center or middle, or any word outside this list. A direction is not a distance. Disclose only the label actually learned. Do not classify its type; the map uses neutral labelled pins. Seeing a hut reveals neither owner nor interior; keep a generic label until its name is learned. Testimony remains reported until the party actually perceives the feature; do not narrate a reported destination as newly seen.\n"+
     "Place each directive at top level, never inside another tag. The directive puts the feature on the player's map; nothing is added to your narration for it. Narrate naturally: never write a formulaic \"You see/hear of [label] to the [direction]\" line (older turns show some; do not imitate them), and do not recite a place's features or their directions unless the player asks or the scene calls for it \u2014 the map shows them. A directive is a PUBLIC statement all the same: never use a disclosure for secrets, negation, hypotheticals, or private preparation.\n"+
     "ENCLOSED SITES: when the party goes INSIDE a site within this place \u2014 a den, a lair, a nest, a cave, a tunnel, ruins, a building, a camp \u2014 declare it that turn with [SUBLOCATION:its name], using the name the map already knows it by when one is listed, BEFORE anything disclosed inside it. What is found inside belongs to that site's own sheet, never to the place around it; [SUBLOCATION_LEAVE] when the party comes back out: it steps out ONE place, to the place the site lies in. A site inside a sub-location the party already stands in is written as a path, [SUBLOCATION:that sub-location \u2014 the site]. The floor, the ground, rubble, mist and the like are scenery, never map features.\n"+
     "Put LOCATION/SUBLOCATION before disclosures belonging there: each directive belongs to the place in force at its position. For a new room, use the full building — room path in SUBLOCATION; a bare room name cannot establish its building. Never invent a feature, owner, interior, or measurement to populate the drawing; choosing the bearing of a feature the party sees is authorship, not invention.\n"+"\n";
