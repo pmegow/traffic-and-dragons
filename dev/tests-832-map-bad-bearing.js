@@ -165,6 +165,20 @@ test('hearsay in the middle, a label the map cannot read, and an old five-field 
   assert.ok(said.some(m => /\(no label\)/.test(m)) && !said.some(m => m.length > 400), 'a label is cut for the Console: ' + said.join('\n'));
 });
 
+test('no direction stated for a thing the map has placed is dropped alone: the live reply', () => {
+  setup();
+  commit('[MAP_REVEAL:new|Crumbling stone markers|SE|observed]'); const id = byLabel('Crumbling stone markers').id; worldState.turn = 6; said.length = 0;
+  let r = commit('You kneel at the shrine. [MAP_REVEAL:' + id + '|Stone waymarker shrine|unknown|observed]');
+  assert.equal(r.refusal, null, 'the reply GM wrote on v1.1539 is not refused: ' + (r.refusal && r.refusal.reason));
+  assert.deepEqual(bearings(), { 'Crumbling stone markers': 'SE' }); assert.deepEqual(r.skipped.map(x => x.reason), ['the map already holds its direction']);
+  assert.ok(said.some(m => /Stone waymarker shrine/.test(m) && /already holds/.test(m)), said.join('\n'));
+  worldState.turn = 7;
+  r = commit('[MAP_REVEAL:new|crumbling stone markers|unknown|observed] [MAP_REVEAL:new|mill|E|observed] [MAP_REVEAL:new|mill|unknown|reported] [MAP_REVEAL:new|cairn|unknown|reported]');
+  assert.equal(r.refusal, null, r.refusal && r.refusal.reason);
+  assert.deepEqual(bearings(), { 'Crumbling stone markers': 'SE', 'mill': 'E', 'cairn': 'unknown' }, 'by name, and after a direction in the same reply; a thing with no direction on file is filed');
+  assert.equal(r.skipped.length, 2);
+});
+
 test('what was always refused whole is refused whole still', () => {
   [['[MAP_REVEAL:new|mill|N] [MAP_REVEAL:new|ford|S|observed]', /needs handle/], ['[WHISPER:x [MAP_REVEAL:new|vault|N|observed]] [MAP_REVEAL:new|ford|S|observed]', /nested/], ['[MAP_REVEAL:new|ford|S|observed] [MAP_REVEAL:new|mill|N', /truncated|malformed/]].forEach(c => {
     setup();

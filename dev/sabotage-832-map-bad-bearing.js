@@ -15,6 +15,7 @@ var T2 = P + "the field reply in the gatehouse: a new thing in the middle is fil
   T9 = P + "the middle after a direction in the same reply is dropped alone",
   T10 = P + "a handle of another place with the middle is the core's refusal, as any handle of another place is",
   T11 = P + "what was dropped is said even when the rest is then refused",
+  T13 = P + "no direction stated for a thing the map has placed is dropped alone: the live reply",
   T12 = P + "the GM is told what to write for a thing in the middle, and the map's own ask leaves it out";
 var knowledge = [
   { label: "the middle is not read", find: 'bearing:atlasKnowledgeMiddle(fields[old?3:2])?"unknown":fields[old?3:2]', replace: "bearing:fields[old?3:2]", mustFail: T2 },
@@ -30,6 +31,7 @@ var knowledge = [
   { label: "only a bearing is dropped alone", find: 'if(p)return p==="unknown bearing"?', replace: 'if(p&&p==="unknown bearing")return p==="unknown bearing"?', mustFail: T5 },
   { label: "a reply of one unreadable declaration is silent", find: "if(!items.length){saySkipped(false);return result;}", replace: "if(!items.length)return result;", mustFail: T6 },
   { label: "others are said to stand when none did", find: "if(!items.length){saySkipped(false);", replace: "if(!items.length){saySkipped(true);", mustFail: T6 },
+  { label: "only the middle, never a plain unknown, is kept from a direction the map holds", find: 'if(e.bearing!=="unknown")return "";', replace: 'if(!atlasKnowledgeMiddle(word))return "";', mustFail: T13 },
   { label: "the middle is put against a direction the map holds", find: 'return target&&target.bearing!=="unknown"?"the map already holds its direction":"";', replace: 'return "";', mustFail: T7 },
   { label: "the thing is not found by its name", find: "else{ids=Object.keys(s.features);for(i=0;i<ids.length&&!target;i++)", replace: "else{ids=[];for(i=0;i<ids.length&&!target;i++)", mustFail: T7 },
   { label: "a dropped declaration silences the exit of its name", find: "atlasKnowledgeExitSelect(items,s,token):items;", replace: "atlasKnowledgeExitSelect(q.items,s,token).filter(function(x){return !atlasKnowledgeSkipReason(x,s);}):items;", mustFail: T8 },

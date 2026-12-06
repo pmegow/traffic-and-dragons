@@ -73,8 +73,9 @@ function atlasKnowledgeReceipt(e){
    (1) a word for the MIDDLE (ATLAS_KNOWLEDGE_MIDDLE) is read as no direction: the map has no bearing for the centre of a
        place, so the thing is filed and listed, as any feature without a direction is;
    (2) a declaration the map cannot read (a bearing, a mode or a handle outside its vocabulary) is dropped ALONE and said by
-       name (atlasKnowledgeSkipReason, in the commit): the scenery rule's shape, never a refusal of the turn. So is the
-       middle stated for a thing whose direction the map already holds, which the core would refuse the whole turn for;
+       name (atlasKnowledgeSkipReason, in the commit): the scenery rule's shape, never a refusal of the turn. So is a
+       declaration that states NO direction (unknown, or the middle) for a thing whose direction the map already holds or
+       the same reply already gave, which the core would refuse the whole turn for;
    (3) the prompt names the middle and says what to write for it.
    What is still refused whole: a directive that is not four or five fields, nested, truncated, or without a place; and
    everything the core refuses for the STATE (a direction stated against an established one, an unknown handle here). */
@@ -98,7 +99,8 @@ function atlasKnowledgeSkipReason(item,s,stated){
   if(!item||typeof item.directive!=="string"||item.directive.indexOf("[MAP_REVEAL:")!==0)return "";
   var e=item.event,p=atlasKnowledgeEventProblem(e),word=atlasKnowledgeStatedBearing(item.directive),ids,i,f,target=null;
   if(p)return p==="unknown bearing"?p+" \""+word.slice(0,20)+"\"":p;
-  if(!atlasKnowledgeMiddle(word))return "";
+  if(e.bearing!=="unknown")return "";/* no direction stated (the middle is read so): never put against a direction the map holds. Live turn 2026-12-05 on v1.1539: told to write unknown for the middle, the GM wrote it on a handle the map had already placed, and the core refused the reply */
+  if(!atlasKnowledgeMiddle(word)&&typeof moduleMapActive==="function"&&moduleMapActive())return "";/* #806: with a module's map a plain unknown is the step's to answer (it files the map's own direction and keeps the new name) */
   if(stated&&atlasKnowledgeStatedKeys(item).some(function(k){return Object.prototype.hasOwnProperty.call(stated,k);}))return "the map already holds its direction";
   if(e.id!=="new")target=Object.prototype.hasOwnProperty.call(s.features,e.id)&&s.features[e.id].container===item.container?s.features[e.id]:null;
   else{ids=Object.keys(s.features);for(i=0;i<ids.length&&!target;i++){f=s.features[ids[i]];if(f.container===item.container&&f.label.replace(/\s+/g," ").toLowerCase()===e.label.replace(/\s+/g," ").toLowerCase())target=f;}}
