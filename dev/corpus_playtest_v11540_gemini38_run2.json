@@ -1,0 +1,323 @@
+{
+ "log": [
+  {
+   "turn": 1,
+   "action": "Demand to know who holds the road.",
+   "kind": "random",
+   "skipped": null,
+   "narration": "Turn 1 | Day 1, 6:15 pm\"Who holds this road?\"Your voice cuts across the wind like an iron blade. The two looters freeze over their stripped corpses, hands dropping to the hilts of their rusted dirks. The broad-shouldered leader turns away from the iron cage. A jagged scar splits his bearded lip, curving into a foul grin of sudden recognition. He lowers the notched falchion, resting the flat of the heavy steel against his shoulder guard.\"Well strike me blind, boys. The north dog broke his leash, only to wander right back into the kennel.\"He steps over the gutted carcass of a draft ox, spitting red tobacco into the ash. \"Lord Valerius still pays twenty silvers for your hide, pit-dog. Drop the steel, or we drag you back to Ashenveil in the iron cart.\"🔊RenderDraw your longsword and strike him down.Brace for their charge with your blade high.Ask what Valerius wants with pit-fighters now.",
+   "hp": 14,
+   "maxHp": 14,
+   "xp": 0,
+   "combat": null,
+   "sessionTokensApprox": 1358,
+   "t": 1796538697470
+  },
+  {
+   "turn": 2,
+   "action": "Draw my longsword and strike him down.",
+   "kind": "random",
+   "skipped": null,
+   "narration": "Turn 2 | Day 1, 6:16 pmLongsword attackd20+5 vs DC 13 · 1d8+3 on a hit · at stake: a parried thrust exposing you to his counter-swing · click to roll · or reconsiderYou see this road to the east.You hear of Ashenveil to the south.🔊Render",
+   "hp": 14,
+   "maxHp": 14,
+   "xp": 0,
+   "combat": {
+    "engaged": null,
+    "foes": [
+     {
+      "name": "Kadrun Zethran",
+      "hp": 18,
+      "down": null
+     },
+     {
+      "name": "Theron Wyndfall",
+      "hp": 9,
+      "down": null
+     },
+     {
+      "name": "Nolan Grimtide",
+      "hp": 11,
+      "down": null
+     }
+    ]
+   },
+   "sessionTokensApprox": 2086,
+   "t": 1796538701330
+  },
+  {
+   "turn": 3,
+   "action": "Roll the waiting check: Longsword attack",
+   "kind": "roll",
+   "skipped": null,
+   "narration": "Turn 3 | Day 1, 6:17 pmSteel clears the scabbard in a hiss of cold iron. You lunge across the churned ash, putting your shoulder into the thrust before the broad-shouldered leader can set his boots. The notched falchion whips up late, catching only empty air as your blade punches through his boiled leather harness. Kadrun grunts in fury as red blood wets the steel, stumbling backward against the rim of the shattered wagon. \"Flank the bastard! Gut him while I take his legs!\"The two looters dart in from both sides, steel dirks flashing low toward your ribs.🔊RenderCleave through the looters with Powerful Strike.Brace your stance into a Shield Wall.Drive broad-shouldered slaver leader with notched falchion hard into the broken wagon.",
+   "hp": 12,
+   "maxHp": 14,
+   "xp": 0,
+   "combat": {
+    "engaged": "Kadrun Zethran",
+    "foes": [
+     {
+      "name": "Kadrun Zethran",
+      "hp": 14,
+      "down": null
+     },
+     {
+      "name": "Theron Wyndfall",
+      "hp": 9,
+      "down": null
+     },
+     {
+      "name": "Nolan Grimtide",
+      "hp": 11,
+      "down": null
+     }
+    ]
+   },
+   "sessionTokensApprox": 2410,
+   "t": 1796538721513
+  },
+  {
+   "turn": 4,
+   "action": "Brace my stance into a Shield Wall.",
+   "kind": "random",
+   "skipped": null,
+   "narration": "Turn 4 | Day 1, 6:18 pmDodge the falchion cleaved20+1 vs DC 12 · at stake: taking a heavy gash across the shoulder · click to roll · or reconsiderYou plant your boots into the frozen dirt and lock your iron posture against the rush. Steel bites chainmail with a dull clang, the dirks skimming harmlessly off linked rings and hardened sinew. The scarred looter stumbles back, jarring his wrist against the iron of your guard. Behind him, the broad-shouldered slaver leader with the notched falchion roars through clenched teeth and swings a vicious backhand cleave toward your neck.🔊Render",
+   "hp": 12,
+   "maxHp": 14,
+   "xp": 0,
+   "combat": {
+    "engaged": "Kadrun Zethran",
+    "foes": [
+     {
+      "name": "Kadrun Zethran",
+      "hp": 14,
+      "down": null
+     },
+     {
+      "name": "Theron Wyndfall",
+      "hp": 9,
+      "down": null
+     },
+     {
+      "name": "Nolan Grimtide",
+      "hp": 11,
+      "down": null
+     }
+    ]
+   },
+   "sessionTokensApprox": 535,
+   "t": 1796538731591
+  },
+  {
+   "turn": 5,
+   "action": "Roll the waiting check: Dodge the falchion cleave",
+   "kind": "roll",
+   "skipped": null,
+   "narration": "Turn 5 | Day 1, 6:19 pmYou twist to clear the arc, but your boots slip in the greasy ash. The notched falchion crashes down through chain links, biting deep into the meat of your left shoulder. Red heat explodes across your collarbone. \"On your knees, pit-dog!\"The broad-shouldered slaver leader wrenches the red steel free, raising it high for a downward smash while his two looters circle in to pin your arms.🔊RenderSlash at the leader with Powerful Strike.Boot the looter into the broken wagon.Disengage toward the North Road.",
+   "hp": 7,
+   "maxHp": 14,
+   "xp": 0,
+   "combat": {
+    "engaged": "Kadrun Zethran",
+    "foes": [
+     {
+      "name": "Kadrun Zethran",
+      "hp": 14,
+      "down": null
+     },
+     {
+      "name": "Theron Wyndfall",
+      "hp": 9,
+      "down": null
+     },
+     {
+      "name": "Nolan Grimtide",
+      "hp": 11,
+      "down": null
+     }
+    ]
+   },
+   "sessionTokensApprox": 815,
+   "t": 1796538751740
+  },
+  {
+   "turn": 6,
+   "action": "Boot the looter into the broken wagon.",
+   "kind": "random",
+   "skipped": null,
+   "narration": "Turn 6 | Day 1, 6:19 pmAthletics checkd20+5 vs DC 12 · at stake: taking a dirk thrust in the ribs · click to roll · or reconsiderRender",
+   "hp": 7,
+   "maxHp": 14,
+   "xp": 0,
+   "combat": {
+    "engaged": "Kadrun Zethran",
+    "foes": [
+     {
+      "name": "Kadrun Zethran",
+      "hp": 14,
+      "down": null
+     },
+     {
+      "name": "Theron Wyndfall",
+      "hp": 9,
+      "down": null
+     },
+     {
+      "name": "Nolan Grimtide",
+      "hp": 11,
+      "down": null
+     }
+    ]
+   },
+   "sessionTokensApprox": 841,
+   "t": 1796538753618
+  },
+  {
+   "turn": 7,
+   "action": "Roll the waiting check: Athletics check",
+   "kind": "roll",
+   "skipped": null,
+   "narration": "Turn 7 | Day 1, 6:20 pmYou pivot on a heel and drive an armored boot straight toward the chest of the scarred looter in jack-leather. The man ducks beneath the heavy leather sole with rat-like quickness. He lunges under your raised thigh, driving a rusted dirk hard into your exposed flank. Iron grates across bone, tearing skin and drawing a burst of hot red down your ribs. The broad-shouldered slaver leader laughs a wet, rasping bark and levels the heavy falchion for a finishing thrust. \"Keep squirming, north-dog! Valerius wants you breathing, but he never said whole!\"🔊RenderLunge at the leader with Powerful Strike.Slash the scarred looter across the throat.Break away north down the wilderness road.Do something reckless.",
+   "hp": 4,
+   "maxHp": 14,
+   "xp": 0,
+   "combat": {
+    "engaged": "Kadrun Zethran",
+    "foes": [
+     {
+      "name": "Kadrun Zethran",
+      "hp": 14,
+      "down": null
+     },
+     {
+      "name": "Theron Wyndfall",
+      "hp": 9,
+      "down": null
+     },
+     {
+      "name": "Nolan Grimtide",
+      "hp": 11,
+      "down": null
+     }
+    ]
+   },
+   "sessionTokensApprox": 1151,
+   "t": 1796538773886
+  },
+  {
+   "turn": 8,
+   "action": "Break away north down the wilderness road.",
+   "kind": "random",
+   "skipped": null,
+   "narration": "Turn 8 | Day 1, 6:20 pmAthletics checkd20+5 vs DC 12 · at stake: taking another strike in the back as you retreat · click to roll · or reconsiderRender",
+   "hp": 4,
+   "maxHp": 14,
+   "xp": 0,
+   "combat": {
+    "engaged": "Kadrun Zethran",
+    "foes": [
+     {
+      "name": "Kadrun Zethran",
+      "hp": 14,
+      "down": null
+     },
+     {
+      "name": "Theron Wyndfall",
+      "hp": 9,
+      "down": null
+     },
+     {
+      "name": "Nolan Grimtide",
+      "hp": 11,
+      "down": null
+     }
+    ]
+   },
+   "sessionTokensApprox": 1181,
+   "t": 1796538776150
+  },
+  {
+   "turn": 9,
+   "action": "Roll the waiting check: Athletics check",
+   "kind": "roll",
+   "skipped": null,
+   "narration": "Turn 9 | Day 1, 6:21 pmYou drop your shoulder and slam your weight through the gap between the two cutthroats. The sudden collision knocks the skulking looter in jack-leather sprawling into the dirt, clearing your path north. Boots pounding against the frozen ruts of the wilderness road, you sprint clear of the wheeling blades. Behind you, curses and the clang of steel fade into the whistling wind.\"Run, dog! There is nowhere in the Reach to hide from the brand!\"Blood seeps through your split rings, warming your flank as the gray gloom swallows the crossroads behind you.🔊RenderTend to your bleeding wounds.Search for shelter off the road.Keep moving north into the wilderness.Rest and recover — you are badly hurt.",
+   "hp": 4,
+   "maxHp": 14,
+   "xp": 0,
+   "combat": null,
+   "sessionTokensApprox": 1458,
+   "t": 1796538797975
+  },
+  {
+   "turn": 10,
+   "action": "I make camp and rest until I am recovered.",
+   "kind": "rest",
+   "skipped": null,
+   "narration": "Turn 10 | Day 2, 6:00 amYou scramble up a shale slope beneath a jagged shelf of limestone, ducking out of the bitter wind. You bind your torn flank and punctured shoulder with strips of linen cut from your tunic, pulling the knots tight until your teeth grind. Cold gray dawn breaks over the wasteland, the quiet broken only by the scrape of dry heather against stone. Your meat has knit, sore and stiff beneath the dented links of your mail, but your blood runs hot again. Down below, the cart tracks of the slavers cut south toward the smoking chimneys of Ashenveil, leaving a trail of ash and iron in their wake.🔊RenderScout the road toward Ashenveil.Search the abandoned campsite for provisions.Hone your blade against a whetstone.",
+   "hp": 14,
+   "maxHp": 14,
+   "xp": 0,
+   "combat": null,
+   "sessionTokensApprox": 2344,
+   "t": 1796538810180
+  }
+ ],
+ "errors": [],
+ "raw": [
+  {
+   "turn": 0,
+   "raw": "[TIME_CHECK:evening]\n[TIME_ADVANCE:10m]\n[SCENE_CAST:none]\n[LOCATION_DESC:A desolate three-way fork of packed earth and gray ash. The South Road leads south to the High Gate of Ashenveil, the North Road leads north into the wilderness, and a narrow wagon trail winds east into the Blighted Reach.]\n[LOCATION_SIZE:medium|15]\n[MAP_REVEAL:new|South Road to High Gate|S|observed]\n[MAP_REVEAL:new|North Road to Wilderness|N|observed]\n[MAP_REVEAL:new|Wagon Trail to Blighted Reach|E|observed]\n[QUEST:The Iron Collar|active]\n[QUEST_STEP:The Iron Collar|Survive the caravan ambush and uncover Valerius's sorcerous enterprise]\n\nA bitter wind drives grit and cinder across the rutted crossing, biting through the links of your mail. The stench of burned pitch and fresh blood rolls off the eastern wagon trail before you even clear the rise. A grain-hauler's wagon lies shattered on its side, pinned under three dead draft oxen that still steam in the twilight chill. Two men in studded jack-leather methodically strip the dead guards, while a third, broad-shouldered man with a notched falchion kicks an overturned iron cage back onto its wheels. \n\n[MAP_REVEAL:new|Shattered Grain Wagon|E|observed]\n[SUGGEST:Draw your longsword and charge the wreck|Slip through the ash to flank them|Demand to know who holds the road]"
+  },
+  {
+   "turn": 1,
+   "raw": "[TIME_CHECK:evening]\n[TIME_ADVANCE:5m]\n[WARES:none]\n[SCENE_REF:slaver_leader|Kadrun Zethran]\n[NPC:Kadrun Zethran|mocking, violent|enemy]\n[NPC_SEEN_AS:Kadrun Zethran|broad-shouldered slaver leader with notched falchion]\n[NPC_PRONOUN:Kadrun Zethran|he/him]\n[SCENE_REF:scout_one|Theron Wyndfall]\n[NPC:Theron Wyndfall|alert, looting|enemy]\n[NPC_SEEN_AS:Theron Wyndfall|skulking looter in jack-leather]\n[NPC_PRONOUN:Theron Wyndfall|he/him]\n[SCENE_REF:scout_two|Nolan Grimtide]\n[NPC:Nolan Grimtide|wary, armed|enemy]\n[NPC_SEEN_AS:Nolan Grimtide|scarred looter in jack-leather]\n[NPC_PRONOUN:Nolan Grimtide|he/him]\n[SCENE_CAST:Kadrun Zethran, Theron Wyndfall, Nolan Grimtide]\n\n[SAY:Korrag]\"Who holds this road?\"\n\nYour voice cuts across the wind like an iron blade. The two looters freeze over their stripped corpses, hands dropping to the hilts of their rusted dirks. \n\nThe broad-shouldered leader turns away from the iron cage. A jagged scar splits his bearded lip, curving into a foul grin of sudden recognition. He lowers the notched falchion, resting the flat of the heavy steel against his shoulder guard.\n\n[SAY:Kadrun Zethran|mocking, low and gravelly]\"Well strike me blind, boys. The north dog broke his leash, only to wander right back into the kennel.\"\n\nHe steps over the gutted carcass of a draft ox, spitting red tobacco into the ash. \n\n[SAY:Kadrun Zethran|cruel, confident]\"Lord Valerius still pays twenty silvers for your hide, pit-dog. Drop the steel, or we drag you back to Ashenveil in the iron cart.\"\n\n[SUGGEST:Draw your longsword and strike him down|Brace for their charge with your blade high|Ask what Valerius wants with pit-fighters now]"
+  },
+  {
+   "turn": 2,
+   "raw": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[SOUNDSCAPE:The Crossroads of Ashenveil|enclosure=open;setting=wilderness;biome=arid;quiet=normal;allows=wind,voices;forbid=birds,water]\n[MAP_REVEAL:f5|this road|E|observed]\n\nYou see this road to the east.\n\n\n[MAP_REVEAL:f6|Ashenveil|S|reported]\n\nYou hear of Ashenveil to the south.\n\n\n[EQUIPPED:Korrag|Longsword|on]\n[COMBAT_START:Kadrun Zethran|18|13|+4|1d8+2|brave]\n[COMBAT_STATS:STR:15|DEX:12|CON:14|INT:10|WIS:10|CHA:11|CR:1]\n[COMBAT_START:Theron Wyndfall|9|12|+3|1d4+1|cowardly]\n[COMBAT_STATS:STR:11|DEX:14|CON:11|INT:10|WIS:9|CHA:8|CR:1/4]\n[COMBAT_START:Nolan Grimtide|11|12|+3|1d6+1|steady]\n[COMBAT_STATS:STR:12|DEX:13|CON:12|INT:9|WIS:10|CHA:9|CR:1/4]\n[COMBAT_ROUND:1]\n[CHECK:Longsword attack|+5|DC 13|1d8+3|a parried thrust exposing you to his counter-swing]"
+  },
+  {
+   "turn": 3,
+   "raw": "[DICE:Longsword attack|d20 = 11 + 5 = 16|success|1d8+3 = 1 + 3 = 4]\n[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[ENEMY_HP:Kadrun Zethran|-4]\n[COMBAT_ROUND:2]\n\nSteel clears the scabbard in a hiss of cold iron. You lunge across the churned ash, putting your shoulder into the thrust before the broad-shouldered leader can set his boots. The notched falchion whips up late, catching only empty air as your blade punches through his boiled leather harness. Kadrun grunts in fury as red blood wets the steel, stumbling backward against the rim of the shattered wagon. \n\n[SAY:Kadrun Zethran|angry, spitting blood]\"Flank the bastard! Gut him while I take his legs!\"\n\nThe two looters dart in from both sides, steel dirks flashing low toward your ribs.\n\n[HP:-2]\n[SUGGEST:Cleave through the looters with Powerful Strike|Brace your stance into a Shield Wall|Drive Kadrun hard into the broken wagon]"
+  },
+  {
+   "turn": 4,
+   "raw": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[CONDITION:Shield Wall|until next turn|their own Shield Wall]\n\nYou plant your boots into the frozen dirt and lock your iron posture against the rush. Steel bites chainmail with a dull clang, the dirks skimming harmlessly off linked rings and hardened sinew. The scarred looter stumbles back, jarring his wrist against the iron of your guard. Behind him, the broad-shouldered slaver leader with the notched falchion roars through clenched teeth and swings a vicious backhand cleave toward your neck.\n\n[CHECK:Dodge the falchion cleave|+1|DC 12|taking a heavy gash across the shoulder]"
+  },
+  {
+   "turn": 5,
+   "raw": "[DICE:Dodge the falchion cleave|d20 = 4 + 1 = 5|failed]\n[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[CONDITION_REMOVED:Shield Wall]\n[HP:-5]\n[COMBAT_ROUND:3]\n\nYou twist to clear the arc, but your boots slip in the greasy ash. The notched falchion crashes down through chain links, biting deep into the meat of your left shoulder. Red heat explodes across your collarbone. \n\n[SAY:Kadrun Zethran|laugh, sneering]\"On your knees, pit-dog!\"\n\nThe broad-shouldered slaver leader wrenches the red steel free, raising it high for a downward smash while his two looters circle in to pin your arms.\n\n[SUGGEST:Slash at the leader with Powerful Strike|Boot the looter into the broken wagon|Disengage toward the North Road]"
+  },
+  {
+   "turn": 6,
+   "raw": "[CHECK:Athletics check|+5|DC 12|taking a dirk thrust in the ribs]"
+  },
+  {
+   "turn": 7,
+   "raw": "[DICE:Athletics check|d20 = 4 + 5 = 9|failed]\n[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[HP:-3]\n[COMBAT_ROUND:4]\n\nYou pivot on a heel and drive an armored boot straight toward the chest of the scarred looter in jack-leather. The man ducks beneath the heavy leather sole with rat-like quickness. He lunges under your raised thigh, driving a rusted dirk hard into your exposed flank. Iron grates across bone, tearing skin and drawing a burst of hot red down your ribs. \n\nThe broad-shouldered slaver leader laughs a wet, rasping bark and levels the heavy falchion for a finishing thrust. \n\n[SAY:Kadrun Zethran|mocking, violent]\"Keep squirming, north-dog! Valerius wants you breathing, but he never said whole!\"\n\n[SUGGEST:Lunge at the leader with Powerful Strike|Slash the scarred looter across the throat|Break away north down the wilderness road]"
+  },
+  {
+   "turn": 8,
+   "raw": "[CHECK:Athletics check|+5|DC 12|taking another strike in the back as you retreat]"
+  },
+  {
+   "turn": 9,
+   "raw": "[DICE:Athletics check|d20 = 8 + 5 = 13|success]\n[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[COMBAT_END:disengaged]\n\nYou drop your shoulder and slam your weight through the gap between the two cutthroats. The sudden collision knocks the skulking looter in jack-leather sprawling into the dirt, clearing your path north. Boots pounding against the frozen ruts of the wilderness road, you sprint clear of the wheeling blades. \n\nBehind you, curses and the clang of steel fade into the whistling wind.\n\n[SAY:Kadrun Zethran|angry, shouting]\"Run, dog! There is nowhere in the Reach to hide from the brand!\"\n\nBlood seeps through your split rings, warming your flank as the gray gloom swallows the crossroads behind you. \n\n[SUGGEST:Tend to your bleeding wounds|Search for shelter off the road|Keep moving north into the wilderness]"
+  },
+  {
+   "turn": 10,
+   "raw": "[TIME_CHECK:evening]\n[LOCATION_STATE:blood and slashed leather litter the frozen ash by the wagon]\n[MAP_REVEAL:f7|wilderness road|N|observed]\n[MAP_REVEAL:f8|the Reach|E|reported]\n[MAP_REVEAL:f9|crossroads|unknown|observed]\n[MAP_REVEAL:new|Limestone overhang|NW|observed]\n[SUBLOCATION:Limestone overhang]\n[REST:long]\n[TIME:dawn]\n[HP:+10]\n[QUEST_STEP:The Iron Collar|Survive the caravan ambush and uncover Valerius's sorcerous enterprise|true]\n[ARC_COMPLETE:An Unwanted Reunion]\n\nYou scramble up a shale slope beneath a jagged shelf of limestone, ducking out of the bitter wind. You bind your torn flank and punctured shoulder with strips of linen cut from your tunic, pulling the knots tight until your teeth grind. Cold gray dawn breaks over the wasteland, the quiet broken only by the scrape of dry heather against stone. Your meat has knit, sore and stiff beneath the dented links of your mail, but your blood runs hot again. Down below, the cart tracks of the slavers cut south toward the smoking chimneys of Ashenveil, leaving a trail of ash and iron in their wake.\n\n[SUBLOCATION_LEAVE]\n[SUGGEST:Scout the road toward Ashenveil|Search the abandoned campsite for provisions|Hone your blade against a whetstone]"
+  }
+ ],
+ "run": {
+  "campId": "camp_1796538644316_2624",
+  "campName": "modelTestCampaign_gemini38flash_v11540_run2",
+  "startedAt": 1796538644342,
+  "ver": "v1.1540",
+  "route": "server",
+  "provider": "gemini",
+  "model": "gemini-3.8-flash"
+ }
+}
