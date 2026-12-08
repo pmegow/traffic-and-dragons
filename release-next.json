@@ -1,5 +1,5 @@
 {
-  "version": "v1.1541",
+  "version": "v1.1542",
   "actions": [
     "A roll no longer shows map lines such as \"You hear of the city to the south\" beside its card.",
     "One oddly worded map direction no longer loses the turn's other map discoveries; a thing in the middle of a place is listed.",
@@ -198,6 +198,7 @@
     "Groundwork for module maps: a declared thing is revealed where the map has it; the author's marks are filed. Nothing changes in play.",
     "Maps follow Dark mode: a dark page draws the map on dark paper, and the setting restyles an open map at once.",
     "The Blueprint Designer has an icon library for module maps: pick a thing's icon, have one drawn, or import and export SVG files.",
-    "Play on the Home shelf works for a blueprint with portraits; a hand-off that fails says the blueprint's size and the reason."
+    "Play on the Home shelf works for a blueprint with portraits; a hand-off that fails says the blueprint's size and the reason.",
+    "The TODO viewer, a development page, draws a finished row's check in ink like its other status marks. Nothing changes in play."
   ]
 }
