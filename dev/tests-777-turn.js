@@ -390,11 +390,12 @@ kase("U3: in the book only this turn's refused entry is ever replaced, and a ret
 });
 
 // ── U6, U11 ────────────────────────────────────────────────────────────────────────────────────────────────────────
-kase("U6, U11: a notice raised under an open modal pops up; in Car Mode a notice fades by itself", function () {
-  assert.strictEqual(toastLifeMs(undefined, false), 0, "an ordinary notice no longer stays until tapped");
-  assert.strictEqual(toastLifeMs(6000, false), 6000); assert.strictEqual(toastLifeMs(6000, true), 6000);
-  assert.strictEqual(toastLifeMs(undefined, true), CAR_TOAST_MS, "a Car Mode notice stays on the car screen until tapped");
-  assert.strictEqual(toastLifeMs(0, true), CAR_TOAST_MS); assert.strictEqual(CAR_TOAST_MS, 8000);
+kase("U6, U11: a notice raised under an open modal pops up; notices auto-dismiss at most in 5s (#838)", function () {
+  assert.strictEqual(toastLifeMs(undefined, false), 5000, "an info popup must auto-dismiss in 5000ms (#838)");
+  assert.strictEqual(toastLifeMs(6000, false), 5000); assert.strictEqual(toastLifeMs(6000, true), 5000);
+  assert.strictEqual(toastLifeMs(2500, false), 2500);
+  assert.strictEqual(toastLifeMs(undefined, true), CAR_TOAST_MS, "a Car Mode notice fades by itself");
+  assert.strictEqual(toastLifeMs(0, true), CAR_TOAST_MS); assert.strictEqual(CAR_TOAST_MS, 5000);
   var sh = src("ui-shell.js"), at = sh.indexOf("function consoleDoorOpen()"), body = sh.slice(at, sh.indexOf("\n}", at));
   assert.ok(/if\(typeof modalTopOpen==="function"&&modalTopOpen\(\)&&!document\.getElementById\("console-modal"\)\)return false;/.test(body), "U6: the console's door reads as open under a modal — the modal's own refusal is only collected (the Console itself is the one modal a line lands in)");
   var n0 = consoleNewCount(), e = consolePush("Saved", "notice", true, true);
@@ -402,7 +403,7 @@ kase("U6, U11: a notice raised under an open modal pops up; in Car Mode a notice
   assert.strictEqual(consoleNewCount(), n0 + 1, "U11: a notice that faded unread is not counted as new in the Console");
   consolePush("Saved", "notice", true); assert.strictEqual(consoleNewCount(), n0 + 1, "an ordinary popped line counts as new");
   assert.ok(/var _carFades=_pops&&typeof carMode!=="undefined"&&!!carMode;/.test(sh) && /consolePush\(msg,_kind,_pops,_carFades\);/.test(sh) && /if\(_carFades\)consoleDotPaint\(\);/.test(sh), "U11: a Car Mode notice is not handed to the Console as unread");
-  assert.ok(/var _life=toastLifeMs\(ms,typeof carMode!=="undefined"&&carMode\);/.test(sh) && /if\(_life>0\)setTimeout\(dismiss,_life\);/.test(sh), "U11: the toast does not take its life from toastLifeMs");
+  assert.ok(/var _life=toastLifeMs\(ms,typeof carMode!=="undefined"&&carMode\);/.test(sh) && /if\(_life>0\)timer=setTimeout\(dismiss,_life\);/.test(sh), "U11: the toast does not take its life from toastLifeMs");
 });
 
 // ── U8, U12, V1 ────────────────────────────────────────────────────────────────────────────────────────────────────

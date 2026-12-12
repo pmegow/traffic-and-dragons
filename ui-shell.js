@@ -29,9 +29,10 @@ function applyMenuTier(){
 function eachMenuEl(idSuffix,fn,prefixes){
   (prefixes||FM_ID_PREFIXES).forEach(function(p){var el=document.getElementById(p+idSuffix);if(el)fn(el);});
 }
-function _reflowToasts(){var ts=document.querySelectorAll(".tnd-toast"),i;for(i=0;i<ts.length;i++)ts[i].style.bottom=(80+i*42)+"px";}
-// Toasts stay until acknowledged (tap to dismiss) — important "cheers" (quest opportunity, legacy
-// arrival, level-up) shouldn't vanish before they're seen.
+function _reflowToasts(){var ts=document.querySelectorAll(".tnd-toast"),i;for(i=0;i<ts.length;i++)ts[i].style.top=(12+i*44)+"px";}
+// #838 (owner ruling 2026-12-11): info popups live at most TOAST_LIFE_MAX_MS (5s) and cap at
+// TOAST_MAX_VISIBLE (5), evicting the oldest synchronously to make room for new ones; every line
+// remains on record in the Console (#772).
 // THE entry point for a USER-INITIATED play request (the per-message 🔊 replay button).
 // Root cause it fixes (user report 2026-07-18): speakResponse() — the auto-narration path — is
 // gated on isOn(), but speak() is not, so tapping replay with voice OFF ran the whole synthesis
@@ -68,6 +69,7 @@ function consoleDoorOpen(){
   var b=document.getElementById("console-btn");return !!(b&&b.offsetParent!==null);/* hidden with the game screen */
 }
 function consoleDotPaint(){
+  if(typeof document==="undefined")return;
   var d=document.getElementById("console-dot"),b=document.getElementById("console-btn"),n=consoleNewCount();if(!d)return;
   d.classList.toggle("new",n>0);
   if(b)b.title=n>0?(n+" new line"+(n===1?"":"s")+" in the console"):"Console: the game's notices";
@@ -86,26 +88,27 @@ function showToast(msg,ms,opts){
   // one choke point instead of dozens of call sites. playIfQuiet keeps it from doubling up on an
   // attention event (quests/level-ups/defining moments play glass just BEFORE their toast).
   if(typeof Sound!=="undefined"&&Sound.playIfQuiet)Sound.playIfQuiet("click_bone",300);
+  /* #838: cap simultaneous info popups at TOAST_MAX_VISIBLE (5), evicting the oldest synchronously so a burst can never stack past the limit or bury modals. */
+  var maxVis=(typeof TOAST_MAX_VISIBLE==="number"&&TOAST_MAX_VISIBLE>0)?TOAST_MAX_VISIBLE:5;
+  var cur=document.querySelectorAll(".tnd-toast"),ev;
+  for(ev=0;ev<=cur.length-maxVis;ev++){if(cur[ev]._toastEvict)cur[ev]._toastEvict();else cur[ev].remove();}
   var live=document.querySelectorAll(".tnd-toast").length;
   var t=document.createElement("div");t.className="tnd-toast";
-  // Car Mode audit rank 1 (todo_carplay.html): toasts at z-index:400 rendered UNDER #car-overlay
-  // (z-index:500) — every failure/progress signal was invisible in the one mode where the screen
-  // is the only channel. Codebase max is #lineage-popup at 9999 (index.html); 10000 clears that
-  // too so a toast is never buried behind ANY overlay/modal (acceptable — transient, tap-dismiss).
-  t.style.cssText="position:fixed;bottom:"+(80+live*42)+"px;left:50%;transform:translateX(-50%);background:var(--modal-bg);border:1px solid var(--acc);color:var(--acc);padding:10px 20px;border-radius:20px;font-size:13px;font-family:var(--font);z-index:10000;cursor:pointer;pointer-events:auto;transition:opacity .25s;";
+  // Car Mode audit rank 1 (todo_carplay.html): z-index:10000 clears #car-overlay (500) and
+  // #lineage-popup (9999). Anchored top-right (never centered over modal action buttons).
+  t.style.cssText="position:fixed;top:"+(12+live*44)+"px;right:16px;max-width:min(380px,calc(100vw - 24px));background:var(--modal-bg);border:1px solid var(--acc);color:var(--acc);padding:10px 18px;border-radius:20px;font-size:13px;font-family:var(--font);z-index:10000;cursor:pointer;pointer-events:auto;transition:opacity .25s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;";
   t.title="Tap to dismiss";
   t.textContent=msg;
   var x=document.createElement("span");x.textContent="✕";x.style.cssText="margin-left:10px;opacity:.45;font-size:11px;";t.appendChild(x);
-  // #68: click and the auto-dismiss timer (when ms is passed) share this one removal path — a
-  // "removed" guard stops the timer firing t.remove() a second time after a tap already did.
-  var removed=false;
-  var dismiss=function(){if(removed)return;removed=true;t.style.opacity="0";setTimeout(function(){t.remove();_reflowToasts();},250);};
+  // #68 / #838: click, auto-dismiss, and oldest-eviction share this guard and cancel pending timers.
+  var removed=false,timer=null;
+  var dismiss=function(){if(removed)return;removed=true;if(timer){clearTimeout(timer);timer=null;}t.style.opacity="0";setTimeout(function(){t.remove();_reflowToasts();},250);};
+  t._toastEvict=function(){if(removed)return;removed=true;if(timer){clearTimeout(timer);timer=null;}t.remove();};
   t.addEventListener("click",dismiss);
   document.body.appendChild(t);
-  // No ms = sticky tap-to-dismiss (default "cheers" design, unchanged). ms>0 auto-dismisses on top
-  // of that — callers (e.g. tts.js) already pass 6000/8000 and start working the moment this ships.
-  var _life=toastLifeMs(ms,typeof carMode!=="undefined"&&carMode);/* U11: in Car Mode a notice fades by itself */
-  if(_life>0)setTimeout(dismiss,_life);
+  _reflowToasts();
+  var _life=toastLifeMs(ms,typeof carMode!=="undefined"&&carMode);
+  if(_life>0)timer=setTimeout(dismiss,_life);
 }
 function showLoadingModal(msg){
   var ex=document.getElementById("loading-modal");if(ex)ex.remove();

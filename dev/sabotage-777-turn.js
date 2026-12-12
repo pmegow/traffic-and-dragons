@@ -144,7 +144,7 @@ prove("helpers.js", [
   { label: "U11 review: an unread line is not counted as new",
     find: "  if(!e.popped||unread)_consoleNew++;", replace: "  if(!e.popped)_consoleNew++;", mustFail: ONLY + T.U6 },
   { label: "U11: a Car Mode notice stays until tapped",
-    find: "(typeof ms===\"number\"&&ms>0)?ms:(car?CAR_TOAST_MS:0);}", replace: "(typeof ms===\"number\"&&ms>0)?ms:0;}", mustFail: ONLY + T.U6 }
+    find: "var n=(typeof ms===\"number\"&&ms>0)?ms:(car?CAR_TOAST_MS:cap);", replace: "var n=(typeof ms===\"number\"&&ms>0)?ms:0;", mustFail: ONLY + T.U6 }
 ]);
 prove("ui-shell.js", [
   { label: "U6: the console's door reads as open under a modal",
@@ -154,7 +154,7 @@ prove("ui-shell.js", [
   { label: "U11 review: the Console's dot is not painted for it",
     find: "  if(_carFades)consoleDotPaint();\n", replace: "", mustFail: ONLY + T.U6 },
   { label: "U11: the toast ignores its life",
-    find: "  if(_life>0)setTimeout(dismiss,_life);", replace: "  if(typeof ms===\"number\"&&ms>0)setTimeout(dismiss,ms);", mustFail: ONLY + T.U6 }
+    find: "  if(_life>0)timer=setTimeout(dismiss,_life);", replace: "  if(typeof ms===\"number\"&&ms>0)timer=setTimeout(dismiss,ms);", mustFail: ONLY + T.U6 }
 ]);
 prove("ui-panels.js", [
   { label: "U2: the panel's button calls the rest directly",

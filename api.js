@@ -3886,7 +3886,7 @@ function _checkStablePurity(stable){
   var h=_stableHashOf(stable),cid=(typeof worldState!=="undefined"&&worldState&&worldState.campId)||null;
   if(_stableHash!==null&&_stableHashCamp===cid&&h!==_stableHash){
     console.warn("[cache] STABLE prompt half changed mid-campaign — prompt cache resets (1.25x write). Expected only after editing rules/adult content/tone or switching provider/model; anything else is a purity leak feeding per-turn state into the cached block (UA5).");
-    if(typeof showToast==="function"&&!_stableWarned){_stableWarned=true;showToast("ⓘ Stable prompt changed — cache reset (fine if you just edited rules).");}
+    if(typeof consolePush==="function"&&!_stableWarned){_stableWarned=true;consolePush("ⓘ Stable prompt changed — cache reset (fine if you just edited rules).","notice",false);if(typeof consoleDotPaint==="function")consoleDotPaint();}
   }
   _stableHash=h;_stableHashCamp=cid;
 }

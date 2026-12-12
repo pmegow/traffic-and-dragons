@@ -1729,9 +1729,8 @@ function getMHP(){var c=classDef(cs.cls);if(!c)return 8;return c.hd+Math.floor((
    systemMsgHtml: a system line in the story is text unless its caller says it is HTML (addMsg, ui-shell.js). The hero's
    name and the place — from a .tnd, the place also from [LOCATION:] — were concatenated into such lines and assigned to
    innerHTML (H1). One caller hands HTML on purpose (the turn summary, with its links) and passes {html:true}. */
-/* audit 2026-11-19, U11 (owner ruling): how long a notice lives. A caller's own time wins; otherwise a notice stays until
-   tapped — except in Car Mode, where nobody taps: it fades after CAR_TOAST_MS (it is in the Console all the same). */
-function toastLifeMs(ms,car){return (typeof ms==="number"&&ms>0)?ms:(car?CAR_TOAST_MS:0);}
+/* #838 (owner ruling 2026-12-11): info popups stay up for at most TOAST_LIFE_MAX_MS (5s), in or out of Car Mode; a shorter explicit ms is honored. */
+function toastLifeMs(ms,car){var cap=(typeof TOAST_LIFE_MAX_MS==="number"&&TOAST_LIFE_MAX_MS>0)?TOAST_LIFE_MAX_MS:5000;var n=(typeof ms==="number"&&ms>0)?ms:(car?CAR_TOAST_MS:cap);return n>cap?cap:n;}
 function systemMsgHtml(html,opts){return (opts&&opts.html)?String(html==null?"":html):escHtml(html);}
 /* jsArg: a value as an argument of an INLINE handler (onclick='f(...)'): a JavaScript string literal, then HTML-escaped.
    The HTML parser decodes an attribute before the handler is compiled, so escaping alone left `");` live (H7). */

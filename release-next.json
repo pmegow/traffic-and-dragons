@@ -1,6 +1,7 @@
 {
-  "version": "v1.1542",
+  "version": "v1.1543",
   "actions": [
+    "Pop-up notices now auto-dismiss within 5 seconds, cap at 5 at a time, and stay clear of modal buttons.",
     "A roll no longer shows map lines such as \"You hear of the city to the south\" beside its card.",
     "One oddly worded map direction no longer loses the turn's other map discoveries; a thing in the middle of a place is listed.",
     "A held fact survives the Designer's review fixes, and a text cut short on import is now said.",
