@@ -2042,9 +2042,16 @@ function mutsCollapseRepeats(lines){
   }
   return out.map(function(o){return o.n>1?o.s+" (x"+o.n+")":o.s;});
 }
+/* #840 (owner ruling 2026-12-11): internal bookkeeping lines move to Console instead of printing raw bars in the story feed. */
+var MUT_CONSOLE_RE=/^(?:Sub:|Sub \(|Left sub-location|Exit:|Pronouns:|Seen as:|Epithet:|Alias:|Form:|Link:|Link dropped:|Map place:|Scene ref:|Name given:|Location re-stated|Faction:|FactionRel:|Keeper of |Market:|Wanted here:|Creature:|Group:|Whisper:|Clock reconciled|Time tags absorbed|Schedule folded:|Scheduled:)/i;
+function mutLineIsConsole(line){return MUT_CONSOLE_RE.test(String(line||""));}
 function mutsSummaryEmit(R){
   var lines=mutsCollapseRepeats((R&&R.muts)?R.muts:[]),here=(typeof hereItemsLine==="function")?hereItemsLine():"";
   if(typeof nameMaskText==="function")lines=lines.map(function(l){return nameMaskText(l);});/* #786: the line the player reads never prints a name the story has not given; R.muts and the provenance ring keep the names */
+  var kept=[],con=[],i;
+  for(i=0;i<lines.length;i++){if(mutLineIsConsole(lines[i]))con.push(lines[i]);else kept.push(lines[i]);}
+  if(con.length&&typeof consolePush==="function"){consolePush(con.join(" | "),"notice",false);if(typeof consoleDotPaint==="function")consoleDotPaint();}
+  lines=kept;
   if(here)lines.push(here);
   if(lines.length&&typeof addMsg==="function")addMsg("system",(typeof summaryLineHTML==="function")?summaryLineHTML(lines):escHtml(lines.join(" | ")),{html:true});/* H1: this caller hands HTML (the links) and says so *//* #452: Present names link to their sheets (helpers.js) */
 }
