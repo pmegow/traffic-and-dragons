@@ -441,7 +441,9 @@ var storageAdapter = (function() {
     if (typeof showToast === "function") {
       if (status === 401 && Date.now() - _last401At > RE401_TOAST_MS) {
         _last401At = Date.now();
-        showToast("&#9729; Session expired &mdash; tap the &#9729; badge (or File &#9656; Settings &#9656; Connect server) to reconnect");
+        var _sb = typeof document !== "undefined" ? document.getElementById("sync-badge") : null;
+        var _sbVis = !!(_sb && _sb.offsetParent !== null);
+        showToast(_sbVis ? "&#9729; Session expired &mdash; tap the &#9729; badge (or File &#9656; Settings &#9656; Connect server) to reconnect" : "&#9729; Session expired &mdash; open File &#9656; Settings &#9656; Connect server to reconnect");
       } else if (status === 413 && Date.now() - _last413At > RE401_TOAST_MS) {
         _last413At = Date.now();
         showToast("&#9729; Save refused by the server &mdash; " + msg + ". Progress is safe on this device.");

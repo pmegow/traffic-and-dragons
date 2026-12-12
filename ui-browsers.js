@@ -766,7 +766,7 @@ function _addImportedCompanion(char){
   saveAll();syncUI();
   showToast(char.name+" added as companion.");
   // Introduce companion into the current scene
-  var intro="[Internal — not a player action] "+char.name+" joins the scene. They are a "+(char.subraceNm?char.subraceNm+" ":"")+char.ancestry+" "+char.cls+(char.archetypeNm?" ["+char.archetypeNm+"]":"")+", Level "+char.level+". "+(char.appear?'Appearance: "'+char.appear+(char.mark?" — "+char.mark:"")+'".':"")+(char.trait?" Trait: "+char.trait+".":"")+(char.flaw?" Flaw: "+char.flaw+".":"")+" Weave their arrival naturally into the current scene.";
+  var intro="[Internal — not a player action] "+char.name+" joins the scene. They are a "+ancestryLabel(char)+" "+char.cls+(char.archetypeNm?" ["+char.archetypeNm+"]":"")+", Level "+char.level+". "+(char.appear?'Appearance: "'+char.appear+(char.mark?" — "+char.mark:"")+'".':"")+(char.trait?" Trait: "+char.trait+".":"")+(char.flaw?" Flaw: "+char.flaw+".":"")+" Weave their arrival naturally into the current scene.";
   sendAction(intro,{silent:true});
 }
 function importCharacterFile(e){

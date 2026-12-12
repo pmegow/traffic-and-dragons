@@ -32,7 +32,7 @@ var CLASS_BIBLE = {
     "prime": "STR",
     "castStat": "INT",
     "desc": "Weapon master, armor bearer",
-    "gear": "hand-and-a-half sword, chainmail, belt knife, travel rations (3 days), first aide kit.",
+    "gear": "hand-and-a-half sword, chainmail, belt knife, travel rations x3, first aid kit",
     "statPriority": [
       "STR",
       "CON",
@@ -335,7 +335,7 @@ var CLASS_BIBLE = {
     "prime": "DEX",
     "castStat": "INT",
     "desc": "Shadow, cunning, and coin",
-    "gear": "short blades x2, leather armor, lockpicks, smoke powder, travel rations (3 days), first aid pack",
+    "gear": "short blades x2, leather armor, lockpicks, smoke powder, travel rations x3, first aid pack",
     "statPriority": [
       "DEX",
       "INT",
@@ -660,7 +660,7 @@ var CLASS_BIBLE = {
     "prime": "INT",
     "castStat": "INT",
     "desc": "Arcane power, fragile body",
-    "gear": "carved staff, spell components, grimoire, travel rations (3 days), first aid kit",
+    "gear": "carved staff, spell components, grimoire, travel rations x3, first aid kit",
     "statPriority": [
       "INT",
       "DEX",
@@ -1011,7 +1011,7 @@ var CLASS_BIBLE = {
     "prime": "DEX",
     "castStat": "WIS",
     "desc": "Hunter and tracker",
-    "gear": "recurve bow, hunting knife, leather armor, trail kit, travel rations (3 days)",
+    "gear": "recurve bow, hunting knife, leather armor, trail kit, travel rations x3",
     "statPriority": [
       "DEX",
       "WIS",
@@ -1310,7 +1310,7 @@ var CLASS_BIBLE = {
     "hd": 12,
     "prime": "STR",
     "desc": "Rage, beast, and storm",
-    "gear": "great axe, hide armor, war paint, iron flask, travel rations (3 days)",
+    "gear": "great axe, hide armor, war paint, iron flask, travel rations x3",
     "statPriority": [
       "STR",
       "CON",
@@ -1579,7 +1579,7 @@ var CLASS_BIBLE = {
     "prime": "CHA",
     "castStat": "CHA",
     "desc": "Holy warrior, oath-bound",
-    "gear": "longsword, shield, chainmail, holy symbol, travel rations (3 days)",
+    "gear": "longsword, shield, chainmail, holy symbol, travel rations x3",
     "statPriority": [
       "CHA",
       "STR",
@@ -1879,7 +1879,7 @@ var CLASS_BIBLE = {
     "prime": "WIS",
     "castStat": "WIS",
     "desc": "Divine power, battle priest",
-    "gear": "mace, scale armor, shield, holy symbol, prayer beads, travel rations (3 days)",
+    "gear": "mace, scale armor, shield, holy symbol, prayer beads, travel rations x3",
     "statPriority": [
       "WIS",
       "CON",
@@ -2206,7 +2206,7 @@ var CLASS_BIBLE = {
     "prime": "WIS",
     "castStat": "WIS",
     "desc": "Nature magic, wild shape",
-    "gear": "wooden staff, leather armor, herbalism kit, totem fetish, travel rations (3 days)",
+    "gear": "wooden staff, leather armor, herbalism kit, totem fetish, travel rations x3",
     "statPriority": [
       "WIS",
       "CON",
@@ -2530,7 +2530,7 @@ var CLASS_BIBLE = {
     "prime": "INT",
     "castStat": "INT",
     "desc": "Death magic, bone and shadow",
-    "gear": "skull focus, dark robes, grimoire of the dead, grave dust pouch, travel rations (3 days)",
+    "gear": "skull focus, dark robes, grimoire of the dead, grave dust pouch, travel rations x3",
     "statPriority": [
       "INT",
       "CON",

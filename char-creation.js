@@ -16,13 +16,14 @@ function buildDnaStep(){
     var i;for(i=0;i<TONES.length;i++){var ot=document.createElement("option");ot.value=TONES[i].id;ot.textContent=TONES[i].nm;ts.appendChild(ot);}
     ts.addEventListener("change",function(){cs.tone=ts.value;var cw=document.getElementById("tone-cw");if(cw)cw.style.display=cs.tone==="custom"?"block":"none";_syncDnaBlurb();});
   }
+  if(cs.author==null)cs.author=(typeof proseAuthor==="string")?proseAuthor:"";/* #641: unset until the first render, then the device default (Spare & Mythic for a new player) — the picker's own choice stands afterwards */
   if(!as.options.length){
-    var j;for(j=0;j<AUTHORS.length;j++){var oa=document.createElement("option");oa.value=AUTHORS[j].id;oa.textContent=AUTHORS[j].nm;as.appendChild(oa);}
+    var vList=(typeof visibleAuthors==="function")?visibleAuthors(AUTHORS,cs.author):AUTHORS,j;
+    for(j=0;j<vList.length;j++){var oa=document.createElement("option");oa.value=vList[j].id;oa.textContent=vList[j].nm;as.appendChild(oa);}
     as.addEventListener("change",function(){cs.author=as.value;_syncDnaBlurb();});
   }
   if(!cs.tone)cs.tone="swords";
   ts.value=cs.tone;
-  if(cs.author==null)cs.author=(typeof proseAuthor==="string")?proseAuthor:"";/* #641: unset until the first render, then the device default (Spare & Mythic for a new player) — the picker's own choice stands afterwards */
   as.value=cs.author||"";
   var cw=document.getElementById("tone-cw");
   if(cw)cw.style.display=cs.tone==="custom"?"block":"none";
@@ -73,7 +74,17 @@ function rollAllStats(){var rolls=[],i;for(i=0;i<6;i++)rolls.push(r4d6());rolls.
 function setStatMode(m){cs.statMode=m;cs.rolled=false;if(m==="pb"){var i;for(i=0;i<STATS.length;i++)cs.bs[STATS[i]]=8;}document.getElementById("mode-roll").className=m==="roll"?"active":"";document.getElementById("mode-pb").className=m==="pb"?"active":"";document.getElementById("roll-sec").style.display=m==="roll"?"block":"none";document.getElementById("pb-sec").style.display=m==="pb"?"block":"none";if(m==="pb")buildPBCtrls();buildStatGrid();}
 function buildPBCtrls(){var fs=getFin(),el=document.getElementById("pb-ctrls");if(!el)return;var h="",i;for(i=0;i<STATS.length;i++){var s=STATS[i],v=cs.bs[s],fv=fs[s],bon=fv-v;h+='<div class="pb-row"><span class="pn">'+s+'</span><input type="range" min="8" max="15" value="'+v+'" onchange="pbChange(this,\''+s+'\')"/><span class="pv">'+v+'</span><span class="pf">'+(bon>0?"->"+fv:"")+'</span></div>';}el.innerHTML=h;var rem=PBM-pbSp(),el2=document.getElementById("pb-rem");if(el2){el2.textContent=rem;el2.style.color=rem<5?"#c04040":"inherit";}}
 function pbChange(sl,s){var val=parseInt(sl.value),prev=PBC[cs.bs[s]]||0,next=PBC[val]||0;if(pbSp()-prev+next>PBM){sl.value=cs.bs[s];return;}cs.bs[s]=val;buildPBCtrls();buildStatGrid();}
+function syncStartLevelLabels(){
+  var lvlEl=document.getElementById("rv-start-level");if(!lvlEl||!lvlEl.options)return;
+  var curve=classXpLevels(),i,o,lv,xp,note;
+  for(i=0;i<lvlEl.options.length;i++){
+    o=lvlEl.options[i];lv=parseInt(o.value,10);if(!lv||lv<2||lv>curve.length)continue;
+    xp=curve[lv-1];note=lv===3?", archetype":(STAT_BUMP_LEVELS.indexOf(lv)>=0?", stat bump":"");
+    o.textContent="Level "+lv+" ("+xp+" XP"+note+")";
+  }
+}
 function rvSyncXp(){
+  syncStartLevelLabels();
   var lvlEl=document.getElementById("rv-start-level");
   var xpEl=document.getElementById("rv-start-xp");
   var hintEl=document.getElementById("rv-xp-hint");
@@ -368,7 +379,7 @@ function confirmChar(){
   var ancLangMap={elf:"Elvish",dwarf:"Dwarvish",gnome:"Gnomish",cambion:"Infernal",hollow:"Umbral"};
   if(ancLangMap[cs.ancestry])startLangs.push(ancLangMap[cs.ancestry]);
   if(cs.ancestry==="halfblood"&&cs.subrace){var subLangMap={half_elven:"Elvish",half_orcish:"Orcish",half_draconic:"Draconic",half_infernal:"Infernal",half_fey:"Sylvan",half_gnomish:"Gnomish"};if(subLangMap[cs.subrace]&&startLangs.indexOf(subLangMap[cs.subrace])<0)startLangs.push(subLangMap[cs.subrace]);}
-  var char={name:cs.name,gender:cs.gender||"M",age:cs.age,appear:cs.appear,mark:"",backstory:cs.backstory||"",ancestry:anc?anc.nm:"Unknown",subrace:cs.subrace,subraceNm:subnm,heritageVariant:cs.heritageVariant||null,cls:cs.cls,stats:fs,hp:hp,maxHp:hp,coin:rvGold*100,/* #598: rolled in gold, held in copper */inventory:(cls?cls.gear.split(", "):[]).concat(["First aid kit"]),level:1,xp:0,abilities:[],spells:[],archetype:null,archetypeNm:null,statedAlignment:statedAlign,actualAlignment:statedAlign,alignLaw:alignSeedAxes(statedAlign).law,alignGood:alignSeedAxes(statedAlign).good,/* #139: axes seed FROM the label — 0,0 under a non-neutral label made the first shift snap the display toward True Neutral */deity:charDeity,trait:cs.trait||null,flaw:cs.flaw||null,motivation:cs.motivation||null,languages:startLangs.map(function(l){return{name:l,broken:false};}),skills:null,conditions:[],relationships:[],saveModifiers:[],portrait:cs.portrait||null,portraitOffset:cs.portraitOffset||null,storyBeats:[],coreMemories:[],partyMember:true};
+  var char={name:cs.name,gender:cs.gender||"M",age:cs.age,appear:cs.appear,mark:"",backstory:cs.backstory||"",ancestry:anc?anc.nm:"Unknown",subrace:cs.subrace,subraceNm:subnm,heritageVariant:cs.heritageVariant||null,cls:cs.cls,stats:fs,hp:hp,maxHp:hp,coin:rvGold*100,/* #598: rolled in gold, held in copper */inventory:startingGearList(cls?cls.gear:""),level:1,xp:0,abilities:[],spells:[],archetype:null,archetypeNm:null,statedAlignment:statedAlign,actualAlignment:statedAlign,alignLaw:alignSeedAxes(statedAlign).law,alignGood:alignSeedAxes(statedAlign).good,/* #139: axes seed FROM the label — 0,0 under a non-neutral label made the first shift snap the display toward True Neutral */deity:charDeity,trait:cs.trait||null,flaw:cs.flaw||null,motivation:cs.motivation||null,languages:startLangs.map(function(l){return{name:l,broken:false};}),skills:null,conditions:[],relationships:[],saveModifiers:[],portrait:cs.portrait||null,portraitOffset:cs.portraitOffset||null,storyBeats:[],coreMemories:[],partyMember:true};
   wizardVoiceCarry(cs,char);/* #629: the Finishing Touches voices ride onto the sheet; startGame's auto-cast fills only what stayed Automatic */
   char.xp=startXp; // apply the (clamped) starting XP at level 1 too — was silently dropped (audit E56)
   if(startLvl>1){char.level=startLvl;var hpB=0,si;for(si=2;si<=startLvl;si++){var hg=cls?(Math.ceil(cls.hd/2)+1+Math.floor((char.stats.CON-10)/2)):3;hpB+=Math.max(1,hg);}char.hp+=hpB;char.maxHp+=hpB;}

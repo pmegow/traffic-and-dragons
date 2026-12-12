@@ -1,6 +1,7 @@
 {
-  "version": "v1.1545",
+  "version": "v1.1546",
   "actions": [
+    "Character creation and sheets now avoid duplicated ancestry names, stack starting rations cleanly, collapse voice pickers, and match current XP levels.",
     "Internal bookkeeping tags (sub-locations, exits, pronouns, descriptions) now go to the Console, and level-up dialogs follow the light theme.",
     "Player-rolled dice turns now count as one turn instead of two, and switching dice off no longer drops an in-flight check.",
     "Pop-up notices now auto-dismiss within 5 seconds, cap at 5 at a time, and stay clear of modal buttons.",

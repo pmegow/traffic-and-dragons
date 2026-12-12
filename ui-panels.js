@@ -119,7 +119,7 @@ function updateHUD(){
      sidebar party section stays hero-anchored (playerBtn always opens the hero's sheet). */
   if(!worldState)return;var c=activePlayer(),hero=worldState.character,w=worldState.world;
   document.getElementById("hud-name").textContent=c.name;
-  document.getElementById("hud-cls").textContent=(c.subraceNm?c.subraceNm+" ":"")+c.ancestry+" "+c.cls+(c.archetypeNm?" ["+c.archetypeNm+"]":"")+" Lv"+c.level;
+  document.getElementById("hud-cls").textContent=ancestryLabel(c)+" "+c.cls+(c.archetypeNm?" ["+c.archetypeNm+"]":"")+" Lv"+c.level;
   var _hudHp=document.getElementById("hud-hp"),_hpR=hpReadout(c.hp,c.maxHp);_hudHp.textContent=c.hp+"/"+c.maxHp+" HP";_hudHp.style.color=_hpR.color;_hudHp.classList.toggle("hp-crit",_hpR.crit);/* #352: the number carries the health signal */
   /* #110: mana rides beside HP — blue (var(--mana)), hidden entirely for pool-less characters */
   var _hudMana=document.getElementById("hud-mana");

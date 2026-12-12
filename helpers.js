@@ -1731,6 +1731,23 @@ function getMHP(){var c=classDef(cs.cls);if(!c)return 8;return c.hd+Math.floor((
    innerHTML (H1). One caller hands HTML on purpose (the turn summary, with its links) and passes {html:true}. */
 /* #838 (owner ruling 2026-12-11): info popups stay up for at most TOAST_LIFE_MAX_MS (5s), in or out of Car Mode; a shorter explicit ms is honored. */
 function toastLifeMs(ms,car){var cap=(typeof TOAST_LIFE_MAX_MS==="number"&&TOAST_LIFE_MAX_MS>0)?TOAST_LIFE_MAX_MS:5000;var n=(typeof ms==="number"&&ms>0)?ms:(car?CAR_TOAST_MS:cap);return n>cap?cap:n;}
+/* #841: avoid repeating the ancestry word when subraceNm already contains it ("Mountain Dwarf" + "Dwarf" -> "Mountain Dwarf"). */
+function ancestryLabel(c){
+  if(!c)return "";
+  var sub=String(c.subraceNm||"").trim(),anc=String(c.ancestry||"").trim();
+  if(!sub)return anc;
+  if(!anc)return sub;
+  if(sub.toLowerCase().indexOf(anc.toLowerCase())>=0)return sub;
+  return sub+" "+anc;
+}
+/* #841: parse class starting gear and grant one First aid kit only when the class list does not already carry one. */
+function startingGearList(gear){
+  var list=gear?String(gear).split(", ").map(function(s){return s.trim();}).filter(Boolean):[];
+  var hasKit=false,i;
+  for(i=0;i<list.length;i++){if(/first aid/i.test(list[i])){hasKit=true;break;}}
+  if(!hasKit)list.push("First aid kit");
+  return list;
+}
 function systemMsgHtml(html,opts){return (opts&&opts.html)?String(html==null?"":html):escHtml(html);}
 /* jsArg: a value as an argument of an INLINE handler (onclick='f(...)'): a JavaScript string literal, then HTML-escaped.
    The HTML parser decodes an attribute before the handler is compiled, so escaping alone left `");` live (H7). */

@@ -296,7 +296,7 @@ textarea.bpf{resize:vertical;line-height:21px;height:65px;min-height:65px;paddin
 // Designer version — SEPARATE from the game's APP_VERSION (user call 2026-07-05; the designer
 // is its own tool). Bump on every designer change; the engine version rides as a suffix in the
 // header because blueprint schema compatibility tracks the ENGINE, not this page.
-var BP_DESIGNER_VERSION="v1.13";
+var BP_DESIGNER_VERSION="v1.14";
 var ARC_TYPES=["","combat","investigation","exploration","social"];
 var bp=null,dirty=false,editionBaseline=null,editionSaving=false;
 /* audit 2026-11-19, X6/X7: bpDoc counts the DOCUMENTS this page has held — it goes up when the working copy is replaced by
@@ -1883,6 +1883,7 @@ function designerSignIn(why){
   }
   door("github","GitHub");door("google","Google");
 }
+function designerAuthExpired(err){return /\b401\b|expired|unauth|sign in/i.test(String(err||""));}
 document.getElementById("btn-publish").addEventListener("click",function(){
   if(editionSaveBusy())return;
   if(!cloudReady())return;
@@ -1891,7 +1892,7 @@ document.getElementById("btn-publish").addEventListener("click",function(){
   editionSaving=true;button.disabled=true;setStatus("Saving to My Library…","");
   storageAdapter.saveBlueprintToLibrary(snapshot,function(e){
     editionSaving=false;button.disabled=false;
-    if(e){console.warn("[designer] library save failed",e);setStatus("Save to My Library failed: "+e,"err");return;}
+    if(e){console.warn("[designer] library save failed",e);setStatus("Save to My Library failed: "+e,"err");if(typeof designerAuthExpired==="function"&&designerAuthExpired(e))designerSignIn("Your session expired — sign in again to save to My Library.");return;}
     editionSaved(snapshot,draft,requestedStatus);
     setStatus("Saved “"+snapshot.name+"” to My Library. The shared catalog was not changed.","ok");
   });
@@ -1900,7 +1901,7 @@ function updateCatalogAccess(){
   var button=document.getElementById("btn-publish-catalog");button.hidden=true;
   if(!storageAdapter.isServerMode())return;
   storageAdapter.fetchAccount(function(err,account){
-    if(err){console.warn("[designer] could not verify catalog publishing access",err);return;}
+    if(err){console.warn("[designer] could not verify catalog publishing access",err);if(designerAuthExpired(err))setStatus("Session expired — click My Library or Save to sign in again.","err");return;}
     button.hidden=!(account&&account.isAdmin===true);
   });
 }
@@ -1912,7 +1913,7 @@ function openCatalogPublish(){
   setStatus("Loading catalog publishing options…","");
   storageAdapter.listBlueprintCatalog(function(e,list){
     opener.disabled=false;
-    if(e){console.warn("[designer] catalog unavailable",e);setStatus("Could not load catalog: "+e,"err");return;}
+    if(e){console.warn("[designer] catalog unavailable",e);setStatus("Could not load catalog: "+e,"err");if(typeof designerAuthExpired==="function"&&designerAuthExpired(e))designerSignIn("Your session expired — sign in again to access the Catalog.");return;}
     var old=document.getElementById("catalog-publish-dialog");if(old)old.remove();
     var dialog=document.createElement("dialog");dialog.id="catalog-publish-dialog";
     dialog.style.cssText="background:var(--bg1);color:var(--t0);border:1px solid var(--acc);border-radius:10px;padding:22px;width:480px;max-width:calc(100vw - 32px);max-height:85vh;overflow:auto;";

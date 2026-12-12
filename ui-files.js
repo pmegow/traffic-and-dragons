@@ -507,7 +507,8 @@ function buildNarrativeHtml(ws){
   var c=(ws&&ws.character)||{name:"Unknown"};
   var tr=(ws&&ws.transcript)||[];
   var camp=(ws&&ws.campName)||c.name||"A Chronicle";
-  var who=(c.subraceNm?c.subraceNm+" ":"")+(c.ancestry||"")+" "+(c.cls||"")+(c.level?", Level "+c.level:"");
+  var _anc=(typeof ancestryLabel==="function")?ancestryLabel(c):((c.subraceNm&&c.ancestry&&String(c.subraceNm).toLowerCase().indexOf(String(c.ancestry).toLowerCase())>=0)?c.subraceNm:((c.subraceNm?c.subraceNm+" ":"")+(c.ancestry||"")));
+  var who=(_anc+" "+(c.cls||"")).trim()+(c.level?", Level "+c.level:"");
   var body="",lastTurn=null,i,k;
   var _inDead=false;/* #300 */
   for(i=0;i<tr.length;i++){
