@@ -34,6 +34,6 @@ rc|=sabotage.prove({file:'tag_table.js',command:command,only:only,cases:[
 ]});
 rc|=sabotage.prove({file:'api.js',command:command,only:only,cases:[
  {label:'private movement reaches writers before public source refusal',find:'if(_mapMovementProblem){',replace:'if(false){',mustFail:only+'actual commit cannot move or title the public map from private geography'},
- {label:'known-way writes lose the original pre-envelope source',find:'applyMutsTable(_w2Plan.ordinary,{deferCommit:true,mapSource:_mapSourceRaw})',replace:'applyMutsTable(_w2Plan.ordinary,{deferCommit:true})',mustFail:only+'canon envelope EXIT is refused before known-way filing'}
+ {label:'known-way writes lose the original pre-envelope source',find:'applyMutsTable(_w2Plan.ordinary,{deferCommit:true,mapSource:_mapSourceRaw,allowCheck:_allowChk})',replace:'applyMutsTable(_w2Plan.ordinary,{deferCommit:true,allowCheck:_allowChk})',mustFail:only+'canon envelope EXIT is refused before known-way filing'}
 ]});
 process.exit(rc?1:0);

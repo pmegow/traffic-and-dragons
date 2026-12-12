@@ -2749,7 +2749,7 @@ function commitGmTurn(resp,opts){
   var _u9={len:(worldState.transcript||[]).length,turn:worldState.turn,idx:(typeof memory!=="undefined"&&memory)?memory.nameIdx:undefined,seq:(typeof applyMutsLiveSeq==="number")?applyMutsLiveSeq:0};
   try{
   if(o.logPlayer&&o.playerTxt!=null&&!o.isOpening)logTranscript("player",o.playerTxt);
-  if(!o.isOpening&&!o.replacesRefusal){
+  if(!o.isOpening&&!o.replacesRefusal&&!o.rollContinuation){
     worldState.turn++;
     if(typeof memory.nameIdx==="number")memory.nameIdx+=10; // rotate the AVAILABLE NAMES window once per narrative turn (buildSysPrompt only peeks — audit #12)
   }
@@ -2775,7 +2775,7 @@ function commitGmTurn(resp,opts){
     if(typeof showToast==="function")showToast("⚠ The model declined this scene — ask again or rephrase",6000);
     if(typeof erCrumb==="function")erCrumb("turn-refused",{t:worldState.turn,ch:String(resp||"").length});
   }else{
-  _audioMuts=applyMuts(resp,{deferSave:true});delete worldState.unappliedRefusal;/* U3: tags have landed for this turn (or a later one) — the mark is spent HERE, so a failure in any step below can never let a re-roll apply them twice *//* #272 D1: the commit save below is THE turn's one save — applyMuts' trailing save was LZ pass 1 of three */
+  _audioMuts=applyMuts(resp,{deferSave:true,allowCheck:o.allowCheck});delete worldState.unappliedRefusal;/* U3: tags have landed for this turn (or a later one) — the mark is spent HERE, so a failure in any step below can never let a re-roll apply them twice *//* #272 D1: the commit save below is THE turn's one save — applyMuts' trailing save was LZ pass 1 of three */
   if(o.latchSnap&&typeof noteLogCommit==="function")noteLogCommit();else if(typeof noteLogDiscard==="function")noteLogDiscard();/* #309: the notes ring files only DELIVERED gameplay notes (latchSnap rides only on those turns) */
   /* #149: a FIRED aftermath nudge is consumed by the turn that commits — whether the GM filed
      a [LOCATION_STATE:] or stayed silent, the one shot is spent. A pending stamped by THIS
@@ -3113,6 +3113,7 @@ async function sendAction(override,opts){
     // again next question). Its context now comes from buildTableTalkPrompt instead, including
     // a TT-only history. kind:"tabletalk" gives it its own Usage-modal bucket.
     var _mapTurnContext=(!isTT&&typeof atlasDiscoveryContext==="function"&&atlasKnowledgeActive())?atlasDiscoveryContext():null;
+    var _wantPlayerDice=(typeof playerRollsDice!=="undefined"&&!!playerRollsDice);/* #839: snapshot at send time so toggling playerRollsDice OFF mid-flight cannot drop the GM's [CHECK:] */
     var _refusalRetried=false;/* #323/#335: ONE narrate-the-beat retry per turn, whichever refusal shape arrives first */
     try{var resp=await callGM(apiTxt,sys,null,null,isTT?{noHistory:true,kind:"tabletalk"}:undefined);}/* var hoists: the #323 pin keeps its literal */
     catch(_e0){
@@ -3177,7 +3178,7 @@ async function sendAction(override,opts){
       _rollReply=(opts&&opts.rollTag)||null;/* #793: which roll this reply answers - taken once by the commit below. Set here, above the #759 wait: suites pin the wait to the commit */
       if(opts&&opts.silent&&opts.rollTag&&typeof diceRevealWait==="function")await diceRevealWait();/* #759: the reply to a roll is shown only once its dice have come to rest — requested at the click, held here, bounded by DICE_REVEAL_MAX_MS */
       if(opts&&opts.deathArrival&&worldState.deathScene)delete worldState.deathScene.arrivalOwed;/* the arrival is in the book with this commit */
-      commitGmTurn(resp,{mapExtraction:_mapDiscoveries,userMsg:apiTxt,playerTxt:txt,logPlayer:(!isTT&&!(opts&&opts.silent))/* #28: same exclusions the old pre-call write had — TT and silent engine sends leave no player line */,audioScope:_audioScope,latchSnap:(typeof _latchSnap!=="undefined"?_latchSnap:null)/* #197: a refusal commit un-burns the delivered note latches — same snapshot the catch below uses */,onMutated:function(){_committed=true;/* a later throw must NOT offer a re-applying Retry (E82) */},replacesRefusal:!!_rfPair,onLogged:function(){_rfLogged=true;if(_rfPair)lastNarratorRemove();},resend:{txt:txt,silent:!!(opts&&opts.silent),rollTag:(opts&&opts.rollTag)||null}/* U3 */});
+      commitGmTurn(resp,{mapExtraction:_mapDiscoveries,userMsg:apiTxt,playerTxt:txt,logPlayer:(!isTT&&!(opts&&opts.silent))/* #28: same exclusions the old pre-call write had — TT and silent engine sends leave no player line */,rollContinuation:!!(opts&&opts.silent&&opts.rollTag),allowCheck:_wantPlayerDice,audioScope:_audioScope,latchSnap:(typeof _latchSnap!=="undefined"?_latchSnap:null)/* #197: a refusal commit un-burns the delivered note latches — same snapshot the catch below uses */,onMutated:function(){_committed=true;/* a later throw must NOT offer a re-applying Retry (E82) */},replacesRefusal:!!_rfPair,onLogged:function(){_rfLogged=true;if(_rfPair)lastNarratorRemove();},resend:{txt:txt,silent:!!(opts&&opts.silent),rollTag:(opts&&opts.rollTag)||null}/* U3 */});
       if(typeof atlasDirectionsSettle==="function")await atlasDirectionsSettle(resp,txt);/* #766: the map asks for the directions it is still owed — after the commit, inside the turn; never throws */
       if(typeof atlasGroundSettle==="function")await atlasGroundSettle(resp,txt);/* #771: and for the ground of a place whose name does not say it — once per place; never throws */
       if(typeof atlasRegionSettle==="function")atlasRegionSettle();/* #771 P3: a place visited for the first time is set down on the region, once its ground is known; never throws */

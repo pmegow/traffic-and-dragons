@@ -1,6 +1,7 @@
 {
-  "version": "v1.1543",
+  "version": "v1.1544",
   "actions": [
+    "Player-rolled dice turns now count as one turn instead of two, and switching dice off no longer drops an in-flight check.",
     "Pop-up notices now auto-dismiss within 5 seconds, cap at 5 at a time, and stay clear of modal buttons.",
     "A roll no longer shows map lines such as \"You hear of the city to the south\" beside its card.",
     "One oddly worded map direction no longer loses the turn's other map discoveries; a thing in the middle of a place is listed.",

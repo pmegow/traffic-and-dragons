@@ -595,7 +595,7 @@ kase("U7 review: a roll made while the Table Talk tab is showing is still the st
     activeChatTab = "story";
     assert.ok(kinds.indexOf("tabletalk") < 0, "the roll was sent as a Table Talk question: " + JSON.stringify(kinds));
     assert.ok(ws.transcript.some(function (e) { return e.r === "gm" && /haul yourself/.test(e.x); }), "the roll's reply was never committed to the story");
-    assert.strictEqual(ws.turn, 10);
+    assert.strictEqual(ws.turn, 9);/* #839: roll continuation keeps the check's turn number rather than double-incrementing */
   }, function (e) { activeChatTab = "story"; throw e; });
 });
 kase("U9 review: a throw from INSIDE the tag pass after a handler wrote is 'landed' — nothing is undone and no Retry can apply it twice", function () {

@@ -76,8 +76,8 @@ rc |= sabotage.prove({
   cases: [
     { label: "commitGmTurn stops deferring applyMuts' save (#272 D1)",
       mustFail: "cloud-arming saveAll calls",
-      find: "  _audioMuts=applyMuts(resp,{deferSave:true});",
-      replace: "  _audioMuts=applyMuts(resp);" },
+      find: "  _audioMuts=applyMuts(resp,{deferSave:true,allowCheck:o.allowCheck});",
+      replace: "  _audioMuts=applyMuts(resp,{allowCheck:o.allowCheck});" },
 
     { label: "a stamp lands AFTER the commit persist — the suggestion-completion POST re-compresses the whole transcript (#272 D1)",
       mustFail: "MISSED the memo",

@@ -62,7 +62,7 @@ prove("game.js", [
   { label: "U3: a real turn re-rolled into a refusal is marked as never applied",
     find: "if(_rrRefusal)e.rf=1;else if(e.rf)delete e.rf;", replace: "if(_rrRefusal){e.rf=1;worldState.unappliedRefusal={turn:worldState.turn,txt:prevU.content};}else if(e.rf)delete e.rf;", mustFail: ONLY + T.U3B },
   { label: "U3: the replacement counts the turn again",
-    find: "  if(!o.isOpening&&!o.replacesRefusal){\n    worldState.turn++;", replace: "  if(!o.isOpening){\n    worldState.turn++;", mustFail: ONLY + T.U3A },
+    find: "  if(!o.isOpening&&!o.replacesRefusal&&!o.rollContinuation){\n    worldState.turn++;", replace: "  if(!o.isOpening&&!o.rollContinuation){\n    worldState.turn++;", mustFail: ONLY + T.U3A },
   { label: "U3: the player's line is logged again",
     find: "  if(o.replacesRefusal)o.logPlayer=false;\n", replace: "", mustFail: ONLY + T.U3A },
   { label: "U3: a refusal leaves no mark",

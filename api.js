@@ -3659,7 +3659,8 @@ function applyMuts(text,opts){
   var _npcSaidPrev=(typeof npcBeginResponse==="function")?npcBeginResponse(text):null;
   var _tqBefore=(typeof npcKeySet==="function")?npcKeySet():null;/* #504: the records this reply CREATES are stamped at the seam below */
   var _w2Plan=(typeof w2PrepareResponse==="function")?w2PrepareResponse(text):{ordinary:text,txns:[]};
-  var R=String(_w2Plan.ordinary||"").trim()?applyMutsTable(_w2Plan.ordinary,{deferCommit:true,mapSource:_mapSourceRaw}):{muts:[],turn:worldState.turn,errors:[]},_w2i;/* #481 D6: the source rides into the table */
+  var _allowChk=(opts&&typeof opts.allowCheck==="boolean")?opts.allowCheck:undefined;
+  var R=String(_w2Plan.ordinary||"").trim()?applyMutsTable(_w2Plan.ordinary,{deferCommit:true,mapSource:_mapSourceRaw,allowCheck:_allowChk}):{muts:[],turn:worldState.turn,errors:[]},_w2i;/* #481 D6: the source rides into the table */
   /* audit 2026-11-19, P5: a table handler that THROWS has already written whatever it wrote before the throw. The error was
      kept in R.errors and read by nobody: no line for the player, no ring entry, no report. Said on every channel. */
   var _hErr=(R.errors||[]).slice(),_hEi;
@@ -3678,7 +3679,7 @@ function applyMuts(text,opts){
     /* #175bR: pin the executor to this envelope's subject for the duration of its body — the
        SCENE_DEATH handler must never stamp a different NPC than the claim names (identity.js). */
     if(typeof _w2TxnSubjectNow!=="undefined")_w2TxnSubjectNow=_w2t.meta.subject;
-    var _w2Stage=null,_w2r;try{_w2Stage=_w2StageEffects(function(){return applyMutsTable(_w2t.body,{deferCommit:true,mapSource:_mapSourceRaw});});_w2r=_w2Stage.result;}catch(_w2e){_w2r={muts:[],errors:["transaction stage: "+((_w2e&&_w2e.message)||_w2e)]};}
+    var _w2Stage=null,_w2r;try{_w2Stage=_w2StageEffects(function(){return applyMutsTable(_w2t.body,{deferCommit:true,mapSource:_mapSourceRaw,allowCheck:_allowChk});});_w2r=_w2Stage.result;}catch(_w2e){_w2r={muts:[],errors:["transaction stage: "+((_w2e&&_w2e.message)||_w2e)]};}
     if(typeof _w2TxnSubjectNow!=="undefined")_w2TxnSubjectNow=null;
     /* #272 D4 tripwire: the clone SHARES the story transcript (see _w2CopyWorldStateDetached) —
        an envelope handler that appended to it or swapped it just violated "the governed tag set

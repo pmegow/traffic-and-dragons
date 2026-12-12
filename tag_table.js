@@ -572,7 +572,7 @@ var TAG_TABLE=[
 {t:"DEATH_ANSWER",apply:function(text,R){var _da=text.match(/\[DEATH_ANSWER:([^\]]*)\]/);if(!_da)return;var ds=worldState.deathScene;if(!ds){if(typeof console!=="undefined")console.warn("[death] [DEATH_ANSWER:] outside the escort scene — ignored (#301)");return;}var _ans=_da[1].trim();if(!_ans||/^none$/i.test(_ans)){ds.answer=null;R.muts.push("Death declines the question");}else{ds.answer=_ans.slice(0,400);R.muts.push("Death answers: "+ds.answer.slice(0,80));}ds.stage="choose";}},
 /* #329: the player's roll — filed for THIS turn while the setting is on. A response that emits the check and
    rolls it anyway is the GM forgetting the contract: treated as engine-rolled, loudly, never a stuck die. */
-{t:"CHECK",apply:function(text,R){if(!(typeof playerRollsDice!=="undefined"&&playerRollsDice))return;var m=text.match(/\[CHECK:([^\]]+)\]/);if(!m)return;var chk=parseCheckTag(m[1]);if(!chk)return;
+{t:"CHECK",apply:function(text,R){var _chkOn=(R&&typeof R.allowCheck==="boolean")?R.allowCheck:(typeof playerRollsDice!=="undefined"&&playerRollsDice);if(!_chkOn)return;var m=text.match(/\[CHECK:([^\]]+)\]/);if(!m)return;var chk=parseCheckTag(m[1]);if(!chk)return;
   if(/\[DICE:/.test(text)){if(typeof console!=="undefined")console.warn("[dice] #329 the GM emitted [CHECK:"+chk.label+"] and rolled it anyway \u2014 treated as engine-rolled this turn");R.muts.push("The GM rolled "+chk.label+" itself this time");return;}
   if(!(typeof diceStakeClause!=="undefined"&&diceStakeClause))delete chk.stake;/* #787: "Name the stake before a roll" is off - a stake the GM wrote anyway is not shown, spoken or logged */
   chk.turn=R.turn;worldState.pendingCheck=chk;R.muts.push("Roll: "+chk.label+" ("+(chk.dmgOnly?chk.dmg.text+" damage"/* #754 */:"d20"+(chk.mod?(chk.mod>0?"+":"")+chk.mod:"")+(chk.dc!=null?" vs DC "+chk.dc:"")+(chk.dmg?", "+chk.dmg.text+" on a hit":""))+")"+(chk.stake?" \u2014 at stake: "+chk.stake:"")/* #750 */+" \u2014 yours to roll");}},/* #654: the damage dice ride the check */
@@ -2215,6 +2215,7 @@ function applyShopKeeper(entry,text,R,settled){
 }
 function applyMutsTable(text,opts){
   var R={muts:[],turn:worldState.turn};/* audit A15: R.text had no consumer anywhere */
+  if(opts&&typeof opts.allowCheck==="boolean")R.allowCheck=opts.allowCheck;/* #839: honor the playerRollsDice state captured at request send */
   R.mapSource=opts&&opts.mapSource!=null?opts.mapSource:text;/* Public exit authority is checked before its known-way write. */
   R.aliasClaims=identityResponseClaims(text);R.aliasDeferred=identityDeferredAliasPlan(R.aliasClaims);
   R.departKey=(typeof currentNodeKey==="function")?currentNodeKey():null;/* #415: where the party stood BEFORE any handler moves it — the doors live there */
