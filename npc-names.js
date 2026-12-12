@@ -32,6 +32,7 @@ var NAME_LETTER="A-Za-z\\u00C0-\\u024F";
    opens with "the" is a description and has none. */
 function nameWords(name){
   var s=String(name||"").trim(),out=[],parts,i,w;
+  s=s.replace(/\([^)]*\)/g," ").trim();
   if(!s||/^the\s/i.test(s))return out;
   parts=s.split(/\s+/);
   for(i=0;i<parts.length;i++){
@@ -106,6 +107,23 @@ function npcShownName(name){
    the line and a button still printed "Theron Wyndfall"). A run of the name's own words that holds an identifying word is
    one mention; a title alone ("the Princess") is left. Display only: the record, the tags and the prompt keep the name. */
 var NAME_MASK_LABEL="the stranger";
+/* #831: a single-word match immediately followed by a capitalized place head noun, or covered by a multi-word known location name, is a place reference — never mask it as a character. */
+var NAME_PLACE_HEAD_RE=/^\s+(?:Road|Path|Trail|Lane|Way|Bridge|Crossing|Keep|Gate|Hall|Tower|Inn|Tavern|Wood|Woods|Forest|Marsh|Mire|Fen|River|Lake|Bay|Harbor|Harbour|Ridge|Peak|Hill|Hills|Vale|Valley|Plains|Square|Market|Docks|Shrine|Temple|Abbey|Mine|Cave|Cavern|Lair|Bower|Heart|Clearing|Crossroads|Village|Town|City|Hold|Citadel|Fort|Bastion|Ruins|Creek|Brook|Ford)\b/;
+function nameIsPlaceSpan(text,start,run){
+  if(/\s/.test(run))return false;
+  var end=start+run.length;
+  if(NAME_PLACE_HEAD_RE.test(text.slice(end)))return true;
+  var nodes=(typeof memory!=="undefined"&&memory&&memory.map&&memory.map.nodes)?memory.map.nodes:null;
+  if(!nodes)return false;
+  var keys=Object.keys(nodes),i,k,leaf,idx;
+  for(i=0;i<keys.length;i++){
+    k=keys[i];leaf=k.indexOf("|")>=0?k.slice(k.lastIndexOf("|")+1):k;
+    if(!leaf||!/\s/.test(leaf))continue;
+    idx=text.indexOf(leaf,Math.max(0,start-leaf.length));
+    while(idx>=0&&idx<=start){if(idx+leaf.length>=end)return true;idx=text.indexOf(leaf,idx+1);}
+  }
+  return false;
+}
 function nameMaskText(text){
   var s=String(text==null?"":text);
   if(!s||typeof worldState==="undefined"||!worldState||!worldState.nameGate||!(worldState.npcs instanceof Array))return s;
@@ -113,11 +131,12 @@ function nameMaskText(text){
   for(i=0;i<worldState.npcs.length;i++){
     (function(n){
       if(!n||npcNameKnown(n)||!nameHit(s,n.name))return;
-      var toks=String(n.name).split(/\s+/).map(function(w){return w.replace(edge,"").replace(/[.*+?^${}()|[\]\\]/g,"\\$&");}).filter(function(w){return !!w;});
+      var toks=String(n.name).replace(/\([^)]*\)/g," ").split(/\s+/).map(function(w){return w.replace(edge,"").replace(/[.*+?^${}()|[\]\\]/g,"\\$&");}).filter(function(w){return !!w;});
       if(!toks.length)return;
       var alt="(?:"+toks.join("|")+")",label=String(n.seenAs||"").trim()||NAME_MASK_LABEL;
       s=s.replace(new RegExp("(^|[^"+NAME_LETTER+"])("+alt+"(?:\\s+"+alt+")*)(?!["+NAME_LETTER+"])","g"),function(m,pre,run,at){
         if(!nameHit(run,n.name))return m;
+        if(nameIsPlaceSpan(s,at+pre.length,run))return m;
         return pre+((at+pre.length===0)?label.charAt(0).toUpperCase()+label.slice(1):label);
       });
     })(worldState.npcs[i]);
