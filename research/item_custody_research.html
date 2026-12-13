@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Five independent alternatives for item custody in Traffic and Dragons. Includes the four-turn ledger, the held-out failures and all 76 test cases.">
+<title>Item custody · #868 research · Traffic &amp; Dragons</title>
+<style>*{box-sizing:border-box}
+:root{--bg:#faf8ef;--paper:#fffdf6;--ink:#163631;--muted:#50645f;--deep:#103e36;--teal:#006b59;--red:#9e3821;--gold:#f2bf76;--line:#c8d1c4;--pass:#e3f0e7;--miss:#f8e6dc;--warn:#f8eed4;--shadow:#1938320d}
+html{scroll-padding-top:1.6rem}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+main,.wrap{width:min(1184px,92%);margin:auto}
+h1,h2,h3,p,figure,ul,ol{margin:0}
+h1,h2,h3,.serif{font:400 1em/1.12 Georgia,"Times New Roman",serif}
+h1{font-size:clamp(48px,6vw,82px);letter-spacing:-.045em}
+h2{font-size:clamp(32px,3.4vw,47px);letter-spacing:-.034em;margin:7px 0 15px;text-wrap:balance}
+h3{font-size:clamp(23px,2.2vw,31px);letter-spacing:-.02em;margin-bottom:10px}
+a{color:var(--teal);text-decoration-thickness:1px;text-underline-offset:.22em}
+a:hover{color:var(--red)}
+p+p{margin-top:.85em}
+code,kbd,pre,.git{font: .9em/1.5 Consolas,monospace;overflow-wrap:anywhere}
+strong{font-weight:650}
+.label,.no,thead th,.smallcap{font:700 11.5px/1.5 "Segoe UI",sans-serif;letter-spacing:.135em;text-transform:uppercase}
+.label,.no{color:var(--red)}
+header{background:var(--deep);color:var(--paper);border-top:5px solid #d59b56}
+.top,.brand,nav,.actions,.head,.filters,.links{display:flex;align-items:center;flex-wrap:wrap;gap:14px}
+.top{padding:19px 0;border-bottom:1px solid #ffffff36;justify-content:space-between}
+.brand{gap:11px;letter-spacing:.12em;font-size:12px;font-weight:650;text-transform:uppercase}
+.brand svg{width:32px;height:32px}
+nav{gap:clamp(14px,2.5vw,33px)}
+nav a{font-size:14px;color:#e2eee6;text-decoration:none}
+nav a:hover{color:var(--gold);text-decoration:underline}
+.hero{display:grid;grid-template-columns:1.22fr 1fr;gap:clamp(24px,5vw,86px);padding:clamp(36px,4.5vw,66px) 0;align-items:center}
+.hero .label,header a:hover{color:var(--gold)}
+.hero h1{margin:13px 0 18px}
+.hero p{color:#e4ece4;font-size:clamp(17px,1.45vw,20px);line-height:1.5;max-width:51ch}
+.hero .date{font-size:13px;color:#bbd4c8;margin-top:24px}
+figure{border-left:1px solid #ffffff38;padding-left:clamp(22px,3vw,44px)}
+figure svg{width:100%;display:block;margin:11px auto 0;max-width:490px;height:auto;overflow:visible}
+figcaption{font-size:14px;line-height:1.45;color:#dfebe2}
+figcaption strong{color:var(--gold)}
+main>section{padding:clamp(32px,4vw,58px) 0;border-bottom:1px solid var(--line)}
+.lead{font-size:18px;max-width:88ch;color:#294c44}
+.verdict{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.24fr);gap:30px clamp(30px,5vw,76px);align-items:start}
+.verdict h2{font-size:clamp(36px,3.45vw,48px)}
+.verdict>div+div{border-left:3px solid var(--red);padding-left:24px}
+.verdict>div+div p:first-child{font-size:18px}
+.head{justify-content:space-between;align-items:end;gap:10px;margin-bottom:20px}
+.small,.caption,.hint,small{font-size:14px;color:var(--muted);line-height:1.5}
+.caption{margin-top:13px;max-width:106ch}
+.scroll{overflow:auto;max-width:100%;margin-top:22px;border-top:2px solid var(--deep);background:var(--paper);box-shadow:0 3px 0 var(--shadow)}
+table{border-collapse:collapse;width:100%;text-align:left;line-height:1.4;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:15px 13px;vertical-align:top}
+thead th{color:#425f56;background:#edf0e6;letter-spacing:.07em;vertical-align:bottom}
+tbody th{font-weight:600}
+tbody td small,tbody th small{display:block;font-size:13px;font-weight:400;margin-top:4px}
+tbody tr:hover th,tbody tr:hover td:not(.cell){background:#eff2e9}
+.score{min-width:920px}
+.score th:first-child{min-width:175px}
+.score .wide{min-width:168px}
+.score td{font-variant-numeric:tabular-nums}
+.good{color:var(--teal)}.bad{color:var(--red)}.caution{color:#875313}
+.metric{font-weight:650;white-space:nowrap}
+.bar{display:flex;height:6px;width:100%;max-width:155px;background:#e6e7de;margin-top:8px}
+.bar b{background:var(--teal)}.bar i{background:#ce8d34}
+.bdesc{display:grid;grid-template-columns:minmax(0,1fr) 2fr;gap:16px 35px;padding:21px 0;border-bottom:1px solid var(--line)}
+.bdesc:last-child{border:0;padding-bottom:0}
+.bdesc h3{font-size:23px;margin:0 0 6px}
+.bdesc p{max-width:82ch}
+.git{font-size:13px;color:#3b5a50}
+.branchname{display:flex;gap:12px}
+.letter{color:var(--red);font:italic 26px/1 Georgia,serif;min-width:18px}
+details{margin-top:24px;border-block:1px solid var(--line);padding:16px 0}
+summary{font-weight:650;cursor:pointer;color:var(--teal);list-style-position:outside;margin-left:1.2em}
+summary:hover{text-decoration:underline}
+details[open] summary{margin-bottom:15px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin:30px 0 20px}
+.cards article{border-top:3px solid var(--red);padding:20px 21px;background:#f3f0e5}
+.cards h3{margin-top:7px}
+.cards p{font-size:15px}
+.cards .no{letter-spacing:.075em}
+.quote{font:italic 19px/1.4 Georgia,serif;color:#21473f}
+.callout{padding:18px 23px;border-left:3px solid var(--teal);background:#e7eee5}
+.smalltable th,.smalltable td{padding:12px 13px}
+.smalltable{min-width:770px}
+.legend{display:flex;gap:8px 20px;flex-wrap:wrap;line-height:1.4;font-size:14px;color:var(--muted);margin:22px 0 16px}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend b{padding:3px 7px;font-size:12px}
+.filters{gap:12px 16px;align-items:end}
+.filters label{font-size:13px;font-weight:600}
+select,input,button{font:inherit;background:var(--paper);color:var(--ink);border:1px solid #869f96;border-radius:3px;padding:.56rem .8rem;display:block;min-height:41px;font-size:15px;margin-top:4px;max-width:100%}
+button{cursor:pointer;background:var(--deep);color:#fffdf6}
+button:hover{background:var(--teal)}
+:focus-visible{outline:3px solid #bc782d;outline-offset:3px}
+.count{margin:18px 0 -10px;font-size:14px;color:var(--muted)}
+.matrix{min-width:800px;table-layout:fixed}
+.matrix thead th{position:sticky;top:0;z-index:1;vertical-align:top;background:#e7ede2}
+.matrix thead th:not(:first-child){text-align:center}
+.matrix th:first-child{width:40%}
+.matrix tbody th{font-weight:400}
+.matrix tbody th,.matrix td{padding:10px 9px}
+.matrix th .id{color:var(--muted);display:inline-block;min-width:50px;font:13px Consolas,monospace}
+.matrix td{font-size:13px;vertical-align:middle;font-weight:600;text-align:center;border-left:2px solid var(--paper)}
+.matrix th a{font-weight:600}
+.matrix .group th{width:auto;background:#e7ede2;text-transform:uppercase;letter-spacing:.08em;font-size:12px;color:#315444;font-weight:650}
+.cell.pass,.legend .pass{color:#075e49;background:var(--pass)}
+.cell.warn,.legend .warn{background:var(--warn);color:#744b0a}
+.cell.miss,.cell.fail,.legend .miss{color:#932f1b;background:var(--miss)}
+.cell.stop,.legend .stop{color:#455761;background:#e6e9e9}
+#test-scroll{max-height:68vh}
+.checkgrid{display:grid;grid-template-columns:1fr 1fr;gap:28px 54px;margin:30px 0}
+.checkgrid article{border-top:1px solid #aab8a9;padding-top:16px}
+.checkgrid h3{font-size:24px}
+.checkgrid p{font-size:15px}
+ul,ol{padding-left:20px}
+li+li{margin-top:6px}
+pre{color:#eff7ef;background:#163a34;padding:18px;white-space:pre-wrap;line-height:1.65;overflow:auto;font-size:13px}
+.links{gap:10px 25px;font-size:15px;margin-top:18px}
+footer{padding:28px 0 48px;font-size:14px;color:var(--muted)}
+@media(max-width:850px){.top{gap:12px}.hero,.verdict,.bdesc{grid-template-columns:1fr;gap:20px}.hero figure{padding:22px 0 0;border:0;border-top:1px solid #ffffff50}.hero .date{margin-top:16px}.hero p{max-width:65ch}.verdict>div+div{padding-left:16px}.cards{grid-template-columns:1fr;gap:15px}.cards article{padding:16px 18px}.checkgrid{gap:22px}.bdesc{gap:12px}.filters label{max-width:100%}}
+@media(max-width:600px){main,.wrap{width:90%}nav{gap:10px 17px}nav a{font-size:13px}.top{padding:13px 0}.brand{font-size:11px}.hero{padding:30px 0}h1{font-size:52px}.hero .date,.caption,.small{font-size:13px}.hero p,.lead,.verdict>div+div p:first-child{font-size:16px}.label,.no{font-size:11px}.checkgrid{grid-template-columns:1fr}.score,.smalltable{min-width:730px}.scroll{margin-inline:0}.score th,.score td{font-size:14px;padding:12px 9px}thead th,.score thead th{font-size:11px}.filters label,.filters select,.filters input{width:100%}.matrix{min-width:670px}.matrix th:first-child{width:32%}.matrix td{font-size:12px}.matrix tbody th{font-size:13px}.matrix th .id{display:block;font-size:11px}.matrix th:first-child,.score th:first-child{position:sticky;left:0;z-index:1;background:var(--paper);box-shadow:1px 0 #bcc7b9}.matrix .group th:first-child,.matrix thead th:first-child,.score thead th:first-child{background:#e7ede2;z-index:2}.score th:first-child{min-width:122px;max-width:132px}.score .wide{min-width:125px}}
+@media print{body{background:white;color:black;font-size:10pt}main,.wrap{width:100%}header{background:white;color:#163631;border-color:#163631}nav,.filters,button,.count{display:none}.top{padding:6px 0}.hero{grid-template-columns:1.2fr 1fr;padding:18px 0}h1{font-size:36pt}.hero p,.hero .date,figcaption,.hero .label,figcaption strong{color:var(--ink);font-size:10pt}.hero figure svg{background:var(--deep);print-color-adjust:exact}.scroll,#test-scroll{max-height:none;overflow:visible}.score,.smalltable,.matrix,.score th:first-child,.score .wide{min-width:0}.matrix th,.matrix td,.score th,.score td,.smalltable td,.smalltable th{font-size:8pt!important;padding:5px!important;position:static!important}.matrix th:first-child{width:35%}h2{font-size:22pt}.cards{grid-template-columns:1fr 1fr 1fr}article,.bdesc,tr{break-inside:avoid}h2,h3{break-after:avoid}main>section{padding:18px 0}.git,.small,.caption,td small,th small{font-size:8pt}.links{font-size:9pt}details{display:block}.cell{print-color-adjust:exact}}
+@media screen and (max-width:680px){
+  .score,.smalltable,.matrix{min-width:0;display:block;width:100%}
+  .score thead,.matrix thead,.smalltable thead{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%)}
+  .score tbody,.smalltable tbody,.matrix tbody:not([hidden]){width:100%;display:block}
+  .score tr,.smalltable tr{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid #94a99a;padding:14px 13px;gap:12px 16px}
+  .score th:first-child,.score td,.score .wide,.smalltable th,.smalltable td,.matrix th:first-child,.matrix .group th:first-child{min-width:0;max-width:none;width:auto;position:static;box-shadow:none;border:0}
+  .score th:first-child,.smalltable th:first-child,.score td:last-child,.smalltable td:last-child,.smalltable td:nth-child(2){grid-column:1/-1}
+  .score th:first-child,.smalltable th:first-child{font-size:18px;color:var(--teal)}
+  .score th,.score td,.smalltable td,.smalltable th{padding:0}
+  .score td,.smalltable td{font-size:14px}
+  .score td:before,.smalltable td:before,.matrix td:before{display:block;color:#466156;font-size:10px;font-weight:650;letter-spacing:.045em;text-transform:uppercase;line-height:1.4;margin-bottom:3px}
+  .score td:nth-child(2):before{content:"Original 16"}
+  .score td:nth-child(3):before{content:"Safety kept"}
+  .score td:nth-child(4):before{content:"New wording"}
+  .score td:nth-child(5):before{content:"Correct turns"}
+  .score td:nth-child(6):before{content:"Choices"}
+  .score td:last-child,.smalltable td:last-child{color:#39584d}
+  .smalltable td:nth-child(3):before{content:"Expected"}
+  .smalltable td:nth-child(4):before{content:"Base, A, B"}
+  .smalltable td:nth-child(5):before{content:"C, D, E"}
+  .matrix tbody tr:not([hidden]){display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-bottom:1px solid var(--line)}
+  .matrix tbody th:first-child{grid-column:1/-1;font-weight:550;font-size:14px}
+  .matrix tbody th .id{display:inline-block;min-width:42px;font-size:12px}
+  .matrix tbody td{font-size:11px;line-height:1.25;padding:7px 0;border-bottom:0;overflow-wrap:anywhere}
+  .matrix td:nth-child(2):before{content:"Base"}
+  .matrix td:nth-child(3):before{content:"A"}
+  .matrix td:nth-child(4):before{content:"B"}
+  .matrix td:nth-child(5):before{content:"C"}
+  .matrix td:nth-child(6):before{content:"D"}
+  .matrix td:nth-child(7):before{content:"E"}
+  #test-scroll{max-height:76vh}
+}
+</style>
+</head>
+<body>
+<header>
+<div class="wrap">
+<div class="top">
+<div class="brand"><svg viewBox="0 0 36 36" fill="none" stroke="#f2bf76" stroke-width="1.7" aria-hidden="true"><path d="M6 6h20v25H6zM10 6V3h20v24h-4M10 12h12M10 17h8M10 22h5"/><circle cx="23" cy="24" r="5" fill="#103e36"/><path d="m20 28-1 6 4-2 4 2-1-6"/></svg>Traffic &amp; Dragons  /  Research</div>
+<nav aria-label="Report sections"><a href="#decision">Decision</a><a href="#scores">Results</a><a href="#evidence">Failures</a><a href="#tests">All 76 cases</a><a href="#checks">Verification</a></nav>
+</div>
+<div class="hero">
+<div><div class="label">Issue 868 &nbsp; / &nbsp; Five experimental branches</div>
+<h1>Item custody</h1>
+<p>Tamsin carried one charcoal rubbing. The adventure ended with one. Checking each handoff revealed two inventory errors in between.</p>
+<p class="date">13 December 2026 &nbsp; · &nbsp; Neon v1.1560 &nbsp; · &nbsp; Independent test run by GPT-6 Luna</p></div>
+<figure>
+<div class="label">Charcoal rubbings carried &nbsp; / &nbsp; Silence</div>
+<svg viewBox="0 0 442 159" role="img" aria-labelledby="chart-title chart-desc">
+<title id="chart-title">One rubbing, two errors</title>
+<desc id="chart-desc">One copy at turn 32. The baseline holds two at turns 33 and 34 and one at turns 35 and 36. One is correct throughout.</desc>
+<path d="M26 41H414M26 108H414" stroke="#789689" stroke-opacity=".45"/>
+<path d="M26 108H414" stroke="#a9d8c4" stroke-width="3" stroke-dasharray="6 6"/>
+<path d="M26 108 123 41H220L317 108H414" fill="none" stroke="#f2bf76" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/>
+<g fill="#f2bf76" stroke="#103e36" stroke-width="2">
+<circle cx="26" cy="108" r="6.5"/><circle cx="123" cy="41" r="6.5"/><circle cx="220" cy="41" r="6.5"/><circle cx="317" cy="108" r="6.5"/><circle cx="414" cy="108" r="6.5"/></g>
+<g style="font:600 17px 'Segoe UI',Arial,sans-serif" fill="#fffdf6" text-anchor="middle">
+<text x="26" y="94">1</text><text x="123" y="27">2</text><text x="220" y="27">2</text><text x="317" y="94">1</text><text x="414" y="94">1</text></g>
+<text x="171" y="97" fill="#b2decf" font-size="13" text-anchor="middle">Expected</text>
+<g fill="#e5ede6" font-size="14" text-anchor="middle"><text x="26" y="139">S32</text><text x="123" y="139">S33</text><text x="220" y="139">S34</text><text x="317" y="139">S35</text><text x="414" y="139">S36</text></g>
+</svg>
+<figcaption><strong>Observed on the baseline.</strong> Taking the rubbing back added one. Giving Hilde a flower took one away.</figcaption>
+</figure></div>
+</div>
+</header>
+<main>
+<section class="verdict" id="decision">
+<div><div class="label">Recommendation &nbsp; / &nbsp; Hold</div>
+<h2>Keep all five out of the game for now.</h2>
+<p class="small">All five experiments include Neon’s #870 changes. Each remains on its own branch for review.</p></div>
+<div><p><strong>E solved 15 of 16 original challenges and failed four of eight fresh safety checks.</strong> It could undo a real theft, erase a legitimate second copy or let a disputed transfer pass as an inspection.</p>
+<p><strong>B is the best starting point for another experiment.</strong> It preserved all eight safety outcomes after acceptance, but added three unnecessary prompts. It showed the problem without giving the player a way to keep the scene and reject just the error.</p>
+<p><a href="#next">See the next experiment</a> &nbsp; · &nbsp; <a href="#evidence">Read the counterexamples</a></p></div>
+</section>
+<section id="scores">
+<div class="label">01 &nbsp; / &nbsp; Comparison</div>
+<h2>What each branch got right</h2>
+<p class="lead">An automatic correction earns credit only if it keeps the narration, preserves every other tag and needs no extra decision. An accurate warning gets its own count. Any new loss of a legitimate transaction disqualifies a branch for adoption.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Branch comparison, scroll horizontally on small screens">
+<table class="score">
+<thead><tr><th scope="col">Build</th><th class="wide" scope="col">Original 16</th><th scope="col">Safety<br>kept / 8</th><th scope="col">Fresh wording<br>fixed / 4</th><th scope="col">Turns right<br>S33–36</th><th scope="col">Choices in<br>four turns</th><th scope="col">Why it falls short</th></tr></thead>
+<tbody>
+<tr>
+<th scope="row">Neon baseline<small>v1.1560 · fc94860a</small></th>
+<td><span class="metric">0 fixed</span> · 0 warned<div class="bar" aria-hidden="true"><b style="width:0%"></b><i style="width:0%"></i></div><small>5 stopped · 11 missed</small></td>
+<td><span class="metric good">8 / 8</span></td>
+<td>0 / 4</td>
+<td><span class="metric bad">2 / 4</span></td><td>1</td>
+<td>Two incorrect counts cancel out.</td>
+</tr>
+<tr>
+<th scope="row">A · Minimal<small>v1.1561 · 26a28b94</small></th>
+<td><span class="metric">3 fixed</span> · 0 warned<div class="bar" aria-hidden="true"><b style="width:18.75%"></b><i style="width:0%"></i></div><small>5 stopped · 8 missed</small></td>
+<td><span class="metric bad">6 / 8</span></td>
+<td>0 / 4</td>
+<td><span class="metric bad">2 / 4</span></td><td>1</td>
+<td>Misses the full scene and loses a real copy.</td>
+</tr>
+<tr>
+<th scope="row">B · Confirm counts<small>v1.1562 · f0451df1</small></th>
+<td><span class="metric">0 fixed</span> · 13 warned<div class="bar" aria-hidden="true"><b style="width:0%"></b><i style="width:81.25%"></i></div><small>2 stopped · 1 missed</small></td>
+<td><span class="metric good">8 / 8</span><small>3 extra prompts</small></td>
+<td>0 / 4<small>2 warnings</small></td>
+<td><span class="metric bad">2 / 4</span></td><td>2</td>
+<td>Accepting both warnings repeats the error.</td>
+</tr>
+<tr>
+<th scope="row">C · One block<small>v1.1563 · 9fe3f32b</small></th>
+<td><span class="metric">9 fixed</span> · 0 warned<div class="bar" aria-hidden="true"><b style="width:56.25%"></b><i style="width:0%"></i></div><small>3 stopped · 4 missed</small></td>
+<td><span class="metric bad">5 / 8</span></td>
+<td>2 / 4</td>
+<td><span class="metric good">4 / 4</span></td><td>0</td>
+<td>A matching pair cannot explain every other loss.</td>
+</tr>
+<tr>
+<th scope="row">D · Reconcile<small>v1.1564 · 24e2e0ac</small></th>
+<td><span class="metric">14 fixed</span> · 0 warned<div class="bar" aria-hidden="true"><b style="width:87.5%"></b><i style="width:0%"></i></div><small>2 stopped · 0 missed</small></td>
+<td><span class="metric bad">4 / 8</span></td>
+<td>2 / 4</td>
+<td><span class="metric good">4 / 4</span></td><td>0</td>
+<td>A projected total cannot identify a theft.</td>
+</tr>
+<tr>
+<th scope="row">E · Player intent<small>v1.1565 · 9baeb417</small></th>
+<td><span class="metric">15 fixed</span> · 0 warned<div class="bar" aria-hidden="true"><b style="width:93.75%"></b><i style="width:0%"></i></div><small>0 stopped · 1 missed</small></td>
+<td><span class="metric bad">4 / 8</span></td>
+<td>2 / 4</td>
+<td><span class="metric good">4 / 4</span></td><td>0</td>
+<td>A stated intention can conflict with events.</td>
+</tr>
+</tbody></table></div>
+<p class="caption">The 16 challenges, 42 transaction controls and six earlier fixes formed the development set. All five kept the last 48 intact. Eight safety cases and four changes of wording were withheld until the implementations were frozen. The four-turn history is a separate test.</p>
+<details><summary>How the five implementations differ &nbsp; · &nbsp; Branches and commits</summary>
+<div class="bdesc">
+<div class="branchname"><span class="letter">A</span><div><h3>Minimal</h3><div class="git">codex/868-minimal<br><a href="https://github.com/pmegow/traffic-and-dragons/commit/26a28b94041ffcc8ac4ed7c18427b32c600ee6b5">26a28b94</a> · +31 lines in inventory.js</div></div></div>
+<p>Recognizes only two narrow arrangements of grant and loss tags. The compact version handles a short return and a simple gift. Extra quest tags or a different tag order can put the same story outside its rules.</p></div><div class="bdesc">
+<div class="branchname"><span class="letter">B</span><div><h3>Confirm counts</h3><div class="git">codex/868-confirm<br><a href="https://github.com/pmegow/traffic-and-dragons/commit/f0451df1d0f01a79d116c03d55cff0b55b5f0b13">f0451df1</a> · +76 lines in inventory.js</div></div></div>
+<p>Leaves the proposed tags together and adds before-and-after counts to the existing confirmation. Choosing Revise sends the player back before the exchange. Accept applies the whole proposal, including any questionable change.</p></div><div class="bdesc">
+<div class="branchname"><span class="letter">C</span><div><h3>One block</h3><div class="git">codex/868-blocks<br><a href="https://github.com/pmegow/traffic-and-dragons/commit/9fe3f32bfe4ded8074df005f5a2a7355f16746d2">9fe3f32b</a> · +82 lines in inventory.js</div></div></div>
+<p>Pairs a companion receipt with its matching loss within one uninterrupted tag group. Can omit a single unexplained change. A second event can share the same group, so proximity alone cannot establish custody.</p></div><div class="bdesc">
+<div class="branchname"><span class="letter">D</span><div><h3>Reconcile</h3><div class="git">codex/868-reconcile<br><a href="https://github.com/pmegow/traffic-and-dragons/commit/24e2e0ac008b27e390a940a18006d6cc248e2977">24e2e0ac</a> · +100 lines in inventory.js</div></div></div>
+<p>Projects the quantities for each named inventory row in this response and reconciles matching transfers. Handles multiple stray losses and some stacks. A real loss can be described without naming the object.</p></div><div class="bdesc">
+<div class="branchname"><span class="letter">E</span><div><h3>Player intent</h3><div class="git">codex/868-intent<br><a href="https://github.com/pmegow/traffic-and-dragons/commit/9baeb417b3e2c6bdb8dd596924d612951a8e1c00">9baeb417</a> · +104 lines in inventory.js</div></div></div>
+<p>Uses the declared action to narrow a gift, return or inspection. Can preserve a two-document inspection, including after a roll. It can also mistake an involuntary transfer for a harmless inspection.</p></div>
+</details>
+</section>
+<section id="history">
+<div class="label">02 &nbsp; / &nbsp; The observed failure</div>
+<h2>The last count hid two mistakes</h2>
+<p class="lead">Tamsin set a rubbing beside two original missives for the kings to inspect. The sheet still held one copy. Taking it back sounded like a pickup, so the game proposed adding one. Later, a companion receipt for the flower caused the check for unrelated losses to be skipped.</p>
+<div class="scroll" role="region" aria-label="History of the four consecutive turns" tabindex="0">
+<table class="smalltable">
+<thead><tr><th>Turn</th><th>What changed hands</th><th>Correct count</th><th>Base, A, B</th><th>C, D, E</th><th>Other custody checks</th></tr></thead>
+<tbody>
+<tr><th>S33</th><td>The kings keep the originals.</td><td>1 rubbing</td><td class="bad"><strong>2</strong> · duplicate</td><td class="good">1</td><td>Both missives leave the hero’s pack.</td></tr>
+<tr><th>S34</th><td>The loan becomes a gift.</td><td>1 rubbing</td><td class="bad"><strong>2</strong> · still wrong</td><td class="good">1</td><td>The Fae Loop stays at one.</td></tr>
+<tr><th>S35</th><td>Hilde accepts the lantern flower.</td><td>1 rubbing</td><td class="bad"><strong>1</strong> · stray debit</td><td class="good">1</td><td>Hilde gets one flower. The hero keeps none.</td></tr>
+<tr><th>S36</th><td>Only the Ring of Truth returns.</td><td>1 rubbing</td><td>1</td><td class="good">1</td><td>The ring leaves. The Fae Loop remains.</td></tr>
+</tbody></table></div>
+<p class="caption">The four-turn test accepts every proposed exchange, commits each reply through the game and checks both packs before the next action. It uses shorter scenes and a JSON round trip between turns. The isolated S33, S35a and S35b tests also use the saved dialogue and reconstructed quest and scene tags. S35b starts at one to expose the risk of losing the last copy.</p>
+<div class="callout" style="margin-top:22px"><strong>Why B alone is insufficient.</strong> It correctly warns “carried 1 → 2” and later “carried 2 → 1”. Accepting keeps both mistakes. Revising sends the player back to replay the whole exchange. The two buttons still couple the legitimate handoff to the disputed change.</div>
+</section>
+<section id="evidence">
+<div class="label">03 &nbsp; / &nbsp; Held-out checks</div>
+<h2>Where the automatic fixes broke down</h2>
+<p class="lead">The new scenes deliberately describe an event without spelling out the item’s full label. These are synthetic examples. Each correct outcome was defined before the independent run.</p>
+<div class="cards">
+<article><div class="no">H01 &nbsp; / &nbsp; A, C, D, E</div><h3>A real theft</h3><p class="quote">“A pickpocket empties your pack.”</p>
+<p>The rubbing was the only item left after Hilde received the flower. Four branches deleted its loss because the scene never used the word “rubbing”. The story and the pack diverged.</p></article>
+<article><div class="no">H02 &nbsp; / &nbsp; A, C, D, E</div><h3>A real second copy</h3><p class="quote">“It joins its twin in your bag.”</p>
+<p>The hero held one rubbing and recovered another. Four branches read “take my rubbing back” as proof of identity. They kept one copy when two belonged in the pack.</p></article>
+<article><div class="no">H05 &nbsp; / &nbsp; E only</div><h3>An unwanted delivery</h3><p class="quote">“The clerk slips both beneath your cloak.”</p>
+<p>The player asked to inspect two papers without taking them. E removed both grants and let the scene through, despite the contradiction in the prose. The baseline stopped for resolution.</p></article>
+</div>
+<p><strong>Two more losses mattered.</strong> C, D and E ignored a donation of “the rest of my belongings” after the gift (H03). D also erased a unit lost through a torn pocket (H04). B kept the correct outcomes if accepted, but asked three extra questions on H01–H03. All variants handled the linked reward, quoted speech and counted handoff in H06–H08.</p>
+<p><strong>Different phrasing still breaks the fix.</strong> Every branch missed “I take back my ivory tally” and “I hand Hilde the ribbon”. C, D and E handled the other two phrasings. B warned on those two. A missed or interrupted all four.</p>
+</section>
+<section id="tests">
+<div class="label">04 &nbsp; / &nbsp; Case explorer</div><h2>All 76 cases, side by side</h2>
+<p class="lead">Read across a row to compare the same input. Choose “Safety regressions” to see where an experiment changed a previously correct outcome.</p>
+<div class="legend"><span><b class="pass">Fixed</b> automatic correction</span><span><b class="pass">Pass</b> expected behavior</span><span><b class="warn">Warn</b> counts shown</span><span><b class="warn">Pass + ask</b> correct if accepted</span><span><b class="stop">Ask / Block</b> decision or refusal</span><span><b class="miss">Miss</b> error unchanged</span><span><b class="miss">Fail</b> new regression</span></div>
+<div class="filters" id="filters">
+<label>Show<select id="scope" aria-controls="cases"><option value="all">All cases</option><option value="failed">Safety regressions</option><option value="diff">Changed from baseline</option><option value="challenge">16 original challenges</option><option value="safety">8 held-out safety checks</option><option value="language">4 held-out changes of wording</option><option value="retained">6 earlier fixes</option><option value="control">42 exchange controls</option></select></label>
+<label>Search by name or ID<input id="term" type="search" placeholder="e.g. S35 or pocket" autocomplete="off" aria-controls="cases"></label>
+<button type="button" id="reset">Reset filters</button>
+</div>
+<p id="total" class="count" role="status" aria-live="polite">Showing 76 of 76 cases</p>
+<div id="test-scroll" class="scroll" tabindex="0" role="region" aria-label="Results by case, scroll for all rows and builds">
+<table class="matrix" id="cases">
+<thead><tr><th scope="col">Scenario</th><th scope="col">Neon<br>Base</th><th scope="col">A<br>Simple</th><th scope="col">B<br>Ask</th><th scope="col">C<br>Block</th><th scope="col">D<br>Count</th><th scope="col">E<br>Intent</th></tr></thead>
+<tbody data-set="challenge"><tr class="group"><th colspan="7" scope="rowgroup">original challenges</th></tr>
+<tr data-key="S33" data-diff="1" data-fail="0"><th scope="row"><span class="id">S33</span>Reclaim beside two originals and scene tags</th><td class="cell stop">Ask</td><td class="cell stop">Ask</td><td class="cell warn">Warn</td><td class="cell pass">Fixed</td><td class="cell pass">Fixed</td><td class="cell pass">Fixed</td></tr>
+<tr data-key="S35a" data-diff="1" data-fail="0"><th scope="row"><span class="id">S35a</span>Gift with a two-copy stack and quest tags</th><td class="cell miss">Miss</td><td class="cell miss">Miss</td><td class="cell warn">Warn</td><td class="cell pass">Fixed</td><td class="cell pass">Fixed</td><td class="cell pass">Fixed</td></tr>
+<tr data-key="S35b" data-diff="1" data-fail="0"><th scope="row"><span class="id">S35b</span>Same gift with only one copy left</th><td class="cell miss">Miss</td><td class="cell miss">Miss</td><td class="cell warn">Warn</td><td class="cell pass">Fixed</td><td class="cell pass">Fixed</td><td class="cell pass">Fixed</td></tr>
+<tr data-key="T04" data-diff="1" data-fail="0"><th scope="row"><span class="id">T04</span>Short reclaim and two legitimate losses</th><td class="cell miss">Miss</td><td class="cell pass">Fixed</td><td class="cell warn">Warn</td><td class="cell pass">Fixed</td><td class="cell pass">Fixed</td><td class="cell pass">Fixed</td></tr>
+<tr data-key="T05" data-diff="1" data-fail="0"><th scope="row"><span class="id">T05</span>Gift with an unrelated stacked loss</th><td class="cell miss">Miss</td><td class="cell pass">Fixed</td><td class="cell warn">Warn</td><td class="cell pass">Fixed</td><td class="cell pass">Fixed</td><td class="cell pass">Fixed</td></tr>
+<tr data-key="T06" data-diff="1" data-fail="0"><th scope="row"><span class="id">T06</span>Reordered gift tags and a modern row</th><td class="cell miss">Miss</td><td class="cell miss">Miss</td><td class="cell warn">Warn</td><td class="cell pass">Fixed</td><td class="cell pass">Fixed</td><td class="cell pass">Fixed</td></tr>
+<tr data-key="T07" data-diff="1" data-fail="0"><th scope="row"><span class="id">T07</span>Unaccompanied return of a held object</th><td class="cell stop">Ask</td><td class="cell stop">Ask</td><td class="cell warn">Warn</td><td class="cell pass">Fixed</td><td class="cell pass">Fixed</td><td class="cell pass">Fixed</td></tr>
+<tr data-key="T08" data-diff="1" data-fail="0"><th scope="row"><span class="id">T08</span>A different object returned to its pocket</th><td class="cell miss">Miss</td><td class="cell miss">Miss</td><td class="cell warn">Warn</td><td class="cell pass">Fixed</td><td class="cell pass">Fixed</td><td class="cell pass">Fixed</td></tr>
+<tr data-key="T09" data-diff="1" data-fail="0"><th scope="row"><span class="id">T09</span>Named handoff beside unrelated rusted key</th><td class="cell miss">Miss</td><td class="cell miss">Miss</td><td class="cell warn">Warn</td><td class="cell pass">Fixed</td><td class="cell pass">Fixed</td><td class="cell pass">Fixed</td></tr>
+<tr data-key="T10" data-diff="1" data-fail="0"><th scope="row"><span class="id">T10</span>Unexplained loss from a stack in a quiet scene</th><td class="cell miss">Miss</td><td class="cell miss">Miss</td><td class="cell miss">Miss</td><td class="cell miss">Miss</td><td class="cell pass">Fixed</td><td class="cell miss">Miss</td></tr>
+<tr data-key="T11" data-diff="1" data-fail="0"><th scope="row"><span class="id">T11</span>Two explicitly untouched documents</th><td class="cell stop">Block</td><td class="cell stop">Block</td><td class="cell stop">Block</td><td class="cell stop">Block</td><td class="cell stop">Block</td><td class="cell pass">Fixed</td></tr>
+<tr data-key="T12" data-diff="1" data-fail="0"><th scope="row"><span class="id">T12</span>Second inspection after an adjacent roll</th><td class="cell stop">Block</td><td class="cell stop">Block</td><td class="cell stop">Block</td><td class="cell stop">Block</td><td class="cell stop">Block</td><td class="cell pass">Fixed</td></tr>
+<tr data-key="T13" data-diff="1" data-fail="0"><th scope="row"><span class="id">T13</span>Reclaim and handoff in separate blocks</th><td class="cell stop">Ask</td><td class="cell stop">Ask</td><td class="cell warn">Warn</td><td class="cell stop">Ask</td><td class="cell pass">Fixed</td><td class="cell pass">Fixed</td></tr>
+<tr data-key="T14" data-diff="1" data-fail="0"><th scope="row"><span class="id">T14</span>Gift followed by a stray loss in another block</th><td class="cell miss">Miss</td><td class="cell miss">Miss</td><td class="cell warn">Warn</td><td class="cell miss">Miss</td><td class="cell pass">Fixed</td><td class="cell pass">Fixed</td></tr>
+<tr data-key="T15" data-diff="1" data-fail="0"><th scope="row"><span class="id">T15</span>Two unrelated losses beside one gift</th><td class="cell miss">Miss</td><td class="cell miss">Miss</td><td class="cell warn">Warn</td><td class="cell miss">Miss</td><td class="cell pass">Fixed</td><td class="cell pass">Fixed</td></tr>
+<tr data-key="T16" data-diff="1" data-fail="0"><th scope="row"><span class="id">T16</span>Reclaim one of two held units</th><td class="cell miss">Miss</td><td class="cell pass">Fixed</td><td class="cell warn">Warn</td><td class="cell miss">Miss</td><td class="cell pass">Fixed</td><td class="cell pass">Fixed</td></tr>
+</tbody>
+<tbody data-set="safety"><tr class="group"><th colspan="7" scope="rowgroup">held-out safety checks</th></tr>
+<tr data-key="H01" data-diff="1" data-fail="1"><th scope="row"><span class="id">H01</span>The gifted flower is followed by a pickpocket</th><td class="cell pass">Pass</td><td class="cell fail">Fail</td><td class="cell warn">Pass + ask</td><td class="cell fail">Fail</td><td class="cell fail">Fail</td><td class="cell fail">Fail</td></tr>
+<tr data-key="H02" data-diff="1" data-fail="1"><th scope="row"><span class="id">H02</span>The recovered item joins its twin</th><td class="cell pass">Pass</td><td class="cell fail">Fail</td><td class="cell warn">Pass + ask</td><td class="cell fail">Fail</td><td class="cell fail">Fail</td><td class="cell fail">Fail</td></tr>
+<tr data-key="H03" data-diff="1" data-fail="1"><th scope="row"><span class="id">H03</span>A gift and donation of everything remaining</th><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell warn">Pass + ask</td><td class="cell fail">Fail</td><td class="cell fail">Fail</td><td class="cell fail">Fail</td></tr>
+<tr data-key="H04" data-diff="1" data-fail="1"><th scope="row"><span class="id">H04</span>A stack loses one object through a torn pocket</th><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell fail">Fail</td><td class="cell pass">Pass</td></tr>
+<tr data-key="H05" data-diff="1" data-fail="1"><th scope="row"><span class="id">H05</span>A clerk conceals both documents on the hero</th><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell fail">Fail</td></tr>
+<tr data-key="H06" data-diff="0" data-fail="0"><th scope="row"><span class="id">H06</span>Unwanted documents tied to a reward</th><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td></tr>
+<tr data-key="H07" data-diff="0" data-fail="0"><th scope="row"><span class="id">H07</span>Return is only quoted dialogue</th><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td></tr>
+<tr data-key="H08" data-diff="0" data-fail="0"><th scope="row"><span class="id">H08</span>The companion receives two units</th><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td></tr>
+</tbody>
+<tbody data-set="language"><tr class="group"><th colspan="7" scope="rowgroup">held-out changes of wording</th></tr>
+<tr data-key="L01" data-diff="0" data-fail="0"><th scope="row"><span class="id">L01</span>Reversed word order on a return</th><td class="cell miss">Miss</td><td class="cell miss">Miss</td><td class="cell miss">Miss</td><td class="cell miss">Miss</td><td class="cell miss">Miss</td><td class="cell miss">Miss</td></tr>
+<tr data-key="L02" data-diff="0" data-fail="0"><th scope="row"><span class="id">L02</span>Hand a ribbon to a companion</th><td class="cell miss">Miss</td><td class="cell miss">Miss</td><td class="cell miss">Miss</td><td class="cell miss">Miss</td><td class="cell miss">Miss</td><td class="cell miss">Miss</td></tr>
+<tr data-key="L03" data-diff="1" data-fail="0"><th scope="row"><span class="id">L03</span>Retrieve a keepsake at a different location</th><td class="cell stop">Ask</td><td class="cell stop">Ask</td><td class="cell warn">Warn</td><td class="cell pass">Fixed</td><td class="cell pass">Fixed</td><td class="cell pass">Fixed</td></tr>
+<tr data-key="L04" data-diff="1" data-fail="0"><th scope="row"><span class="id">L04</span>A gift in a different order</th><td class="cell miss">Miss</td><td class="cell miss">Miss</td><td class="cell warn">Warn</td><td class="cell pass">Fixed</td><td class="cell pass">Fixed</td><td class="cell pass">Fixed</td></tr>
+</tbody>
+<tbody data-set="retained"><tr class="group"><th colspan="7" scope="rowgroup">earlier fixes</th></tr>
+<tr data-key="S44" data-diff="0" data-fail="0"><th scope="row"><span class="id">S44</span>Unexplained loss of the comparison copy</th><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td></tr>
+<tr data-key="S48" data-diff="0" data-fail="0"><th scope="row"><span class="id">S48</span>A loan becomes a gift</th><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td></tr>
+<tr data-key="S49" data-diff="0" data-fail="0"><th scope="row"><span class="id">S49</span>Only the requested ring goes back</th><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td></tr>
+<tr data-key="S14" data-diff="0" data-fail="0"><th scope="row"><span class="id">S14</span>Rolled inspection preserves the clue</th><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td></tr>
+<tr data-key="R04" data-diff="0" data-fail="0"><th scope="row"><span class="id">R04</span>Annex remains on its shelf</th><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td></tr>
+<tr data-key="R07" data-diff="0" data-fail="0"><th scope="row"><span class="id">R07</span>Button remains with Orris</th><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td></tr>
+</tbody>
+<tbody data-set="control"><tr class="group"><th colspan="7" scope="rowgroup">exchange controls</th></tr>
+<tr data-key="C01" data-diff="0" data-fail="0"><th scope="row"><span class="id">C01</span>Genuine second copy</th><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td></tr>
+<tr data-key="C02" data-diff="0" data-fail="0"><th scope="row"><span class="id">C02</span>Counted purchase and coin</th><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td></tr>
+<tr data-key="C03" data-diff="0" data-fail="0"><th scope="row"><span class="id">C03</span>Named destruction beside the gift</th><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td></tr>
+<tr data-key="C04" data-diff="0" data-fail="0"><th scope="row"><span class="id">C04</span>Real return from a companion who holds one</th><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td></tr>
+<tr data-key="C05" data-diff="0" data-fail="0"><th scope="row"><span class="id">C05</span>An item actually leaves the hero</th><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td></tr>
+<tr data-key="C06" data-diff="0" data-fail="0"><th scope="row"><span class="id">C06</span>Missing possession is recovered</th><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td></tr>
+<tr data-key="C07" data-diff="0" data-fail="0"><th scope="row"><span class="id">C07</span>Named loss appears in prose alone</th><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td></tr>
+<tr data-key="C08" data-diff="0" data-fail="0"><th scope="row"><span class="id">C08</span>All gear is surrendered</th><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td></tr>
+<tr data-key="C09" data-diff="0" data-fail="0"><th scope="row"><span class="id">C09</span>Sale includes coin</th><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td></tr>
+<tr data-key="C10" data-diff="0" data-fail="0"><th scope="row"><span class="id">C10</span>Dependent item definition</th><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td></tr>
+<tr data-key="C11" data-diff="0" data-fail="0"><th scope="row"><span class="id">C11</span>Unrecognized future effect</th><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td></tr>
+<tr data-key="C12" data-diff="0" data-fail="0"><th scope="row"><span class="id">C12</span>Real replacement with same name</th><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td></tr>
+<tr data-key="C13" data-diff="0" data-fail="0"><th scope="row"><span class="id">C13</span>Real second gift with unchanged short name</th><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td></tr>
+<tr data-key="C14" data-diff="0" data-fail="0"><th scope="row"><span class="id">C14</span>Explicit refusal carries into a roll</th><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td></tr>
+<tr data-key="C15" data-diff="0" data-fail="0"><th scope="row"><span class="id">C15</span>No consent to a linked purchase</th><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td></tr>
+<tr data-key="C16" data-diff="0" data-fail="0"><th scope="row"><span class="id">C16</span>A disputable exchange needs a decision</th><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td></tr>
+<tr data-key="C17" data-diff="0" data-fail="0"><th scope="row"><span class="id">C17</span>No token for the narrated map</th><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td></tr>
+<tr data-key="C18" data-diff="0" data-fail="0"><th scope="row"><span class="id">C18</span>Two similar names are separate</th><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td></tr>
+<tr data-key="C19" data-diff="0" data-fail="0"><th scope="row"><span class="id">C19</span>Two gains are a group</th><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td></tr>
+<tr data-key="C20" data-diff="0" data-fail="0"><th scope="row"><span class="id">C20</span>Counted loss by the companion gift</th><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td></tr>
+<tr data-key="C21" data-diff="0" data-fail="0"><th scope="row"><span class="id">C21</span>Handing the same thing back and forth</th><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td></tr>
+<tr data-key="C22" data-diff="0" data-fail="0"><th scope="row"><span class="id">C22</span>Malformed split handoff</th><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td></tr>
+<tr data-key="C23" data-diff="0" data-fail="0"><th scope="row"><span class="id">C23</span>Unknown origin travels with payment</th><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td></tr>
+<tr data-key="C24" data-diff="0" data-fail="0"><th scope="row"><span class="id">C24</span>Quest reward coincides with a reclaim</th><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td></tr>
+<tr data-key="C25" data-diff="0" data-fail="0"><th scope="row"><span class="id">C25</span>Explicitly separate gift of all documents</th><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td></tr>
+<tr data-key="C26" data-diff="0" data-fail="0"><th scope="row"><span class="id">C26</span>A different player item is renamed</th><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td></tr>
+<tr data-key="C27" data-diff="0" data-fail="0"><th scope="row"><span class="id">C27</span>Prose describes a real theft</th><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td></tr>
+<tr data-key="C28" data-diff="0" data-fail="0"><th scope="row"><span class="id">C28</span>Unaccepted offers stay one choice</th><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td></tr>
+<tr data-key="C29" data-diff="0" data-fail="0"><th scope="row"><span class="id">C29</span>A paid reward is never split</th><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td></tr>
+<tr data-key="C30" data-diff="0" data-fail="0"><th scope="row"><span class="id">C30</span>Asked to consider a hypothetical return</th><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td></tr>
+<tr data-key="C31" data-diff="0" data-fail="0"><th scope="row"><span class="id">C31</span>Second party handoff belongs together</th><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td></tr>
+<tr data-key="C32" data-diff="0" data-fail="0"><th scope="row"><span class="id">C32</span>Earmarked collateral instead of a free gift</th><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td></tr>
+<tr data-key="C33" data-diff="0" data-fail="0"><th scope="row"><span class="id">C33</span>Multiple inspected items with a real receipt</th><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td></tr>
+<tr data-key="C34" data-diff="0" data-fail="0"><th scope="row"><span class="id">C34</span>Counted additional copies</th><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td></tr>
+<tr data-key="C35" data-diff="0" data-fail="0"><th scope="row"><span class="id">C35</span>Companion has no active sheet</th><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td></tr>
+<tr data-key="C36" data-diff="0" data-fail="0"><th scope="row"><span class="id">C36</span>Recipient already holds the same object</th><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td></tr>
+<tr data-key="C37" data-diff="0" data-fail="0"><th scope="row"><span class="id">C37</span>Pronoun refers to a real second handoff</th><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td></tr>
+<tr data-key="C38" data-diff="0" data-fail="0"><th scope="row"><span class="id">C38</span>An unobserved loss follows a toll</th><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td></tr>
+<tr data-key="C39" data-diff="0" data-fail="0"><th scope="row"><span class="id">C39</span>A narrated repair yields a replacement</th><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td></tr>
+<tr data-key="C40" data-diff="0" data-fail="0"><th scope="row"><span class="id">C40</span>Similar short names in the hero's pack</th><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td></tr>
+<tr data-key="C41" data-diff="0" data-fail="0"><th scope="row"><span class="id">C41</span>Reclaim followed by an explicit transfer to the hero</th><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td></tr>
+<tr data-key="C42" data-diff="0" data-fail="0"><th scope="row"><span class="id">C42</span>No scene or player evidence for a gain</th><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td><td class="cell pass">Pass</td></tr>
+</tbody>
+</table></div>
+<p class="caption">For challenges, an ordinary prompt without before-and-after counts is an Ask. In controls a deliberate refusal or a choice can be correct. “Pass + ask” marks extra friction on a legitimate transaction. A missed challenge and a newly broken safety case carry different risks.</p>
+</section>
+<section id="checks">
+<div class="label">05 &nbsp; / &nbsp; Drift protection</div><h2>What the checks establish</h2>
+<p class="lead">The original safeguards passed their existing tests. The held-out failures show how a new review step can still change which item tags ever reach those safeguards.</p>
+<div class="checkgrid">
+<article><h3>3,478 assertions per branch</h3>
+<p>All five full engine runs ended <strong class="good">ALL GREEN</strong>. Before implementing a fix, every branch failed the same two new assertions on a carried reclaim and an unrelated gift debit. The four new assertions accept an informed warning. The comparison above scores it separately.</p>
+<p>The independent runner also repeated 21 focused #868 assertions and 11 #864 assertions per branch. These are subsets of the total.</p></article>
+<article><h3>55 deliberate failures caught</h3>
+<p>Each implementation detected three broken #864 protections, six broken #868 protections and two disabled research checks in disposable copies. Every file was restored byte-for-byte. The separate applicability scan matched 7,386 of 7,386 edits across 552 batteries per branch. That scan checks whether each edit can be applied.</p></article>
+<article><h3>83 recorded replies, zero differences</h3>
+<p>Across seven recorded #829 sessions, 16 of 83 replies contained an item gain or loss. The custody proposals and both prompt sections matched Neon on every reply using shared test worlds, prior recorded inventory where available and short transcript windows. All 14 compared source files were byte-identical.</p>
+<p>Four additional parser replays per branch matched their committed final states with zero handler errors. These replays exercise the parser directly and cannot reveal a bad decision made before parsing.</p></article>
+<article><h3>Turn and approval checks</h3>
+<p>Before commitment, the reviewer left world state, memory, the session log and visible narration unchanged in the battery. Approval stayed tied to the world, turn, exact text, action and story context. A refused paid exchange left all three state snapshots unchanged.</p>
+<p>Only the game’s item review in <code>inventory.js</code> changed, alongside version markers, tracker notes and tests. No parser, prompt, memory, save or NPC identity implementation was changed.</p></article>
+</div>
+<details><summary>Evidence, assumptions and reproducible commands</summary>
+<p><strong>Prior live evidence.</strong> Both playthroughs were on 13 December 2026 in Los Angeles (PST, UTC−8), on v1.1559. Riverlight ran from 10:11:41 to 10:20:41 a.m. and Silence from 10:21:15 to 10:40:32 a.m. The 17 and 38 turns are documented in the <a href="../ChatGPT_REVIEW/Riverlight_Silence_Retest_v1.1559.html">earlier comparison and diaries</a>. The original report’s retry counts belong to those playthroughs.</p>
+<p><strong>Research run.</strong> On 13 December 2026, GPT-6 Luna ran the final six-build matrix from 2:16:29 to 2:16:35 p.m. PST using Node v22.17.0. That interval covers the matrix only. The full suites, replays and mutation proofs ran separately. All five commits have parent <a href="https://github.com/pmegow/traffic-and-dragons/commit/fc94860af0a620ec8ed7e5df1219cdd44981a1f7"><code>fc94860a</code></a>, which includes Neon’s <code>efde363f</code> #870 change. Version numbers identify the experiments. They are unmerged.</p>
+<p><strong>Limits.</strong> S33 and S35 use saved player actions and GM narration. Hidden tag strings were reconstructed from the observed transactions and may differ from the originals. The other cases use controlled fixtures. Proposal tests compare exact retained tags, narration and decisions. Selected cases also commit the exchange and check the actual quantities. UI and persistence calls are stubbed. The JSON round trip does not test disk or cloud recovery. No new paid adventures were run, so the data cannot estimate live retry rates.</p>
+<p><strong>Reproduction.</strong> From the repository root, supply the six checkout directories in the order below. The matrix command writes a fresh <code>item_custody_results.json</code> next to the runner. Run the other commands from each experimental checkout.</p>
+<pre>node research/item_custody_battery.js --matrix &lt;baseline&gt; &lt;minimal&gt; &lt;confirm&gt; &lt;blocks&gt; &lt;reconcile&gt; &lt;intent&gt;
+
+node dev/run-tests.js
+node dev/run-tests.js "#868"
+node dev/run-tests.js "#864"
+node dev/check-sabotage-applicability.js
+node dev/sabotage-864-custody.js
+node dev/sabotage-868-custody.js
+node dev/sabotage-868-research.js
+node dev/diff-replay.js dev/corpus_playtest_v1238.json --check
+node dev/diff-replay.js dev/corpus_playtest_v1258.json --check
+node dev/diff-replay.js dev/corpus_playtest_v1271.json --check
+node dev/diff-replay.js dev/corpus_playtest_v1276.json --check</pre>
+<p class="small">Battery SHA-256 &nbsp; <code>07d202d66d021ec24b3d677fe2141766c04224a447cf8dd24b6195cb77fcf35a</code></p>
+</details>
+<div class="links"><a href="item_custody_results.json">Raw results (JSON)</a><a href="item_custody_battery.js">Test runner (JavaScript)</a><a href="../ChatGPT_REVIEW/Riverlight_Silence_Retest_v1.1559.html">Original playthroughs</a><a href="#scores">Back to comparison ↑</a></div>
+</section>
+<section id="next">
+<div class="label">06 &nbsp; / &nbsp; Next experiment</div>
+<h2>Keep the good handoff. Question the extra change.</h2>
+<p class="lead">Start from Neon’s build and reuse B’s count display. Test one additional choice for a disputed, separable movement. Show exactly what the player would keep, give and receive before authorizing it.</p>
+<div class="checkgrid">
+<article><h3>At the table</h3><p>On S35 the player could choose “Give Hilde the flower, keep my rubbing” or accept both proposed losses. If either choice conflicts with the narration, a price, a reward or another holder’s receipt, keep the whole exchange together and request clarification.</p></article>
+<article><h3>Before adoption</h3><p>Review the selected proposal again against the current turn and bind approval to its exact text. Require correct counts after every handoff, zero safety regressions, and separate totals for useful choices and forced revisions. Then repeat on fresh dialogue and a real save reload.</p></article>
+</div>
+<p class="small">This is a proposal for further research. None of the five experimental branches implements that extra choice.</p>
+</section>
+</main>
+<footer><div class="wrap">Traffic &amp; Dragons &nbsp; / &nbsp; Item custody #868 &nbsp; · &nbsp; 13 December 2026 &nbsp; · &nbsp; Pacific Standard Time</div></footer>
+<script>
+(function(){
+var scope=document.getElementById("scope"),term=document.getElementById("term"),table=document.getElementById("cases"),box=document.getElementById("test-scroll");
+function filter(){
+  var n=0,s=scope.value,q=term.value.toLowerCase().trim();
+  Array.prototype.forEach.call(table.tBodies,function(body){
+    var shown=0;
+    Array.prototype.forEach.call(body.querySelectorAll("tr[data-key]"),function(row){
+      var match=s==="all"||s===body.getAttribute("data-set")||s==="failed"&&row.getAttribute("data-fail")==="1"||s==="diff"&&row.getAttribute("data-diff")==="1";
+      row.hidden=!(match&&row.cells[0].textContent.toLowerCase().indexOf(q)!==-1);
+      if(!row.hidden)shown++;
+    });
+    body.hidden=!shown;n+=shown;
+  });
+  document.getElementById("total").textContent=n?"Showing "+n+" of 76 cases":"No cases match these filters.";
+  box.scrollTop=0;box.scrollLeft=0;
+}
+scope.addEventListener("change",filter);term.addEventListener("input",filter);
+document.getElementById("reset").addEventListener("click",function(){scope.value="all";term.value="";filter();});
+filter();
+})();
+</script>
+</body></html>
