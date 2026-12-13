@@ -35,3 +35,19 @@ The checkpoint above remains the implementation baseline. The three completed re
 | NPC continuity | ~18 | ~3 min | Both lookup orders, role controls, party and cast effects, aliases and literal sentry control |
 
 The briefs distinguished observed behavior from possible explanations, reported fixture errors and stayed within read-only scope. The full campaign operands were unavailable for the reported sentry reveal. A repeat investigation should capture the exact GM response and pre-turn snapshot with player consent. It should also request the expected outcome for every incident separately, including differently titled side quests. See the [implementation report](../ChatGPT_REVIEW/Implementation_Astra6.3.html) for verification and limits.
+
+## Follow-up review · #868 · 13 December 2026
+
+The screenshot identified the browser prompt and item label. The original turn payload was unavailable. A reproduction on v1.1553 used the same label with an inspection and a proposed definition. Dismissing the dialog stopped the turn. Suppressing the gain alone still proposed a definition. In the loan case a repeated grant can arm a corrective loss on the next turn. That mechanism reproduced in isolation. The actual reason for S49 remains uncertain.
+
+| Read-only evidence brief | Calls | Elapsed | Finding used |
+|---|---:|---:|---|
+| Recorded gains | ~9 | ~2 min | 39 ambiguous replies, three conflicts, an actual bark handoff and a conditional offer mistaken for receipt |
+| Commit and history | 9 | ~2 min | Map discovery checks the entire source. A definition survives removal of the gain alone. A roll sends an engine note. |
+| Loan and quantity | 6 | ~90 s | Duplicate correction, one-unit returns, counted companion transfers and alias limits |
+
+The briefs separated observed effects from suspected causes and stayed in scope. Token counts were unavailable. Next time, request the action and pre-turn item counts alongside every raw proposal.
+
+**Astra review.** Automatic approval risks inventing evidence. Dropping all uncertain tags risks charging for goods that never arrived. Rewriting after discovery risks diverging map, session and transcript records. Review one proposal before extraction, preserve the clean narration and restrict omissions to isolated cases. Keep disputed linked transactions together and bind consent to the pending reply. No saved work queue, new model call, parser change, persistent alias or new prompt field. The temporary choice disconnects its observer on resolution or removal. Hands-free play retains the existing retry when a choice is necessary.
+
+**Checks.** Exercise the dispatch and definition together, the original roll, an offer left behind, duplicate loans, explicit returns, genuine extra units and linked payment. Compare both prompt halves on three saves, direct mutations and custody decisions on the recorded replies, and test deferred choices in an isolated browser. Use the original S44 comparison loss as a separate follow-up. A missing raw proposal is insufficient evidence for changing all loss handling.

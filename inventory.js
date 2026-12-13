@@ -552,6 +552,14 @@ function custodyPaired(text,spans,m){
   }
   return false;
 }
+/* A pronoun alone cannot connect a differently named grant to an object.
+   Require a single document, a definite request and physical possession. */
+function custodyPapers(key,action,line){
+  var paper=/\b(?:letter|scroll|report|missive|dispatch|document|sheet|parchment|vellum|deed|writ|note)\b/;
+  return paper.test(key)&&paper.test(action)&&paper.test(line)&&/\bi take it\b/.test(action)&&
+    /\byou (?:roll|fold|tuck|stow|slip)\b.{0,110}\b(?:under|beneath|inside|into|in) your (?:[\w-]+ ){0,2}(?:mail|ring-mail|leathers|pack|pocket|bag|belt|satchel)\b/.test(line)&&
+    !/\b(?:not|never|cannot|instead|without|try|fail|could|would|might)\b/.test(line);
+}
 function custodyEvidence(gain,action,prose,single){
   var owner=String(gain[2]||"").trim().toLowerCase(),key=itemPairKey(gain[3]).replace(/-/g," "),noun=key.split(/\s+(?:of|from|with|for)\s+/)[0].split(/\s+/).pop(),i;
   function mentions(s){
@@ -569,12 +577,16 @@ function custodyEvidence(gain,action,prose,single){
     if(/\b(?:refuses? to (?:sell|give|lend|hand)|will not sell|snatches? it back|out of reach)\b/.test(line))return false;
     if(/\b(?:cannot|can't|unable to|fail to|do not|don't|refuse to|won't let you) (?:take|pick|collect|move|accept|buy|grab|remove|lift|pocket)\b/.test(line)||noMove.test(line))return false;
     if(match&&/\b(?:stays?|remains?) (?:with|in (?:his|her|their)|on the|untouched)|\b(?:keeps?|retains?) (?:hold of |possession of )?(?:the |his |her |their )/.test(line))return false;
+    /* An offered ring's instructions ("while you wear it") are not a receipt. */
+    if(/\b(?:if|while|when|once|should|until|before|will|would|could|can|do|did)\s+you\b/.test(line))continue;
     var at=(" "+line+" ").indexOf(" "+subject+" "),verb=at<0?"":line.slice(at+subject.length).trim().replace(/^(?:\w+ly\s+)+/,"");
     var move=acquire.exec(verb);
     if(move&&move.index===0&&(match||single&&/^(?:\w+ (?:it|them)\b|tuck|pocket|stow|receive|accept|collect|retrieve|loot|purchase|salvage|equip|sling|pry|snatch|pull|pluck|strip)\b/.test(verb)))took=true;
     if(owner){
       if(match&&at>=0&&/\b(?:hands?|gives?|lends?|passes?|awards?)\b/.test(line))took=true;
     }else{
+      if(match&&/(?:\bbefore|\bthen|,)\s+handing you\b/.test(line)&&!/\b(?:instead|without|against|avoid|not|refuses?|considers?|could|would|might)\b/.test(line))took=true;
+      if(single&&custodyPapers(key,a,line))took=true;
       if((match||single&&/\b(?:it|them)\b/.test(line))&&/\b(?:hands?|brings?|gives?|lends?|passes?|grants?|awards?|tosses|slides?|sells?|pays?|throws?|entrusts?) (?:\w+ ){0,6}you\b/.test(line))took=true;
       if(/\b(?:into|onto|around|over|to) your (?:\w+ ){0,2}(?:palm|hand|fingers|wrist|pocket|pack|bag|satchel|neck|finger|grasp|belt)\b/.test(line))took=true;
     }
@@ -589,28 +601,102 @@ function custodyEvidence(gain,action,prose,single){
   if(owner)return null;
   return /^(?:i |we )?(?:loot|plunder|scavenge|rummage|purchase|buy|gather supplies|search .{0,55}(?:corpse|body|dead|supplies|loot|coin|keys|anything useful))\b/.test(a)||null;
 }
-function reviewCustody(raw,playerTxt,kind,decide,receipt){
-  var text=String(raw||"");
-  if(!/\[(?:COMPANION_)?ITEM_GAINED:/.test(text))return;
+function custodyAssessment(text,action,kind){
   var re=/\[(?:(COMPANION_)ITEM_GAINED:([^|\]]+)\||ITEM_GAINED:)([^\]]+)\]/g,spans=tagBlockSpans(text),pending=[],m;
   while((m=re.exec(text)))if(kind==="define"||!custodyPaired(text,spans,m))pending.push(m);
-  var prose=cleanTxt(text),action=String(playerTxt||""),ask=[],blocked=false;
-  if(receipt&&receipt.ws===worldState&&receipt.turn===worldState.turn&&receipt.text===text&&receipt.action===action&&kind==="story")return;
+  var prose=cleanTxt(text),ask=[],blocked=false;
   for(var i=0;i<pending.length;i++){
     var evidence=kind==="define"?false:custodyEvidence(pending[i],action,prose,pending.length===1);
     if(evidence===false){blocked=true;break;}
     if(evidence===null)ask.push((pending[i][2]||"You")+" — "+pending[i][3]);
   }
-  if(!blocked){
-    if(!ask.length)return;
-    if(kind==="story"&&decide&&decide(ask,text.match(/\[(?:GOLD|(?:COMPANION_)?ITEM_LOST):[^\]]+\]/g)||[])===true){
-      return {ws:worldState,turn:worldState.turn,text:text,action:action};
+  return {ask:ask,blocked:blocked,changes:text.match(/\[(?:GOLD|(?:COMPANION_)?ITEM_LOST):[^\]]+\]/g)||[]};
+}
+function custodyRefuse(){
+  var err=new Error("The exchange was left unapplied. Retry or say what to take and what to leave.");
+  err.custody=true;err.storyReview=true;console.warn("[inventory] "+err.message);throw err;
+}
+function reviewCustody(raw,playerTxt,kind,decide,receipt){
+  var text=String(raw||""),action=String(playerTxt||"");
+  if(!/\[(?:COMPANION_)?ITEM_GAINED:/.test(text))return;
+  if(receipt&&receipt.ws===worldState&&receipt.turn===worldState.turn&&receipt.text===text&&receipt.action===action&&kind==="story")return;
+  var check=custodyAssessment(text,action,kind);
+  if(check.blocked)custodyRefuse();
+  if(!check.ask.length)return;
+  if(kind==="story"&&decide&&decide(check.ask,check.changes)===true){
+    return {ws:worldState,turn:worldState.turn,text:text,action:action};
+  }
+  custodyRefuse();
+}
+/* #868. Only a player's own isolated proposal can be omitted. All other
+   tags are coupled by default, including future tags. Never split a sale,
+   location transfer, quest reward, companion move or multiple grants. */
+function custodySceneOnly(text,allowed){
+  var rest=text.replace(/\[(?:DICE|TIME_ADVANCE|TIME_CHECK|SAY|SUGGEST|ACTIONS):[^\[\]]*\]/g,"").replace(allowed,"");
+  return !/[\[\]]/.test(rest)&&!!rest.trim();
+}
+function custodySingleGain(text,action,check){
+  var gain=/\[ITEM_GAINED:([^\[\]]+)\]/.exec(text);
+  if(!gain||!custodySceneOnly(text.replace(gain[0],""),/\[(?:ITEM_DEF:[^\[\]]+|SKILL_SUCCESS:Investigation)\]/g))return null;
+  var q=_qtyParse(gain[1]),prose=cleanTxt(text),both=action+" "+prose;
+  var held=worldState.character&&invHolds(worldState.character.inventory||[],q.base);
+  var keep=held&&q.n===1&&!check.blocked&&check.ask.length&&/\b(?:keep (?:it|the|your|that|this)|yours to keep|already (?:on|in|at) your)\b/i.test(prose)&&
+    !/\b(?:another|additional|extra|second|more|new|two|pair|copy|spare|buy|purchase|loot)\b/i.test(both);
+  /* A disputed act of taking cannot be rewritten as an inspection. */
+  var look=/\b(?:inspect|examine|read|study|compare|observe|point|watch|look|show|check|without taking|leave .{0,50}(?:alone|in place|untouched))\b/i.test(action);
+  var moved=/\b(?:hand(?:s|ed|ing)?|giv(?:e|es|ing)|pass(?:es|ed)?|lend(?:s)?|deliver(?:s|ed)?|offer(?:s|ed)?|sell(?:s)?|take|took|borrow|accept|purchase|buy|trade|pay|return|pick up|grab|collect|pocket|receive|recover|retrieve|seize|stow|tuck|slip|pack|satchel|palm|inventory|loot|claim|equip|wear|carry|carrying|acquire|obtain|steal|remove)\b/i;
+  var offer=!check.blocked&&check.ask.length&&/\b(?:offers? (?:you|the|a|it)|holds? (?:it|.{1,55}) out (?:to|toward) you|will you take)\b/i.test(prose);
+  if(!keep&&!offer&&(!(check.blocked||check.ask.length)||!look||moved.test(prose)||moved.test(action.replace(/\b(?:without (?:taking|moving|touching)|(?:do not|don't|never) (?:take|touch|move|accept))\b/gi,""))))return null;
+  var next=text.replace(gain[0],"").replace(/\[ITEM_DEF:([^|\[\]]+)\|[^\[\]]*\]/g,function(tag,name){
+    return itemPairKey(name)===itemPairKey(gain[1])?"":tag;
+  });
+  if(/\[ITEM_DEF:/.test(next)||cleanTxt(next)!==prose)return null;
+  if(offer&&!keep)return {text:text,ask:check.ask,changes:[],leave:{text:next,ask:[],notice:"Offer left with its holder."}};
+  return {text:next,ask:[],notice:keep?"Already carried. No extra copy added.":"Inspected only. Nothing added to your pack."};
+}
+/* A correction on the next turn can otherwise remove the only copy. Resolve
+   “only the ring” against exactly one carried item, never a fuzzy alias. */
+function custodyOnlyReturn(text,action){
+  var only=action.match(/^(?:i )?(?:return|give back|hand back) only (?:the |my )?([^.,!?]+?)(?: to [^.,!?]+)?[.!]?$/i);
+  if(!only||!custodySceneOnly(text,/\[ITEM_LOST:[^\[\]]+\]/g))return null;
+  var inv=worldState.character.inventory||[],rows=invEntries(inv),key=itemKey(only[1]),target=null,i;
+  if(!key||/\b(?:and|or)\b/.test(key))return null;
+  for(i=0;i<rows.length;i++){
+    var name=itemBaseKey(rows[i].name);
+    if(name===key||name.slice(-key.length-1)===" "+key){
+      if(target||rows[i].qty!==1)return null;
+      target=name;
     }
   }
-  if(blocked||ask.length){
-    var err=new Error("An inventory change lacked a clear transfer. Retry or say what to take and what to leave.");
-    err.custody=true;err.storyReview=true;console.warn("[inventory] "+err.message);throw err;
+  var hits=0,other=0,prose=cleanTxt(text),conflict=false;
+  var next=text.replace(/\[ITEM_LOST:([^\[\]]+)\]/g,function(tag,label){
+    if(_qtyParse(label).n!==1)conflict=true;
+    if(itemPairKey(label)===target){hits++;return tag;}
+    var found=_invEntryFind(rows,label);
+    if(found<0||rows[found].qty!==1)conflict=true;
+    var noun=itemPairKey(label).split(/\s+/).pop();
+    if(!noun||prose.toLowerCase().indexOf(noun)!==-1)conflict=true;
+    other++;return "";
+  });
+  if(hits!==1||other!==1||conflict||cleanTxt(next)!==prose)return null;
+  return {text:next,ask:[],notice:"Only the requested item was returned. Other belongings kept."};
+}
+function prepareStoryCustody(raw,playerTxt,roll){
+  var text=String(raw||""),action=String(playerTxt||""),plan={text:text,ask:[]};
+  if(!/\[(?:COMPANION_)?ITEM_GAINED:/.test(text)){
+    return !roll&&/\[ITEM_LOST:[^\]]+\][\s\S]*\[ITEM_LOST:/.test(text)&&custodyOnlyReturn(text,action)||plan;
   }
+  /* A roll continuation carries an engine note, never fresh consent. Only
+     recover the initiating action for a directly adjacent player/GM pair. */
+  var tr=worldState.transcript||[],gm=tr[tr.length-1],pc=tr[tr.length-2];
+  var intent=roll?(gm&&gm.r==="gm"&&gm.t===worldState.turn&&pc&&pc.r==="player"&&pc.t===gm.t-1?String(pc.x||""):""):action;
+  var check=custodyAssessment(text,action,"story");
+  if(roll&&intent&&custodyAssessment(text,intent,"story").blocked)check.blocked=true;
+  var simple=custodySingleGain(text,intent,check);
+  if(simple)return simple;
+  if(check.blocked)custodyRefuse();
+  plan.ask=check.ask;plan.changes=check.changes;
+  return plan;
 }
 function custodyRepeat(t){
   var m=String(t||"").match(/^(?:take|pick up|collect|pocket|grab) the ([^.,!?]+)[.!]?$/i);

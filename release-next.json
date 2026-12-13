@@ -1,6 +1,7 @@
 {
-  "version": "v1.1553",
+  "version": "v1.1554",
   "actions": [
+    "Inspect evidence without taking it. Unclear handoffs now appear in the story, and you can leave a standalone offer without losing the scene.",
     "Keep a recovery goal open when the party leaves without the named object, even if a side quest has a different title.",
     "Publish world, session and memory together. Recover interrupted saves on restart and report storage failures before switching campaigns.",
     "Check progress before rewards, recognize alternate routes and ask before ending an unfinished campaign.",

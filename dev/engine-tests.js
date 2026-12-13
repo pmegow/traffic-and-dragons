@@ -33926,6 +33926,96 @@ t("genderLabel: F→Female, NB→Non-binary, else Male (incl. unset)",function()
     return true;
   });
 
+  section("#868 custody at the story boundary");
+  function story868(text,act,roll){
+    return prepareStoryCustody(text,act,roll);
+  }
+  t("#868 names for a document can differ when the player takes it and the scene stows it",function(){
+    w503();var names=["runC","trialE","trialF"],turns=[10,10,11];
+    for(var i=0;i<names.length;i++){
+      var c=JSON.parse(__fsForTests.readFileSync(__rootForTests+"/dev/corpus_playtest_v11536_829_"+names[i]+".json","utf8")),n=turns[i];
+      var raw=c.raw.filter(function(row){return row.turn===n;})[0].raw,act=c.log.filter(function(row){return row.turn===n;})[0].action;
+      var p=story868(raw,act);
+      if(p.ask.length||p.text!==raw)return "receipt missed in "+names[i];
+      if(!story868(raw.replace(/\[ITEM_GAINED:[^\]]+\]/,"[ITEM_GAINED:Ruby]"),act).ask.length)return "wrong grant in "+names[i];
+    }
+    return true;
+  });
+  t("#868 an offer can be left on the table without forfeiting the scene",function(){
+    w503();var s='He offers you a pouch. "Will you take it?" [ITEM_GAINED:Pouch][ITEM_DEF:Pouch|category=gear|effect=holds coins]';
+    var p=story868(s,"I ask what he carries.");
+    return p.ask.length===1&&p.leave&&p.leave.text.trim()===cleanTxt(s).trim()&&p.leave.notice&&!story868(s+"[GOLD:-1]","I ask about the price.").leave?true:"an independent offer needs a safe branch, a trade never gets one";
+  });
+  t("#868 a rolled refusal to take something survives a narrated handoff",function(){
+    w503();worldState.transcript=[{r:"player",t:77,x:"I read the scroll without taking it."},{r:"gm",t:78,x:"Roll."}];
+    var raw="She hands you the scroll. [ITEM_GAINED:Scroll]";
+    try{story868(raw,"The roll passed.","roll");}catch(e){return e.custody===true;}
+    return "engine note replaced the player's refusal";
+  });
+  t("#868 role words in speech cannot authorize a transfer or invent a stack",function(){
+    w503();worldState.character.inventory=["Fae Loop"];
+    var p=story868('She says, "Keep the gate open." You receive a Fae Loop. [ITEM_GAINED:Fae Loop]',"I accept a loop.");
+    if(!/ITEM_GAINED/.test(p.text))return "unrelated keep suppressed a new receipt";
+    return story868('He considers handing you a ring. [ITEM_GAINED:Ring]',"I wait.").ask.length===1?true:"thought mistaken for action";
+  });
+  t("#868 inspection keeps the answer without acquiring the dispatch or its definition",function(){
+    w503();var a="I inspect the dispatch.",p=story868("The courier opens the scroll. [ITEM_GAINED:Forged Marsh Dispatch][ITEM_DEF:Forged Marsh Dispatch|category=quest|effect=opens the gate]",a);
+    if(p.ask.length||!p.notice||p.text.trim()!=="The courier opens the scroll.")return JSON.stringify(p);
+    var before=JSON.stringify(worldState.character.inventory),n=worldState.turn,oldSpeak=speakNarration,oldActions=generateActions,oldSheets=processPendingCompanionSheets,heard=[];
+    speakNarration=function(x){heard.push(x);};generateActions=processPendingCompanionSheets=function(){};
+    try{quiet(function(){commitGmTurn(p.text,{userMsg:a,playerTxt:a,logPlayer:true,custody:p});});}
+    finally{speakNarration=oldSpeak;generateActions=oldActions;processPendingCompanionSheets=oldSheets;}
+    return worldState.turn===n+1&&before===JSON.stringify(worldState.character.inventory)&&!(worldState.pendingItemDefs||[]).length&&
+      sessionLog[sessionLog.length-1].content===p.text&&heard.join("").trim()==="The courier opens the scroll."&&
+      !/Forged Marsh/.test(JSON.stringify(worldState.transcript))?true:"suppressed item escaped into committed history";
+  });
+  t("#868 a roll answers its own inspection and never reuses a previous turn as consent",function(){
+    w503();worldState.transcript=[{r:"player",t:77,x:"I inspect the tally without taking it."},{r:"gm",t:78,x:"Hold it to the light."}];
+    var dice="[DICE:Investigation|12|0|12|12|success]",s=dice+"\nTwo names. [SKILL_SUCCESS:Investigation][TIME_ADVANCE:2m][ITEM_GAINED:Iron fitting]";
+    var p=story868(s,"[ENGINE: Resolve the roll.]",dice);
+    return !p.ask.length&&p.notice&&p.text===s.replace("[ITEM_GAINED:Iron fitting]","")?true:JSON.stringify(p);
+  });
+  t("#868 a handoff decision cannot erase unrelated expenses or a separate loss",function(){
+    w503();worldState.character.inventory=["Ring","Torch x3","Loop"];
+    var raw="Rowan takes the ring. [ITEM_LOST:Ring][ITEM_LOST:Torch x2]";
+    return story868(raw,"I return only the ring.").text===raw?true:"stripped an unrelated counted loss";
+  });
+  t("#868 already carried loan becoming a gift leaves one unit and no correction",function(){
+    w503();worldState.character.inventory=["Fae Loop","Rowan's Ring"];
+    var p=story868('Stillwater says, "Keep the seeing stone, hunter." [ITEM_GAINED:Fae Loop]',"I ask for passage.");
+    quiet(function(){applyMuts(p.text);});
+    if(!p.notice||p.ask.length||worldState.dupItemPending||invEntries(worldState.character.inventory)[0].qty!==1)return "duplicate or unnecessary question";
+    p=story868("Rowan takes back his ring. [ITEM_LOST:Rowan's Ring][ITEM_LOST:Fae Loop]","I return only the ring to Rowan.");
+    quiet(function(){applyMuts(p.text);});
+    var rows=invEntries(worldState.character.inventory);
+    return p.notice&&rows.length===1&&rows[0].name==="Fae Loop"&&rows[0].qty===1?true:JSON.stringify(rows);
+  });
+  t("#868 a genuine second unit, a counted purchase and a companion loan still move",function(){
+    w503();worldState.character.inventory=["Fae Loop","Torch","Ink"];
+    var rows=[["I take another loop.","You receive another Fae Loop. [ITEM_GAINED:Fae Loop]"],["Buy two torches.","You buy two torches. [GOLD:-2][ITEM_GAINED:Torch x2]"],["Give Mira the ink.","She accepts. [ITEM_LOST:Ink][COMPANION_ITEM_GAINED:Mira|Ink]"]];
+    for(var i=0;i<rows.length;i++){var p=story868(rows[i][1],rows[i][0]);if(p.ask.length||p.text!==rows[i][1])return "changed "+i;}
+    return true;
+  });
+  t("#868 the recorded bark handoff passes but conditional wear is not a receipt",function(){
+    w503();var c=JSON.parse(__fsForTests.readFileSync(__rootForTests+"/dev/corpus_playtest_v11536_829_trialG.json","utf8"));
+    function trial(n){return story868(c.raw.filter(function(r){return r.turn===n;})[0].raw,c.log.filter(function(r){return r.turn===n;})[0].action);}
+    var gift=trial(5),offered=trial(7);
+    return !gift.ask.length&&/ITEM_GAINED:Forest safe-conduct/.test(gift.text)&&
+      (offered.ask.length||!/ITEM_GAINED:Ring of Truth/.test(offered.text))?true:"questions on gift "+gift.ask.length+", conditional "+offered.ask.length;
+  });
+  t("#868 linked transactions cannot be split or approved by an inspection",function(){
+    w503();var a="I inspect the dispatch.",base="The courier opens the scroll. [ITEM_GAINED:Marsh Dispatch]",before=JSON.stringify([worldState,memory,sessionLog]);
+    var ends=["[GOLD:-2]","[ITEM_LOST:Ink]","[QUEST:Deliver|completed]","[XP:10]","[LOCATION_ITEM:Marsh Dispatch|taken]","[ITEM_RENAMED:Marsh Dispatch|Letter]"];
+    for(var i=0;i<ends.length;i++){var raw=base+ends[i],p=story868(raw,a);if(!p.ask.length||p.text!==raw)return "split "+ends[i];}
+    var held=false;try{story868(base+"[GOLD:-2]","I inspect the dispatch without taking it.");}catch(e){held=e.custody;}
+    return held&&before===JSON.stringify([worldState,memory,sessionLog])?true:"explicit refusal bypassed or proposal mutated state";
+  });
+  t("#868 both story entries bypass browser confirmation, before map extraction",function(){
+    var g=__fsForTests.readFileSync(__rootForTests+"/game.js","utf8");
+    return !/confirmStoryTransfer|The handoff is unclear/.test(g)&&
+      (g.match(/prepareStoryCustody\(resp,[^;]+;[\s\S]{0,400}?atlasDiscoveryRequest\(resp\)/g)||[]).length===2?true:"missing story preflight or native prompt";
+  });
+
   section("#864 custody before credit");
   function custody864(act,raw){
     w503();worldState.character.inventory=["Silver button","Ink"];worldState.character.coin=700;

@@ -577,14 +577,52 @@ function buildSceneManifest(){
   return man;
 }
 // null = passes; {rule,detail} = reject. Narrow, high-precision rules only.
-/* No asynchronous gap or saved approval. In hands-free play, uncertainty
-   takes the ordinary spoken retry path without opening a blocking dialog. */
-function confirmStoryTransfer(items,changes){
-  if((typeof carMode!=="undefined"&&carMode)||typeof window==="undefined"||typeof window.confirm!=="function")return false;
-  var list=items.join("\n");
-  if(changes.length)list+="\n\nAlso proposed\n"+changes.join("\n").replace(/\[|\]/g,"").replace(/_/g," ");
+/* This choice lives on the pending story line, never in saved state. A
+   detached line, switched campaign or changed turn cannot approve a trade. */
+function chooseStoryTransfer(plan,action){
+  if((typeof carMode!=="undefined"&&carMode)||typeof document==="undefined")custodyRefuse();
+  var ws=worldState,turn=ws.turn,hero=ws.character,raw=plan.text;
+  var list=plan.ask.join("\n");
+  if(plan.changes.length)list+="\n"+plan.changes.join("\n").replace(/\[GOLD:/g,"Coin · ").replace(/\[ITEM_LOST:/g,"Give · ").replace(/\[COMPANION_ITEM_LOST:/g,"Party gives · ").replace(/\]/g,"").replace(/\|/g," · ");
   if(typeof nameMaskText==="function")list=nameMaskText(list);
-  return window.confirm("The handoff is unclear. Take these items as part of this turn?\n\n"+list+"\n\nCancel to leave this turn unapplied and try again.");
+  var line=addMsg("system",""),story=line.parentNode;
+  line.className="msg custody-choice";
+  line.setAttribute("role","group");line.setAttribute("aria-label","Proposed exchange");
+  line.style.cssText="align-self:stretch;border-left:3px solid var(--acc);background:var(--bg2);padding:12px 14px;font:14px/1.5 var(--font);color:var(--t0);overflow-wrap:anywhere";
+  var title=document.createElement("strong"),details=document.createElement("div"),hint=document.createElement("div");
+  title.textContent=plan.leave?"Take the offer?":"Accept this exchange?";title.style.color="var(--acc)";
+  details.style.cssText="white-space:pre-wrap;margin:6px 0";details.textContent=list;
+  hint.textContent=plan.leave?"Either way, the story continues.":"Revise to go back before the exchange and change your action.";hint.style.cssText="font-size:12px;color:var(--t1);margin-bottom:6px";
+  line.appendChild(title);line.appendChild(details);line.appendChild(hint);
+  if(activeChatTab==="tabletalk")showToast("A handoff needs your decision in Story.");
+  return new Promise(function(resolve,reject){
+    var done=false,observer;
+    function finish(accept){
+      if(done)return;
+      done=true;
+      if(observer)observer.disconnect();
+      var current=worldState===ws&&ws.turn===turn&&ws.character===hero&&line.parentNode===story&&document.contains(line);
+      line.remove();
+      try{
+        if(!current)custodyRefuse();
+        if(!accept&&plan.leave){resolve(plan.leave);return;}
+        if(!accept)custodyRefuse();
+        plan.receipt=reviewCustody(raw,action,"story",function(){return true;});
+        resolve(plan);
+      }catch(e){reject(e);}
+    }
+    function button(label,accept){
+      var b=document.createElement("button");b.type="button";b.className="qa";b.textContent=label;
+      b.style.minHeight="40px";if(accept)b.style.borderColor="var(--acc)";
+      b.onclick=function(){finish(accept);};line.appendChild(b);
+    }
+    button(plan.leave?"Take it":"Accept exchange",true);button(plan.leave?"Leave it":"Revise action",false);
+    if(typeof MutationObserver!=="undefined"){
+      observer=new MutationObserver(function(){if(!document.contains(line))finish(false);});
+      observer.observe(story,{childList:true});
+    }
+    story.scrollTop=story.scrollHeight;
+  });
 }
 function validateSuggestion(text,man){
   if(epilogueDecision(text)==="close")return {rule:"progress",detail:"campaign still open"};
@@ -2737,7 +2775,7 @@ function commitGmTurn(resp,opts){
   var _audioMuts=null,_audioRespawns=worldState.respawns||0;
   var o=opts||{};
   reviewProgress(resp,o.playerTxt);
-  reviewCustody(resp,o.playerTxt,"story",null,o.custody);
+  reviewCustody(resp,o.playerTxt,"story",null,o.custody&&o.custody.receipt);
   if(typeof clearPendingAction==="function")clearPendingAction();/* #14: a committed turn supersedes any persisted failed action */
   /* #197: an IN-BAND model refusal ("I cannot continue generating content for this scene…" —
      field t1985) is judged on the CLEAN text before any mutation. A refusal turn still commits
@@ -2916,6 +2954,7 @@ function commitGmTurn(resp,opts){
   if(_spMap&&narEl)narEl._sp=_spMap;   // the per-message replay button reads this at click time
   var _heldSpeech=_held&&!(typeof carMode!=="undefined"&&carMode);/* #767: held prose is not read out either; Car Mode has no page to hold it on and its loop waits on the narration, so a drive hears it as before */
   speakNarration(_heldSpeech?"":clean,_heldSpeech?null:_spMap);/* #96: map derived from the response's own [SAY:] tags; #177: entry + owning array were captured together at the stamp */
+  if(!_refusal&&o.custody&&o.custody.notice)addMsg("system",o.custody.notice);
   generateActions(narEl);
   processPendingCompanionSheets();// draw up sheets for any narrative-path join this turn (audit P2)
   /* #81: [ITEM_DEF:] proposals queued by this turn go to the player NOW — the confirm modal is
@@ -3195,7 +3234,9 @@ async function sendAction(override,opts){
       // beginAdventure. This path's order is the canonical one commitGmTurn reproduces.
       if(typeof atlasDiscoveryCheck==="function")atlasDiscoveryCheck(_mapTurnContext);
       reviewProgress(resp,txt);
-      var _custody=reviewCustody(resp,txt,"story",confirmStoryTransfer);
+      var _custody=prepareStoryCustody(resp,txt,opts&&opts.rollTag);
+      if(_custody.ask.length)_custody=await chooseStoryTransfer(_custody,txt);
+      resp=_custody.text;
       var _mapDiscoveries=(typeof atlasDiscoveryRequest==="function")?await atlasDiscoveryRequest(resp):null;
       _rollReply=(opts&&opts.rollTag)||null;/* #793: which roll this reply answers - taken once by the commit below. Set here, above the #759 wait: suites pin the wait to the commit */
       if(opts&&opts.silent&&opts.rollTag&&typeof diceRevealWait==="function")await diceRevealWait();/* #759: the reply to a roll is shown only once its dice have come to rest — requested at the click, held here, bounded by DICE_REVEAL_MAX_MS */
@@ -4104,7 +4145,9 @@ async function beginAdventure(){
     // sessionLog/state now persist BEFORE the opening scene renders, so a display throw can no
     // longer strand a saved state that lacks the opening narration. isOpening: no turn++.
     reviewProgress(resp,"");
-    var _openingCustody=reviewCustody(resp,"","story",confirmStoryTransfer);
+    var _openingCustody=prepareStoryCustody(resp,"");
+    if(_openingCustody.ask.length)_openingCustody=await chooseStoryTransfer(_openingCustody,"");
+    resp=_openingCustody.text;
     var _openingDiscoveries=(typeof atlasDiscoveryRequest==="function")?await atlasDiscoveryRequest(resp):null;
     commitGmTurn(resp,{mapExtraction:_openingDiscoveries,userMsg:intro,audioScope:_openingAudioScope,isOpening:true,custody:_openingCustody,onMutated:function(){_openingCommitted=true;/* E82 latch for the opening (user ruling 2026-07-16) */}});
     if(typeof atlasDirectionsSettle==="function")await atlasDirectionsSettle(resp,"");/* #766: the opening's seen features too */
