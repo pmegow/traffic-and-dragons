@@ -33926,6 +33926,82 @@ t("genderLabel: F→Female, NB→Non-binary, else Male (incl. unset)",function()
     return true;
   });
 
+  section("#869 premature labels and warranted conclusions");
+  t("#869 R12 false annex in a suggestion is held before Mira speaks and allowed once established",function(){
+    w503();
+    var before=applySuggestionGate(["Ask what she was promised for the false annex","Ask about her mask","Ask whether the annex is genuine"]);
+    if(/false annex/i.test(before[0]))return "premature suggestion escaped gate: "+before[0];
+    if(before[1]!=="Ask about her mask"||before[2]!=="Ask whether the annex is genuine")return "safe choice or ordinary suspicion dropped: "+JSON.stringify(before);
+    var raw='A woman at a skiff eyes your torn moth mask. [SUGGEST:Ask what she was promised for the false annex|Ask about her mask|Check the ledger]';
+    var p=prepareStoryDisclosure(raw);
+    if(/false annex/i.test(p.text)||p.text.indexOf("Ask about her mask")<0||p.text.indexOf("Check the ledger")<0)return "in-band suggest not narrowed cleanly: "+p.text;
+    reviewDisclosure(p.text);
+    sessionLog.push({role:"assistant",content:"Mira confesses she forged the annex for Devrin."});
+    var after=applySuggestionGate(["Ask what she was promised for the false annex","Ask about her mask","Check the ledger"]);
+    if(after[0]!=="Ask what she was promised for the false annex")return "warranted conclusion blocked after Mira confessed: "+after[0];
+    return !disclosureRisk(raw)?true:"warranted in-band suggestion still flagged";
+  });
+  t("#869 R18 false alibi in a quest objective is held before Devrin's alibi breaks and allowed after",function(){
+    w503();
+    var raw="The real ink stays black. Petrell is cleared. [QUEST_STEP:Cards, Coats and Alibis|Expose Devrin's false alibi|false]";
+    if(!disclosureRisk(raw))return "premature false alibi objective escaped disclosureRisk";
+    var p=prepareStoryDisclosure(raw);
+    if(/false alibi/i.test(p.text)||p.text.indexOf("[QUEST_STEP:Cards, Coats and Alibis|")<0||p.text.indexOf("alibi|false]")<0)return "objective not neutralized without dropping quest tracking: "+p.text;
+    reviewDisclosure(p.text);
+    sessionLog.push({role:"assistant",content:"Brix's pantry log contradicts Devrin's alibi — the card-table alibi was fabricated."});
+    if(disclosureRisk(raw))return "warranted objective blocked after contradiction";
+    return prepareStoryDisclosure(raw).text===raw?true:"warranted objective altered";
+  });
+  t("#869 S7 fabricated trail in a check stake is stripped without losing the roll, while honest stakes stay",function(){
+    w503();
+    var raw="The runner clutches the wax-sealed dispatch. [CHECK:Insight|+2|DC 12|swallowing a fabricated trail]";
+    if(!disclosureRisk(raw))return "premature fabricated trail stake escaped disclosureRisk";
+    var p=prepareStoryDisclosure(raw);
+    if(/fabricated trail/i.test(p.text)||p.text.indexOf("[CHECK:Insight|+2|DC 12]")<0)return "leaky stake did not keep the Insight DC 12 roll: "+p.text;
+    reviewDisclosure(p.text);
+    var honest="The runner glances away. [CHECK:Insight|+2|DC 12|missing his hesitation and taking the dispatch at face value]";
+    if(disclosureRisk(honest)||prepareStoryDisclosure(honest).text!==honest)return "honest non-spoiling stake was harmed";
+    sessionLog.push({role:"assistant",content:"The runner breaks and admits the trail was fabricated."});
+    return !disclosureRisk(raw)&&prepareStoryDisclosure(raw).text===raw?true:"warranted check stake blocked after confession";
+  });
+  t("#869 S9 sealed mine road is held before the stone speaks (authored heldFact and unmarked suggestion) and allowed after",function(){
+    w503();
+    worldState.skeleton={acts:[{title:"Act 1",status:"active",arcs:[{title:"Swamp",status:"active"},{title:"Below",status:"pending",heldFacts:[{fact:"The mine road is sealed.",shows:"Mossy quarry stone."}]}]}]};
+    if(!disclosureRisk("You spot the sealed mine road ahead.")||!disclosureRisk("[SUGGEST:Ask about the sealed mine road]"))return "authored heldFact 'The mine road is sealed.' missed 'sealed mine road'";
+    worldState.skeleton.acts[0].arcs[1].status="active";
+    if(disclosureRisk("You spot the sealed mine road ahead.")||disclosureRisk("[SUGGEST:Ask about the sealed mine road]"))return "authored heldFact stayed blocked after arc opened";
+    w503();
+    var before=applySuggestionGate(["Ask about the sealed mine road","Ask about the lights in the mire","Follow the causeway"]);
+    if(/sealed mine road/i.test(before[0]))return "unmarked sealed mine road escaped suggestion gate: "+before[0];
+    if(before[1]!=="Ask about the lights in the mire"||before[2]!=="Follow the causeway")return "safe choices altered";
+    sessionLog.push({role:"assistant",content:"SlumberCrag rumbles that the old mine road was sealed long ago."});
+    var after=applySuggestionGate(["Ask about the sealed mine road","Ask about the lights in the mire","Follow the causeway"]);
+    return after[0]==="Ask about the sealed mine road"?true:"warranted mine road suggestion stayed blocked after SlumberCrag spoke";
+  });
+  t("#869 prose breaching an unopened heldFact still aborts, while meta-tag leaks are narrowed cleanly",function(){
+    secret862();
+    var proseLeak="The courier admits the parcel is forged. [SUGGEST:Open the forged parcel|Walk away]";
+    var p1=prepareStoryDisclosure(proseLeak),threw=false;
+    if(p1.text!==proseLeak||p1.held)return "prepareStoryDisclosure must not rewrite tags when prose itself breaches a heldFact";
+    try{reviewDisclosure(p1.text);}catch(e){threw=!!e.disclosure;}
+    if(!threw)return "prose breach of unopened heldFact must still abort";
+    var tagOnly="Grit clings to the wax. [SUGGEST:Open the forged parcel|Ask about the grit][QUEST_STEP:Commission|Inspect the inverted leaf stamp|false]";
+    var p2=prepareStoryDisclosure(tagOnly);
+    if(/forged parcel|inverted leaf stamp/i.test(p2.text)||p2.text.indexOf("Ask about the grit")<0)return "clean prose with leaky meta tags not narrowed: "+p2.text;
+    reviewDisclosure(p2.text);
+    return true;
+  });
+  t("#869 wiring: sendAction, beginAdventure and rerollLastScene call prepareStoryDisclosure before reviewDisclosure",function(){
+    var g=__fsForTests.readFileSync(__rootForTests+"/game.js","utf8");
+    var s1=g.indexOf("if(!isTT){var _disc=prepareStoryDisclosure(resp);resp=_disc.text;}"),r1=g.indexOf("reviewDisclosure(resp);",s1);
+    var s2=g.indexOf("var _openDisc=prepareStoryDisclosure(resp);resp=_openDisc.text;"),r2=g.indexOf("reviewDisclosure(resp);",s2);
+    var s3=g.indexOf("var _rrDisc=prepareStoryDisclosure(resp);resp=_rrDisc.text;"),r3=g.indexOf("reviewDisclosure(resp);",s3);
+    if(s1<0||r1<0||r1-s1>120)return "sendAction missing prepareStoryDisclosure before reviewDisclosure";
+    if(s2<0||r2<0||r2-s2>120)return "beginAdventure missing prepareStoryDisclosure before reviewDisclosure";
+    if(s3<0||r3<0||r3-s3>120)return "rerollLastScene missing prepareStoryDisclosure before reviewDisclosure";
+    return true;
+  });
+
   section("#868 custody at the story boundary");
   function story868(text,act,roll){
     return prepareStoryCustody(text,act,roll);

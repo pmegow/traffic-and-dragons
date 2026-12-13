@@ -1,5 +1,9 @@
-/* #862. A reply is still disposable before discovery. A private reason belongs to
+/* #862/#869. A reply is still disposable before discovery. A private reason belongs to
    the arc, never to its public receipt. Do not echo rejected text into diagnostics. */
+var DISCLOSURE_VERDICT_RE=/\b(?:(?:forged|counterfeit|fraudulent|false|fabricated|faked|bogus|planted|staged) (?:parcel|letter|missive|dispatch|message|seal|document|deed|signature|packet|annex|alibi|trail|commission|order|report|scroll|evidence|proof|ledger|entry|record|account|claim)|(?:sealed|hidden|secret) (?:mine road|road|passage|tunnel|vault|chamber|door|gate|path|route|way|room|cellar|crypt|annex|cache|compartment)|(?:killer|murderer|assassin)s (?:sleeve|coat|cloak|button))\b/g;
+var DISCLOSURE_FALSE_EVIDENCE_RE=/\b(?:forged|forging|forgery|forgeries|counterfeit|counterfeited|fraudulent|false|fabricated|fabricating|faked|faking|bogus|planted|staged|contradicted|contradicts|disproved|disproves|refuted|refutes)\b/;
+var DISCLOSURE_HIDDEN_EVIDENCE_RE=/\b(?:sealed|hidden|secret|blocked|collapsed|barred|walled)\b/;
+var DISCLOSURE_SOFTEN_RE=/\b(?:forged|counterfeit|fraudulent|false|fabricated|faked|bogus|planted|staged)\s+(?=(?:parcel|letter|missive|dispatch|message|seal|document|deed|signature|packet|annex|alibi|trail|commission|order|report|scroll|evidence|proof|ledger|entry|record|account|claim)\b)/gi;
 function disclosureWords(s){
   return " "+String(s||"").toLowerCase().replace(/['’*_]/g,"").replace(/[\s.,!?;:()[\]{}"|“”‘–—\/-]+/g," ").trim()+" ";
 }
@@ -7,12 +11,32 @@ function factInWords(words,fact){
   var key=disclosureWords(fact).trim().replace(/^(?:the|both|a|an) /,"");
   if(!key)return false;
   if(words.indexOf(" "+key+" ")!==-1)return true;
-  /* “The parcel is forged” can appear on a button as “forged parcel”.
-     Require both the subject and the predicate, including for #829's letters. */
-  var m=key.match(/^(.+?) (?:is|are|was|were) (?:a |an )?(forgeries|forgery|forged|counterfeit|fake|fraudulent|poisoned|cursed|stolen|cracked|mined)(?: |$)/);
+  /* “The parcel is forged” / “The mine road is sealed” can appear on a button as
+     “forged parcel” or “sealed mine road”. Require both subject and predicate. */
+  var m=key.match(/^(.+?) (?:is|are|was|were) (?:a |an )?(forgeries|forgery|forged|counterfeit|fake|faked|false|fabricated|fraudulent|bogus|planted|staged|poisoned|cursed|stolen|cracked|mined|sealed|hidden|secret|blocked|buried)(?: |$)/);
   if(!m)return false;
-  var adj=/^forg/.test(m[2])?"forged":m[2];
-  return words.indexOf(" "+adj+" "+m[1]+" ")!==-1||words.indexOf(" "+m[1]+" "+key.slice(m[1].length+1).split(" ")[0]+" "+m[2]+" ")!==-1;
+  var adj=/^forg/.test(m[2])?"forged":m[2],subj=m[1];
+  if(words.indexOf(" "+adj+" "+subj+" ")!==-1||words.indexOf(" "+subj+" "+key.slice(subj.length+1).split(" ")[0]+" "+m[2]+" ")!==-1)return true;
+  return words.indexOf(" "+subj+" is "+adj+" ")!==-1||words.indexOf(" "+subj+" was "+adj+" ")!==-1||words.indexOf(" "+subj+" are "+adj+" ")!==-1||words.indexOf(" "+subj+" were "+adj+" ")!==-1;
+}
+function disclosureWordsNear(hay,phrase,re){
+  var pos=0,idx;
+  while((idx=hay.indexOf(" "+phrase+" ",pos))!==-1){
+    var before=hay.slice(Math.max(0,idx-60),idx).trim().split(" ");
+    var after=hay.slice(idx+phrase.length+2,idx+phrase.length+62).trim().split(" ");
+    var win=" "+before.slice(-6).join(" ")+" "+after.slice(0,6).join(" ")+" ";
+    if(re.test(win))return true;
+    pos=idx+1;
+  }
+  return false;
+}
+function disclosureVerdictKnown(known,released,v){
+  if(known.indexOf(" "+v+" ")!==-1||released.indexOf(" "+v+" ")!==-1||factInWords(released,v))return true;
+  var parts=v.split(" "),adj=parts[0],subj=parts.slice(1).join(" "),pred=subj+" is "+adj;
+  if(known.indexOf(" "+pred+" ")!==-1||released.indexOf(" "+pred+" ")!==-1||factInWords(known,pred))return true;
+  if(/^(?:forged|counterfeit|fraudulent|false|fabricated|faked|bogus|planted|staged)$/.test(adj))return disclosureWordsNear(known,subj,DISCLOSURE_FALSE_EVIDENCE_RE);
+  if(/^(?:sealed|hidden|secret)$/.test(adj))return disclosureWordsNear(known,subj,DISCLOSURE_HIDDEN_EVIDENCE_RE);
+  return false;
 }
 function disclosureRisk(raw){
   var text=String(raw||"").replace(/\[ARC_CONTINUE:([^\]|]+)\|[^\]]*\]/g," $1 ");
@@ -30,17 +54,70 @@ function disclosureRisk(raw){
   }
   /* Older adventures have no authored rows. Only examine labels, never
      prohibit a discovery in prose. A question from the player is not proof. */
-  var labels=text.match(/\[(?:CHECK|DICE|ITEM_DEF|ITEM_GAINED|ITEM_RENAMED|SUGGEST|ACTIONS):[^\]]*\]/gi);
+  var labels=text.match(/\[(?:CHECK|DICE|ITEM_DEF|ITEM_GAINED|ITEM_RENAMED|SUGGEST|ACTIONS|QUEST|QUEST_STEP):[^\]]*\]/gi);
   if(!labels)return false;
-  var verdicts=disclosureWords(labels.join(" ")).match(/\b(?:(?:forged|counterfeit|fraudulent) (?:parcel|letter|missive|dispatch|message|seal|document|deed|signature|packet)|(?:killer|murderer|assassin)s (?:sleeve|coat|cloak|button))\b/g);
+  var verdicts=disclosureWords(labels.join(" ")).match(DISCLOSURE_VERDICT_RE);
   if(!verdicts)return false;
   var known=disclosureWords(cleanTxt(text)),log=typeof sessionLog!=="undefined"&&sessionLog||[];
   for(i=Math.max(0,log.length-24);i<log.length;i++)if(log[i]&&log[i].role==="assistant")known+=disclosureWords(cleanTxt(String(log[i].content||"")));
   for(i=0;i<verdicts.length;i++){
-    var v=verdicts[i],parts=v.split(" "),pred=parts[1]+" is "+parts[0];
-    if(known.indexOf(" "+v+" ")===-1&&known.indexOf(" "+pred+" ")===-1&&!factInWords(released,v)&&released.indexOf(" "+pred+" ")===-1)return true;
+    if(!disclosureVerdictKnown(known,released,verdicts[i]))return true;
   }
   return false;
+}
+/* #869: when clean narration has no breach, narrow only leaky secondary meta tags
+   (SUGGEST/ACTIONS, CHECK stake, QUEST/QUEST_STEP) so valid scenes and rolls play once.
+   Prose, speech, dice and item breaches stay untouched for reviewDisclosure to fail closed. */
+function prepareStoryDisclosure(raw){
+  var s=String(raw||""),prose=typeof cleanTxt==="function"?cleanTxt(s):"";
+  if(!disclosureRisk(s)||disclosureRisk(prose))return {text:s,held:0};
+  var held=0;
+  var out=s.replace(/\[(SUGGEST|ACTIONS|CHECK|QUEST_STEP|QUEST):([^\]]*)\]/gi,function(tag,kind,body){
+    var up=String(kind||"").toUpperCase();
+    if(up==="SUGGEST"||up==="ACTIONS"){
+      var items=body.split("|"),kept=[],i,dropped=0;
+      for(i=0;i<items.length;i++){
+        var it=items[i].trim();
+        if(!it)continue;
+        if(disclosureRisk(prose+" [SUGGEST:"+it+"]"))dropped++;
+        else kept.push(it);
+      }
+      if(!dropped)return tag;
+      held+=dropped;
+      return kept.length?"["+kind+":"+kept.join("|")+"]":"";
+    }
+    if(up==="CHECK"){
+      if(!disclosureRisk(prose+" "+tag))return tag;
+      var cparts=body.split("|");
+      if(cparts.length>=4&&!/^\s*\d+d\d+/i.test(cparts[3])){
+        var trimmed="["+kind+":"+cparts.slice(0,3).join("|")+"]";
+        if(!disclosureRisk(prose+" "+trimmed)){held++;return trimmed;}
+      }
+      return tag;
+    }
+    if(up==="QUEST_STEP"){
+      if(!disclosureRisk(prose+" "+tag))return tag;
+      var qparts=body.split("|");
+      if(qparts.length>=2){
+        var softStep=qparts[1].replace(DISCLOSURE_SOFTEN_RE,"").replace(/\s{2,}/g," ").trim();
+        if(softStep&&softStep!==qparts[1].trim()){
+          qparts[1]=softStep;
+          var softened="["+kind+":"+qparts.join("|")+"]";
+          if(!disclosureRisk(prose+" "+softened)){held++;return softened;}
+        }
+      }
+      held++;
+      return "";
+    }
+    if(up==="QUEST"){
+      if(!disclosureRisk(prose+" "+tag))return tag;
+      held++;
+      return "";
+    }
+    return tag;
+  });
+  if(held&&typeof console!=="undefined")console.warn("[disclosure] #869 held "+held+" premature label"+(held>1?"s":"")+" before discovery");
+  return {text:out,held:held};
 }
 function reviewDisclosure(raw){
   if(!disclosureRisk(raw))return;

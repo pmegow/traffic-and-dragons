@@ -3220,6 +3220,7 @@ async function sendAction(override,opts){
       }catch(_rrE){if(typeof console!=="undefined")console.warn("[refusal] #323 retry call failed: "+(_rrE&&_rrE.message)+" \u2014 committing the original refusal");}
       if(_rrTh&&_rrTh.remove)_rrTh.remove();
     }
+    if(!isTT){var _disc=prepareStoryDisclosure(resp);resp=_disc.text;}
     reviewDisclosure(resp);
     if(!isTT)refuseCutReply(resp,_respFin);/* #785: before the roll's record rides in front and before anything commits */
     if(opts&&opts.rollTag&&!isTT){var _re=rollEchoDrop(resp,opts.rollTag);if(_re.dropped){resp=_re.text;if(typeof console!=="undefined")console.warn("[dice] #791 the GM repeated the roll's own [DICE:] record "+_re.dropped+" time"+(_re.dropped>1?"s":"")+" - taken out; the engine's record is the roll");}}/* #791: one card for one roll */
@@ -3388,6 +3389,7 @@ async function rerollLast(){
     var resp=await callGM(prevU.content+((typeof atlasKnowledgeRerollNote==="function")?atlasKnowledgeRerollNote():""),null,1500); // current voice; no muts, no turn++ (1500 = the turn budget, v1.540)
     th.remove();
     if(typeof atlasKnowledgeReroll==="function")resp=atlasKnowledgeReroll(resp,prevA.content);
+    var _rrDisc=prepareStoryDisclosure(resp);resp=_rrDisc.text;
     reviewDisclosure(resp);
     sessionLog.push({role:"user",content:prevU.content},{role:"assistant",content:resp});
     var clean=cleanTxt(resp),dice=diceTxt(resp);
@@ -4145,6 +4147,7 @@ async function beginAdventure(){
     if(typeof atlasClassifyStart==="function")await atlasClassifyStart(function(tx){setThinking(th,tx||"The world stirs...");});/* #708: the start's kind is asked of the story BEFORE the opening is written, so its MAP block shows the start as the story has it */
     var _openingMapContext=(typeof atlasDiscoveryContext==="function"&&atlasKnowledgeActive())?atlasDiscoveryContext():null;
     var resp=await callGM(intro);th.remove();
+    var _openDisc=prepareStoryDisclosure(resp);resp=_openDisc.text;
     reviewDisclosure(resp);
     refuseCutReply(resp,gmTurnFinish);/* #785: an opening cut before its prose is refused, never committed as a silent first scene */
     if(typeof atlasDiscoveryCheck==="function")atlasDiscoveryCheck(_openingMapContext);
