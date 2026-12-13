@@ -116,7 +116,7 @@ rc |= sabotage.prove({
   cases: [
     { label: "saveLocal grows the cloud arm back — every 'local' save POSTs (#272 D1)",
       mustFail: "armed the cloud debounce",
-      find: "function saveLocal(){var core=saveCore(),mem=saveMem();updateCampMeta();var ok=core!==false&&mem!==false;if(typeof audioScenePublish===\"function\")audioScenePublish(ok?\"save\":\"save-failed\",!ok);return ok;}",
+      find: "function saveLocal(){var ok=stageLocalTurn();if(ok)updateCampMeta();if(typeof audioScenePublish===\"function\")audioScenePublish(ok?\"save\":\"save-failed\",!ok);return ok;}",
       replace: "function saveLocal(){saveCore();saveMem();updateCampMeta();if(typeof storageAdapter!==\"undefined\")storageAdapter.syncToServer();}" },
 
     { label: "the unknown-form rescue reverts to {__lz}-only — a future form passes through poisoned (#272 D3)",

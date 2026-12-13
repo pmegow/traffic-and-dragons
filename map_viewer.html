@@ -159,6 +159,7 @@
   function tryLocalStorage(){
     try{
       var m=localStorage.getItem("tnd_mem_v10"),c=localStorage.getItem("tnd_core_v10");
+      if(localStorage.getItem("tnd_turn_undo_v1")!==null||m!==localStorage.getItem("tnd_mem_v10"))throw new Error("Save in progress or interrupted. Reopen the game and retry.");
       if(!m)return false;
       var mem=JSON.parse(m),ws=null;
       try{ws=c?JSON.parse(c):null;}catch(e2){ws=null;}

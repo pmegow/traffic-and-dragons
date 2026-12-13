@@ -121,7 +121,9 @@ test('a failed world backup write cannot persist converted legacy memory',()=>{
  try{
   assert(loadState());assert.equal(memory.map.geography.v,2,'runtime conversion is prepared even while the disk refuses the backup');
   assert.equal(convertedWrites,0);assert.equal(store.get(WSK),beforeWorld);assert.equal(store.get(MEM_KEY),beforeMemory);
+  const attempt=notices.length;
   assert.equal(saveMem(),false,'a later memory-only save must refuse until its provenance backup is durable');
+  assert(notices.slice(attempt).some(n=>n.includes("the map version and backup could not be saved")),"the map gate must explain its refusal even when a full-turn retry also protects the bytes");
   assert.equal(convertedWrites,0);assert.equal(store.get(WSK),beforeWorld);assert.equal(store.get(MEM_KEY),beforeMemory);
  }finally{store.set=set;}
  assert(notices.some(n=>n.includes('injected backup storage failure')),'the refusal has an attributable storage diagnostic');

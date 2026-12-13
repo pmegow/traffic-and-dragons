@@ -34096,6 +34096,143 @@ t("genderLabel: F→Female, NB→Non-binary, else Male (incl. unset)",function()
     delete memory.quests["The Road"];return buildArcStagingNudge()?true:"ordinary staging blocked";
   });
 
+  section("#865 durable local turn");
+  function disk865(fn){
+    if(typeof global==="undefined")return true;
+    var had="localStorage" in global,old=global.localStorage,sh=_m,keys=_mKeys,sc=saveCore,sm=saveMem,sa=saveAll,ad=storageAdapter;
+    var src=__fsForTests.readFileSync(__rootForTests+"/state.js","utf8");
+    function real(name){return (0,eval)("("+src.split("\n").filter(function(s){return s.indexOf("function "+name+"(){")===0;})[0]+")");}
+    var env={data:{},shots:[],meta:0,posts:0},id="tnd_turn_undo_v1";
+    function snap(){return JSON.parse(JSON.stringify(env.data));}
+    function before(k,v){if(env.fail)env.fail(k,v);if(k===CAMP_META_K)env.meta++;}
+    global.localStorage={getItem:function(k){return k in env.data?env.data[k]:null;},setItem:function(k,v){before(k,v);env.data[k]=String(v);env.shots.push(snap());},removeItem:function(k){before(k,null);delete env.data[k];env.shots.push(snap());}};
+    function read(d){return [WSK,SLK,MEM_KEY].map(function(k){return d[k];}).join("\n");}
+    try{
+      _m={};_mKeys={};saveCore=real("saveCore");saveMem=real("saveMem");saveAll=real("saveAll");
+      storageAdapter={syncToServer:function(){env.posts++;},resetSyncState:function(){}};
+      w503();worldState.campId="unit";env.data[ACTIVE_CAMP_K]="unit";worldState.ver=SAVE_VER;
+      env.turn=function(t){worldState.turn=t;sessionLog=[{role:"assistant",content:"turn "+t}];memory.lore=["turn "+t];};
+      env.turn(1);if(!saveLocal())return "fixture could not save t1";env.old=snap();env.shots=[];env.meta=0;env.turn(2);
+      env.keys=[WSK,SLK,MEM_KEY];env.id=id;env.read=read;env.full=function(){var d={};d[WSK]=serializeWorldState();d[SLK]=JSON.stringify(sessionLog);d[MEM_KEY]=JSON.stringify(memory);return read(d);};
+      env.quota=function(){var e=new Error("injected t2 quota");e.name="QuotaExceededError";throw e;};
+      return fn(env);
+    }finally{
+      if(had)global.localStorage=old;else delete global.localStorage;
+      _m=sh;_mKeys=keys;saveCore=sc;saveMem=sm;saveAll=sa;storageAdapter=ad;
+      if(typeof liveSaveFailed!=="undefined")liveSaveFailed=null;
+    }
+  }
+  t("#865 each failed write keeps old bytes and no shadow, metadata waits, a retry commits t2",function(){
+    return disk865(function(e){
+      var attempts=[SLK,MEM_KEY,WSK,e.id];
+      for(var i=0;i<attempts.length;i++){
+        e.fail=function(k,v){if(k===attempts[i]&&v!=null)e.quota();};
+        if(saveAll()!==false||e.read(e.data)!==e.read(e.old)||e.data[e.id]||e.meta||e.posts!==i+1||e.keys.some(function(k){return store.get(k)!==e.old[k];}))return "split at "+attempts[i];
+      }
+      e.fail=null;return saveLocal()&&e.read(e.data)===e.full()&&!e.data[e.id]?true:"failed retry";
+    });
+  });
+  t("#865 boot at every durable boundary sees t1 until publication, then exactly t2",function(){
+    return disk865(function(e){
+      var next=e.full();if(!saveLocal())return "publishing failed";
+      var cuts=e.shots.slice(),old=e.read(e.old),pending=0;
+      for(var i=0;i<cuts.length;i++){
+        e.data=cuts[i];var restoring=!!e.data[e.id];if(restoring)pending++;
+        if(restoring&&!recoverLiveTurn())return "recovery refused cut "+i;
+        if(e.read(e.data)!==(restoring?old:next)||e.data[e.id])return "torn cut "+i;
+      }
+      return pending>=4?true:"missing rollback coverage "+pending;
+    });
+  });
+  t("#865 failed recovery is sticky, blocks load and snapshot, and can resume",function(){
+    return disk865(function(e){
+      if(!saveLocal())return "no t2";
+      var cut=e.shots.filter(function(s){return s[e.id]&&s[WSK]!==e.old[WSK];})[0];
+      if(!cut)return "no interruption point";e.data=cut;
+      e.fail=function(k,v){if(k===WSK&&v===e.old[WSK])e.quota();};
+      if(loadState()||!unreadableLoad()||!e.data[e.id]||snapshotActiveCamp(true)!==false)return "read or copied a mixed turn";
+      e.fail=null;
+      return loadState()&&worldState.turn===1&&sessionLog[0].content==="turn 1"&&memory.lore[0]==="turn 1"&&!e.data[e.id]?true:"could not resume t1";
+    });
+  });
+  t("#865 corrupt recovery never overwrites the live keys, cross-owner saves refuse",function(){
+    return disk865(function(e){
+      e.data[e.id]="{broken";if(loadState()||!unreadableLoad()||e.read(e.data)!==e.read(e.old)||!e.data[e.id])return "unsafe boot";
+      delete e.data[e.id];if(!loadState())return "legacy read refused";
+      memory.campId="foreign";e.turn(3);var before=e.read(e.data);
+      return saveLocal()===false&&before===e.read(e.data)?true:"foreign owner saved";
+    });
+  });
+  t("#865 large unchanged middle is not duplicated and a denied write cannot masquerade as success",function(){
+    return disk865(function(e){
+      worldState.large=new Array(200001).join("x");worldState.suffix=1;
+      if(!saveLocal())return "first big save";var old=e.read(e.data);e.turn(3);worldState.suffix=2;e.shots=[];
+      e.fail=function(k){if(k===SLK)throw new Error("injected access denial");};
+      if(saveLocal()!==false||old!==e.read(e.data)||store.get(SLK)!==e.data[SLK])return "denied write leaked";
+      e.fail=null;if(!saveLocal())return "second big save";
+      return e.shots.some(function(s){return s[e.id]&&s[e.id].length<8192;})?true:"large journal";
+    });
+  });
+
+  section("#865 switch and reader protection");
+  t("#865 switch publication includes the active id and recovers its prior generation at every boundary",function(){
+    return disk865(function(e){
+      var w=JSON.parse(e.old[WSK]);w.campId="next";w.turn=4;
+      if(!writeLiveKeys(JSON.stringify(w),"[]",'{"campId":"next"}',"next"))return "switch refused";
+      var cuts=e.shots.slice(),pending=0;
+      for(var i=0;i<cuts.length;i++){
+        e.data=cuts[i];var undo=!!e.data[e.id];
+        if(undo){pending++;recoverLiveTurn();}
+        if(getActiveCampId()!==(undo?"unit":"next")||JSON.parse(e.data[WSK]).campId!==getActiveCampId()||JSON.parse(e.data[MEM_KEY]).campId!==getActiveCampId())return "wrong id on cut "+i;
+      }
+      return pending>=5?true:"active id outside transaction";
+    });
+  });
+  t("#865 failed live-key swap restores the triple even when the marker itself fits",function(){
+    return disk865(function(e){
+      e.fail=function(k,v){if(k===SLK&&v==="different")e.quota();};
+      if(writeLiveKeys("new world","different","new memory")!==false)return "should fail";
+      if(e.read(e.data)!==e.read(e.old)||e.data[e.id]||store.get(SLK)!==e.old[SLK])return "live swap leaked";
+      return true;
+    });
+  });
+  t("#865 live satellites and cloud copy refuse an interrupted turn",function(){
+    if(typeof __fsForTests==="undefined")return true;
+    var files=["map_viewer.html","story_compiler.html","ui-campaigns.js"];
+    for(var i=0;i<files.length;i++){
+      var s=__fsForTests.readFileSync(__rootForTests+"/"+files[i],"utf8");
+      var body=s.slice(s.indexOf(i===2?"function campCloudPushSilent(":"function tryLocalStorage(")).split("\n  }catch")[0].slice(0,1600);
+      if(i===2?body.indexOf("liveReady()")<0:body.indexOf("tnd_turn_undo_v1")<0||body.indexOf("tnd_turn_undo_v1")<body.indexOf('getItem("tnd_mem_v10")'))return "unprotected "+files[i];
+    }
+    return true;
+  });
+
+  section("#865 publication edge cases");
+  t("#865 interrupted marker removal cannot expose the newer turn and a later memory save retries the lot",function(){
+    return disk865(function(e){
+      e.fail=function(k,v){if(k===e.id&&v===null)throw new Error("cannot remove the commit marker");};
+      if(saveLocal()!==false||!e.data[e.id]||e.read(e.data)!==e.read(e.old))return "marker failure committed";
+      e.fail=null;return saveMem()&&e.read(e.data)===e.full()&&!e.data[e.id]?true:"memory got ahead";
+    });
+  });
+  t("#865 a damaged new value refuses rollback before touching any component",function(){
+    return disk865(function(e){
+      if(!saveLocal())return "no t2";
+      var cut=e.shots.filter(function(s){return s[e.id]&&s[MEM_KEY]!==e.old[MEM_KEY];})[0];if(!cut)return "no full cut";
+      e.data=cut;e.data[MEM_KEY]+="unexpected bytes";var saved=e.read(e.data);
+      return !loadState()&&unreadableLoad()&&e.data[e.id]&&e.read(e.data)===saved?true:"rewrote a foreign generation";
+    });
+  });
+  t("#865 near quota fails before mutation and retains exact nulls for a new campaign",function(){
+    return disk865(function(e){
+      e.data={};e.fail=function(k,v){if(k===MEM_KEY&&v)e.quota();};
+      if(saveLocal()!==false||e.keys.some(function(k){return k in e.data;})||e.data[e.id])return "partial first turn";
+      e.fail=null;e.data=e.old;var old=e.read(e.data);
+      e.fail=function(k,v){if(k===e.id&&v&&v.length>100)e.quota();};
+      return !saveLocal()&&e.read(e.data)===old&&!e.data[e.id]?true:"overwrote the fallback";
+    });
+  });
+
   section("#503 a name that contradicts the record is another person");
   function w503(){makeIdWorld();worldState.turn=78;worldState.npcs=[];memory.npcs={};}
   function roster503(){return worldState.npcs.map(function(n){return n.name+" ["+(n.status||"")+"|"+(n.pronouns||"?")+"]";}).join("; ");}

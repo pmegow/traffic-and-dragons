@@ -422,14 +422,14 @@ function restoreTranscriptRescue(){
     return true;
   }catch(e){console.error("[save] transcript rescue re-inflate failed — keeping the rescue blob",e);return false;}
 }
-function saveCore(){try{inventoryStampWorld(worldState);/* #599 (c2), review 3 */store.set(WSK,serializeWorldState());store.set(SLK,JSON.stringify(sessionLog));return true;}catch(e){if(typeof showToast==="function")showToast("⚠ Save failed — storage full. Free space: Campaigns → \"Remove local\" on old campaigns.");console.error("[save] saveCore failed:",e);return false;}}
+function saveCore(){try{inventoryStampWorld(worldState);/* #599 (c2), review 3 */return persistCore();}catch(e){return liveFailure(e);}}
 // #365: memory carries its owner's campId. Stamped on save when unset; a DIFFERENT stamp is never
 // overwritten, so a half-switched pair (live worldState = B, live memory = A — the 2026-09-05 #337
 // failure that ran the Runelords campaign on the Iron Meridian's memory for 28 turns) stays
 // detectable by memoryOwnerMismatch on the next load instead of being silently adopted.
 function memoryOwnerMismatch(ws,mem){return !!(ws&&mem&&ws.campId&&mem.campId&&ws.campId!==mem.campId);}
 function memoryOwnerStamp(){if(typeof worldState!=="undefined"&&worldState&&worldState.campId&&memory&&!memory.campId)memory.campId=worldState.campId;}
-function saveMem(){try{if(typeof atlasKnowledgeCanSaveMemory==="function"&&!atlasKnowledgeCanSaveMemory())return false;memoryOwnerStamp();store.set(MEM_KEY,JSON.stringify(memory));return true;}catch(e){if(typeof showToast==="function")showToast("⚠ Memory save failed — storage full.");console.error("[save] saveMem failed:",e);return false;}}
+function saveMem(){try{if(memoryOwnerMismatch(worldState,memory))throw new Error("memory belongs to another campaign");if(!liveBatch){if(typeof atlasKnowledgeCanSaveMemory==="function"&&!atlasKnowledgeCanSaveMemory())return false;if(liveSaveFailed&&liveSaveFailed===worldState)return saveWholeTurn();}memoryOwnerStamp();var s=JSON.stringify(memory);if(liveBatch){liveBatch[2]=s;return true;}recoverLiveTurn();store.set(MEM_KEY,s);if(liveRead(MEM_KEY)!==s)throw new Error("memory write denied");return true;}catch(e){delete _m[MEM_KEY];delete _mKeys[MEM_KEY];return liveFailure(e);}}
 // #2 (quota): snapshotActiveCamp() removed from saveAll — it duplicated the ENTIRE active state (incl. portraits)
 // into tnd_camp_<id>_* on every turn, redundant with tnd_core_v10. The active campaign is still snapshotted on
 // switch-away, beforeunload, and campaign ops — the moments the snapshot is actually read. ~halves the per-turn write.
@@ -439,7 +439,7 @@ function saveMem(){try{if(typeof atlasKnowledgeCanSaveMemory==="function"&&!atla
    the next turn's POST or any page-hide flush (syncNow on beforeunload/visibilitychange — the
    device-handoff case). A second device pulling MID-session may show the previous turn's
    suggestion buttons: cosmetic, accepted by ruling. */
-function saveLocal(){var core=saveCore(),mem=saveMem();updateCampMeta();var ok=core!==false&&mem!==false;if(typeof audioScenePublish==="function")audioScenePublish(ok?"save":"save-failed",!ok);return ok;}
+function saveLocal(){var ok=stageLocalTurn();if(ok)updateCampMeta();if(typeof audioScenePublish==="function")audioScenePublish(ok?"save":"save-failed",!ok);return ok;}
 function saveAll(){var ok=saveLocal();if(typeof storageAdapter!=="undefined")storageAdapter.syncToServer();return ok;}
 // #12 — append-only campaign transcript: the verbatim prose record for the story compiler (#11) + cross-device
 // completeness. Lives in worldState (rides in the sync blob). Written from the turn sources (sendAction/beginAdventure),
@@ -992,6 +992,8 @@ function checkpointRestore(snap,opts){
   return {ok:true,turn:liveTurn,camp:where,respawn:ws.respawns};
 }
 function loadState(opts){/* opts.screen (the boot): an unreadable save is shown on the refusal screen, so it is not also toasted */
+  try{recoverLiveTurn();}catch(err){worldState=null;_versionRefusedLoad=null;refuseUnreadableSave(null,err,"recovered",!!(opts&&opts.screen));return false;}
+  liveSaveFailed=null;
   var ws,sl,mm,_mapHealed=false;try{ws=store.get(WSK);sl=store.get(SLK);mm=store.get(MEM_KEY);}catch(e){return false;}
   // Reset the per-campaign sync bookkeeping (audit E32) — loadState runs on init AND on every
   // campaign switch, so the ACK baseline / failure count don't carry across campaigns.
@@ -1372,6 +1374,8 @@ function updateCampMeta(){
    keepalive beacon itself (the beforeunload handler). A plain fetch is abandoned on unload (E34), so
    that first POST never landed: it only double-counted usage.syncPosts and set _syncing on the way out. */
 function snapshotActiveCamp(opts){
+  if(!liveReady())return false;
+  if(liveSaveFailed&&liveSaveFailed===worldState&&!saveLocal())return false;
   var quiet=(opts===true)||!!(opts&&opts.quiet),noSync=!!(opts&&opts.noSync);
   var id=getActiveCampId();if(!id)return true;
   var ws=store.get(WSK),sl=store.get(SLK),mem=store.get(MEM_KEY);
@@ -1435,21 +1439,14 @@ function writeCampaignSlot(id,ws,sl,mem,label,quiet){
     return false;
   }
 }
-// #337: THE writer for the live triple (WSK/SLK/MEM_KEY); null/undefined deletes the key. On a
-// quota throw the PREVIOUS live values are restored (that layout fits — it existed a moment ago)
-// and false returns; the caller owns the toast because it knows the context (switch vs pull).
-function writeLiveKeys(ws,sl,mem){
-  var prevWs=store.get(WSK),prevSl=store.get(SLK),prevMem=store.get(MEM_KEY);
-  function put(k,v){if(v!=null)store.set(k,v);else store.del(k);}
-  try{put(WSK,ws);put(SLK,sl);put(MEM_KEY,mem);return true;}
-  catch(e){
-    console.error("[camps] live-key write failed — storage full:",e);
-    try{put(WSK,prevWs);put(SLK,prevSl);put(MEM_KEY,prevMem);}
-    catch(x){console.error("[camps] live-key ROLLBACK failed — the live keys may be mixed; the next autosave rewrites them from the globals:",x);}
-    return false;
-  }
+// A switch includes its active id. A pull keeps the current id. A failed
+// recovery must leave its marker and any referenced outgoing slot intact.
+function writeLiveKeys(ws,sl,mem,targetId){
+  try{return livePublish([ws,sl,mem],targetId);}
+  catch(e){return liveFailure(e);}
 }
 function switchToCampaign(id){
+  if(!liveReady()||(liveSaveFailed&&liveSaveFailed===worldState&&!saveLocal()))return false;
   // #337 (owner field failure 2026-09-05, Runelords Lv13 ⇄ Iron Meridian t228): the switch is
   // sequenced for a MINIMAL peak footprint and every write is guarded. The old order snapshotted the
   // outgoing campaign (+a) and then wrote the target into the live keys UNGUARDED — peak footprint
@@ -1479,8 +1476,7 @@ function switchToCampaign(id){
   // B4: abort BEFORE touching the live keys if the outgoing snapshot couldn't be written (storage
   // full) — proceeding would overwrite the only local copy of the outgoing campaign's newest turns.
   if(!snapshotActiveCamp(true)){restoreTargetSlot();fullToast("Backing up the current campaign");return false;}
-  if(!writeLiveKeys(tgtWs,tgtSl,tgtMem)){restoreTargetSlot();fullToast("Loading it");return false;}
-  setActiveCampId(id);
+  if(!writeLiveKeys(tgtWs,tgtSl,tgtMem,id)){if(liveReady())restoreTargetSlot();fullToast("Loading it");return false;}
   var ok=loadState();
   if(!ok){
     // Roll back (audit E35): without this, when loadState() fails on a corrupt target slot, the active
@@ -1488,8 +1484,7 @@ function switchToCampaign(id){
     // campaign — the next saveAll then writes campaign A's state under campaign B's id, locally AND
     // on the server. The previous layout fits by construction (it existed at entry).
     var _vr=_versionRefusedLoad||_unreadableLoad;/* #599 (a): read before the rollback's own loadState resets it (review R11); S3: an unreadable slot has said its own reason too, and kept a copy */
-    writeLiveKeys(prevWs,prevSl,prevMem);
-    setActiveCampId(prevId);
+    if(!writeLiveKeys(prevWs,prevSl,prevMem,prevId))return false;
     loadState(); // restore the previous campaign into the globals
     restoreTargetSlot();
     if(typeof showToast==="function"&&!_vr)showToast("Couldn't load that campaign — its save looks corrupted.");/* #599 (a): a newer-build refusal already said the real reason */

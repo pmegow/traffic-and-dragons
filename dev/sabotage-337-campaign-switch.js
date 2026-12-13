@@ -13,11 +13,9 @@ var rc = sabotage.prove({
       find: "  removeCampaignLocalCopy(id);\n  // B4: abort BEFORE touching the live keys",
       replace: "  // B4: abort BEFORE touching the live keys" },
     { label: "unguard the live-key write (the uncaught QuotaExceededError of the field report)",
-      find: "  try{put(WSK,ws);put(SLK,sl);put(MEM_KEY,mem);return true;}\n  catch(e){",
-      replace: "  put(WSK,ws);put(SLK,sl);put(MEM_KEY,mem);return true;\n  if(0){" },
-    { label: "skip restoring the previous live triple after a failed write",
-      find: "    try{put(WSK,prevWs);put(SLK,prevSl);put(MEM_KEY,prevMem);}",
-      replace: "    try{}" },
+      find: "  try{return livePublish([ws,sl,mem],targetId);}\n  catch(e){return liveFailure(e);}",
+      replace: "  return livePublish([ws,sl,mem],targetId);",
+      mustFail: "live-key write cannot fit" },
     { label: "leave the target slot unrestored after a failed switch",
       find: "  if(!snapshotActiveCamp(true)){restoreTargetSlot();fullToast(",
       replace: "  if(!snapshotActiveCamp(true)){fullToast(" },
@@ -38,4 +36,13 @@ if (rc === 0) {
     ]
   });
 }
+rc |= sabotage.prove({
+  file: "save-journal.js",
+  command: ["node", ["dev/run-tests.js", "#865 switch and reader protection"]],
+  cases: [
+    { label: "skip restoring the previous live triple after a failed write",
+      find: "try{recoverLiveTurn();}catch(r)", replace: "try{}catch(r)",
+      mustFail: "#865 failed live-key swap restores the triple" }
+  ]
+});
 process.exit(rc);

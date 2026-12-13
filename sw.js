@@ -1,4 +1,4 @@
-var CACHE = "tnd-v3-1551";
+var CACHE = "tnd-v3-1552";
 importScripts("audio-catalog.js?build="+CACHE,"audio-loader.js?build="+CACHE,"audio-cache.js?build="+CACHE);
 var AUDIO_CACHE_NAME="tnd-audio-"+AUDIO_CATALOG.version;
 var deliveryCache=createAudioCache({catalog:AUDIO_CATALOG,name:AUDIO_CACHE_NAME,caches:caches,fetch:function(r){return fetch(r);},warn:function(reason){
@@ -34,6 +34,7 @@ var APP_SHELL = [
   "/helpers.js",
   "/inventory.js",
   "/state.js",
+  "/save-journal.js",
   "/storage-adapter.js",
   "/memory.js",
   "/clock.js",

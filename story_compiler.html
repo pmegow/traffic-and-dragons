@@ -235,6 +235,7 @@
       var c=localStorage.getItem("tnd_core_v10");
       if(!c){if(loud)setSrc("no campaign in this browser's storage",true);return false;}
       var m=localStorage.getItem("tnd_mem_v10");
+      if(localStorage.getItem("tnd_turn_undo_v1")!==null||c!==localStorage.getItem("tnd_core_v10"))throw new Error("Save in progress or interrupted. Reopen the game and retry.");
       var ws=JSON.parse(c),mem=null;
       try{mem=m?JSON.parse(m):null;}catch(e2){mem=null;warn("live memory store did not parse — compiling without chapter boundaries");}
       return normalize({worldState:ws,memory:mem},"live campaign"+(ws&&ws.campName?" · "+ws.campName:""),true);

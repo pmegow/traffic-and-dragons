@@ -85,6 +85,7 @@ function campCloudPushSilent(id,cb){
   // written on campaign switch and may be many turns stale).
   var isActive=id===getActiveCampId();
   var name=campDisplayName(id);
+  if(isActive&&(!liveReady()||(liveSaveFailed&&liveSaveFailed===worldState&&!saveLocal()))){if(cb)cb(false);return;}
   var ws=isActive?store.get(WSK):store.get(campSlotKey(id,"ws"));
   var sl=isActive?store.get(SLK):store.get(campSlotKey(id,"sl"));
   var mem=isActive?store.get(MEM_KEY):store.get(campSlotKey(id,"mem"));
