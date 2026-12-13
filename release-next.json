@@ -1,6 +1,7 @@
 {
-  "version": "v1.1549",
+  "version": "v1.1550",
   "actions": [
+    "Check who takes an item before changing inventory. Ask once when a handoff is unclear.",
     "Keep private arc reasons off screen and check for undiscovered facts before narrating, suggesting actions or reading recaps.",
     "Characters with a shared description and different occupations keep separate introductions, voices and memories.",
     "Unnamed character masking no longer replaces words inside place names like Forest Road.",

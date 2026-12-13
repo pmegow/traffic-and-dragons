@@ -33926,6 +33926,100 @@ t("genderLabel: F→Female, NB→Non-binary, else Male (incl. unset)",function()
     return true;
   });
 
+  section("#864 custody before credit");
+  function custody864(act,raw){
+    w503();worldState.character.inventory=["Silver button","Ink"];worldState.character.coin=700;
+    var before=JSON.stringify([worldState,memory,sessionLog]),err=null;
+    try{commitGmTurn(raw+" [GOLD:-2][XP:10][ITEM_DEF:Silver button|0|Blue enamel]",{playerTxt:act,userMsg:act,logPlayer:true});}catch(e){err=e;}
+    return err&&err.custody&&before===JSON.stringify([worldState,memory,sessionLog])?true:"gain was not held before the transaction: "+(err&&err.message);
+  }
+  t("#864 pointing leaves the existing stack, payment, proposal and memory alone",function(){
+    return custody864("I point out the silver button without moving it.","Orris holds the button aloft. [ITEM_GAINED:Silver button][SUGGEST:Take the button|Study it|Leave]");
+  });
+  t("#864 the cypress tally cannot put an unexplained fitting into a pack",function(){
+    return custody864("I read the tally.","It lists two poachers. No prince. [ITEM_GAINED:Manufactured iron fitting]");
+  });
+  t("#864 one transfer cannot vouch for another object, holder or failed attempt",function(){
+    var rows=[
+      ["I take the apple.","You pocket the apple. The button stays with Orris. [ITEM_GAINED:Apple][ITEM_GAINED:Silver button]"],
+      ["I pick up the button.","You cannot take the button. Orris keeps it. [ITEM_GAINED:Silver button]"],
+      ["I inspect the button.","Orris pockets the button. [COMPANION_ITEM_GAINED:Mira|Silver button]"],
+      ["I leave the button untouched.","You read a ledger. [ITEM_LOST:Silver button] Later, a guard nods. [COMPANION_ITEM_GAINED:Mira|Silver button]"]
+    ];
+    for(var i=0;i<rows.length;i++)if(custody864(rows[i][0],rows[i][1])!==true)return "unguarded "+i;
+    return true;
+  });
+  t("#864 recorded accusation stays in the king's fist until the narrated tuck into mail",function(){
+    var c=JSON.parse(__fsForTests.readFileSync(__rootForTests+"/dev/corpus_playtest_v11536_829_trialG.json","utf8"));
+    var row=function(n){return c.raw.filter(function(r){return r.turn===n;})[0].raw;};
+    var act=function(n){return c.log.filter(function(r){return r.turn===n;})[0].action;};
+    var result=custody864(act(6),row(6));if(result!==true)return result;
+    reviewCustody(row(10),act(10));return true;
+  });
+  t("#864 permit a voluntary pickup, gift by description, purchase, borrowed evidence and counted pairs",function(){
+    if(typeof reviewCustody!=="function")return "no custody check";
+    w503();on503("Mira","she/her");worldState.npcs[0].partyMember=true;worldState.npcs[0].charSheet={name:"Mira",inventory:["Ink"]};
+    reviewCustody("Orris nods. [ITEM_GAINED:Silver button]","I pick up the silver button.");
+    reviewCustody("She presses a leaf-shaped sliver into your palm. [ITEM_GAINED:Forest safe-conduct]","I listen.");
+    reviewCustody("You buy two torches. [GOLD:-2][ITEM_GAINED:Torch x2]","Buy the torches.");
+    reviewCustody("Orris lends you the iron fitting. [ITEM_GAINED:Manufactured iron fitting]","May I borrow the fitting?");
+    reviewCustody("[COMPANION_ITEM_LOST:Mira|Ink x3][ITEM_GAINED:Ink x3]","");
+    reviewCustody("[ITEM_LOST:Torch x2][COMPANION_ITEM_GAINED:Mira|Torch x2]","");
+    reviewCustody("Mira picks up the ruby. [COMPANION_ITEM_GAINED:Mira|Ruby]","I watch her.");
+    return true;
+  });
+  t("#864 Define cannot grant items, and acquisition buttons respect prior custody",function(){
+    if(typeof reviewCustody!=="function")return "no review boundary";
+    w503();worldState.character.inventory=["Silver button"];
+    var failed=false;try{reviewCustody("You take it. [ITEM_GAINED:Silver button]","","define");}catch(e){failed=!!e.custody;}
+    var a=applySuggestionGate(["Take the silver button","Inspect the silver button","Take another silver button"]);
+    return failed&&a[0]!=="Take the silver button"&&a[1]==="Inspect the silver button"&&a[2]==="Take another silver button"?true:a.join(" / ");
+  });
+
+  section("#864 transfer by description");
+  t("#864 no acquisition from spotting an object or hearing a different offer",function(){
+    var c=JSON.parse(__fsForTests.readFileSync(__rootForTests+"/dev/corpus_playtest_v11536_829_runB.json","utf8")),cases=[
+      "You find a silver button under glass, still in its case. [ITEM_GAINED:Silver button]",
+      "You watch Orris pocket the silver button. [ITEM_GAINED:Silver button]",
+      "She hands you a pear. [ITEM_GAINED:Iron fitting]",
+      c.raw.filter(function(x){return x.turn===7;})[0].raw
+    ];
+    for(var i=0;i<cases.length;i++){if(custody864("I look.",cases[i])!==true)return "missing transfer "+i;}
+    return true;
+  });
+  t("#864 an actual handoff can use another label or a pronoun",function(){
+    var c=JSON.parse(__fsForTests.readFileSync(__rootForTests+"/dev/corpus_playtest_v11536_829_trialF.json","utf8"));
+    w503();reviewCustody(c.raw.filter(function(x){return x.turn===5;})[0].raw,"I thank the guard.");
+    reviewCustody("He brings it to you. [ITEM_GAINED:Physician's Ledger]","Ask about the ledger.");
+    return true;
+  });
+
+  section("#864 acquisition scope");
+  t("#864 explicit receipt by pronoun and scavenging for supplies survive descriptive renaming",function(){
+    w503();reviewCustody("You grab it and run. [ITEM_GAINED:Silver button]","I take it.");
+    reviewCustody("Two blankets and a flask go into your pack. [ITEM_GAINED:Blanket x2][ITEM_GAINED:Flask]","I search the wagon for supplies.");
+    reviewCustody("You seize it. [ITEM_GAINED:Vial of Shadow Ichor]","I seize the glowing vial.");
+    return true;
+  });
+  t("#864 an unsuccessful request or inspecting a purchase does not consent to an exchange",function(){
+    if(custody864("I inspect the loot without taking it.","A button sits there. [ITEM_GAINED:Silver button]")!==true)return "loot as noun";
+    return custody864("I ask whether I can buy the button.","He refuses to sell it. [ITEM_GAINED:Silver button]");
+  });
+
+  section("#864 doubtful transfers");
+  t("#864 an uncertain delivery needs one explicit decision bound to that exact turn",function(){
+    w503();var calls=0,raw="The traveller opens his saddlebag. [ITEM_GAINED:Wool blanket][ITEM_GAINED:Water flask][GOLD:-2]",act="I barter with him.",before=JSON.stringify(worldState);
+    function consent(items,coins){calls++;return items.length===2&&coins.length===1;}
+    var receipt=reviewCustody(raw,act,"story",consent);
+    if(calls!==1||!receipt||before!==JSON.stringify(worldState))return "wrong confirmation";
+    reviewCustody(raw,act,"story",null,receipt);
+    var reject=0;
+    try{reviewCustody(raw+"[XP:1]",act,"story",null,receipt);}catch(e){if(e.custody)reject++;}
+    try{reviewCustody(raw,act,"story",function(){return false;});}catch(e){if(e.custody)reject++;}
+    try{reviewCustody("Orris has it. [ITEM_GAINED:Silver button]","I point out the button without moving it.","story",consent);}catch(e){if(e.custody)reject++;}
+    return reject===3&&calls===1?true:"a receipt escaped its scope or overrode a refusal";
+  });
+
   section("#503 a name that contradicts the record is another person");
   function w503(){makeIdWorld();worldState.turn=78;worldState.npcs=[];memory.npcs={};}
   function roster503(){return worldState.npcs.map(function(n){return n.name+" ["+(n.status||"")+"|"+(n.pronouns||"?")+"]";}).join("; ");}

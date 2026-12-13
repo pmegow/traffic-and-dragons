@@ -537,3 +537,85 @@ function invDropNamesText(names){
   names=names||[];if(names.length<=4)return names.join(", ");
   return names.slice(0,4).join(", ")+" and "+(names.length-4)+" more";
 }
+
+/* #864. The parser knows how many units moved. A generated gain must first
+   have a source. Only the loss in its own block can cover a paired transfer.
+   Review the whole proposal before any receipt, payment or pending definition. */
+function custodyPaired(text,spans,m){
+  var span=spans[tagBlockIndex(spans,m.index)];
+  if(!span)return false;
+  var block=text.slice(span[0],span[1]),loss=m[1]?/\[ITEM_LOST:([^\]]+)\]/g:/\[COMPANION_ITEM_LOST:([^|\]]+)\|([^\]]+)\]/g,l;
+  while((l=loss.exec(block))){
+    if(itemPairKey(l[l.length-1])!==itemPairKey(m[3]))continue;
+    if(m[1])return true;
+    var owner=findCompanionChar(l[1]);if(owner&&owner.inventory)return true;
+  }
+  return false;
+}
+function custodyEvidence(gain,action,prose,single){
+  var owner=String(gain[2]||"").trim().toLowerCase(),key=itemPairKey(gain[3]).replace(/-/g," "),noun=key.split(/\s+(?:of|from|with|for)\s+/)[0].split(/\s+/).pop(),i;
+  function mentions(s){
+    var words=" "+s.replace(/[^a-z0-9\u00c0-\uffff]+/g," ")+" ";
+    return words.indexOf(" "+noun+" ")!==-1||words.indexOf(" "+noun+"s ")!==-1||words.indexOf(" "+noun+"es ")!==-1;
+  }
+  var a=action.toLowerCase(),p=prose.toLowerCase(),about=mentions(a);
+  var noMove=/\b(?:without (?:moving|taking|touching|picking)|untouched|leave .{0,55}(?:alone|behind|in place|with)|(?:do not|don't|never|refuse to) (?:take|touch|pick|move|accept))\b/;
+  if((about||single)&&noMove.test(a))return false;
+  var lines=p.split(/[.!?;\n]/),took=false,subject=owner||"you";
+  var acquire=/\b(?:take|pick up|collect|recover|borrow|pocket|receive|buy|accept|claim|retrieve|gather|grab|secure|stow|tuck|pack|loot|seize|scoop|snatch|purchase|pluck|slip|pull|lift|salvage|extract|acquire|steal|obtain|catch|craft|equip|pry|strip|sling|wear|carry|wrench|picks up)(?:s|ed|d)?\b/;
+  for(i=0;i<lines.length;i++){
+    var line=lines[i],match=mentions(line);
+    if(!match&&!single)continue;
+    if(/\b(?:refuses? to (?:sell|give|lend|hand)|will not sell|snatches? it back|out of reach)\b/.test(line))return false;
+    if(/\b(?:cannot|can't|unable to|fail to|do not|don't|refuse to|won't let you) (?:take|pick|collect|move|accept|buy|grab|remove|lift|pocket)\b/.test(line)||noMove.test(line))return false;
+    if(match&&/\b(?:stays?|remains?) (?:with|in (?:his|her|their)|on the|untouched)|\b(?:keeps?|retains?) (?:hold of |possession of )?(?:the |his |her |their )/.test(line))return false;
+    var at=(" "+line+" ").indexOf(" "+subject+" "),verb=at<0?"":line.slice(at+subject.length).trim().replace(/^(?:\w+ly\s+)+/,"");
+    var move=acquire.exec(verb);
+    if(move&&move.index===0&&(match||single&&/^(?:\w+ (?:it|them)\b|tuck|pocket|stow|receive|accept|collect|retrieve|loot|purchase|salvage|equip|sling|pry|snatch|pull|pluck|strip)\b/.test(verb)))took=true;
+    if(owner){
+      if(match&&at>=0&&/\b(?:hands?|gives?|lends?|passes?|awards?)\b/.test(line))took=true;
+    }else{
+      if((match||single&&/\b(?:it|them)\b/.test(line))&&/\b(?:hands?|brings?|gives?|lends?|passes?|grants?|awards?|tosses|slides?|sells?|pays?|throws?|entrusts?) (?:\w+ ){0,6}you\b/.test(line))took=true;
+      if(/\b(?:into|onto|around|over|to) your (?:\w+ ){0,2}(?:palm|hand|fingers|wrist|pocket|pack|bag|satchel|neck|finger|grasp|belt)\b/.test(line))took=true;
+    }
+  }
+  if(took)return true;
+  var request=/\?|^(?:i )?(?:ask|consider|inspect|discuss|look|check|watch|examine|decide whether)\b/.test(a);
+  if(request)return null;
+  if(!owner&&/\b(?:take .+ up on|accept) (?:the |their |his |her )?offer\b/.test(a)&&/\b(?:hands?|turns?|passes?) over\b[^.!?]*\b(?:supplies|goods|bundle|gear|equipment)\b/.test(p))return true;
+  if((about||single&&/\b(?:it|them)\b/.test(a))&&acquire.test(a)&&(!owner||a.indexOf(owner)!==-1||/\b(?:party|companions)\b/.test(a)))return true;
+  /* A requested haul or shopping list may span several names. An inspection
+     alone is different, even when the label is the object under inspection. */
+  if(owner)return null;
+  return /^(?:i |we )?(?:loot|plunder|scavenge|rummage|purchase|buy|gather supplies|search .{0,55}(?:corpse|body|dead|supplies|loot|coin|keys|anything useful))\b/.test(a)||null;
+}
+function reviewCustody(raw,playerTxt,kind,decide,receipt){
+  var text=String(raw||"");
+  if(!/\[(?:COMPANION_)?ITEM_GAINED:/.test(text))return;
+  var re=/\[(?:(COMPANION_)ITEM_GAINED:([^|\]]+)\||ITEM_GAINED:)([^\]]+)\]/g,spans=tagBlockSpans(text),pending=[],m;
+  while((m=re.exec(text)))if(kind==="define"||!custodyPaired(text,spans,m))pending.push(m);
+  var prose=cleanTxt(text),action=String(playerTxt||""),ask=[],blocked=false;
+  if(receipt&&receipt.ws===worldState&&receipt.turn===worldState.turn&&receipt.text===text&&receipt.action===action&&kind==="story")return;
+  for(var i=0;i<pending.length;i++){
+    var evidence=kind==="define"?false:custodyEvidence(pending[i],action,prose,pending.length===1);
+    if(evidence===false){blocked=true;break;}
+    if(evidence===null)ask.push((pending[i][2]||"You")+" — "+pending[i][3]);
+  }
+  if(!blocked){
+    if(!ask.length)return;
+    if(kind==="story"&&decide&&decide(ask,text.match(/\[(?:GOLD|(?:COMPANION_)?ITEM_LOST):[^\]]+\]/g)||[])===true){
+      return {ws:worldState,turn:worldState.turn,text:text,action:action};
+    }
+  }
+  if(blocked||ask.length){
+    var err=new Error("An inventory change lacked a clear transfer. Retry or say what to take and what to leave.");
+    err.custody=true;err.storyReview=true;console.warn("[inventory] "+err.message);throw err;
+  }
+}
+function custodyRepeat(t){
+  var m=String(t||"").match(/^(?:take|pick up|collect|pocket|grab) the ([^.,!?]+)[.!]?$/i);
+  if(!m||!worldState||!worldState.character)return false;
+  var rows=invEntries(worldState.character.inventory||[]),k=itemPairKey(m[1]);
+  for(var i=0;i<rows.length;i++)if(itemBaseKey(rows[i].name)===k)return true;
+  return false;
+}
