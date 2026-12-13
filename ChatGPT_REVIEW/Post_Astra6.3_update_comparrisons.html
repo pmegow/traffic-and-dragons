@@ -36,12 +36,18 @@ small,.note{font-size:.91rem;color:var(--soft)}
 table{border-collapse:collapse;width:100%;margin:22px 0;text-align:left;font-size:.95rem}
 td,th{padding:14px 12px 14px 0;border-bottom:1px solid var(--line);vertical-align:top}
 td:first-child{width:18%;font-weight:600}
+#scorecard th:nth-child(2){width:13%}
+#scorecard td:nth-child(3){width:31%}
+#scorecard td:nth-child(3) strong{display:block;color:var(--rust);margin-bottom:4px}
+#scorecard td:nth-child(2){font-variant-numeric:tabular-nums;white-space:nowrap}
 th{border-bottom:2px solid var(--green)}
 tr,article,aside,blockquote{break-inside:avoid}
 article{display:grid;grid-template-columns:5em minmax(0,1fr) minmax(0,1.18fr);gap:1.4em;border-top:1px solid var(--line);padding:15px 0;font-size:.96rem}
 article p+p{margin:0}article b{color:var(--green)}
 footer>div{padding-block:32px}
 @media(max-width:680px){
+#scorecard td:nth-child(3){width:auto}
+#scorecard td:nth-child(3) strong{display:inline}
 nav{position:static}nav>div{gap:8px 16px}
 section{padding-block:32px}
 .columns,article{grid-template-columns:1fr;gap:12px}
@@ -59,7 +65,7 @@ td,td:first-child{width:auto;padding:4px 0;border:none}td[data-label]::before{co
 <p class="deck">Noll got his sister a hearing. Tamsin got the mine workers a voice. Both stories rewarded the choices I cared most about. The game also interrupted play with 39 rejected replies.</p>
 <p class="meta">Astra 6.3 &nbsp; · &nbsp; 12–13 December 2026 &nbsp; · &nbsp; v1.1547 → v1.1553 &nbsp; · &nbsp; 100 new turns &nbsp; · &nbsp; Full spoilers</p>
 </div></header>
-<nav aria-label="Sections"><div><a href="#verdict">Verdict</a><a href="#river">Riverlight</a><a href="#silence">Silence</a><a href="#guards">Five safeguards</a><a href="#friction">Interruptions</a><a href="#scope">Method</a><a href="#rlog">Noll’s diary</a><a href="#slog">Tamsin’s diary</a></div></nav>
+<nav aria-label="Sections"><div><a href="#verdict">Verdict</a><a href="#river">Riverlight</a><a href="#silence">Silence</a><a href="#guards">Five safeguards</a><a href="#friction">Interruptions</a><a href="#scope">Method</a><a href="#rlog">Noll’s diary</a><a href="#slog">Tamsin’s diary</a><a href="#scorecard">Results &amp; plan</a></div></nav>
 <main>
 <section id="verdict"><div class="cap">01 &nbsp; / &nbsp; The paired runs</div>
 <h2>Would I play these versions again?</h2>
@@ -268,6 +274,50 @@ td,td:first-child{width:auto;padding:4px 0;border:none}td[data-label]::before{co
 <article id="s49"><div><a class="tag" href="#s49">S49</a><br><small>2:29</small></div><p>I asked what vows they chose, thanked Stillwater for the stone and returned only Rowan’s ring.</p><p>The pair wanted marriage as equals, worker control of the gate and free crossings. The game removed both the ring and one Loop. One stone remained. Rafe’s first wish was credited.</p></article>
 <article id="s50"><div><a class="tag" href="#s50">S50</a><br><small>3:14</small></div><p>I asked each king what he feared losing and sought their blessing. I included a conditional goodbye and journey home.</p><p>After an open-arc refusal the fathers agreed. The quest activated and paid 50 XP with two objectives unrecorded. Rafe asked for toll-free access. The last arc opened and left the crossing to me.</p></article>
 <p class="note"><a href="#verdict">Back to the comparison ↑</a></p></section>
+<section id="scorecard"><div class="cap">09 &nbsp; / &nbsp; Results &amp; next steps</div>
+<h2>How well did the five fixes work?</h2>
+<p class="deck">The clearest improvement was seeing the marsh gaoler and the mine sentry keep separate histories. The biggest disappointment was winning Riverlight’s vote and still being sent back to investigate an alibi. I would fix the blocked save switch first, then tackle the repeated interruptions.</p>
+<p>These verdicts cover the two <strong>v1.1553</strong> campaigns. The percentages describe how the original plan divided work between engine code and prompts. I rated the results from what happened in play. Each route is one observation. The ownership changes in <strong>v1.1554</strong> came after both runs and have separate results below.</p>
+<table aria-label="Results of the five engineering priorities">
+<thead><tr><th>Priority</th><th>Engine / prompt</th><th>Result in play</th><th>Next test and passing result</th></tr></thead>
+<tbody>
+<tr><td data-label="Priority"><a href="Implementation_Astra6.3.html#progress">Progression integrity</a></td>
+<td data-label="Engine / prompt">80% / 20%</td>
+<td data-label="Result"><strong>Partial. Still disruptive.</strong> The flue bypass worked and <a href="#s27">Act Three opened at the mine</a>. Riverlight still showed Act Two at <a href="#r50">T50</a>, long after the vote. Progress checks interrupted 27 replies.</td>
+<td data-label="Next test"><strong>#867.</strong> Replay both rescues, the vote and the pulse check. A valid scene must play once while disputed credit stays unpaid. Recognize equivalent outcomes without requiring a particular route or asking the player to name an arc. Check the journal, rewards and ending together.</td></tr>
+<tr><td data-label="Priority"><a href="Implementation_Astra6.3.html#knowledge">Spoiler prevention</a></td>
+<td data-label="Engine / prompt">100% / 0%</td>
+<td data-label="Result"><strong>Partial.</strong> Faye brought news of the victim in person. Six replies were withheld. The <a href="#s7">roll stakes</a> and an <a href="#r18">objective</a> still implied conclusions the player had yet to establish.</td>
+<td data-label="Next test"><strong>#869.</strong> Replay R12, R18, S7 and S9 on both sides of discovery. Before the reveal, say what a failed check risks and keep the answer open. After the reveal, allow the confirmed fact in speech, labels, choices and recaps.</td></tr>
+<tr><td data-label="Priority"><a href="Implementation_Astra6.3.html#people">NPC identity</a></td>
+<td data-label="Engine / prompt">100% / 0%</td>
+<td data-label="Result"><strong>Best result, limited evidence.</strong> Orvaine and the <a href="#s33">sentry</a> had separate first meetings. The original mistaken identity did not recur on this route. A join warning and stale captive descriptions still disagreed with the story.</td>
+<td data-label="Next test"><strong>#870.</strong> Replay the original pair in both orders, then check Rafe’s join and the released heirs before and after reload. Names, sheets, first meetings, speech and current status must agree. Check stale displays separately from identity resolution. Keep the #202 ruling.</td></tr>
+<tr><td data-label="Priority"><a href="#ownership">Inventory custody</a></td>
+<td data-label="Engine / prompt">90% / 10%</td>
+<td data-label="Result"><strong>Partial. Too many interruptions.</strong> The <a href="#r8">button</a> stayed with Orris. Six declined transfers stopped replies. The <a href="#s48">loan became two stones</a> and a return removed two different objects. The final count hid the error.</td>
+<td data-label="Next test"><strong>#868.</strong> Verify the follow-up below with fresh dialogue. Trace the <a href="#s44">missing comparison copy</a> from holder to holder. Check each quantity after every turn, including the intervening gift. Count forced retries separately from useful choices.</td></tr>
+<tr><td data-label="Priority"><a href="Implementation_Astra6.3.html#save">Atomic saves</a></td>
+<td data-label="Engine / prompt">100% / 0%</td>
+<td data-label="Result"><strong>Reload passed. Switching failed.</strong> Each T50 save reloaded independently. I saw no lost turn. A <a href="#save">later switch</a> hit the recovery record limit and offered misleading free-space advice. Live reloads alone cannot establish crash safety.</td>
+<td data-label="Next test"><strong>#866 · first priority.</strong> Reproduce with two large disposable slots. Reuse unchanged data where verified. Distinguish the record limit from disk quota. Interrupt each write and retry. Both slots and the active ID must reopen consistently, and a normal switch must work in both directions.</td></tr>
+</tbody></table>
+<h3 id="ownership">What happens to the dispatch now?</h3>
+<p>The browser dialog in the supplied example asked whether to take a <em>Forged Marsh Dispatch</em>. Cancel discarded the whole reply. The label is known from the screenshot. I cannot identify the underlying tags or assign that screenshot to a particular diary turn.</p>
+<div class="columns">
+<div><h3>Inspect or leave it</h3>
+<p>In the reproduction I asked to inspect the dispatch. The courier opened it and I learned how many seals were on it. The game kept the answer and left the pack alone. Removing the proposed gain alone would still have opened the item definition dialog. The fix removes that matching proposal too.</p>
+<p>A standalone offer can now present <strong>Take it</strong> and <strong>Leave it</strong> in the story. Either continues the scene. A clear handoff can still go straight to the pack.</p></div>
+<div><h3>Trade or keep it</h3>
+<p>When a doubtful exchange includes a payment or other dependent changes, the player can accept the exchange or revise the action in the story. Revising still holds the whole turn. Hands-free mode retains the spoken retry for unresolved cases.</p>
+<p>In a reconstruction of the loan, “keep” preserved one Loop. Returning only the ring left that Loop in place. An actual second item and counted purchases still worked. Ambiguous names, multiple items and unexpected losses need more live coverage.</p></div>
+</div>
+<aside><strong>What changed in the replay?</strong> Of 95 recorded replies proposing gains, the old check asked 39 times. The new one would ask <strong>36 times in the story and zero times through the browser handoff popup</strong>. Four genuine deliveries passed directly and one inspection kept its scene without a gain. Two previously automatic grants needed a decision, including a ring described with “while you wear it.” The same three conflicts were refused. This is a modest reduction in decisions. The larger change is how they interrupt play.</aside>
+<p><strong>Verification.</strong> The dispatch reconstruction failed on v1.1553 and passed on v1.1554 in an isolated browser. A two-gold purchase charged once on a double click. Revising left the turn, history, pack and coin untouched. Stale and detached controls could not approve a receipt. The tests also covered leaving an independent offer and hands-free refusal. The browser used simulated GM replies. Neither of the two 50-turn runs used this follow-up.</p>
+<p><strong>Drift checks.</strong> The change runs before map discovery. It uses no additional model call or prompt text. All six prompt halves from three saves matched byte for byte. Direct parser results matched on all 1,314 recorded replies. That comparison passes the same raw text to the parser on each build. The separate 95-reply check above compares the decisions before parsing. A pre-existing scene-death lookup error at v1660 T33 appeared on both sides.</p>
+<p><strong>One call worth checking with a player.</strong> In a separate replay I isolated the effect of removing unsupported tags. I held every other input constant, including disputed proposals. At v1660 T9 the player read a sealed parchment and broke its seal. The text never said they kept it. The new rule kept the five minutes spent reading and left the parchment out of the pack. That difference persisted across 50 inventory snapshots in that campaign alone. XP, coin, quest and arc comparisons stayed equal. A player who meant to keep the document would still need to say so.</p>
+<p class="note"><a href="#friction">Review the 39 interruptions</a> &nbsp; · &nbsp; <a href="#guards">Read the detailed evidence</a> &nbsp; · &nbsp; <a href="#verdict">Back to the comparison ↑</a></p>
+</section>
 </main>
 <footer><div>Traffic &amp; Dragons &nbsp; / &nbsp; Astra 6.3 &nbsp; · &nbsp; <a href="#top">Back to top ↑</a></div></footer>
 </body></html>
