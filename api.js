@@ -3429,10 +3429,11 @@ function findCompanionNpc(name){
   // Backstop (audit P2 remedy b): the name DOES match a party member, but they have no charSheet —
   // the COMPANION_* update is about to be dropped. Make that loud instead of silent (no-silent-failures);
   // dedupe once per name per response (map cleared at the top of applyMuts).
-  for(i=0;i<worldState.npcs.length;i++){var np2=worldState.npcs[i];if(np2.partyMember&&!np2.charSheet){var nn2=np2.name.toLowerCase();if(nn2===raw||nn2===canon){warnSheetlessCompanion(np2.name);break;}}}
+  if(_companionWriteWarn){for(i=0;i<worldState.npcs.length;i++){var np2=worldState.npcs[i];if(np2.partyMember&&!np2.charSheet){var nn2=np2.name.toLowerCase();if(nn2===raw||nn2===canon){warnSheetlessCompanion(np2.name);break;}}}}
   return null;
 }
 function findCompanionChar(name){var _fcn=findCompanionNpc(name);return _fcn?_fcn.charSheet:null;}
+var _companionWriteWarn=false;
 var _sheetlessWarned=keyedDict();
 function warnSheetlessCompanion(name){
   if(_sheetlessWarned[name])return;_sheetlessWarned[name]=1;
@@ -3664,7 +3665,8 @@ function applyMuts(text,opts){
   var _prevDeferRels=(typeof _deferPendingRels==="boolean")?_deferPendingRels:false,R,_w2i;
   _deferPendingRels=!!(opts&&opts.deferSave);
   try{
-    R=String(_w2Plan.ordinary||"").trim()?applyMutsTable(_w2Plan.ordinary,{deferCommit:true,mapSource:_mapSourceRaw,allowCheck:_allowChk}):{muts:[],turn:worldState.turn,errors:[]};/* #481 D6: the source rides into the table */
+    var _runTable=function(){return String(_w2Plan.ordinary||"").trim()?applyMutsTable(_w2Plan.ordinary,{deferCommit:true,mapSource:_mapSourceRaw,allowCheck:_allowChk}):{muts:[],turn:worldState.turn,errors:[]};};/* #481 D6: the source rides into the table */
+    R=(typeof withTurnSpokenNames==="function")?withTurnSpokenNames(text,_runTable):_runTable();
   }finally{_deferPendingRels=_prevDeferRels;}
   /* audit 2026-11-19, P5: a table handler that THROWS has already written whatever it wrote before the throw. The error was
      kept in R.errors and read by nobody: no line for the player, no ring entry, no report. Said on every channel. */

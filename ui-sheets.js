@@ -514,7 +514,8 @@ function showNpcSheet(name){
       +"<span>"+xpm.tail+"</span></div>"
       +"<div class='cs-xp-bar'><div class='cs-xp-fill' style='width:"+xpm.pct+"%;'></div></div></div>";
   }else{
-    heroInfo="<div class='cs-hero-name'>"+escHtml(name)+"</div>"/* model-invented NPC name (#22/UA18) */
+    var _dispNpc=(typeof npcShownName==="function")?npcShownName(name):name;
+    heroInfo="<div class='cs-hero-name'>"+escHtml(_dispNpc)+"</div>"/* model-invented NPC name (#22/UA18) */
       +(isParty?"<div class='cs-hero-cls'>Party Member</div>":"<div class='cs-hero-cls'>NPC</div>")
       +(wsNpc&&wsNpc.met?"<div class='cs-hero-sub'>First met: turn "+wsNpc.met+"</div>":"");
   }

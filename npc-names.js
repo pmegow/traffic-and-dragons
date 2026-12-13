@@ -99,6 +99,7 @@ function namesBegin(){
 function npcShownName(name){
   var n=(typeof wsNpcByName==="function")?wsNpcByName(name):null;
   if(!n||npcNameKnown(n))return String(name||"");
+  if(_nameMaskSpoken&&nameHit(_nameMaskSpoken,n.name))return String(name||"");
   var d=String(n.seenAs||"").trim();
   return d||NAME_UNNAMED_LABEL;
 }
@@ -125,6 +126,13 @@ function nameIsPlaceSpan(text,start,run){
   return false;
 }
 var _nameMaskSpoken="";/* #870 R47: quoted speech from the current reply during mutsSummaryEmit so newly spoken names match the sidebar */
+function withTurnSpokenNames(rawOrClean,fn){
+  var prev=_nameMaskSpoken;
+  var stripped=String(rawOrClean||"").replace(/\[[A-Z][A-Z0-9_]*:[^\]]*\]/g,"");
+  var said=nameProseSplit(stripped).said;
+  _nameMaskSpoken=prev?(prev+" "+said):said;
+  try{return fn();}finally{_nameMaskSpoken=prev;}
+}
 function nameMaskText(text){
   var s=String(text==null?"":text);
   if(!s||typeof worldState==="undefined"||!worldState||!worldState.nameGate||!(worldState.npcs instanceof Array))return s;
@@ -139,7 +147,9 @@ function nameMaskText(text){
       s=s.replace(new RegExp("(^|[^"+NAME_LETTER+"])("+alt+"(?:\\s+"+alt+")*)(?!["+NAME_LETTER+"])","g"),function(m,pre,run,at){
         if(!nameHit(run,n.name))return m;
         if(nameIsPlaceSpan(s,at+pre.length,run))return m;
-        return pre+((at+pre.length===0)?label.charAt(0).toUpperCase()+label.slice(1):label);
+        var outLbl=label;
+        if(/^(?:the|a|an)\s+/i.test(outLbl)&&/\b(?:the|a|an)\s+$/i.test(s.slice(0,at+pre.length)))outLbl=outLbl.replace(/^(?:the|a|an)\s+/i,"");
+        return pre+((at+pre.length===0)?outLbl.charAt(0).toUpperCase()+outLbl.slice(1):outLbl);
       });
     })(worldState.npcs[i]);
   }

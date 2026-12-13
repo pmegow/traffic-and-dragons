@@ -4095,7 +4095,13 @@ function summaryLineHTML(lines){
     for(j=0;j<labels.length;j++){
       var lab=labels[j],m=lab.match(/^(.*?)( \([^()]*\))?$/),nm=m?m[1]:lab,suf=(m&&m[2])||"";
       var known=!!((typeof wsNpcByName==="function"&&wsNpcByName(nm))||(typeof memory!=="undefined"&&memory&&memory.npcs&&memory.npcs[nm]));
-      parts.push(known?"<span class=\"sum-npc\" data-npc=\""+escHtml(nm)+"\">"+escHtml(nm)+"</span>"+escHtml(suf):escHtml(lab));
+      var linkKey=known?nm:"";
+      if(!linkKey&&typeof worldState!=="undefined"&&worldState&&worldState.nameGate&&Array.isArray(worldState.npcs)&&typeof npcShownName==="function"){
+        var _mh=[],_mi;
+        for(_mi=0;_mi<worldState.npcs.length;_mi++){var _mn=worldState.npcs[_mi];if(_mn&&!npcNameKnown(_mn)&&npcShownName(_mn.name)===nm)_mh.push(_mn.name);}
+        if(_mh.length===1)linkKey=_mh[0];
+      }
+      parts.push(linkKey?"<span class=\"sum-npc\" data-npc=\""+escHtml(linkKey)+"\">"+escHtml(nm)+"</span>"+escHtml(suf):escHtml(lab));
     }
     out.push("Present: "+parts.join(", "));
   }

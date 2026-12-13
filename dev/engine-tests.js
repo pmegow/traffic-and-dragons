@@ -33958,6 +33958,109 @@ t("genderLabel: F→Female, NB→Non-binary, else Male (incl. unset)",function()
     if(a.indexOf("_deferPendingRels=!!(opts&&opts.deferSave)")<0)return "api.js missing _deferPendingRels handoff";
     return a.indexOf("_nameMaskSpoken=nameProseSplit(")>=0?true:"api.js missing spoken-name pass around mutsSummaryEmit";
   });
+  t("#870 S15/S26/S2 Present: matches spoken introductions, keeps masked links clickable, and preserves creature disguises",function(){
+    function runSum(raw){
+      var shown=[],origAdd=addMsg;
+      addMsg=function(cls,html){if(cls==="system")shown.push(String(html||""));return {remove:function(){}};};
+      try{quiet(function(){applyMuts(raw,{deferSave:true});});}finally{addMsg=origAdd;}
+      return shown.length?shown[shown.length-1]:"";
+    }
+    function plain(h){return String(h||"").replace(/<[^>]+>/g,"");}
+    /* S15: first-turn spoken introduction with no prior seenAs */
+    w503();worldState.nameGate=1;worldState.turn=15;
+    var h1=runSum('Farren gestures toward the skiff. "This is Hilde Lambrook." [NPC:Hilde Lambrook|ready|guide][SAY:Hilde Lambrook] "I know the fen."');
+    var p1=plain(h1);
+    if(p1.indexOf("NPC: Hilde Lambrook")<0||p1.indexOf("Present: Hilde Lambrook (say)")<0)return "S15 Present disagreed with spoken intro: "+p1;
+    if(/Unnamed figure|the stranger/i.test(p1))return "S15 masked fallback leaked: "+p1;
+    if(h1.indexOf('data-npc="Hilde Lambrook"')<0)return "S15 Present link missing data-npc: "+h1;
+    /* S26: spoken introduction overriding prior seenAs */
+    w503();worldState.nameGate=1;worldState.turn=26;
+    worldState.npcs=[{name:"Tallow",status:"wary",statusTurn:25,rel:"neutral",met:25,seenAs:"the soot-faced lamp-keeper",partyMember:false,aliases:[]}];
+    var p2=plain(runSum('He lowers the lantern. "I am Tallow," he mutters. [NPC:Tallow|relieved|miner][SAY:Tallow] "Keep low."'));
+    if(p2.indexOf("Present: Tallow (say)")<0||p2.indexOf("lamp-keeper")>=0)return "S26 Present used stale seenAs: "+p2;
+    /* Unintroduced NPC stays masked on Present: while keeping a unique clickable data-npc link */
+    w503();worldState.nameGate=1;worldState.turn=7;
+    var h3=runSum('A cloaked courier signals from the ridge. [NPC:Corvus|wary|courier][NPC_SEEN_AS:Corvus|the hooded courier][SAY:Corvus] "Keep moving."');
+    var p3=plain(h3);
+    if(/Corvus/.test(p3)||p3.indexOf("the hooded courier (say)")<0)return "unintroduced Corvus leaked or lost mask: "+p3;
+    if(h3.indexOf('<span class="sum-npc" data-npc="Corvus">the hooded courier</span> (say)')<0)return "masked Present lost clickable link: "+h3;
+    /* Ambiguous duplicate seenAs must not guess a clickable data-npc target */
+    worldState.npcs.push({name:"Vesper",status:"wary",statusTurn:7,rel:"unknown",met:7,seenAs:"the hooded courier",partyMember:false,aliases:[]});
+    var hAmb=summaryLineHTML(["Present: the hooded courier (say)"]);
+    if(hAmb.indexOf("data-npc=")>=0)return "ambiguous duplicate seenAs should not guess link: "+hAmb;
+    /* Disguised bestiary creature never unmasks via spoken text */
+    w503();worldState.nameGate=1;worldState.turn=9;
+    worldState.bestiary=[{name:"Fey Courier",displayName:"Squirrel",startsAs:"alternate",desc:"A horned courier",altDesc:"A bright-eyed squirrel"}];
+    worldState.npcs=[{name:"Fey Courier",status:"hasty",statusTurn:9,rel:"antagonist",met:9,nameGiven:9,form:"alternate",partyMember:false,aliases:[]}];
+    var p4=plain(runSum('"Fey Courier rides at dawn," someone says. [SAY:Fey Courier] "Chitter."'));
+    if(p4.indexOf("Fey Courier")>=0||p4.indexOf("Present: Squirrel (say)")<0)return "disguised creature leaked or lost disguise: "+p4;
+    return true;
+  });
+  t("#870 S13/S33 article deduplication, spoken preview context, and masked unnamed NPC card header",function(){
+    w503();worldState.nameGate=1;worldState.turn=13;
+    worldState.npcs=[
+      {name:"Princess Willow",rel:"unknown",met:13,partyMember:false,aliases:[]},
+      {name:"Farren Rushmere",rel:"unknown",met:13,seenAs:"the heron-crested guard",partyMember:false,aliases:[]},
+      {name:"Ebonfeather",rel:"neutral",met:12,partyMember:false,aliases:[]},
+      {name:"Corvus",rel:"unknown",met:12,seenAs:"the hooded courier",partyMember:false,aliases:[]}
+    ];
+    /* S13 article dedup + word-boundary preservation */
+    var s1=nameMaskText("the Willow Mother speaks"),s2=nameMaskText("The Willow Mother waits"),s3=nameMaskText("The Farren Rushmere nods."),s4=nameMaskText("a Willow messenger"),s5=nameMaskText("First speak, then Willow answers.");
+    if(/\b(?:the|a|an)\s+(?:the|a|an)\b/i.test(s1+" "+s2+" "+s3+" "+s4)||/Willow|Farren|Rushmere/.test(s1+s2+s3+s4))return "article doubling or leak: "+JSON.stringify([s1,s2,s3,s4]);
+    if(s3!=="The heron-crested guard nods.")return "capitalized article dedup mismatch: "+s3;
+    if(s5!=="First speak, then the stranger answers.")return "word boundary broken for 'then': "+s5;
+    /* S33 re-entrant spoken-name preview scope without committing nameGiven */
+    if(typeof withTurnSpokenNames!=="function")return "withTurnSpokenNames helper missing";
+    var raw='"Call me Ebonfeather," the raven rasps as Corvus watches silently.';
+    var inside=withTurnSpokenNames(raw,function(){
+      return {txt:nameMaskText(raw),eb:npcShownName("Ebonfeather"),co:npcShownName("Corvus")};
+    });
+    if(inside.txt.indexOf("Call me Ebonfeather")<0||/Corvus/.test(inside.txt)||inside.txt.indexOf("the hooded courier")<0)return "spoken preview scope failed: "+inside.txt;
+    if(inside.eb!=="Ebonfeather"||inside.co!=="the hooded courier")return "npcShownName mismatch inside spoken scope: "+JSON.stringify(inside);
+    if(npcShownName("Ebonfeather")!==NAME_UNNAMED_LABEL||wsNpcByName("Ebonfeather").nameGiven)return "spoken scope leaked or mutated nameGiven after return";
+    /* Exception safety: _nameMaskSpoken must restore on throw */
+    try{withTurnSpokenNames(raw,function(){throw new Error("boom");});}catch(_e){}
+    if(npcShownName("Ebonfeather")!==NAME_UNNAMED_LABEL)return "spoken scope did not restore after throw";
+    /* Wiring: custody preview uses withTurnSpokenNames and unnamed NPC sheet header masks via npcShownName */
+    var g=__fsForTests.readFileSync(__rootForTests+"/game.js","utf8"),sh=__fsForTests.readFileSync(__rootForTests+"/ui-sheets.js","utf8");
+    if(g.indexOf("withTurnSpokenNames(prevTxt,function(){")<0)return "game.js chooseStoryTransfer missing withTurnSpokenNames";
+    return sh.indexOf("var _dispNpc=(typeof npcShownName===\"function\")?npcShownName(name):name;")>=0?true:"ui-sheets.js showNpcSheet missing masked _dispNpc header";
+  });
+  t("#870 S16 read-only pending-sheet lookups stay silent while dropped COMPANION_* writes still warn",function(){
+    w503();worldState.turn=16;
+    worldState.npcs=[{name:"Hilde Lambrook",status:"ready",statusTurn:16,rel:"ally",met:15,nameGiven:15,partyMember:false,charSheet:null,aliases:[]}];
+    var toasts=[],origToast=showToast;
+    showToast=function(m){toasts.push(String(m||""));};
+    var q1,q2,q3,q4,q5;
+    try{
+      var raw='Hilde grips your wrist. [PARTY_MEMBER:Hilde Lambrook|true][SAY:Hilde Lambrook] "I swear it." [RELATIONSHIP_BOND:Hilde Lambrook|Sworn search companion][COMPANION_RELATIONSHIP_BOND:Hilde Lambrook|Tess|Sworn search companion][COMPANION_RELATIONSHIP_DYNAMIC:Hilde Lambrook|Tess|cautious trust]';
+      q1=quiet(function(){
+        var r=applyMuts(raw,{deferSave:true});
+        findCompanionNpc("Hilde Lambrook");
+        findCompanionChar("Hilde Lambrook");
+        if(typeof deriveAndStampSpeakers==="function")deriveAndStampSpeakers('Hilde grips your wrist. "I swear it."',raw,{r:"gm",t:16,x:'Hilde grips your wrist. "I swear it."'},[]);
+        if(typeof buildSuggestionManifest==="function")buildSuggestionManifest();
+        return r;
+      });
+      q2=quiet(function(){return applyMuts("[NPC_ALIAS:Hilde Lambrook|Fen Guide]",{deferSave:true});});
+      var badW=q1.warns.concat(q2.warns).filter(function(w){return /update dropped|has no character sheet/i.test(w);});
+      var badT=toasts.filter(function(m){return /update dropped|no character sheet yet/i.test(m);});
+      if(badW.length)return "read-only pending-sheet lookup emitted false console warning: "+badW.join(" ; ");
+      if(badT.length)return "read-only pending-sheet lookup emitted false toast: "+badT.join(" ; ");
+      /* Genuine dropped COMPANION_* writes on sheetless party member must still warn loudly */
+      worldState.npcs.push({name:"Bram",status:"hurt",statusTurn:16,rel:"ally",met:5,nameGiven:5,partyMember:true,sheetPending:true,charSheet:null,aliases:[]});
+      toasts.length=0;
+      q3=quiet(function(){return applyMuts("[COMPANION_HP:Bram|-4]",{deferSave:true});});
+      if(!q3.warns.some(function(w){return /Bram.*(?:update dropped|character sheet)/i.test(w);})||!toasts.some(function(m){return /Bram.*no character sheet yet/i.test(m);}))return "COMPANION_HP drop failed to warn/toast: "+JSON.stringify({w:q3.warns,t:toasts});
+      toasts.length=0;
+      q4=quiet(function(){return applyMuts("[COMPANION_SPELL_USED:Bram|Cure Wounds]",{deferSave:true});});
+      if(!q4.warns.some(function(w){return /Bram.*(?:update dropped|character sheet)/i.test(w);})||!toasts.some(function(m){return /Bram.*no character sheet yet/i.test(m);}))return "COMPANION_SPELL_USED drop failed to warn/toast: "+JSON.stringify({w:q4.warns,t:toasts});
+      toasts.length=0;
+      q5=quiet(function(){return applyMuts("[COMPANION_ITEM_GAINED:Bram|Torch]",{deferSave:true});});
+      if(!q5.warns.some(function(w){return /Bram.*(?:update dropped|character sheet)/i.test(w);})||!toasts.some(function(m){return /Bram.*no character sheet yet/i.test(m);}))return "COMPANION_ITEM_GAINED drop failed to warn/toast: "+JSON.stringify({w:q5.warns,t:toasts});
+    }finally{showToast=origToast;}
+    return true;
+  });
 
   section("#862 disclosure before publication");
   function secret862(){

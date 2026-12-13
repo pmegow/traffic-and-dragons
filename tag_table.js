@@ -2264,7 +2264,9 @@ function applyMutsTable(text,opts){
       // IN ORDER, so a same-response COMBAT_START has already opened the fight by the time its
       // companion tags are checked.
       if(TAG_TABLE[i].nc&&!worldState.combat&&(text.indexOf("["+TAG_TABLE[i].t+":")>=0||text.indexOf("["+TAG_TABLE[i].t+"]")>=0)){/* #266/f55: bare forms ([ENEMY_SURRENDERS] — the GM-taught mass surrender) used to slip both tripwires */__tagNoCombatWarns++;if(!R._orphanNc)R._orphanNc=[];if(R._orphanNc.indexOf(TAG_TABLE[i].t)<0)R._orphanNc.push(TAG_TABLE[i].t);/* #225: collected per response, settled at the post-handler seam */console.warn("[tags] "+TAG_TABLE[i].t+" arrived with NO active combat — no-op (premature [COMBAT_END:] earlier? the v1.224 C1 class / UA27)");}
-      TAG_TABLE[i].apply(text,R);
+      var _prevCW=(typeof _companionWriteWarn==="boolean")?_companionWriteWarn:false;
+      _companionWriteWarn=/^COMPANION_/.test(TAG_TABLE[i].t);
+      try{TAG_TABLE[i].apply(text,R);}finally{_companionWriteWarn=_prevCW;}
     }
     catch(e){R.errors.push(TAG_TABLE[i].t+": "+(e&&e.message));console.warn("[tags] table handler "+TAG_TABLE[i].t+" threw:",e&&e.message);}
   }
