@@ -2,7 +2,12 @@
    undo record publishes them together. Recovery is idempotent, even if power
    is lost again during rollback. This is not a lock for concurrent writers. */
 var LIVE_UNDO_K="tnd_turn_undo_v1",LIVE_UNDO_LIMIT=524288;
-var liveSaveFailed=null;
+var liveSaveFailed=null,liveSaveError=null;
+function liveErrorKind(e){
+  if(e&&e.code==="UNDO_LIMIT")return "limit";
+  if(e&&(e.name==="QuotaExceededError"||e.name==="NS_ERROR_DOM_QUOTA_REACHED"||e.code===22||e.code===1014))return "quota";
+  return "error";
+}
 function liveRead(k){
   /* A non-durable shadow must never serve as proof of a durable write. */
   if(typeof localStorage==="undefined"){
@@ -75,6 +80,17 @@ function recoverLiveTurn(){
   var bytes=liveRead(LIVE_UNDO_K);
   if(bytes===null)return true;
   var record=JSON.parse(bytes),keys=[WSK,SLK,MEM_KEY],writes=[],i;
+  /* #866: a cloud-backed switch (#395) intentionally had no local room for a second full copy.
+     Roll forward when every live key already matches the target digests; refuse a torn half-switch
+     so boot never loads mixed campaign generations. */
+  if(record&&record.v===1&&record.mode==="cloud-switch"){
+    keys.push(ACTIVE_CAMP_K);
+    if(!(record.target instanceof Array)||record.target.length!==4||record.check!==liveDigest(JSON.stringify([record.from,record.to,record.target])))throw new Error("invalid local recovery record");
+    for(i=0;i<4;i++)if(liveDigest(liveRead(keys[i]))!==record.target[i])throw new Error("an interrupted cloud-backed campaign switch left mixed local data — reload your campaign from the cloud");
+    livePut(LIVE_UNDO_K,null);
+    console.warn("[save] completed cloud-backed switch marker cleared on recovery");
+    return true;
+  }
   if(record&&record.rows&&record.rows.length===4)keys.push(ACTIVE_CAMP_K);
   if(!record||record.v!==1||!(record.rows instanceof Array)||record.rows.length!==keys.length||record.check!==liveDigest(JSON.stringify(record.rows)))throw new Error("invalid local recovery record");
   for(i=0;i<keys.length;i++){
@@ -91,23 +107,32 @@ function liveReady(){
   try{return recoverLiveTurn();}
   catch(e){console.error("[save] recovery blocked",e);if(typeof showToast==="function")showToast("Local save recovery failed: "+e.message,9000);return false;}
 }
-function livePublish(next,targetId){
+function livePublish(next,targetId,opts){
   recoverLiveTurn();
-  var keys=[WSK,SLK,MEM_KEY],old=[],rows=[],changed=[],i,prevId=null;
-  if(targetId!==undefined){prevId=getActiveCampId();keys.push(ACTIVE_CAMP_K);next.push(targetId||null);}
+  var keys=[WSK,SLK,MEM_KEY],old=[],rows=[],changed=[],i,prevId=null,slotId=null,cloudSwitch=false;
+  if(targetId!==undefined){prevId=getActiveCampId();slotId=prevId;keys.push(ACTIVE_CAMP_K);next.push(targetId||null);}
+  else if(typeof getActiveCampId==="function"){slotId=getActiveCampId();}
   for(i=0;i<keys.length;i++){
     old[i]=liveRead(keys[i]);
     if(next[i]===undefined)throw new Error("missing "+keys[i]);
     if(old[i]!==next[i])changed.push(i);
     var was=liveDigest(old[i]);
-    /* The outgoing slot already carries this exact value in a #337 switch. */
-    var backed=prevId&&i<3&&old[i]!==null&&old[i]===liveRead(campSlotKey(prevId,["ws","sl","mem"][i]));
-    rows.push(old[i]===next[i]?[was,was,null]:[was,liveDigest(next[i]),backed?{slot:prevId}:liveUndoParts(old[i],next[i])]);
+    /* The outgoing slot already carries this exact value in a #337 switch or backed pull. */
+    var backed=slotId&&i<3&&old[i]!==null&&old[i]===liveRead(campSlotKey(slotId,["ws","sl","mem"][i]));
+    rows.push(old[i]===next[i]?[was,was,null]:[was,liveDigest(next[i]),backed?{slot:slotId}:liveUndoParts(old[i],next[i])]);
   }
-  if(!changed.length)return true;
-  if(changed.length===1&&changed[0]!==3){i=changed[0];livePut(keys[i],next[i]);return true;}
+  if(!changed.length){liveSaveError=null;return true;}
+  if(changed.length===1&&changed[0]!==3){i=changed[0];livePut(keys[i],next[i]);liveSaveError=null;return true;}
   var journal=JSON.stringify({v:1,rows:rows,check:liveDigest(JSON.stringify(rows))});
-  if(journal.length>LIVE_UNDO_LIMIT)throw new Error("the recovery record exceeds the local save limit");
+  if(journal.length>LIVE_UNDO_LIMIT){
+    if(targetId!==undefined&&opts&&opts.cloudBacked){
+      var tgtDigests=[liveDigest(next[0]),liveDigest(next[1]),liveDigest(next[2]),liveDigest(next[3])];
+      journal=JSON.stringify({v:1,mode:"cloud-switch",from:prevId,to:targetId||null,target:tgtDigests,check:liveDigest(JSON.stringify([prevId,targetId||null,tgtDigests]))});
+      cloudSwitch=true;
+    }else{
+      var limErr=new Error("the recovery record exceeds the local save limit");limErr.code="UNDO_LIMIT";throw limErr;
+    }
+  }
   livePut(LIVE_UNDO_K,journal);
   try{
     /* #733 requires the world backup to precede converted map memory. */
@@ -119,8 +144,22 @@ function livePublish(next,targetId){
       }else livePut(keys[ix],next[ix]);
     }
     livePut(LIVE_UNDO_K,null);
+    liveSaveError=null;
     return true;
   }catch(e){
+    if(cloudSwitch){
+      try{
+        for(i=changed.length-1;i>=0;i--){
+          var rx=changed[i];
+          if(rx===3){
+            try{setActiveCampId(old[rx]);if(liveRead(ACTIVE_CAMP_K)!==old[rx])throw new Error("active campaign id rollback failed");}
+            finally{if(typeof localStorage!=="undefined"){delete _mKeys[ACTIVE_CAMP_K];delete _m[ACTIVE_CAMP_K];}}
+          }else livePut(keys[rx],old[rx]);
+        }
+        livePut(LIVE_UNDO_K,null);
+      }catch(r){throw new Error(e.message+" (recovery pending: "+r.message+")");}
+      throw e;
+    }
     try{recoverLiveTurn();}catch(r){throw new Error(e.message+" (recovery pending: "+r.message+")");}
     throw e;
   }
@@ -132,12 +171,13 @@ function persistLiveTurn(){
 }
 function liveFailure(e){
   liveSaveFailed=worldState;
+  liveSaveError={message:String((e&&e.message)||e||"save failed"),kind:liveErrorKind(e)};
   console.error("[save] local turn not published",e);
-  if(typeof showToast==="function")showToast("Local save failed: "+e.message+". Keep this tab open. Free space or export your campaign.",9000);
+  if(typeof showToast==="function")showToast("Local save failed: "+liveSaveError.message+"."+(liveSaveError.kind==="quota"?" Keep this tab open. Free space or export your campaign.":" Keep this tab open and export your campaign if this persists."),9000);
   return false;
 }
 function saveWholeTurn(){
-  try{inventoryStampWorld(worldState);persistLiveTurn();liveSaveFailed=null;return true;}
+  try{inventoryStampWorld(worldState);persistLiveTurn();liveSaveFailed=null;liveSaveError=null;return true;}
   catch(e){return liveFailure(e);}
 }
 

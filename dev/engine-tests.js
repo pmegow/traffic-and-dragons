@@ -34323,6 +34323,76 @@ t("genderLabel: F→Female, NB→Non-binary, else Male (incl. unset)",function()
     });
   });
 
+  section("#866 large campaign switch recovery");
+  function switch866(fn){
+    return disk865(function(e){
+      var oldToast=typeof showToast==="function"?showToast:null,toasts=[];
+      showToast=function(msg){toasts.push(String(msg));};
+      var bigA=new Array(300001).join("A"),bigB=new Array(300001).join("B");
+      var mkWorld=function(id,turn,pad){return JSON.stringify({ver:SAVE_VER,campId:id,campName:"Camp "+id,turn:turn,character:{name:"Hero "+id,cls:"Warrior",level:1,hp:10,maxHp:10,coin:100,inventory:[],skills:initSkills(),abilities:[],spells:[],conditions:[],relationships:[],saveModifiers:[],languages:[],storyBeats:[],coreMemories:[]},world:{location:"Town "+id},npcs:[],questLog:[],pad:pad});};
+      var mkMem=function(id,pad){return JSON.stringify({campId:id,npcs:{},locations:{},quests:{},lore:[pad],keyDecisions:[],futureEvents:[],chapters:[],eras:[],nameIdx:0,attitudeSpec:2,map:{nodes:{},edges:[],lastArrivalFrom:null},npcGraph:{edges:[],factions:{},factionEdges:[],npcFactions:{}},archive:blankArchive()});};
+      e.campA={id:"campA",ws:mkWorld("campA",50,bigA),sl:JSON.stringify([{role:"assistant",content:bigA.slice(0,20000)}]),mem:mkMem("campA",bigA)};
+      e.campB={id:"campB",ws:mkWorld("campB",50,bigB),sl:JSON.stringify([{role:"assistant",content:bigB.slice(0,20000)}]),mem:mkMem("campB",bigB)};
+      e.data={};e.data[WSK]=e.campA.ws;e.data[SLK]=e.campA.sl;e.data[MEM_KEY]=e.campA.mem;e.data[ACTIVE_CAMP_K]="campA";
+      e.data[campSlotKey("campB","ws")]=e.campB.ws;e.data[campSlotKey("campB","sl")]=e.campB.sl;e.data[campSlotKey("campB","mem")]=e.campB.mem;
+      e.data[CAMP_META_K]=JSON.stringify([{id:"campA",campName:"Silence",charName:"Tamsin",turn:50},{id:"campB",campName:"Riverlight",charName:"Noll",turn:50}]);
+      worldState=JSON.parse(e.campA.ws);sessionLog=JSON.parse(e.campA.sl);memory=JSON.parse(e.campA.mem);
+      e.toasts=toasts;e.shots=[];
+      try{return fn(e);}finally{showToast=oldToast;}
+    });
+  }
+  t("#866 cloud-backed large switch (#395) succeeds without hitting the 512KB recovery cap",function(){
+    return switch866(function(e){
+      storageAdapter={syncToServer:function(){},syncNow:function(){},resetSyncState:function(){},isServerMode:function(){return true;},syncStatus:function(){return {conflict:false,lastAckTurn:50};}};
+      /* Simulate tight localStorage: writing campA's backup slot fails quota (#395 falls back to cloud backup). */
+      e.fail=function(k,v){if(k===campSlotKey("campA","mem")&&v!=null)e.quota();};
+      if(!switchToCampaign("campB"))return "cloud-backed switch refused: "+e.toasts.join(" | ");
+      if(getActiveCampId()!=="campB"||worldState.campId!=="campB"||memory.campId!=="campB"||e.data[e.id])return "switch did not settle cleanly on campB";
+      /* Also verify ordinary slot-backed switch works back to campA when both slots fit. */
+      e.fail=null;
+      e.data[campSlotKey("campA","ws")]=e.campA.ws;e.data[campSlotKey("campA","sl")]=e.campA.sl;e.data[campSlotKey("campA","mem")]=e.campA.mem;
+      if(!switchToCampaign("campA"))return "return switch to campA refused: "+e.toasts.join(" | ");
+      return getActiveCampId()==="campA"&&worldState.campId==="campA"&&!e.data[e.id]?true:"return switch state mismatch";
+    });
+  });
+  t("#866 cloud-backed switch rolls back on write error, refuses torn crash, and rolls forward on complete crash",function(){
+    return switch866(function(e){
+      storageAdapter={syncToServer:function(){},syncNow:function(){},resetSyncState:function(){},isServerMode:function(){return true;},syncStatus:function(){return {conflict:false,lastAckTurn:50};}};
+      e.fail=function(k,v){if(k===campSlotKey("campA","mem")&&v!=null)e.quota();if(k===SLK&&v===e.campB.sl)e.quota();};
+      if(switchToCampaign("campB")!==false)return "should have failed on SLK quota";
+      if(getActiveCampId()!=="campA"||e.data[WSK]!==e.campA.ws||e.data[MEM_KEY]!==e.campA.mem||e.data[e.id]||e.data[campSlotKey("campB","ws")]!==e.campB.ws)return "failed cloud-backed switch did not restore campA and campB slot";
+      /* Now capture a full cloud-backed switch and test crash cuts. */
+      e.shots=[];e.fail=function(k,v){if(k===campSlotKey("campA","mem")&&v!=null)e.quota();};
+      if(!switchToCampaign("campB"))return "clean cloud switch failed";
+      e.fail=null;
+      var torn=e.shots.filter(function(s){return s[e.id]&&s[WSK]===e.campB.ws&&s[MEM_KEY]===e.campA.mem;})[0];
+      var doneCut=e.shots.filter(function(s){return s[e.id]&&s[WSK]===e.campB.ws&&s[SLK]===e.campB.sl&&s[MEM_KEY]===e.campB.mem&&s[ACTIVE_CAMP_K]==="campB";})[0];
+      if(!torn||!doneCut)return "missing cloud-switch crash cuts";
+      e.data=JSON.parse(JSON.stringify(torn));
+      if(loadState()||!unreadableLoad()||!e.data[e.id])return "torn cloud switch booted instead of refusing";
+      e.data=JSON.parse(JSON.stringify(doneCut));
+      if(!loadState()||worldState.campId!=="campB"||e.data[e.id])return "completed cloud switch failed to roll forward";
+      return true;
+    });
+  });
+  t("#866 limit refusal reports the real reason instead of misleading free-space quota advice",function(){
+    return switch866(function(e){
+      /* Force an unbacked switch without cloud proof where slot write was skipped/mismatching -> hits LIVE_UNDO_LIMIT. */
+      e.data[campSlotKey("campA","ws")]="stale";
+      var oldSnap=snapshotActiveCamp;
+      snapshotActiveCamp=function(){return true;};
+      try{
+        e.toasts.length=0;
+        if(switchToCampaign("campB")!==false)return "unbacked >512KB switch should have hit recovery limit";
+      }finally{snapshotActiveCamp=oldSnap;}
+      if(!liveSaveError||liveSaveError.kind!=="limit")return "wrong error kind: "+JSON.stringify(liveSaveError);
+      var joined=e.toasts.join(" | ");
+      if(/free local storage|Remove local/i.test(joined))return "misleading quota advice on limit refusal: "+joined;
+      if(!/recovery record|local save limit/i.test(joined))return "missing real refusal reason: "+joined;
+      return true;
+    });
+  });
+
   section("#861 outcome of an untracked arc");
   function letter861(){
     w503();worldState.turn=5;

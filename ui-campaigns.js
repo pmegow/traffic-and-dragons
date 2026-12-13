@@ -353,7 +353,7 @@ function _applyPulledCampaign(id,data,opts){
   data.worldState.campId=id;
   var wsS=serializeWorldState(data.worldState),slS=JSON.stringify(data.sessionLog||[]),memS=JSON.stringify(_pulledMemory(data,id));
   if(id===getActiveCampId()){
-    if(!writeLiveKeys(wsS,slS,memS)){showToast("⚠ Not enough local storage to apply the pulled copy (~"+_kb(wsS.length+slS.length+memS.length)+" KB) — nothing changed. Free space: Campaigns → \"Remove local\" on old campaigns.");return false;}
+    if(!writeLiveKeys(wsS,slS,memS)){showToast((typeof liveSaveError==="object"&&liveSaveError&&liveSaveError.kind!=="quota")?"⚠ Couldn't apply the pulled copy — nothing changed ("+liveSaveError.message+").":"⚠ Not enough local storage to apply the pulled copy (~"+_kb(wsS.length+slS.length+memS.length)+" KB) — nothing changed. Free space: Campaigns → \"Remove local\" on old campaigns.");return false;}
     var ok=loadState();
     if(ok){
       _applyLoadedCampaign(); // replays from the transcript via initReplaySession

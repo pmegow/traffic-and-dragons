@@ -1,6 +1,7 @@
 {
-  "version": "v1.1554",
+  "version": "v1.1555",
   "actions": [
+    "Cloud-backed campaign switches no longer hit the recovery record limit, and non-quota save refusals now show their real reason.",
     "Inspect evidence without taking it. Unclear handoffs now appear in the story, and you can leave a standalone offer without losing the scene.",
     "Keep a recovery goal open when the party leaves without the named object, even if a side quest has a different title.",
     "Publish world, session and memory together. Recover interrupted saves on restart and report storage failures before switching campaigns.",

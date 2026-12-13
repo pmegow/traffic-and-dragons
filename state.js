@@ -1373,7 +1373,9 @@ function updateCampMeta(){
    {noSync:true} — audit D11: skip the debounced-sync flush because the caller is about to fire the
    keepalive beacon itself (the beforeunload handler). A plain fetch is abandoned on unload (E34), so
    that first POST never landed: it only double-counted usage.syncPosts and set _syncing on the way out. */
+var _snapshotCloudOnly=false;
 function snapshotActiveCamp(opts){
+  _snapshotCloudOnly=false;
   if(!liveReady())return false;
   if(liveSaveFailed&&liveSaveFailed===worldState&&!saveLocal())return false;
   var quiet=(opts===true)||!!(opts&&opts.quiet),noSync=!!(opts&&opts.noSync);
@@ -1401,6 +1403,7 @@ function snapshotActiveCamp(opts){
     var _cloud=null;try{if(typeof storageAdapter!=="undefined"&&storageAdapter.isServerMode&&storageAdapter.isServerMode()&&storageAdapter.syncStatus){var _ss=storageAdapter.syncStatus();var _lt=(typeof worldState!=="undefined"&&worldState)?(worldState.turn||0):0;if(_ss&&!_ss.conflict&&typeof _ss.lastAckTurn==="number"&&_ss.lastAckTurn>=0&&_ss.lastAckTurn>=_lt)_cloud={turn:_ss.lastAckTurn};}}catch(_ce){_cloud=null;}
     if(_cloud){
       removeCampaignLocalCopy(id);/* D3: writeCampaignSlot already cleared its own partial — this keeps an OLDER complete slot from outliving the campaign it no longer matches */
+      _snapshotCloudOnly=true;
       ok=true;console.warn("[camps] no room for a local copy of "+campDisplayName(id)+" — the cloud holds turn "+_cloud.turn+", proceeding without the slot copy (#395)");
       if(!quiet&&typeof showToast==="function")showToast("☁ No room for a local copy of "+campDisplayName(id)+" — it stays in your cloud library (turn "+_cloud.turn+" synced). Load re-downloads it anytime.");
     }
@@ -1441,8 +1444,8 @@ function writeCampaignSlot(id,ws,sl,mem,label,quiet){
 }
 // A switch includes its active id. A pull keeps the current id. A failed
 // recovery must leave its marker and any referenced outgoing slot intact.
-function writeLiveKeys(ws,sl,mem,targetId){
-  try{return livePublish([ws,sl,mem],targetId);}
+function writeLiveKeys(ws,sl,mem,targetId,opts){
+  try{return livePublish([ws,sl,mem],targetId,opts);}
   catch(e){return liveFailure(e);}
 }
 function switchToCampaign(id){
@@ -1475,8 +1478,10 @@ function switchToCampaign(id){
   removeCampaignLocalCopy(id);
   // B4: abort BEFORE touching the live keys if the outgoing snapshot couldn't be written (storage
   // full) — proceeding would overwrite the only local copy of the outgoing campaign's newest turns.
+  _snapshotCloudOnly=false;
   if(!snapshotActiveCamp(true)){restoreTargetSlot();fullToast("Backing up the current campaign");return false;}
-  if(!writeLiveKeys(tgtWs,tgtSl,tgtMem,id)){if(liveReady())restoreTargetSlot();fullToast("Loading it");return false;}
+  var _swOpts=_snapshotCloudOnly?{cloudBacked:true}:null;_snapshotCloudOnly=false;
+  if(!writeLiveKeys(tgtWs,tgtSl,tgtMem,id,_swOpts)){if(liveReady())restoreTargetSlot();if(typeof liveSaveError==="object"&&liveSaveError&&liveSaveError.kind!=="quota"){if(typeof showToast==="function")showToast("⚠ Couldn't switch to "+name+" — nothing changed ("+liveSaveError.message+").");}else fullToast("Loading it");return false;}
   var ok=loadState();
   if(!ok){
     // Roll back (audit E35): without this, when loadState() fails on a corrupt target slot, the active
