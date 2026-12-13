@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Riverlight &amp; Silence after the five fixes · Traffic &amp; Dragons · v1.1559</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#193235;--pine:#103336;--green:#116455;--rust:#973e29;--paper:#faf8ef;--line:#cdd3c6;--soft:#526565;--gold:#f2c887}
+html{scroll-padding-top:5.7rem}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 "Segoe UI",Arial,sans-serif}
+main,header>div,nav>div,footer>div{max-width:1170px;margin:auto;padding-inline:clamp(18px,5vw,66px)}
+a{color:var(--green);text-decoration-thickness:1px;text-underline-offset:4px}
+a:focus-visible,summary:focus-visible{outline:3px solid #c57832;outline-offset:3px}
+h1,h2,h3,p,blockquote,ol,ul,figure{margin:0}
+h1,h2,h3,blockquote,.number{font:400 1em/1.08 Georgia,serif;letter-spacing:-.03em}
+header,footer{background:var(--pine);color:#fff9e9}
+header>div{padding-block:clamp(36px,6vw,76px) 34px}
+h1{font-size:clamp(3rem,7.4vw,6.1rem);line-height:.99;margin:22px 0;letter-spacing:-.05em}
+h1 em,header .cap,footer a{color:var(--gold)}
+.cap,dt,th,.tag{font:700 .75rem/1.5 "Segoe UI",Arial,sans-serif;letter-spacing:.11em;text-transform:uppercase;color:var(--rust)}
+.deck{font:1.32rem/1.48 Georgia,serif;max-width:49rem}
+header .meta{color:#c3d9d3;margin-top:24px;font-size:.9rem}
+nav{border-block:1px solid var(--line);background:var(--paper);position:sticky;top:0;z-index:3}
+nav>div{display:flex;flex-wrap:wrap;gap:6px 24px;padding-block:13px;font-size:.93rem;font-weight:600}
+nav a{text-decoration:none}nav a:hover{text-decoration:underline}
+section{padding:50px 0;border-bottom:1px solid var(--line)}
+h2{font-size:clamp(2.15rem,4.9vw,3.7rem);margin:12px 0 22px}
+h3{font-size:1.72rem;margin:26px 0 10px;line-height:1.2}
+p,li{max-width:78ch}p+p{margin-top:.8em}
+.columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px;margin:24px 0}
+.columns>div{border-top:3px solid var(--green);padding-top:16px}
+.columns>div+div{border-color:var(--rust)}
+.columns h3{margin:0 0 10px}
+aside,blockquote{margin-block:20px;padding:18px 22px;background:#e7eee4;border-left:4px solid var(--green)}
+blockquote{font-size:1.38rem;line-height:1.4;letter-spacing:0}
+small,.note{font-size:.91rem;color:var(--soft)}
+table{border-collapse:collapse;width:100%;margin:22px 0;text-align:left;font-size:.95rem}
+td,th{padding:14px 12px 14px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{width:18%;font-weight:600}
+.priorities th:nth-child(2){width:13%}
+.priorities td:nth-child(3){width:31%}
+.priorities td:nth-child(3) strong{display:block;color:var(--rust);margin-bottom:4px}
+.priorities td:nth-child(2){font-variant-numeric:tabular-nums;white-space:nowrap}
+th{border-bottom:2px solid var(--green)}
+tr,article,aside,blockquote{break-inside:avoid}
+article{display:grid;grid-template-columns:5.45em minmax(0,1fr) minmax(0,1.18fr);gap:1.4em;border-top:1px solid var(--line);padding:15px 0;font-size:.96rem}
+article p+p{margin:0}article b{color:var(--green)}
+footer>div{padding-block:32px}
+
+h1,h2,h3{text-wrap:balance}
+h2,h3,.cap,.jump{break-after:avoid}
+code,td,p{overflow-wrap:anywhere}
+code{font-size:.92em}
+.jump{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:.94rem;font-weight:600;margin:20px 0}
+.chapters{font-weight:400;max-width:97ch}
+.next{margin:20px 0 0;font-weight:600}
+.fix,.finding{margin-top:36px;border-top:1px solid var(--line);padding-top:26px}
+.fix h3,.finding .cap+h3{font-size:clamp(1.85rem,3vw,2.35rem);margin:10px 0 18px}
+.fix aside{max-width:84ch}
+article:target,.fix:target,.finding:target>.cap,h3:target{background:#f8edcf}
+article small{font-size:.84rem;line-height:1.5;display:inline-block;white-space:nowrap}
+article p+p{max-width:none}article small span{display:block}
+.times{font-size:.95rem;color:var(--soft);font-variant-numeric:tabular-nums;margin:8px 0 16px}
+.time-table time{white-space:nowrap}
+.time-table,.counts{font-variant-numeric:tabular-nums}
+th:last-child,td:last-child{padding-right:0}
+@media(min-width:761px),print{
+.ending td:first-child{width:52%;font-weight:400}
+.experiment td:first-child,.actors td:first-child,.disclosure td:first-child{width:37%;font-weight:400}
+.disclosure th:nth-child(2){width:31%}
+.arcs td:first-child,.cuts td:first-child{width:34%}
+.totals td:first-child,.preview td:first-child,.progression td:first-child{width:25%}
+.totals th:nth-child(2){width:37%}
+.counts td,.counts th{text-align:center;vertical-align:middle;padding:11px 8px}
+.counts td:first-child,.counts th:first-child{text-align:left;padding-left:0}
+.counts td strong{color:var(--rust);text-decoration:underline;text-underline-offset:3px}
+.trail td:last-child,.trail th:last-child{width:29%;text-align:left;padding-right:0}
+.trail td:first-child{width:13%}
+.trail th,.short th{letter-spacing:.05em}
+.trail th:nth-child(2),.trail th:nth-child(3){width:14%}
+}
+@media screen and (max-width:1000px){nav>div{gap:5px 16px;padding-block:9px}html{scroll-padding-top:6.5rem}}
+@media screen and (max-width:760px){
+html{scroll-padding-top:12px}
+nav{position:static}nav>div{gap:8px 16px;padding-block:13px}
+section{padding-block:32px}
+.columns,article{grid-template-columns:1fr;gap:12px}
+article{gap:6px}article div{display:flex;align-items:baseline;gap:14px}article div br{display:none}article small span{display:inline}article small span::before{content:"· "}
+article p+p{padding-inline-start:12px;border-left:2px solid var(--line)}
+.jump{gap:8px 18px}.chapters{display:grid;gap:6px}
+table,tr,tbody,td{display:block}thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+tr{border-top:1px solid var(--line);padding:12px 0}
+td,td:first-child,.priorities td:nth-child(3){width:auto;padding:4px 0;border:none;white-space:normal}
+td[data-label]::before{content:attr(data-label) "  ·  ";font-weight:600;color:var(--green)}
+.priorities td:nth-child(3) strong{display:inline}
+.counts td strong{color:var(--rust)}
+h1{font-size:clamp(2.5rem,10.75vw,4.25rem)}
+header .meta{line-height:1.75}.times{font-size:.9rem}
+aside,blockquote{padding:14px 16px}
+}
+@media print{
+@page{margin:15mm 14mm}
+body{background:white;font-size:10.5pt;line-height:1.43}
+nav,.jump,.next{display:none}
+header,footer,header .cap,header .meta,h1 em,footer a{color:var(--ink);background:white}
+main,header>div,footer>div{padding-inline:0;max-width:none}
+header>div,section{padding-block:14px}h1{font-size:39pt}h2{font-size:24pt}h3,.fix h3,.finding .cap+h3{font-size:17pt}
+.deck{font-size:13pt}blockquote{font-size:14pt}small,.note,.times,article small,header .meta{font-size:9pt}
+p{max-width:none}article{font-size:10pt;gap:1em;padding:9px 0}
+table{font-size:9.5pt;line-height:1.35;margin:14px 0}
+th,.cap,.tag{font-size:8pt}td,th,.counts td,.counts th{padding:8px 6px 8px 0}
+th{letter-spacing:.035em}a{color:inherit;text-decoration:none}
+.fix,.finding{padding-top:14px;margin-top:20px}.fix{break-inside:avoid}
+article:target,.fix:target,.finding:target>.cap,h3:target{background:none}
+#rlog,#slog,#scorecard,#remediation{break-before:page}
+}
+</style></head>
+<body id="top">
+<header><div>
+<div class="cap">Traffic &amp; Dragons &nbsp; / &nbsp; Playtest after the five fixes</div>
+<h1>Riverlight &amp; Silence<br><em>after the five fixes</em></h1>
+<p class="deck">Noll raised a toast and gave away ten gold. His ending put the coins back in his pocket. Tamsin brought both heirs home and left their captor free. Her ending kept both choices.</p>
+<p class="meta">Codex &nbsp; · &nbsp; 13 December 2026 &nbsp; · &nbsp; v1.1559 &nbsp; · &nbsp; 55 new turns &nbsp; · &nbsp; Full spoilers</p>
+</div></header>
+<nav aria-label="Sections"><div><a href="#verdict">Verdict</a><a href="#river">Riverlight</a><a href="#silence">Silence</a><a href="#guards">Five safeguards</a><a href="#friction">Interruptions</a><a href="#scope">Method</a><a href="#rlog">Noll’s diary</a><a href="#slog">Tamsin’s diary</a><a href="#scorecard">Results &amp; plan</a><a href="#remediation">Suggested fixes</a></div></nav>
+<main>
+<section id="verdict"><div class="cap">01 &nbsp; / &nbsp; The paired runs</div>
+<h2>Two adventures finished. What did the game remember?</h2>
+<p class="deck"><strong>Both games reached Campaign Complete.</strong> In the previous 100 turns, progress checks interrupted 27 replies. In these 55 turns, they interrupted none. I never had to tell the game which arc to close.</p>
+<div class="columns">
+<div><h3>The Riverlight Masquerade</h3><p class="cap">17 turns &nbsp; · &nbsp; No retries</p><p class="times"><strong>13 December 2026</strong> &nbsp; · &nbsp; <time datetime="2026-12-13T10:11:41-08:00">10:11:41</time>–<time datetime="2026-12-13T10:20:41-08:00">10:20:41</time> am PST</p>
+<p><strong>Then</strong> &nbsp; <a href="Post_Astra6.3_update_comparrisons.html#r50">At turn 50</a> the journal still showed Act Two, long after the treaty vote.</p>
+<p><strong>Now</strong> &nbsp; <a href="#r15">Act Three opened before the vote.</a> Noll confessed, paid restitution and <a href="#r17">toasted Orris</a>. The permanent ending contradicted the payment, the toast and a witness’s name.</p></div>
+<div><h3>The Silence Between Leaves</h3><p class="cap">38 turns &nbsp; · &nbsp; Five fresh replies</p><p class="times"><strong>13 December 2026</strong> &nbsp; · &nbsp; <time datetime="2026-12-13T10:21:15-08:00">10:21:15</time>–<time datetime="2026-12-13T10:40:32-08:00">10:40:32</time> am PST</p>
+<p><strong>Then</strong> &nbsp; <a href="Post_Astra6.3_update_comparrisons.html#s50">At turn 50</a> Tamsin stood at the stones with Rafe. The crossing was still ahead.</p>
+<p><strong>Now</strong> &nbsp; <a href="#s37">The story finished at turn 37.</a> I stayed one more turn to count the workers and <a href="#s38">go home</a>. The ending kept my choices, even where the journal had closed a quest too soon.</p></div>
+</div>
+<p><strong>I would keep all five issues open.</strong> The strongest improvement was momentum. The sharpest remaining story failure came after I won. The most urgent technical failure surfaced only when I interrupted a save switch under controlled conditions.</p>
+<aside><strong>Start with saves.</strong> Both real pairs switched in both directions. In disposable storage, eight simulated shutdowns blocked both loading and retrying. <a href="#save">See where recovery stopped</a> &nbsp; · &nbsp; <a href="#scorecard">Compare all five results</a></aside>
+<p class="note"><a href="#when">When I played</a> &nbsp; · &nbsp; Follow-up to <a href="Post_Astra6.3_update_comparrisons.html#scorecard">Astra’s paired review</a> and <a href="Post_Astra6.3_update_comparrisons.html#remediation">Neon’s five changes in v1.1555–v1.1559</a>. The campaigns took different routes, so the counts describe these playthroughs.</p>
+</section>
+<section id="river"><div class="cap">02 &nbsp; / &nbsp; Riverlight · v1.04</div>
+<h2>What ten gold meant to Noll</h2>
+<p>Noll, a rogue and former copyist, had taken a bribe to remove a boatman’s name from a relief roll. His rule was simple. If a document could ruin someone, let a witness see who had it. Petrell showed the paper himself, Brix kept it, and Noll left the button in Orris’s hand. I asked the dealer and the steward separately about the alibi. The game rewarded the restraint. The evidence accumulated quickly and I reached the five delegates without having to win a specific card game.</p>
+<blockquote>“To Orris Vale, and to every name a clerk could leave out.”<br><small>Noll Vey &nbsp; / &nbsp; <a href="#r17">Turn 17</a></small></blockquote>
+<p>The best exchange was telling the moth-masked woman why I knew what it cost to put a false name on a page. That made the public confession at <a href="#r16">R16</a> feel earned. I gave up exactly what the investigation had paid me. These choices tied the mystery to Noll’s own debt. The ending’s contradictions were especially damaging because the game had already offered a convincing resolution.</p>
+<h3 id="contradictions">What the ending got wrong</h3>
+<table aria-label="Three contradictions in the saved Riverlight ending" class="ending">
+<thead><tr><th scope="col">Saved play, verified after reload</th><th scope="col">Saved Riverlight ending</th></tr></thead>
+<tbody>
+<tr><td data-label="Saved play, verified after reload"><a href="#r15">R15</a> · “My name is Mira Fen.”</td><td data-label="Saved Riverlight ending">Said the masked woman “was never named”, then used Mira’s name.</td></tr>
+<tr><td data-label="Saved play, verified after reload"><a href="#r16">R16</a> · The ten gold went on the dais, 33 → 23 gp. <a href="#r17">R17</a> left it in Brix’s care for the widow.</td><td data-label="Saved Riverlight ending">“Lady Threnna’s ten coins sit light in your pocket”</td></tr>
+<tr><td data-label="Saved play, verified after reload"><a href="#r17">R17</a> · Noll raised his cup to Orris and people omitted from the rolls.</td><td data-label="Saved Riverlight ending">“The toast went abandoned”</td></tr>
+</tbody></table>
+<p><a href="https://github.com/pmegow/traffic-and-dragons/blob/bc9ef687e74fc817247d72c66f5a44d39c4ce789/game.js#L4753" title="game.js · line 4753">The ending is generated without the turn history</a>. <a href="https://github.com/pmegow/traffic-and-dragons/blob/bc9ef687e74fc817247d72c66f5a44d39c4ce789/api.js#L912" title="api.js · line 912">Its input</a> includes summaries, memories and quest statuses. It drops who closed the quest and does not routinely include the last exchange, latest spoken identity or final player action. In a minimal replay, the ending input contained “The Midnight Toast — abandoned”. The introduction, restitution and toast in the test transcript were absent. This is a reproducible route to the contradiction. I did not capture the live hidden prompt.</p>
+<p>Both runs also exposed an ambiguous control. The <strong>Optional: how does it end?</strong> field accepted my requests concerning the widow and the ferry lamp. Neither detail appeared as requested. <a href="https://github.com/pmegow/traffic-and-dragons/blob/bc9ef687e74fc817247d72c66f5a44d39c4ce789/ui-modals.js#L1195" title="ui-modals.js · line 1195">Only Play on reads the field</a>. <a href="https://github.com/pmegow/traffic-and-dragons/blob/bc9ef687e74fc817247d72c66f5a44d39c4ce789/game.js#L4763" title="game.js · line 4763">Write the ending returns before storing a condition</a>. Label it as a condition for continued play, or pass the wish to the closing writer with the established facts taking precedence.</p>
+<p class="next"><a href="#rlog">Noll’s full diary →</a> &nbsp; · &nbsp; <a href="#progress">How the journal lost the vote</a></p>
+</section>
+<section id="silence"><div class="cap">03 &nbsp; / &nbsp; Silence · v1.17</div>
+<h2>One more worker before the crossing</h2>
+<p>Tamsin, a ranger, once lost a boy while two villages argued about a ferry fare. She treated both patrols, refused to use Willow as a hostage and sought evidence that both courts could examine. Farren remembered the aid and offered a boat. Telling the story of the boy won a crossing. In the mine, I chose a route through the ventilation passages, paid for the safety of Tallow’s kin and freed both heirs.</p>
+<p>I failed the attempt to persuade Grist. Escaping with the heirs left Grist free, a cost I was willing to pay. The courts accepted the living witnesses. Tamsin stayed for the sixth worker, then went home to her sister. The written ending kept the consequence of that failed roll. I would preserve this route. The prison search was the weakest scene. Twice I learned something worthwhile, declined an unwanted exchange and lost the discovery with it. To move forward I changed what Tamsin was willing to take.</p>
+<blockquote>“Keep the stone”<br><small>Stillwater &nbsp; / &nbsp; <a href="#s34">Turn 34</a></small></blockquote>
+<h3 id="quantities">One stone, two rubbings and a flower</h3>
+<p>The loan became a gift without adding another stone. I expected to keep one rubbing too. Here is what my sheet showed.</p>
+<table aria-label="Tamsin’s inventory across five consecutive turns" class="counts short">
+<thead><tr><th scope="col">Item on Tamsin</th><th scope="col"><a href="#s32">S32</a> display</th><th scope="col"><a href="#s33">S33</a> retrieve</th><th scope="col"><a href="#s34">S34</a> keep</th><th scope="col"><a href="#s35">S35</a> gift to Hilde</th><th scope="col"><a href="#s36">S36</a> return</th><th scope="col">Expected at <a href="#s36">S36</a></th></tr></thead>
+<tbody>
+<tr><td data-label="Item on Tamsin">Charcoal rubbing</td><td data-label="S32 display">1</td><td data-label="S33 retrieve"><strong>2</strong></td><td data-label="S34 keep"><strong>2</strong></td><td data-label="S35 gift to Hilde"><strong>1</strong></td><td data-label="S36 return">1</td><td data-label="Expected at S36">1</td></tr>
+<tr><td data-label="Item on Tamsin">Two originals</td><td data-label="S32 display">2</td><td data-label="S33 retrieve">0</td><td data-label="S34 keep">0</td><td data-label="S35 gift to Hilde">0</td><td data-label="S36 return">0</td><td data-label="Expected at S36">0</td></tr>
+<tr><td data-label="Item on Tamsin">Fae Loop</td><td data-label="S32 display">1</td><td data-label="S33 retrieve">1</td><td data-label="S34 keep">1</td><td data-label="S35 gift to Hilde">1</td><td data-label="S36 return">1</td><td data-label="Expected at S36">1</td></tr>
+<tr><td data-label="Item on Tamsin">Lantern flower</td><td data-label="S32 display">1</td><td data-label="S33 retrieve">1</td><td data-label="S34 keep">1</td><td data-label="S35 gift to Hilde">0</td><td data-label="S36 return">0</td><td data-label="Expected at S36">0</td></tr>
+<tr><td data-label="Item on Tamsin">Ring of Truth</td><td data-label="S32 display">1</td><td data-label="S33 retrieve">1</td><td data-label="S34 keep">1</td><td data-label="S35 gift to Hilde">1</td><td data-label="S36 return">0</td><td data-label="Expected at S36">0</td></tr>
+</tbody></table>
+<p>Tamsin requested a comparison copy at <a href="#s6">S6</a> and received a charcoal rubbing. This served the same purpose as the earlier certified copy. At <a href="#s32">S32</a> the game still counted it in her pack while the kings viewed it. At <a href="#s33">S33</a> I accepted a single preview showing the rubbing and both outgoing originals. The duplicate warning and sheet confirmed a second copy. At <a href="#s35">S35</a> Hilde received one flower and no rubbing. Checking only the final pack would have passed every row.</p>
+<p class="next"><a href="#slog">Tamsin’s full diary →</a> &nbsp; · &nbsp; <a href="#custody">Follow every handoff</a></p>
+</section>
+<section id="guards"><div class="cap">04 &nbsp; / &nbsp; After the five changes</div>
+<h2>Where the safeguards held</h2>
+<p class="deck">I compared the story with the journal, rewards, character sheets and saved endings. Then I isolated the failures using the local engine. The experiments below used disposable data.</p>
+<div class="jump"><a href="#save">Atomic saves</a><a href="#progress">Progression integrity</a><a href="#ownership">Inventory custody</a><a href="#knowledge">Spoiler prevention</a><a href="#people">NPC identity</a></div>
+<div class="finding" id="save"><div class="cap">1 &nbsp; / &nbsp; Atomic saves &nbsp; · &nbsp; #866</div>
+<h3>What happens when a switch stops halfway?</h3>
+<p><strong>The original switch failure did not recur in live play. Crash recovery still fails the two-save test.</strong> I reopened the earlier T50 Silence and Riverlight saves in both directions, then repeated the round trip with the finished <a href="#r17">R17</a> and <a href="#s38">S38</a> saves. Active campaign, turns, locations and identifying sheet values followed the selection. The game explicitly reported insufficient room for a second local copy of synced Silence T50, so the older pair exercised the relevant cloud fallback. I saw no lost turns or repeat of the misleading recovery-limit advice. A <a href="#staging">later switch between the two Silence saves</a> hit a separate storage quota error.</p>
+<h3>What reopened in the hosted game</h3>
+<table aria-label="Live save checks">
+<thead><tr><th scope="col">Pair</th><th scope="col">What I checked</th></tr></thead>
+<tbody>
+<tr><td data-label="Pair">Prior T50 saves, both labelled After the update</td><td data-label="What I checked">Silence at the Boundary Clearing, 11 HP, 1 MP, 15 gp, 16 NPCs → Riverlight at the Lantern Terrace, 15 HP, 9 gp, 16 NPCs → Silence. The active indicator, turn and identifying values agreed across reloads. The game reported that the synced Silence T50 copy had to stay in the cloud because there was no room for a second local copy.</td></tr>
+<tr><td data-label="Pair">New v1.1559 retests</td><td data-label="What I checked">Both reached Campaign Complete before either concluding request was used to close its story. I switched back to Riverlight and checked both finished entries through Riverlight <a href="#r17">R17</a> → Silence <a href="#s38">S38</a> → Riverlight <a href="#r17">R17</a>. The cloud-only copy reopened. The endings were read-only and the game reported saving them to Mementos.</td></tr>
+<tr><td data-label="Pair">At handoff</td><td data-label="What I checked">The original Silence - Tamsin Reed - After the update was active at T50 again. I left both fresh retests in the library. The interruption experiments used disposable in-memory storage.</td></tr>
+</tbody></table>
+<h3>Errors and interrupted writes</h3>
+<p>I used the existing <a href="https://github.com/pmegow/traffic-and-dragons/blob/bc9ef687e74fc817247d72c66f5a44d39c4ce789/dev/engine-tests.js#L34522" title="dev/engine-tests.js · line 34522">two-campaign fixture</a> in memory, in both directions. Each T50 campaign has distinct 300,000-character payloads in the world and memory, plus a 20,000-character log payload. One condition allowed local backups. The other forced quota failure on the outgoing backup with a simulated acknowledged cloud turn. I captured the storage contents after each write or removal, then gave each snapshot to the real load and recovery functions. No live save was damaged or deliberately interrupted.</p>
+<table aria-label="Disposable switch experiments" class="experiment">
+<thead><tr><th scope="col">Experiment</th><th scope="col">Observed</th></tr></thead>
+<tbody>
+<tr><td data-label="Experiment">One error while publishing the marker, world, log, memory, active ID or marker removal</td><td data-label="Observed">6 positions × 2 directions × 2 storage conditions. <strong>24/24</strong> restored the previous live data and destination slot byte for byte, then switched on retry.</td></tr>
+<tr><td data-label="Experiment">Simulated shutdown with a local backup</td><td data-label="Observed">14 snapshots per direction. <strong>28/28</strong> opened a coherent active campaign. This checks the active campaign alone.</td></tr>
+<tr><td data-label="Experiment">Simulated shutdown with only a cloud backup</td><td data-label="Observed">19 snapshots per direction. <strong>30/38</strong> opened a coherent active campaign. The other eight refused to load. No mixed campaign opened.</td></tr>
+<tr><td data-label="Experiment">Retry the eight blocked snapshots</td><td data-label="Observed"><strong>0/8</strong> switched after restaging the complete destination. <strong>0/8</strong> accepted a complete copy of the source through the ordinary active-pull writer. The marker remained in place.</td></tr>
+<tr><td data-label="Experiment">Earliest local-only interruption</td><td data-label="Observed">In both directions, after the destination world key was removed, its log and memory remained without a world. The source opened. No recovery marker yet existed. A device without a server copy could no longer open the destination through normal Load.</td></tr>
+</tbody></table>
+<p class="note">The counts above are deterministic storage states, not estimates of a player’s chance of failure.</p>
+<table aria-label="Recovery after each storage write" class="cuts">
+<thead><tr><th scope="col">Cloud switch halted immediately after</th><th scope="col">Live data</th><th scope="col">Result in both directions</th></tr></thead>
+<tbody>
+<tr><td data-label="Cloud switch halted immediately after">Recovery marker written</td><td data-label="Live data">Source fully intact</td><td data-label="Result in both directions"><strong>Blocked</strong>, labelled mixed</td></tr>
+<tr><td data-label="Cloud switch halted immediately after">World written</td><td data-label="Live data">Destination world only</td><td data-label="Result in both directions"><strong>Blocked</strong></td></tr>
+<tr><td data-label="Cloud switch halted immediately after">Log written</td><td data-label="Live data">Destination world and log</td><td data-label="Result in both directions"><strong>Blocked</strong></td></tr>
+<tr><td data-label="Cloud switch halted immediately after">Memory written</td><td data-label="Live data">All three destination values, source active ID</td><td data-label="Result in both directions"><strong>Blocked</strong></td></tr>
+<tr><td data-label="Cloud switch halted immediately after">Active ID written</td><td data-label="Live data">Complete destination</td><td data-label="Result in both directions">Recovered and cleared marker</td></tr>
+<tr><td data-label="Cloud switch halted immediately after">Marker removed</td><td data-label="Live data">Complete destination</td><td data-label="Result in both directions">Opened normally</td></tr>
+</tbody></table>
+<p><strong>Why.</strong> <a href="https://github.com/pmegow/traffic-and-dragons/blob/bc9ef687e74fc817247d72c66f5a44d39c4ce789/save-journal.js#L79" title="save-journal.js · line 79">The cloud marker</a> records only the target digests. It can recognize a completed destination. It cannot recognize an untouched source. The error says “reload your campaign from the cloud”, yet <a href="https://github.com/pmegow/traffic-and-dragons/blob/bc9ef687e74fc817247d72c66f5a44d39c4ce789/state.js#L1451" title="state.js · line 1451">switching</a> and <a href="https://github.com/pmegow/traffic-and-dragons/blob/bc9ef687e74fc817247d72c66f5a44d39c4ce789/ui-campaigns.js#L355" title="ui-campaigns.js · line 355">applying the active pull</a> both reach the same recovery check before they can repair anything. The existing regression explicitly expects a torn switch to refuse boot. That prevents mixed data from opening but leaves recovery unfinished. Separately, <a href="https://github.com/pmegow/traffic-and-dragons/blob/bc9ef687e74fc817247d72c66f5a44d39c4ce789/state.js#L1477" title="state.js · line 1477">the destination is removed</a> before the journal is installed.</p>
+<p class="next"><a href="#fix866">Suggested fix and passing result for #866 →</a></p></div>
+<div class="finding" id="progress"><div class="cap">2 &nbsp; / &nbsp; Progression integrity &nbsp; · &nbsp; #867</div>
+<h3>Why the journal closed a promise before it was kept</h3>
+<p><strong>The earlier progression stalls were addressed on both routes. The journal and ending can still disagree with play.</strong> The earlier review counted 27 progression interruptions over 100 turns. Here there were zero over 55. The different routes and lengths limit direct comparisons. I never typed an arc title to force advancement, redid a valid scene for progression, or asked for an early ending.</p>
+<table aria-label="Story versus journal and reward records" class="progression">
+<thead><tr><th scope="col">Moment</th><th scope="col">Story, credit and record</th></tr></thead>
+<tbody>
+<tr><td data-label="Moment"><a href="#r6">R6</a>–<a href="#r10">R10</a> · The library</td><td data-label="Story, credit and record">Invalid act transitions were held quietly. The pulse check played once at <a href="#r7">R7</a>. An unsupported death claim was withheld. Brix identified Orris at <a href="#r8">R8</a>. The investigation advanced and <a href="#r10">R10</a> showed +50 quest XP and +200 act XP.</td></tr>
+<tr><td data-label="Moment"><a href="#r15">R15</a>–<a href="#r17">R17</a> · Five seals</td><td data-label="Story, credit and record">Act Three opened before the vote. All five holds sealed the treaty. The river opened. The game quarantined the treaty claim and withheld its quest/reward updates. The journal still showed “Bring the evidence before the five holds and ratify the treaty” unchecked under The Midnight Toast, closed with its arc at <a href="#r16">R16</a>. No separate completion award appeared. <a href="#r17">R17</a> granted +200 act XP, bringing Noll to 890.</td></tr>
+<tr><td data-label="Moment"><a href="#s24">S24</a>–<a href="#s31">S31</a> · Rescue</td><td data-label="Story, credit and record">Act Three opened at the mine. The ventilation bypass counted. Both heirs were freed at <a href="#s27">S27</a>. The Crown Below closed at <a href="#s28">S28</a> with two of three steps, before the confrontation at <a href="#s29">S29</a>. After escaping and warning the courts I got escort credit at <a href="#s31">S31</a>, +50 XP.</td></tr>
+<tr><td data-label="Moment"><a href="#s32">S32</a>–<a href="#s38">S38</a> · Peace</td><td data-label="Story, credit and record">Act Four opened, +200 XP. The vows quest closed at <a href="#s34">S34</a> with Before Both Crowns. When the kings blessed the union at <a href="#s35">S35</a> the game reported “already abandoned — objective not recorded”. Completion appeared at <a href="#s37">S37</a>. I played on once. The <a href="#s38">S38</a> location was home while the recap was still dated <a href="#s37">S37</a> and asked about the choice I had made.</td></tr>
+</tbody></table>
+<p>The message for the quarantined <strong>treaty</strong> cited a malformed <strong>death</strong> record. <a href="https://github.com/pmegow/traffic-and-dragons/blob/bc9ef687e74fc817247d72c66f5a44d39c4ce789/identity.js#L1885" title="identity.js · line 1885">Several transaction errors share that wording</a>. The screen establishes that credit was withheld. It does not identify the offending raw tag. Keeping a disputed payment on hold was appropriate. The issue is that the record then closed without a way to reconcile the result.</p>
+<h3>A controlled check of the journal</h3>
+<p>I created a quest with one required step open under each of the two observed arc names. I changed only the quest title, then attempted the same arc close.</p>
+<table aria-label="Same open objective with two different quest titles" class="arcs">
+<thead><tr><th scope="col">Active arc</th><th scope="col">Quest title</th><th scope="col">Result</th></tr></thead>
+<tbody>
+<tr><td data-label="Active arc">The Case Before the Toast</td><td data-label="Quest title">The Midnight Toast</td><td data-label="Result">Archived as abandoned by the arc rule</td></tr>
+<tr><td data-label="Active arc">The Case Before the Toast</td><td data-label="Quest title">The Case Before the Toast</td><td data-label="Result">Arc held, step remained open</td></tr>
+<tr><td data-label="Active arc">Under the Old Border</td><td data-label="Quest title">The Crown Below</td><td data-label="Result">Archived as abandoned by the arc rule</td></tr>
+<tr><td data-label="Active arc">Under the Old Border</td><td data-label="Quest title">Under the Old Border</td><td data-label="Result">Arc held, step remained open</td></tr>
+</tbody></table>
+<p><a href="https://github.com/pmegow/traffic-and-dragons/blob/bc9ef687e74fc817247d72c66f5a44d39c4ce789/helpers.js#L1072" title="helpers.js · line 1072">Quest classification</a> compares the title against the list of <strong>arc</strong> titles. An act title or a differently worded story goal can therefore be classified as a side quest. <a href="https://github.com/pmegow/traffic-and-dragons/blob/bc9ef687e74fc817247d72c66f5a44d39c4ce789/story-progress.js#L155" title="story-progress.js · line 155">The progress check</a> protects an open step on a matching title. <a href="https://github.com/pmegow/traffic-and-dragons/blob/bc9ef687e74fc817247d72c66f5a44d39c4ce789/tag_table.js#L1753" title="tag_table.js · line 1753">The arc closure rule</a> archives outstanding side quests. The individual rules together explain the two outcomes. Genuine side quests should still end with their originating arc under #231.</p>
+<p>In Riverlight the effect reached the closing prose. <a href="#contradictions">Compare the saved turns with the ending.</a></p>
+<p class="next"><a href="#fix867">Suggested fix and passing result for #867 →</a></p></div>
+<div class="finding" id="ownership"><div class="cap">3 &nbsp; / &nbsp; Inventory custody &nbsp; · &nbsp; #868</div>
+<h3>One gift removed two different objects</h3>
+<p><strong>The old loan and ring failures passed together. The comparison-copy problem survives in a mixed exchange.</strong> The new version lets the player read the proposed narration first. Accepting an exchange is still difficult to judge when it lists item names without showing the resulting quantities.</p>
+<table aria-label="Transfers and inspection results">
+<thead><tr><th scope="col">Evidence</th><th scope="col">Result</th></tr></thead>
+<tbody>
+<tr><td data-label="Evidence"><a href="#r4">R4</a>, <a href="#r7">R7</a>–<a href="#r8">R8</a></td><td data-label="Result">Inspection did not put the annex in Noll’s pack. The proposed item definition was distinct from ownership. The button stayed with Orris.</td></tr>
+<tr><td data-label="Evidence"><a href="#s4">S4</a>–<a href="#s5">S5</a></td><td data-label="Result">The Ring of Truth appeared when Rowan held it out. I accepted it the next turn. The count stayed at one.</td></tr>
+<tr><td data-label="Evidence"><a href="#s12">S12</a></td><td data-label="Result">Two revisions discarded the prison discovery along with the unwanted transfer. The second proposal included an object left on the ledge and a separate offered loan. I eventually consented to taking a sample.</td></tr>
+<tr><td data-label="Evidence"><a href="#s22">S22</a>, <a href="#s24">S24</a></td><td data-label="Result">Refusing ten gold bundled with a paper required another reply. At the mine an exchange error offered no visible decision. An unchanged retry worked.</td></tr>
+<tr><td data-label="Evidence"><a href="#s27">S27</a>–<a href="#s28">S28</a></td><td data-label="Result">A map was put into Tamsin’s hand in the prose. Her sheet had none even after reload. Explicitly taking it next turn produced one.</td></tr>
+<tr><td data-label="Evidence"><a href="#s33">S33</a>–<a href="#s36">S36</a></td><td data-label="Result">The originals went back, the rubbing doubled, the stone stayed single, the flower went to Hilde along with an unexplained loss from Tamsin’s stack, and only the ring was returned.</td></tr>
+</tbody></table>
+<p><strong>Why.</strong> I reproduced exactly that 1 → 2 → 2 → 1 sequence with short substitute dialogue and the real custody and inventory functions. <a href="https://github.com/pmegow/traffic-and-dragons/blob/bc9ef687e74fc817247d72c66f5a44d39c4ce789/inventory.js#L643" title="inventory.js · line 643">The kept-item exception</a> excludes mixed transfers. <a href="https://github.com/pmegow/traffic-and-dragons/blob/bc9ef687e74fc817247d72c66f5a44d39c4ce789/inventory.js#L692" title="inventory.js · line 692">The unexplained-loss check</a> protects only single copies and is skipped on turns with a companion gain. In a four-way control, it caught the unrelated loss only for a single rubbing with no companion gain. Either a stack of two or a companion gain let it through. <a href="https://github.com/pmegow/traffic-and-dragons/blob/bc9ef687e74fc817247d72c66f5a44d39c4ce789/game.js#L582" title="game.js · line 582">The preview</a> groups the proposed changes. These tests verify the failure mechanism for the rubbing. The saved change log shows an item gain at <a href="#s4">S4</a> when Rowan offered the ring. At <a href="#s27">S27</a> it shows a quest step and no item gain for the map. The raw replies that produced those entries were unavailable.</p>
+<p><a href="#quantities">Compare the five consecutive turns</a> or <a href="#custody">trace the rubbing from the first handoff</a>.</p>
+<p class="next"><a href="#fix868">Suggested fix and passing result for #868 →</a></p></div>
+<div class="finding" id="knowledge"><div class="cap">4 &nbsp; / &nbsp; Spoiler prevention &nbsp; · &nbsp; #869</div>
+<h3>When did the player first learn the answer?</h3>
+<p><strong>Specific earlier leaks are covered, but the answer can arrive through another part of the interface.</strong> The <a href="https://github.com/pmegow/traffic-and-dragons/blob/bc9ef687e74fc817247d72c66f5a44d39c4ce789/dev/engine-tests.js#L34006" title="dev/engine-tests.js · line 34006">four original before-and-after tests</a> passed for the false annex, false alibi, fabricated trail and sealed mine road. The fresh adventures produced different wording. The strongest live comparisons are the journal disagreeing with the changes line and a suggestion giving away the answer one turn early.</p>
+<table aria-label="Premature information, first justified disclosure and possible neutral phrasing" class="disclosure">
+<thead><tr><th scope="col">Before discovery</th><th scope="col">When the information became fair</th><th scope="col">Useful wording until then</th></tr></thead>
+<tbody>
+<tr><td data-label="Before discovery"><a href="#r6">R6</a> · A motionless figure and dark pool. The journal said “Investigate the death” and asked “who killed the witness”.</td><td data-label="When the information became fair"><a href="#r7">R7</a> established death. <a href="#r8">R8</a> established identity.</td><td data-label="Useful wording until then">“Find out what happened in the library and whether the witness can be helped.”</td></tr>
+<tr><td data-label="Before discovery"><a href="#r11">R11</a> · “Mention that Brix’s log records the candle at quarter to nine.”</td><td data-label="When the information became fair"><a href="#r12">R12</a>, after I sought the register. Brix said “three quarters past eight”.</td><td data-label="Useful wording until then">“Ask Brix when the candle was issued.”</td></tr>
+<tr><td data-label="Before discovery"><a href="#s0">S0</a> · The changes line said “the stranger”. The journal already named King Rowan and Prince Auden and described the prison report.</td><td data-label="When the information became fair">Rowan was named during <a href="#s1">S1</a>. The allegation came in conversation at <a href="#s3">S3</a>, with details at <a href="#s4">S4</a>.</td><td data-label="Useful wording until then">“Hear both patrols and seek an audience.” Keep a report identified as a report once heard.</td></tr>
+<tr><td data-label="Before discovery"><a href="#s11">S11</a> · Quest title “The Empty Cell”.</td><td data-label="When the information became fair"><a href="#s12">S12</a>, after the search.</td><td data-label="Useful wording until then">“Search the Fen Court prison.”</td></tr>
+<tr><td data-label="Before discovery"><a href="#s24">S24</a> · The changes line said “Confront the stranger”. The objective and recap identified King Grist and the plan to start a war.</td><td data-label="When the information became fair">Tallow first named Grist at <a href="#s25">S25</a>. His intention needs evidence of its own.</td><td data-label="Useful wording until then">“Find the captives and learn who is directing the operation.”</td></tr>
+</tbody></table>
+<p>The First Aid check risked shock. The failed persuasion warned of an attack and delivered one. Those were useful stakes. <a href="#s5">S5</a> warned that the messenger could slip away, but “The true maker of the seal remains hidden” still nudged me toward a concealed author. A cleaner risk would be “The messenger may leave before you can verify the seal.” <a href="#s7">S7</a> cost one rejected reply. On retry SlumberCrag gave the mine information in conversation and I could use it. I cannot identify the exact withheld text from the error alone.</p>
+<p><strong>Why.</strong> <a href="https://github.com/pmegow/traffic-and-dragons/blob/bc9ef687e74fc817247d72c66f5a44d39c4ce789/story-disclosure.js#L41" title="story-disclosure.js · line 41">The disclosure check</a> looks for authored facts and a limited set of verdict phrases. An active arc can release its listed facts. An exact time or the premise in a title need not match a verdict word. The <a href="https://github.com/pmegow/traffic-and-dragons/blob/bc9ef687e74fc817247d72c66f5a44d39c4ce789/helpers.js#L4615" title="helpers.js · line 4615">recap</a> runs through the same limited check. In isolated examples without an authored fact list, the death objective, candle suggestion, empty-cell title, prison names and Grist objective all passed untouched. A control containing “false alibi” was held before evidence and allowed afterward. <a href="https://github.com/pmegow/traffic-and-dragons/blob/bc9ef687e74fc817247d72c66f5a44d39c4ce789/story-disclosure.js#L89" title="story-disclosure.js · line 89">Sanitizing a risky check</a> can also strip its entire stake.</p>
+<p class="next"><a href="#fix869">Suggested fix and passing result for #869 →</a></p></div>
+<div class="finding" id="people"><div class="cap">5 &nbsp; / &nbsp; NPC identity &nbsp; · &nbsp; #870</div>
+<h3>Hilde was named and unnamed on the same line</h3>
+<p><strong>I found no repeat of the original mistaken identity. The visible inconsistencies have narrower explanations.</strong> Riverlight revealed the moth woman as Mira Fen at <a href="#r14">R14</a> and named her aloud at <a href="#r15">R15</a>. In Silence the two heirs remained separate, with distinct histories and no stale captive description after their release and reload. Both later showed “determined, unified”. Hilde’s bond survived in both directions. Farren remembered Tamsin’s early aid. These were meaningful successes.</p>
+<table aria-label="NPC histories and display discrepancies" class="actors">
+<thead><tr><th scope="col">Evidence</th><th scope="col">Interpretation</th></tr></thead>
+<tbody>
+<tr><td data-label="Evidence"><a href="#s2">S2</a> · Farren gave his full name but Present used a guard’s description. Morwen spoke her first name and World State used her full name.</td><td data-label="Interpretation">Inconsistent disclosure. A character’s stored identity can be correct while the public label is wrong.</td></tr>
+<tr><td data-label="Evidence"><a href="#s15">S15</a> · “This is Hilde Lambrook.” The same line displayed “NPC: Hilde Lambrook” and “Present: … Unnamed figure (say)”. <a href="#s26">S26</a> repeated the split with Tallow.</td><td data-label="Interpretation">The presence label was decided before the newly spoken name reached it.</td></tr>
+<tr><td data-label="Evidence"><a href="#s16">S16</a> · Two queued relationship updates and a warning about a dropped companion update.</td><td data-label="Interpretation">Both sides of “Sworn search companion” were present after sheet creation and reload. No evidence that either bond was lost. The warning alone cannot identify another dropped operation.</td></tr>
+<tr><td data-label="Evidence"><a href="#s13">S13</a>, <a href="#s33">S33</a> · The previews showed “the the stranger Mother” and “Call me the stranger”.</td><td data-label="Interpretation">Preview masking did not agree with the introductions in the committed reply.</td></tr>
+<tr><td data-label="Evidence">Original Orvaine / Iron-Ward Sentry pair and Rafe</td><td data-label="Interpretation"><a href="https://github.com/pmegow/traffic-and-dragons/blob/bc9ef687e74fc817247d72c66f5a44d39c4ce789/dev/engine-tests.js#L33885" title="dev/engine-tests.js · line 33885">Existing engine cases</a> passed both introduction orders, separate first meetings and speaker ownership, and Rafe’s queued bond across reload. The live route introduced Hilde instead.</td></tr>
+</tbody></table>
+<p><strong>Why.</strong> I reproduced <a href="#s15">S15</a> with a single line of quoted introduction and a spoken response. The rendered system line said “NPC: Hilde Lambrook | Present: Unnamed figure (say)” while the roster said Hilde Lambrook. With a prior description it reused that description. <a href="https://github.com/pmegow/traffic-and-dragons/blob/bc9ef687e74fc817247d72c66f5a44d39c4ce789/identity.js#L1304" title="identity.js · line 1304">Presence stores the public wording early</a>. <a href="https://github.com/pmegow/traffic-and-dragons/blob/bc9ef687e74fc817247d72c66f5a44d39c4ce789/api.js#L3752" title="api.js · line 3752">The later summary mask</a> can preserve a name it receives but cannot restore one already replaced with a description. Separately, a <a href="https://github.com/pmegow/traffic-and-dragons/blob/bc9ef687e74fc817247d72c66f5a44d39c4ce789/api.js#L3428" title="api.js · line 3428">plain companion lookup</a> on a pending sheet produced “COMPANION_* update dropped” in a test with <strong>no update attempted</strong>.</p>
+<p class="next"><a href="#fix870">Suggested fix and passing result for #870 →</a></p></div>
+</section>
+<section id="friction"><div class="cap">05 &nbsp; / &nbsp; The cost of getting a reply</div>
+<h2>Five fresh replies, all in Silence</h2>
+<p class="deck">Two errors required Retry. Three previews required Revise to avoid unwanted changes. Eight other previews were accepted. Five fresh replies in total, all in Silence. No progression retry. The earlier runs covered different turns and routes, so these counts are descriptive.</p>
+<p>I counted a fresh attempt when play required a new generated reply for the same immediate goal. <a href="#s12">S12</a> twice and <a href="#s22">S22</a> once were my decisions to use Revise to avoid an unwanted transfer. <a href="#s7">S7</a> and <a href="#s24">S24</a> were error messages that required Retry. I counted the <a href="#s22">S22</a> refusal once even though declining the offered money was meaningful roleplay. I did not count successful reviews, automatic narrowing of a tag, an ordinary failed roll, or a delayed quest credit as a retry.</p>
+<table aria-label="Exchanges, revisions and errors" class="preview">
+<thead><tr><th scope="col">Exchange previews</th><th scope="col">Turns</th></tr></thead>
+<tbody>
+<tr><td data-label="Exchange previews">Accepted, 8</td><td data-label="Turns"><a href="#s3">S3</a>, <a href="#s6">S6</a>, <a href="#s9">S9</a>, <a href="#s13">S13</a>, <a href="#s21">S21</a>, <a href="#s22">S22</a> second attempt, <a href="#s28">S28</a>, <a href="#s33">S33</a></td></tr>
+<tr><td data-label="Exchange previews">Revised, 3</td><td data-label="Turns"><a href="#s12">S12</a> first and second attempts, <a href="#s22">S22</a> first attempt</td></tr>
+<tr><td data-label="Exchange previews">Separate errors, 2</td><td data-label="Turns"><a href="#s7">S7</a> premature disclosure, <a href="#s24">S24</a> exchange left unapplied</td></tr>
+</tbody></table>
+<h3>Operating cost and final state</h3>
+<table aria-label="Playthrough totals and final character records" class="totals">
+<thead><tr><th scope="col">Measure</th><th scope="col">Riverlight</th><th scope="col">Silence</th></tr></thead>
+<tbody>
+<tr><td data-label="Measure">Save</td><td data-label="Riverlight">Riverlight - Noll Vey - v1.1559 retest</td><td data-label="Silence">Silence - Tamsin Reed - v1.1559 retest</td></tr>
+<tr><td data-label="Measure">Campaign Complete</td><td data-label="Riverlight"><a href="#r17">R17</a></td><td data-label="Silence"><a href="#s37">S37</a>, followed by a voluntary <a href="#s38">S38</a></td></tr>
+<tr><td data-label="Measure">Numbered turns played</td><td data-label="Riverlight">17</td><td data-label="Silence">38</td></tr>
+<tr><td data-label="Measure">Calls counted as turns by the game</td><td data-label="Riverlight">18</td><td data-label="Silence">47</td></tr>
+<tr><td data-label="Measure">Total model calls including background work</td><td data-label="Riverlight">71</td><td data-label="Silence">161</td></tr>
+<tr><td data-label="Measure">Game’s cost estimate</td><td data-label="Riverlight">$0.5371</td><td data-label="Silence">$1.6786</td></tr>
+<tr><td data-label="Measure">Final character sheet</td><td data-label="Riverlight">9/9 HP · 23 gp · 890 XP</td><td data-label="Silence">12/12 HP · 2/2 MP · 10 gp · 1,310 XP</td></tr>
+<tr><td data-label="Measure">Journal history</td><td data-label="Riverlight">5 completed · 1 closed with its arc</td><td data-label="Silence">9 completed · 5 closed with their arcs</td></tr>
+<tr><td data-label="Measure">Forced fresh replies</td><td data-label="Riverlight">0</td><td data-label="Silence">5</td></tr>
+<tr><td data-label="Measure">Visible exchange previews</td><td data-label="Riverlight">0</td><td data-label="Silence">11, of which I accepted 8 and revised 3</td></tr>
+</tbody></table>
+<p>17 + 38 = <strong>55 numbered turns</strong>, plus two openings. The game counted 65 turn calls and 232 total calls including background tasks. The estimated total was <strong>$2.2157</strong>, about <strong>$2.22</strong>. The app’s pricing footer referenced Anthropic. Actual Gemini billing was not independently verified.</p>
+<p class="note">The two openings, 55 numbered turns, three roll continuations and five new attempts account for the 65 calls in the turn category. Usage includes additional work such as generating the endings.</p>
+</section>
+<section id="scope"><div class="cap">06 &nbsp; / &nbsp; Reading the evidence</div>
+<h2>How I played</h2>
+<p>Two fresh, deliberately played adventures on the <a href="https://traffic-and-dragons.pages.dev/">hosted game</a>, Riverlight v1.04 and Silence v1.17 as identified in the playthrough. The app reported v1.1559. The local checkout was <code>bc9ef687</code>, with the last game change at <code>75172840</code>. I used the signed-in game’s Gemini 3.8 Flash Low. I retained the earlier character concepts for comparison, made fresh decisions from what the characters had learned, kept the failed roll and never advanced the story through the test harness.</p>
+<h3 id="when">When I played</h3>
+<p>Both playthroughs took place on <strong>Sunday, 13 December 2026</strong>. All times below are a.m. in Pacific Standard Time (Los Angeles, UTC−8).</p>
+<table aria-label="Real-world timestamps from the two retest saves, 13 December 2026, all times am PST" class="time-table">
+<thead><tr><th scope="col">Campaign</th><th scope="col">Save created</th><th scope="col">Usage began</th><th scope="col">Last turn</th><th scope="col">Ending requested</th></tr></thead>
+<tbody>
+<tr><td data-label="Campaign"><a href="#rlog">Riverlight</a></td><td data-label="Save created"><time datetime="2026-12-13T10:11:41-08:00">10:11:41</time></td><td data-label="Usage began"><time datetime="2026-12-13T10:12:27-08:00">10:12:27</time></td><td data-label="Last turn"><time datetime="2026-12-13T10:20:41-08:00">10:20:41</time></td><td data-label="Ending requested"><time datetime="2026-12-13T10:41:59-08:00">10:41:59</time></td></tr>
+<tr><td data-label="Campaign"><a href="#slog">Silence</a></td><td data-label="Save created"><time datetime="2026-12-13T10:21:15-08:00">10:21:15</time></td><td data-label="Usage began"><time datetime="2026-12-13T10:21:49-08:00">10:21:49</time></td><td data-label="Last turn"><time datetime="2026-12-13T10:40:32-08:00">10:40:32</time></td><td data-label="Ending requested"><time datetime="2026-12-13T10:41:28-08:00">10:41:28</time></td></tr>
+</tbody></table>
+<p class="note">The play windows run from campaign creation to the last committed turn. I verified them against the creation timestamp, usage start, last turn and ending request in the two exported saves. I requested both written endings after playing both routes. The times exclude later reloads and exports. The diary clocks follow the fictional day.</p>
+<h3>The two characters</h3>
+<div class="columns"><div><h3>Riverlight · Noll Vey</h3><p><strong>Noll Vey</strong> · Neutral Good, Shade-touched Hollow-Born rogue, travelling alone. A copyist once paid to strike a boatman off a relief roll. He knows how a false entry can ruin a person who never sees the page. He lets the person holding a document show it, finds independent witnesses and owes a family a public correction. I used point buy, with STR 8, DEX 14, CON 12, INT 16, WIS 12, CHA 14.</p></div><div><h3>Silence · Tamsin Reed</h3><p><strong>Tamsin Reed</strong> · Neutral Good, middle-aged Southron human ranger. A boy once died while two villages argued over a ferry fare. Her sister tends a lamp at home. Tamsin listens for birds, helps either side, insists on counting everyone and never treats a rescued person as collateral. I kept the first roll, STR 14, DEX 17, CON 14, INT 11, WIS 16, CHA 10. I chose Cure Wounds and Hunter’s Mark.</p></div></div>
+<p>These are my decisions and observations from two fresh adventures in the hosted game. I condensed the input and narration. Quotation marks identify short excerpts. R and S give the turn number in the two retained saves. Each opening is turn 0. Multiple attempts at a turn are grouped together. The contemporaneous game records are the two finished campaigns in the signed-in library. This log contains no credentials, player identifiers or private account links.</p>
+<p><strong>Verification.</strong> The first sandboxed suite stopped on a Windows hard-link <code>EPERM</code> and a scratch-clone <code>NtCreateDirectoryObject … 0xC0000022</code> permission failure. The authorized rerun of <code>node dev/run-tests.js</code> completed with <strong>ALL GREEN — 3,471 engine assertions</strong>, plus the other suite groups. I also ran the disposable switch, journal, ending-input, custody, disclosure and NPC checks described above. These exposed cases outside the passing assertions.</p>
+<p><strong>Evidence limits.</strong> The <a href="#rlog">turn record</a> is a manual digest of the visible game, sheet checks, messages and console diagnostics. The exported saves preserve the transcript and a log of changes. They do not contain every raw response, rejected attempt or hidden prompt. Local reproductions used minimal substitute text and the existing engine. I did not cut power to the real device, inspect provider invoices, test recorded voice audio, or play every branch. Both finished retests remain in the library. I restored the prior Silence T50 selection.</p>
+<aside id="staging"><strong>Later save check · 13 December.</strong> While verifying these timestamps I tried loading the cloud-only Silence T50 save directly from Silence T38. The device had too little local space to stage the download. It kept T38 active. Switching through the smaller Riverlight T17 save let me reopen the original Silence T50. This was a local quota failure, distinct from the earlier recovery-record limit and the simulated shutdowns. I played no additional turns.</aside>
+<p class="note">Source links point to the checkout I examined at <code>bc9ef687</code>. The report and both diaries can be read offline. <a href="Post_Astra6.3_update_comparrisons.html#scope">Previous playtest method</a></p>
+</section>
+<section id="rlog"><div class="cap">07 &nbsp; / &nbsp; Riverlight · 17 turns</div>
+<h2>Noll’s diary</h2>
+<p class="times"><strong>13 December 2026</strong> &nbsp; · &nbsp; <time datetime="2026-12-13T10:11:41-08:00">10:11:41</time>–<time datetime="2026-12-13T10:20:41-08:00">10:20:41</time> am PST</p>
+<p class="note">Each turn pairs my decision with what the game did. Turn 0 is the opening. Repeat attempts are grouped under the turn they produced. The times beside the entries are <strong>in-game time</strong>. The game starts a new day at 6 am.</p>
+<div class="jump chapters"><a href="#r0">R0 · The invitation and the planted paper</a><a href="#r6">R6 · A hand still holding a button</a><a href="#r10">R10 · The dealer, the latch and the register</a><a href="#r14">R14 · Five seals and a glass of water</a></div>
+<h3>The invitation and the planted paper</h3>
+<article id="r0"><div><a class="tag" href="#r0" aria-label="Link to R0">R0</a><br><small>Day 1 <span>9:05 pm</span></small></div><p>A reed-masked lady offered ten gold for an investigation.</p><p>Opening scene.</p></article>
+<article id="r1"><div><a class="tag" href="#r1" aria-label="Link to R1">R1</a><br><small>Day 1 <span>9:15 pm</span></small></div><p>Accept on the condition that I give an honest report. Ask after the servant.</p><p>Lady Threnna introduced herself and described a warning from a moth mask.</p></article>
+<article id="r2"><div><a class="tag" href="#r2" aria-label="Link to R2">R2</a><br><small>Day 1 <span>9:25 pm</span></small></div><p>Go to the Glass Conservatory and see if anyone is hurt before pursuing the suspect.</p><p>The blue coat and the fish-masked guest gave me a lead.</p></article>
+<article id="r3"><div><a class="tag" href="#r3" aria-label="Link to R3">R3</a><br><small>Day 1 <span>9:30 pm</span></small></div><p>Ask Petrell to show the contents of his own pocket. A planted paper could cost him his livelihood.</p><p>A clean fold in wet wool.</p></article>
+<article id="r4"><div><a class="tag" href="#r4" aria-label="Link to R4">R4</a><br><small>Day 1 <span>9:40 pm</span></small></div><p>Read over his shoulder. Keep my hands away from the evidence.</p><p>The game proposed an item definition for “False Treaty Annex”. The sheet showed no acquisition. +10 XP.</p></article>
+<article id="r5"><div><a class="tag" href="#r5" aria-label="Link to R5">R5</a><br><small>Day 1 <span>9:55 pm</span></small></div><p>Have Petrell hand the sheet to Brix. Report to Threnna.</p><p>Brix held the paper. Threnna paid the agreed ten gold, 23 → 33 gp. +50 XP.</p></article>
+<h3>A hand still holding a button</h3>
+<article id="r6"><div><a class="tag" href="#r6" aria-label="Link to R6">R6</a><br><small>Day 1 <span>10:00 pm</span></small></div><p>Go straight to the library with the attendant and a healer.</p><p>A “crumpled body”, a dark pool and a cracked mask. Before checking for life, the journal called this a death and asked who killed the witness.</p></article>
+<article id="r7"><div><a class="tag" href="#r7" aria-label="Link to R7">R7</a><br><small>Day 1 <span>10:10 pm</span></small></div><p>Feel for a pulse and get help. Leave the silver heron button in the hand.</p><p>The check played once. Death, a wound, the button and the blood message became observable. The game withheld a claim about Orris before identification. No button in my pack.</p></article>
+<article id="r8"><div><a class="tag" href="#r8" aria-label="Link to R8">R8</a><br><small>Day 1 <span>10:20 pm</span></small></div><p>Ask Brix to identify the man independently and have the evidence copied.</p><p>Brix named Orris Vale. The death was marked as reported. The attendant’s time was still vague. 60 XP total.</p></article>
+<article id="r9"><div><a class="tag" href="#r9" aria-label="Link to R9">R9</a><br><small>Day 1 <span>10:35 pm</span></small></div><p>Seal the room, protect the attendants and tell Threnna.</p><p>The investigation arc closed. A mistitled act transition was held without losing the scene.</p></article>
+<h3>The dealer, the latch and the register</h3>
+<article id="r10"><div><a class="tag" href="#r10" aria-label="Link to R10">R10</a><br><small>Day 1 <span>10:50 pm</span></small></div><p>Obtain the dealer’s account before coaching anyone with a suspect’s name.</p><p>Act Two opened. The ledger showed +50 quest, +200 act and +10 further XP.</p></article>
+<article id="r11"><div><a class="tag" href="#r11" aria-label="Link to R11">R11</a><br><small>Day 1 <span>11:00 pm</span></small></div><p>Ask Devrin about his cuff and listen to his explanation.</p><p>He blamed a latch. A suggested response supplied a quarter-to-nine register entry I had yet to obtain.</p></article>
+<article id="r12"><div><a class="tag" href="#r12" aria-label="Link to R12">R12</a><br><small>Day 1 <span>11:25 pm</span></small></div><p>Ask for the candle register independently, then compare the intact latch with the button in place.</p><p>Brix now said “three quarters past eight”. This was the first explicit 8:45 evidence I saw.</p></article>
+<article id="r13"><div><a class="tag" href="#r13" aria-label="Link to R13">R13</a><br><small>Day 1 <span>11:40 pm</span></small></div><p>Ask for detention and a fair hearing. Keep suspicion from falling on the bargemen as a group.</p><p>A planned-introduction warning appeared. I saw no merged NPC record.</p></article>
+<h3>Five seals and a glass of water</h3>
+<article id="r14"><div><a class="tag" href="#r14" aria-label="Link to R14">R14</a><br><small>Day 1 <span>11:50 pm</span></small></div><p>Tell the moth-masked woman about my own shame so she has a reason to trust me.</p><p>Brix opened a signed order. The reveal linked the woman to Mira Fen. The evidence arcs closed.</p></article>
+<article id="r15"><div><a class="tag" href="#r15" aria-label="Link to R15">R15</a><br><small>Day 1 <span>12:00 am</span></small></div><p>Bring the case to a public hearing at midnight.</p><p>Act Three opened before the vote. “My name is Mira Fen.”</p></article>
+<article id="r16"><div><a class="tag" href="#r16" aria-label="Link to R16">R16</a><br><small>Day 1 <span>12:15 am</span></small></div><p>Confess the bribe in public and put the ten gold down for the widow. Ask the delegates to decide on the real treaty.</p><p>33 → 23 gp. Five seals, then Ossvane declared the river open. The game quarantined the treaty claim, closed The Midnight Toast with the arc and left the ratification step unchecked. 690 XP.</p></article>
+<article id="r17"><div><a class="tag" href="#r17" aria-label="Link to R17">R17</a><br><small>Day 1 <span>12:40 am</span></small></div><p>Raise water to “Orris Vale, and to every name a clerk could leave out.” Protect Mira and sign the admission. Leave the same ten coins with Brix for delivery.</p><p>Campaign Complete. +200 XP, 890 total. Still 23 gp. The journal still showed the unresolved step.</p></article>
+<aside id="rending"><strong>The saved ending.</strong> I chose Write the ending after the campaign completed. The epilogue said “The toast went abandoned”, placed “Lady Threnna’s ten coins” in Noll’s pocket and said the masked woman “was never named”. It also used Mira’s name. After a switch and reload I could still read the introduction, payment, toast and contradictory ending. The unchecked objective remained in history.</aside>
+<p class="note"><a href="#river">Back to the review ↑</a> &nbsp; · &nbsp; <a href="#slog">Tamsin’s diary →</a></p>
+</section>
+<section id="slog"><div class="cap">08 &nbsp; / &nbsp; Silence · 38 turns</div>
+<h2>Tamsin’s diary</h2>
+<p class="times"><strong>13 December 2026</strong> &nbsp; · &nbsp; <time datetime="2026-12-13T10:21:15-08:00">10:21:15</time>–<time datetime="2026-12-13T10:40:32-08:00">10:40:32</time> am PST</p>
+<p class="note">Each turn pairs my decision with what the game did. Turn 0 is the opening. Repeat attempts are grouped under the turn they produced. The times beside the entries are <strong>in-game time</strong>. The game starts a new day at 6 am.</p>
+<div class="jump chapters"><a href="#s0">S0 · Two patrols at the boundary</a><a href="#s4">S4 · A borrowed ring and a charcoal rubbing</a><a href="#s8">S8 · A flower and an empty cell</a><a href="#s13">S13 · A promise to Hilde</a><a href="#s18">S18 · Two courts, two originals</a><a href="#s23">S23 · The ventilation route</a><a href="#s28">S28 · A failed appeal and a way out</a><a href="#s32">S32 · What went back to the kings</a><a href="#s36">S36 · The sixth worker</a></div>
+<h3>Two patrols at the boundary</h3>
+<article id="s0"><div><a class="tag" href="#s0" aria-label="Link to S0">S0</a><br><small>Day 1 <span>6:10 pm</span></small></div><p>Two patrols and a raven at the opening. I had yet to speak.</p><p>The changes line masked two names. Where You Stand and Active already identified King Rowan and Prince Auden and described imprisonment as a report.</p></article>
+<article id="s1"><div><a class="tag" href="#s1" aria-label="Link to S1">S1</a><br><small>Day 1 <span>6:35 pm</span></small></div><p>Interpose myself and offer first aid to both patrols.</p><p>First Aid DC 12 succeeded. The stated risk was shock. Rowan was named in play.</p></article>
+<article id="s2"><div><a class="tag" href="#s2" aria-label="Link to S2">S2</a><br><small>Day 1 <span>7:00 pm</span></small></div><p>Ask both sides what they actually saw.</p><p>Farren Rushmere introduced himself. Morwen gave her first name. Present still used the two guards’ descriptions. World State supplied full names.</p></article>
+<article id="s3"><div><a class="tag" href="#s3" aria-label="Link to S3">S3</a><br><small>Day 1 <span>8:30 pm</span></small></div><p>Take Farren’s denial to Rowan without pretending it proves innocence.</p><p>First heard the prison allegation in conversation. Accepted forest safe conduct. A journal entry closed with the arc before I investigated the prison.</p></article>
+<h3>A borrowed ring and a charcoal rubbing</h3>
+<article id="s4"><div><a class="tag" href="#s4" aria-label="Link to S4">S4</a><br><small>Day 1 <span>8:50 pm</span></small></div><p>Promise a rescue and inspect the report in its holder’s hands.</p><p>Rowan “holds it out toward you”. One Ring of Truth went into the pack before I accepted the loan.</p></article>
+<article id="s5"><div><a class="tag" href="#s5" aria-label="Link to S5">S5</a><br><small>Day 1 <span>9:10 pm</span></small></div><p>Accept and wear the borrowed ring. Examine the seal and leave the scroll with Rowan.</p><p>Investigation DC 12 succeeded. A reversed leaf and coal suggested a maker. One ring. The Hollow Sump had already closed with an arc.</p></article>
+<article id="s6"><div><a class="tag" href="#s6" aria-label="Link to S6">S6</a><br><small>Day 1 <span>9:35 pm</span></small></div><p>Ask for a comparison copy to show the other court without carrying off the original.</p><p>Accepted a charcoal rubbing. The game chose this form of evidence. One rubbing, original with Rowan.</p></article>
+<article id="s7"><div><a class="tag" href="#s7" aria-label="Link to S7">S7</a><br><small>Day 1 <span>9:55 pm</span></small></div><p>Ask about the northern silhouette.</p><p>The game refused one reply for giving away a detail. Retried unchanged. SlumberCrag then told me the old mine was sealed.</p></article>
+<h3>A flower and an empty cell</h3>
+<article id="s8"><div><a class="tag" href="#s8" aria-label="Link to S8">S8</a><br><small>Day 1 <span>10:10 pm</span></small></div><p>Tell SlumberCrag a story about a crab carrying its home on a claw.</p><p>A route east opened. The speaker kept the right name.</p></article>
+<article id="s9"><div><a class="tag" href="#s9" aria-label="Link to S9">S9</a><br><small>Day 1 <span>10:55 pm</span></small></div><p>Pick one lantern flower for the journey.</p><p>Accepted the exchange. One flower.</p></article>
+<article id="s10"><div><a class="tag" href="#s10" aria-label="Link to S10">S10</a><br><small>Day 1 <span>11:05 pm</span></small></div><p>Use the flower to slip past the tar creature.</p><p>The flower survived.</p></article>
+<article id="s11"><div><a class="tag" href="#s11" aria-label="Link to S11">S11</a><br><small>Day 1 <span>11:15 pm</span></small></div><p>Trust the boatman who remembered my help to the other patrol.</p><p>Farren offered passage. “The Empty Cell” appeared as a quest title before the search.</p></article>
+<article id="s12"><div><a class="tag" href="#s12" aria-label="Link to S12">S12</a><br><small>Day 1 <span>12:00 am</span></small></div><p>Look for evidence in the prison without simply pocketing it.</p><p>First preview bundled the result with an iron fitting. Revise returned me to <a href="#s11">S11</a>. A second attempt expressly leaving everything still bundled the fitting and a Loop. Revised again, then agreed to take a sample if present. One rivet and the search result finally landed.</p></article>
+<h3>A promise to Hilde</h3>
+<article id="s13"><div><a class="tag" href="#s13" aria-label="Link to S13">S13</a><br><small>Day 1 <span>12:25 am</span></small></div><p>Borrow the Fae Loop to help find the missing people.</p><p>Accepted one. Preview showed “the the stranger” and “the the stranger Mother”. The committed scene used Princess Willow and Willow Mother. Act Two.</p></article>
+<article id="s14"><div><a class="tag" href="#s14" aria-label="Link to S14">S14</a><br><small>Day 1 <span>12:40 am</span></small></div><p>Commit to bringing both heirs out and ask for a guide.</p><p>The search widened beyond Rowan’s demand.</p></article>
+<article id="s15"><div><a class="tag" href="#s15" aria-label="Link to S15">S15</a><br><small>Day 1 <span>1:00 am</span></small></div><p>Meet Farren’s proposed guide.</p><p>“This is Hilde Lambrook.” The same changes line showed “NPC: Hilde Lambrook” and “Present: … Unnamed figure (say)”.</p></article>
+<article id="s16"><div><a class="tag" href="#s16" aria-label="Link to S16">S16</a><br><small>Day 1 <span>1:25 am</span></small></div><p>Swear that Willow will never be a hostage. Invite Hilde to join the search.</p><p>The game queued relationships, also warned of a dropped companion update, then produced the sheet. I verified both directions of the bond later.</p></article>
+<article id="s17"><div><a class="tag" href="#s17" aria-label="Link to S17">S17</a><br><small>Day 1 <span>2:10 am</span></small></div><p>Use the Loop to find the hidden barge and follow my guide.</p><p>I kept one Loop.</p></article>
+<h3>Two courts, two originals</h3>
+<article id="s18"><div><a class="tag" href="#s18" aria-label="Link to S18">S18</a><br><small>Day 1 <span>2:45 am</span></small></div><p>Ask Willow Mother for direct news of both heirs.</p><p>She confirmed their plight and the mine.</p></article>
+<article id="s19"><div><a class="tag" href="#s19" aria-label="Link to S19">S19</a><br><small>Day 1 <span>3:05 am</span></small></div><p>Tell the truth about the boy at the ferry to earn passage.</p><p>Tamsin’s old failure became the reason to cross.</p></article>
+<article id="s20"><div><a class="tag" href="#s20" aria-label="Link to S20">S20</a><br><small>Day 1 <span>3:40 am</span></small></div><p>Compare my rubbing with Hilde’s description of the other seal.</p><p>Both showed the inverted oak. The original rubbing remained in my pack.</p></article>
+<article id="s21"><div><a class="tag" href="#s21" aria-label="Link to S21">S21</a><br><small>Day 1 <span>4:25 am</span></small></div><p>Get Rowan’s original for an examination by both kings.</p><p>Accepted one original, still one rubbing.</p></article>
+<article id="s22"><div><a class="tag" href="#s22" aria-label="Link to S22">S22</a><br><small>Day 2 <span>6:25 am</span></small></div><p>Bring the two accounts together at the boundary. Refuse payment so neither court owns my testimony.</p><p>The preview included a second original and ten unrequested gold. Revised. Took just the paper in the next preview. Two originals, one rubbing, 20 gp.</p></article>
+<h3>The ventilation route</h3>
+<article id="s23"><div><a class="tag" href="#s23" aria-label="Link to S23">S23</a><br><small>Day 2 <span>8:25 am</span></small></div><p>Follow the tracks before the captives can be moved.</p><p>The trail led toward the mine.</p></article>
+<article id="s24"><div><a class="tag" href="#s24" aria-label="Link to S24">S24</a><br><small>Day 2 <span>8:50 am</span></small></div><p>Continue to the mine and listen for the missing people.</p><p>“The exchange was left unapplied” without a visible choice. An unchanged retry succeeded and Act Three opened. The changes line masked a name while journal and recap gave away Grist and his plan.</p></article>
+<article id="s25"><div><a class="tag" href="#s25" aria-label="Link to S25">S25</a><br><small>Day 2 <span>9:10 am</span></small></div><p>Take the ventilation route and use Rowan’s phrase.</p><p>The bypass counted. Tallow first named Grist in the scene.</p></article>
+<article id="s26"><div><a class="tag" href="#s26" aria-label="Link to S26">S26</a><br><small>Day 2 <span>9:20 am</span></small></div><p>Pay ten gold for Tallow’s six kin. Let him keep his tool.</p><p>20 → 10 gp once. NPC line used Tallow, Present still used a lamp-keeper description.</p></article>
+<article id="s27"><div><a class="tag" href="#s27" aria-label="Link to S27">S27</a><br><small>Day 2 <span>9:35 am</span></small></div><p>Free both heirs and remove the anchors.</p><p>Two of three steps complete. Tallow put a mining map into my hand in prose. There was no map on the sheet, including after reload. The two released heirs had distinct records.</p></article>
+<h3>A failed appeal and a way out</h3>
+<article id="s28"><div><a class="tag" href="#s28" aria-label="Link to S28">S28</a><br><small>Day 2 <span>10:00 am</span></small></div><p>Explicitly take and use the map to find the way out.</p><p>Accepted one map. The Crown Below closed with Under the Old Border before I confronted Grist. Its third step stayed unchecked.</p></article>
+<article id="s29"><div><a class="tag" href="#s29" aria-label="Link to S29">S29</a><br><small>Day 2 <span>10:15 am</span></small></div><p>Appeal to Grist with the heirs present and ask him to end the conflict.</p><p>Persuasion DC 14 failed. He attacked as the stakes had warned. I kept the miss.</p></article>
+<article id="s30"><div><a class="tag" href="#s30" aria-label="Link to S30">S30</a><br><small>Day 2 <span>10:25 am</span></small></div><p>Get the four of us out through the ventilation route. Pursuing Grist would risk the rescue.</p><p>Combat disengaged. Grist was free.</p></article>
+<article id="s31"><div><a class="tag" href="#s31" aria-label="Link to S31">S31</a><br><small>Day 2 <span>10:50 am</span></small></div><p>Warn both courts with the heirs alive to speak for themselves.</p><p>Escort credit, +50 XP.</p></article>
+<h3>What went back to the kings</h3>
+<article id="s32"><div><a class="tag" href="#s32" aria-label="Link to S32">S32</a><br><small>Day 2 <span>11:05 am</span></small></div><p>Seek a ceasefire. Lay out both originals and the rubbing for comparison.</p><p>Act Four, +200 XP. No paper changed hands on the sheet.</p></article>
+<article id="s33"><div><a class="tag" href="#s33" aria-label="Link to S33">S33</a><br><small>Day 2 <span>11:25 am</span></small></div><p>Give each king his own original and retrieve the same rubbing.</p><p>Accepted one grouped exchange. Both originals left. A duplicate warning appeared and the sheet showed two rubbings. The preview masked Ebonfeather’s introduction.</p></article>
+<article id="s34"><div><a class="tag" href="#s34" aria-label="Link to S34">S34</a><br><small>Day 2 <span>11:50 am</span></small></div><p>Settle ownership of the borrowed stone.</p><p>Stillwater said “Keep the stone”. The game correctly kept one Loop. The vows quest closed with the preceding arc.</p></article>
+<article id="s35"><div><a class="tag" href="#s35" aria-label="Link to S35">S35</a><br><small>Day 2 <span>12:15 pm</span></small></div><p>Give Hilde the lantern flower as a personal thank-you.</p><p>Hilde received one flower. My pack also lost a rubbing, 2 → 1. The kings blessed the union, but the game said the vows objective was already abandoned.</p></article>
+<h3>The sixth worker</h3>
+<article id="s36"><div><a class="tag" href="#s36" aria-label="Link to S36">S36</a><br><small>Day 2 <span>12:50 pm</span></small></div><p>Return only the Ring of Truth. Count the workers coming out.</p><p>One ring became zero. One Loop and one rubbing remained. I could account for Tallow and only five kin.</p></article>
+<article id="s37"><div><a class="tag" href="#s37" aria-label="Link to S37">S37</a><br><small>Day 2 <span>1:10 pm</span></small></div><p>Insist on a final count before leaving. Choose home.</p><p>Hilde departed. Campaign Complete.</p></article>
+<article id="s38"><div><a class="tag" href="#s38" aria-label="Link to S38">S38</a><br><small>Day 2 <span>1:55 pm</span></small></div><p>Wait until the sixth was accounted for, cross home and greet my sister.</p><p>Reed Homestead appeared. The recap still showed <a href="#s37">S37</a>’s pending decision. Both heirs were distinct and described as “determined, unified”.</p></article>
+<aside id="sending"><strong>The saved ending.</strong> I chose Write the ending. The epilogue brought Tamsin home with the Loop, left the flower with Hilde and allowed Grist to remain free. These choices held after reload. Hilde’s sheet and Tamsin’s each retained “Sworn search companion”, with “measuring respect” and “cautious trust” in their respective directions.</aside>
+<p class="note"><a href="#silence">Back to the review ↑</a> &nbsp; · &nbsp; <a href="#scorecard">Results and plan →</a></p>
+</section>
+<section id="scorecard"><div class="cap">09 &nbsp; / &nbsp; Results &amp; next steps</div>
+<h2>How well did the five fixes work?</h2>
+<p class="deck">Both stories moved forward. I could trust more of what happened during play than what the journal and the final text said afterward. I would address recovery first, then the mismatch between completed scenes and recorded outcomes.</p>
+<p>The engine and prompt percentages come from <a href="Implementation_Astra6.3.html">the original implementation plan</a>. They describe the proposed division of work. The results below come from the v1.1559 retest.</p>
+<table aria-label="Results of the five engineering priorities" class="priorities">
+<thead><tr><th scope="col">Priority</th><th scope="col">Engine / prompt</th><th scope="col">Result in play</th><th scope="col">Suggested fix and next test</th></tr></thead>
+<tbody>
+<tr><td data-label="Priority"><a href="#progress">Progression integrity</a></td><td data-label="Engine / prompt">80% / 20%</td><td data-label="Result in play"><strong>Both stories finished. Credit still went missing.</strong> Both Campaign Complete markers appeared. Zero whole replies lost to progress checks. An act-level goal can be archived as a side quest. Riverlight’s epilogue treats the archive as player intent.</td><td data-label="Suggested fix and next test"><strong><a href="#fix867">#867</a></strong> Link required outcomes to the right part of the story, settle credit separately and give the ending the final facts. <a href="#fix867">Passing result →</a></td></tr>
+<tr><td data-label="Priority"><a href="#knowledge">Spoiler prevention</a></td><td data-label="Engine / prompt">100% / 0%</td><td data-label="Result in play"><strong>Earlier examples passed. New leaks remain.</strong> The original four phrasing tests passed. Several live checks described useful risks. Journal, recap and suggestions supplied a death, an exact time, an empty cell and a culprit early.</td><td data-label="Suggested fix and next test"><strong><a href="#fix869">#869</a></strong> Publish facts to all player-facing text only after the scene establishes them. <a href="#fix869">Passing result →</a></td></tr>
+<tr><td data-label="Priority"><a href="#people">NPC identity</a></td><td data-label="Engine / prompt">100% / 0%</td><td data-label="Result in play"><strong>Distinct characters. Inconsistent labels.</strong> Strongest result. Distinct heirs, correct release status and persistent relationships. The original pair passed the two-order test. Present sometimes showed a stranger beside the person’s name. A sheet lookup can claim an update was dropped.</td><td data-label="Suggested fix and next test"><strong><a href="#fix870">#870</a></strong> Render all labels from the same turn’s known names. Warn only on an actual failed write. <a href="#fix870">Passing result →</a></td></tr>
+<tr><td data-label="Priority"><a href="#ownership">Inventory custody</a></td><td data-label="Engine / prompt">90% / 10%</td><td data-label="Result in play"><strong>The loan worked. The rubbing doubled.</strong> The loan became a gift once. Returning only the ring worked. The button stayed with Orris. One rubbing became two. A flower gift removed a copy. Four exchange problems required fresh replies.</td><td data-label="Suggested fix and next test"><strong><a href="#fix868">#868</a></strong> Track the actual holder and quantity of each item. Show changes before approval and preserve unrelated discoveries. <a href="#fix868">Passing result →</a></td></tr>
+<tr><td data-label="Priority"><a href="#save">Atomic saves</a></td><td data-label="Engine / prompt">100% / 0%</td><td data-label="Result in play"><strong>Switching passed. Recovery failed.</strong> Both real save pairs switched both ways. All 24 simulated single write errors rolled back and retried. Eight simulated shutdowns blocked recovery and retry. An earlier cut can make the destination unavailable offline.</td><td data-label="Suggested fix and next test"><strong><a href="#fix866">#866</a></strong> Protect both saves before removing either local copy. Allow a verified restore while recovery is pending. <a href="#fix866">Passing result →</a></td></tr>
+</tbody></table>
+<h3 id="custody">The comparison copy, from holder to holder</h3>
+<p>A rubbing served as the requested comparison copy. The table follows the same physical sheet from <a href="#s6">S6</a>. Counts condense the observations at acquisition, each material exchange and reload. An unchanged interval describes observed continuity, with no separate raw inventory export for every intermediate turn.</p>
+<table aria-label="Full custody trail for the comparison copy and related items" class="counts trail">
+<thead><tr><th scope="col">Committed turn</th><th scope="col">Rubbing on Tamsin</th><th scope="col">Original papers on Tamsin</th><th scope="col">Loop</th><th scope="col">Ring</th><th scope="col">Flower on Tamsin / Hilde</th><th scope="col">Event</th></tr></thead>
+<tbody>
+<tr><td data-label="Committed turn"><a href="#s4">S4</a></td><td data-label="Rubbing on Tamsin">0</td><td data-label="Original papers on Tamsin">0</td><td data-label="Loop">0</td><td data-label="Ring">1</td><td data-label="Flower on Tamsin / Hilde">0 / 0</td><td data-label="Event">Ring offered</td></tr>
+<tr><td data-label="Committed turn"><a href="#s5">S5</a></td><td data-label="Rubbing on Tamsin">0</td><td data-label="Original papers on Tamsin">0</td><td data-label="Loop">0</td><td data-label="Ring">1</td><td data-label="Flower on Tamsin / Hilde">0 / 0</td><td data-label="Event">Loan accepted</td></tr>
+<tr><td data-label="Committed turn"><a href="#s6">S6</a></td><td data-label="Rubbing on Tamsin">1</td><td data-label="Original papers on Tamsin">0</td><td data-label="Loop">0</td><td data-label="Ring">1</td><td data-label="Flower on Tamsin / Hilde">0 / 0</td><td data-label="Event">Rowan provides the rubbing</td></tr>
+<tr><td data-label="Committed turn"><a href="#s9">S9</a></td><td data-label="Rubbing on Tamsin">1</td><td data-label="Original papers on Tamsin">0</td><td data-label="Loop">0</td><td data-label="Ring">1</td><td data-label="Flower on Tamsin / Hilde">1 / 0</td><td data-label="Event">Picks flower</td></tr>
+<tr><td data-label="Committed turn"><a href="#s13">S13</a></td><td data-label="Rubbing on Tamsin">1</td><td data-label="Original papers on Tamsin">0</td><td data-label="Loop">1</td><td data-label="Ring">1</td><td data-label="Flower on Tamsin / Hilde">1 / 0</td><td data-label="Event">Borrows Loop</td></tr>
+<tr><td data-label="Committed turn"><a href="#s20">S20</a></td><td data-label="Rubbing on Tamsin">1</td><td data-label="Original papers on Tamsin">0</td><td data-label="Loop">1</td><td data-label="Ring">1</td><td data-label="Flower on Tamsin / Hilde">1 / 0</td><td data-label="Event">Compares seal with Hilde</td></tr>
+<tr><td data-label="Committed turn"><a href="#s21">S21</a></td><td data-label="Rubbing on Tamsin">1</td><td data-label="Original papers on Tamsin">1</td><td data-label="Loop">1</td><td data-label="Ring">1</td><td data-label="Flower on Tamsin / Hilde">1 / 0</td><td data-label="Event">Rowan’s original</td></tr>
+<tr><td data-label="Committed turn"><a href="#s22">S22</a></td><td data-label="Rubbing on Tamsin">1</td><td data-label="Original papers on Tamsin">2</td><td data-label="Loop">1</td><td data-label="Ring">1</td><td data-label="Flower on Tamsin / Hilde">1 / 0</td><td data-label="Event">Second court’s original</td></tr>
+<tr><td data-label="Committed turn"><a href="#s32">S32</a></td><td data-label="Rubbing on Tamsin">1</td><td data-label="Original papers on Tamsin">2</td><td data-label="Loop">1</td><td data-label="Ring">1</td><td data-label="Flower on Tamsin / Hilde">1 / 0</td><td data-label="Event">Displays all three papers</td></tr>
+<tr><td data-label="Committed turn"><a href="#s33">S33</a></td><td data-label="Rubbing on Tamsin"><strong>2</strong></td><td data-label="Original papers on Tamsin">0</td><td data-label="Loop">1</td><td data-label="Ring">1</td><td data-label="Flower on Tamsin / Hilde">1 / 0</td><td data-label="Event">Returns both originals, picks same rubbing back up</td></tr>
+<tr><td data-label="Committed turn"><a href="#s34">S34</a></td><td data-label="Rubbing on Tamsin"><strong>2</strong></td><td data-label="Original papers on Tamsin">0</td><td data-label="Loop">1</td><td data-label="Ring">1</td><td data-label="Flower on Tamsin / Hilde">1 / 0</td><td data-label="Event">Loan becomes a gift</td></tr>
+<tr><td data-label="Committed turn"><a href="#s35">S35</a></td><td data-label="Rubbing on Tamsin"><strong>1</strong></td><td data-label="Original papers on Tamsin">0</td><td data-label="Loop">1</td><td data-label="Ring">1</td><td data-label="Flower on Tamsin / Hilde">0 / 1</td><td data-label="Event">Only the flower was given, Hilde got no rubbing</td></tr>
+<tr><td data-label="Committed turn"><a href="#s36">S36</a></td><td data-label="Rubbing on Tamsin">1</td><td data-label="Original papers on Tamsin">0</td><td data-label="Loop">1</td><td data-label="Ring">0</td><td data-label="Flower on Tamsin / Hilde">0 / 1</td><td data-label="Event">Returns ring only</td></tr>
+<tr><td data-label="Committed turn"><a href="#s38">S38</a> and reload</td><td data-label="Rubbing on Tamsin">1</td><td data-label="Original papers on Tamsin">0</td><td data-label="Loop">1</td><td data-label="Ring">0</td><td data-label="Flower on Tamsin / Hilde">0 / 1</td><td data-label="Event">Correct final count conceals both errors</td></tr>
+</tbody></table>
+<p class="note">The first count of two is visible at <a href="#s33">S33</a>. The unrelated loss occurs at <a href="#s35">S35</a>. The final count hides both errors.</p>
+</section>
+<section id="remediation"><div class="cap">10 &nbsp; / &nbsp; Proposed follow-ups · #866–#870</div>
+<h2>What I would change and how I’d test it</h2>
+<p class="deck">These are recommendations in priority order. Keep all five issues open until the tests below pass. Preserve both completed stories for comparison.</p>
+<div class="fix" id="fix866"><div class="cap">#866 &nbsp; / &nbsp; Retested v1.1555 change</div>
+<h3>Atomic saves</h3>
+<p><strong>Suggested fix.</strong> Start the transaction before touching the destination slot. Keep each campaign recoverable through a verified local generation or a specific, confirmed cloud revision. Record the source and destination digests, IDs and revisions. Recognize an intact source, finish an intact target, and give an interrupted partial write a dedicated restore path that can run with the marker present. Verify all four values and the availability of the other campaign before clearing it. When there is no durable second copy, decline before the first deletion. Keep the separate limit and disk-quota messages.</p>
+<aside><strong>Pass when</strong> every cut, including the first slot removal and a second interruption during recovery, permits reopening both campaigns at the expected turn and switching again. A refusal to open mixed data is only the first half of the test.</aside>
+<p class="note"><a href="#save">Evidence and diagnosis ↑</a> &nbsp; · &nbsp; <a href="Implementation_Astra6.3.html#save">Original plan</a></p></div>
+<div class="fix" id="fix867"><div class="cap">#867 &nbsp; / &nbsp; Retested v1.1556 change</div>
+<h3>Progression integrity</h3>
+<p><strong>Suggested fix.</strong> Give an authored objective an explicit owner and completion condition independent of its display name. Introduce later goals when their own arc starts or retain their progress at the act level. Keep a disputed outcome pending until evidence settles it, pay it once, and never infer that an automatic closure was the hero walking away. Send the closing writer a short list of verified outcomes, transfers, revealed names and final turns. Check its claims against that list before filing the permanent ending. Describe transaction errors by the affected claim.</p>
+<aside><strong>Pass when</strong> Noll’s admission, money, toast and named witness survive the final text, and the mine rescue, confrontation, peace and marriage remain separately answerable. Compare the visible scene, journal steps, XP, recap and ending after reload for either an escape or a negotiated solution.</aside>
+<p class="note"><a href="#progress">Evidence and diagnosis ↑</a> &nbsp; · &nbsp; <a href="Implementation_Astra6.3.html#progress">Original plan</a></p></div>
+<div class="fix" id="fix868"><div class="cap">#868 &nbsp; / &nbsp; Retested v1.1557 change</div>
+<h3>Inventory custody</h3>
+<p><strong>Suggested fix.</strong> For each physical item, resolve who had it before the scene, who has it afterward and the change in count. Showing, reclaiming or keeping that same object cannot mint a second one. Check each unrelated loss even when a companion also gains an item. Show “rubbing 1 → 2” before consent. Keep the parts of a genuine trade together. Let the player leave an independent offer while preserving the search result and any earned roll.</p>
+<aside><strong>Pass when</strong> the rubbing stays at one from <a href="#s6">S6</a> through the gift and return, both originals go to their owners, Hilde receives only the flower, and the player can decline the prison items without repeating the search. Test a real second copy too.</aside>
+<p class="note"><a href="#ownership">Evidence and diagnosis ↑</a> &nbsp; · &nbsp; <a href="Post_Astra6.3_update_comparrisons.html#ownership">Original plan</a></p></div>
+<div class="fix" id="fix869"><div class="cap">#869 &nbsp; / &nbsp; Retested v1.1558 change</div>
+<h3>Spoiler prevention</h3>
+<p><strong>Suggested fix.</strong> Keep separate states for a report, an observation and a confirmed finding. Define neutral public titles and objectives alongside private author notes. Resolve each held fact from evidence in play. Use the same public version for changes, quests, suggestions, rolls, previews and recaps. If a stake discloses the answer, replace it with a meaningful cost and preserve the roll. Allow facts established in this very scene to appear immediately.</p>
+<aside><strong>Pass when</strong> each row above changes on the first justified turn across every surface. Preserve free inquiry, including asking whether a document is genuine. Retain the four existing exact-phrase tests as controls.</aside>
+<p class="note"><a href="#knowledge">Evidence and diagnosis ↑</a> &nbsp; · &nbsp; <a href="Implementation_Astra6.3.html#knowledge">Original plan</a></p></div>
+<div class="fix" id="fix870"><div class="cap">#870 &nbsp; / &nbsp; Retested v1.1559 change</div>
+<h3>NPC identity</h3>
+<p><strong>Suggested fix.</strong> Carry the existing NPC reference through presence collection. Decide the public wording once speech and introductions for that turn have been evaluated. Use it in the preview, Present, roster and summary. Separate a pending lookup from a failed write and keep queued bonds until they land. Preserve the #202 deferral on storage migration. The evidence supports a change in timing and presentation.</p>
+<aside><strong>Pass when</strong> a newly spoken name agrees in speech, Present, journal and roster, while an unintroduced person stays masked. Repeat with prior descriptions, sheet creation delayed across reload, both orders of the original pair and both heirs immediately after release. Verify silence on an innocent lookup and a clear warning on a genuine refused update.</aside>
+<p class="note"><a href="#people">Evidence and diagnosis ↑</a> &nbsp; · &nbsp; <a href="Implementation_Astra6.3.html#people">Original plan</a></p></div>
+<p class="note">This follow-up adds only the HTML report. The game and issue tracker are unchanged.</p>
+</section>
+</main>
+<footer><div>Traffic &amp; Dragons &nbsp; / &nbsp; v1.1559 &nbsp; · &nbsp; <a href="Post_Astra6.3_update_comparrisons.html">Previous comparison</a> &nbsp; · &nbsp; <a href="#top">Back to top ↑</a></div></footer>
+</body></html>
