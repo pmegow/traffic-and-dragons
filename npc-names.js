@@ -124,6 +124,7 @@ function nameIsPlaceSpan(text,start,run){
   }
   return false;
 }
+var _nameMaskSpoken="";/* #870 R47: quoted speech from the current reply during mutsSummaryEmit so newly spoken names match the sidebar */
 function nameMaskText(text){
   var s=String(text==null?"":text);
   if(!s||typeof worldState==="undefined"||!worldState||!worldState.nameGate||!(worldState.npcs instanceof Array))return s;
@@ -131,6 +132,7 @@ function nameMaskText(text){
   for(i=0;i<worldState.npcs.length;i++){
     (function(n){
       if(!n||npcNameKnown(n)||!nameHit(s,n.name))return;
+      if(_nameMaskSpoken&&nameHit(_nameMaskSpoken,n.name))return;
       var toks=String(n.name).replace(/\([^)]*\)/g," ").split(/\s+/).map(function(w){return w.replace(edge,"").replace(/[.*+?^${}()|[\]\\]/g,"\\$&");}).filter(function(w){return !!w;});
       if(!toks.length)return;
       var alt="(?:"+toks.join("|")+")",label=String(n.seenAs||"").trim()||NAME_MASK_LABEL;

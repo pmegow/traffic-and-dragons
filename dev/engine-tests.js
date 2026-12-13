@@ -33882,6 +33882,83 @@ t("genderLabel: F→Female, NB→Non-binary, else Male (incl. unset)",function()
     return resolveNpcName(b)===b?true:"veto selected a second candidate";
   });
 
+  section("#870 roster and player-facing consistency");
+  t("#870 S24 Rafe joining with a same-turn companion relationship queues until his sheet arrives (surviving reload) without a missing-sheet refusal",function(){
+    w503();worldState.turn=23;
+    var oldSpeak=speakNarration,oldActions=generateActions,oldSheets=processPendingCompanionSheets;
+    speakNarration=generateActions=processPendingCompanionSheets=function(){};
+    try{
+      quiet(function(){
+        commitGmTurn("Rafe nods and falls in beside you. [NPC:Rafe|determined|ally][PARTY_MEMBER:Rafe|true][COMPANION_RELATIONSHIP_BOND:Rafe|Tamsin|trusted guide]",{playerTxt:"Travel with us, Rafe.",userMsg:"Travel with us, Rafe.",logPlayer:true});
+      });
+    }finally{speakNarration=oldSpeak;generateActions=oldActions;processPendingCompanionSheets=oldSheets;}
+    var lastLog=worldState.tagLog&&worldState.tagLog[worldState.tagLog.length-1];
+    if(!lastLog)return "missing tagLog entry";
+    if(/Relationship REFUSED: no character sheet/i.test(JSON.stringify(lastLog.m)))return "same-turn joiner emitted missing-sheet refusal: "+JSON.stringify(lastLog.m);
+    worldState=JSON.parse(JSON.stringify(worldState));
+    var rafe=wsNpcByName("Rafe");
+    if(!rafe||!rafe.sheetPending)return "Rafe should be awaiting sheet generation";
+    var stub=buildCompanionSheetStub("Rafe");
+    attachCompanionSheet("Rafe",stub);
+    var rel=relationshipFind(wsNpcByName("Rafe").charSheet,"Tamsin","Rafe");
+    if(!rel||rel.bond!=="trusted guide")return "queued bond did not land on Rafe's sheet: "+JSON.stringify(rel);
+    if(wsNpcByName("Rafe").pendingRels)return "pendingRels should clear after flush";
+    var nonJoin=quiet(function(){return applyMuts("[NPC:Bram|wary|stranger][COMPANION_RELATIONSHIP_BOND:Bram|Tamsin|rival]",{deferSave:true});}).r;
+    return nonJoin.muts.some(function(m){return /Relationship REFUSED: no character sheet for 'Bram'/.test(m);})?true:"non-joining sheetless NPC must still refuse";
+  });
+  t("#870 R47 workers introduced by name in quoted speech match between the changes line and sidebar, while unstated names stay masked",function(){
+    w503();worldState.nameGate=1;worldState.turn=47;
+    var raw='Four workers step forward. "I\'m Galien," the carpenter says. "Lina," adds the smith. "Bram," says the roper. "And I\'m Sera." Behind them a cloaked messenger stays silent. [NPC:Galien|helpful|ally][NPC:Lina|helpful|ally][NPC:Bram|helpful|ally][NPC:Sera|helpful|ally][NPC:Corvus|wary|unknown][NPC_SEEN_AS:Corvus|the hooded courier]';
+    var shown=[],origAdd=typeof addMsg==="function"?addMsg:null;
+    addMsg=function(cls,html){if(cls==="system")shown.push(String(html||""));return {remove:function(){}};};
+    try{quiet(function(){applyMuts(raw,{deferSave:true});});}finally{if(origAdd)addMsg=origAdd;}
+    var line=shown.join(" ");
+    if(line.indexOf("Galien")<0||line.indexOf("Lina")<0||line.indexOf("Bram")<0||line.indexOf("Sera")<0)return "named workers were masked in the changes line: "+line;
+    if(line.indexOf("Corvus")>=0||line.indexOf("the hooded courier")<0)return "unstated Corvus leaked or lost mask in changes line: "+line;
+    namesObserve(raw,cleanTxt(raw),worldState.turn);
+    var rows=worldStateNpcRows(worldState.npcs,memory.npcs,null),byName={};
+    rows.forEach(function(r){byName[r.name]=r.shown;});
+    if(byName.Galien!=="Galien"||byName.Lina!=="Lina"||byName.Bram!=="Bram"||byName.Sera!=="Sera")return "sidebar names disagreed: "+JSON.stringify(byName);
+    return byName.Corvus==="the hooded courier"?true:"sidebar leaked Corvus: "+byName.Corvus;
+  });
+  t("#870 S50 stale captive status disappears from World State and NPC sheet after MOOD_AUDIT_TURNS, while fresh status and dead status stay",function(){
+    w503();worldState.turn=50;
+    worldState.npcs=[
+      {name:"Prince Auden",status:"captive",statusTurn:29,rel:"ally",met:20,partyMember:false},
+      {name:"Princess Willow",status:"relieved",statusTurn:48,rel:"ally",met:20,partyMember:false},
+      {name:"Orris Vale",status:"dead",dead:15,statusTurn:15,rel:"neutral",met:10,partyMember:false}
+    ];
+    worldState=JSON.parse(JSON.stringify(worldState));
+    var rows=worldStateNpcRows(worldState.npcs,memory.npcs,null),byName={};
+    rows.forEach(function(r){byName[r.name]=r;});
+    if(!byName["Prince Auden"]||byName["Prince Auden"].text!=="")return "stale captive status still shown in World State: "+JSON.stringify(byName["Prince Auden"]);
+    if(!byName["Princess Willow"]||byName["Princess Willow"].text!=="relieved")return "fresh status dropped: "+JSON.stringify(byName["Princess Willow"]);
+    if(!byName["Orris Vale"]||byName["Orris Vale"].text!=="dead")return "dead status dropped: "+JSON.stringify(byName["Orris Vale"]);
+    if(npcFreshStatus(worldState.npcs[0],50)!==""||npcFreshStatus(worldState.npcs[1],50)!=="relieved"||npcFreshStatus(worldState.npcs[2],50)!=="dead")return "npcFreshStatus mismatch";
+    var sh=__fsForTests.readFileSync(__rootForTests+"/ui-sheets.js","utf8");
+    return sh.indexOf("npcFreshStatus(wsNpc,worldState&&worldState.turn)")>=0?true:"showNpcSheet does not use npcFreshStatus";
+  });
+  t("#870 Orvaine and Iron-Ward Sentry keep separate first meetings, speech and roster rows in both orders",function(){
+    var pairs=[["Orvaine","Iron-Ward Sentry"],["Iron-Ward Sentry","Orvaine"]],i;
+    for(i=0;i<pairs.length;i++){
+      var a=pairs[i][0],b=pairs[i][1];
+      w503();worldState.turn=11;worldState.world.location="Gate";
+      quiet(function(){applyMuts("Boots ring on stone. [NPC:"+a+"|alert|guard][SAY:"+a+"]Halt.");});
+      worldState.turn=33;worldState.world.location="Cells";
+      quiet(function(){applyMuts("Iron keys rattle. [NPC:"+b+"|tense|guard][SAY:"+b+"]Keys stay on my belt.");});
+      var n1=wsNpcByName(a),n2=wsNpcByName(b);
+      if(!n1||!n2||n1===n2||n1.met!==11||n2.met!==33)return "merged or lost meeting turns in order "+i;
+      if(_speakerVoiceSubject(a).owner!==n1||_speakerVoiceSubject(b).owner!==n2)return "voice ownership crossed in order "+i;
+    }
+    return true;
+  });
+  t("#870 wiring: pending companion relationships flush on attach/library adopt and summary masking reads quoted speech",function(){
+    var g=__fsForTests.readFileSync(__rootForTests+"/game.js","utf8"),a=__fsForTests.readFileSync(__rootForTests+"/api.js","utf8");
+    if(g.indexOf("relationshipFlushPending(npc.name)")<0||g.indexOf("relationshipFlushPending(n.name)")<0)return "game.js missing relationshipFlushPending on attach/adopt";
+    if(a.indexOf("_deferPendingRels=!!(opts&&opts.deferSave)")<0)return "api.js missing _deferPendingRels handoff";
+    return a.indexOf("_nameMaskSpoken=nameProseSplit(")>=0?true:"api.js missing spoken-name pass around mutsSummaryEmit";
+  });
+
   section("#862 disclosure before publication");
   function secret862(){
     w503();

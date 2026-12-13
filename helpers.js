@@ -4119,14 +4119,26 @@ function npcDiscovered(n,mem){
    antagonist"; ruled: never show it): a row NEVER carries the stance (`rel`: a blueprint's role, or what the GM's
    [NPC:] tag files). It is the GM's working note; the two #821 playtests printed "antagonist" beside a disguised
    courier the moment they appeared. The record and the GM's roster keep it; the player judges from the story. */
-function worldStateNpcRows(npcs,memNpcs,npcFactions){
-  var out=[],i,n,bits,facs;
+/* #870 S50: living NPC mood is scene-scale (matching api.js MOOD_AUDIT_TURNS). Hide stale
+   living moods on screen once expired; fresh moods and deceased statuses stay visible. */
+function npcFreshStatus(n,curTurn){
+  if(!n||!n.status)return "";
+  if(n.dead||(typeof npcDeadStatus==="function"&&npcDeadStatus(n.status)))return n.status;
+  if(typeof curTurn==="number"&&(n.statusTurn||0)>0){
+    var limit=(typeof MOOD_AUDIT_TURNS==="number")?MOOD_AUDIT_TURNS:10;
+    if(curTurn-n.statusTurn>=limit)return "";
+  }
+  return n.status;
+}
+function worldStateNpcRows(npcs,memNpcs,npcFactions,curTurn){
+  var out=[],i,n,bits,facs,turnNow=(typeof curTurn==="number")?curTurn:(typeof worldState!=="undefined"&&worldState&&npcs===worldState.npcs&&typeof worldState.turn==="number"?worldState.turn:undefined);
   for(i=0;i<(npcs||[]).length;i++){
     n=npcs[i];
     if(!n||n.partyMember)continue;
     if(!npcDiscovered(n,memNpcs?memNpcs[n.name]:null))continue;
     bits=[];
     if(n.status)bits.push(n.status);
+    if(n.status&&!npcFreshStatus(n,turnNow))bits.shift();
     facs=(npcFactions&&Array.isArray(npcFactions[n.name]))?npcFactions[n.name].filter(function(e){return !!e&&typeof e==="object"&&!!e.faction;}):[];/* audit 2026-11-19, U13: a null entry threw and blanked the panel */
     out.push({name:n.name,shown:(typeof npcShownName==="function")?npcShownName(n.name):n.name,/* #786: the label; `name` stays the key */text:bits.join(" / "),faction:facs.map(function(e){return e.faction+(e.role?" ["+e.role+"]":"");}).join(", ")});
   }

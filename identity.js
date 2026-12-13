@@ -769,7 +769,40 @@ function _relationshipCommitBond(who,row,next,R,pair){
   R.muts.push((who?who+": ":"")+(pair?"relationship pair ":"bond ")+row.entity+(next?" ("+next+")":" removed"));
   if(typeof bondToast==="function")bondToast(who,row.entity,next||null,next?"updated":"ended");
 }
+/* #870 S24: a companion who joined on this turn ([PARTY_MEMBER:Name|true]) has sheetPending=true
+   until processPendingCompanionSheets() attaches their sheet after applyMuts. Queue same-turn
+   COMPANION_RELATIONSHIP* writes on the pending row (surviving reload) instead of refusing them,
+   only when R.deferPendingRels is set (story turns through commitGmTurn). */
+var _deferPendingRels=false;/* #870 S24: set around applyMutsTable on commitGmTurn turns (opts.deferSave) */
+function _pendingSheetOwner(who){
+  if(!who||!worldState||!Array.isArray(worldState.npcs))return null;
+  var owner=resolveNpcName(String(who).trim()),ns=worldState.npcs,i;
+  for(i=0;i<ns.length;i++)if(ns[i]&&resolveNpcName(ns[i].name)===owner&&ns[i].partyMember&&ns[i].sheetPending&&!ns[i].charSheet)return ns[i];
+  return null;
+}
+function _queuePendingSheetRel(npc,who,entity,mode,axisOrKind,value,R){
+  var own=resolveNpcName(String(who).trim()),ent=personEntityKey(entity);
+  if(memoryNpcIsPlayer(own)||own===ent)return false;
+  if(!Array.isArray(npc.pendingRels))npc.pendingRels=[];
+  npc.pendingRels.push({who:own,entity:ent,mode:mode,axisOrKind:axisOrKind,value:value});
+  if(R)R.muts.push(own+": relationship queued until sheet ready ("+ent+")");
+  return true;
+}
+function relationshipFlushPending(npcName){
+  if(!npcName||!worldState||!Array.isArray(worldState.npcs))return 0;
+  var own=resolveNpcName(String(npcName).trim()),ns=worldState.npcs,npc=null,i;
+  for(i=0;i<ns.length;i++)if(ns[i]&&resolveNpcName(ns[i].name)===own){npc=ns[i];break;}
+  if(!npc||!npc.charSheet||!Array.isArray(npc.pendingRels)||!npc.pendingRels.length)return 0;
+  var list=npc.pendingRels.slice();delete npc.pendingRels;
+  var applied=0,tmp={muts:[]};
+  for(i=0;i<list.length;i++){
+    var it=list[i],ok=it.mode==="legacy"?relationshipLegacyProposal(it.who,it.entity,it.value,it.axisOrKind,tmp):relationshipWrite(it.who,it.entity,it.axisOrKind,it.value,tmp);
+    if(ok)applied++;
+  }
+  return applied;
+}
 function relationshipWrite(who,entity,axis,value,R){
+  if(who&&_deferPendingRels){var _pNpc=_pendingSheetOwner(who);if(_pNpc)return _queuePendingSheetRel(_pNpc,who,entity,"write",axis,value,R);}
   var target=relationshipWriteTarget(who,entity,R);if(!target)return false;
   var sheet=target.sheet,ent=target.entity;
   relationshipMigrateSheet(sheet,who);var row=relationshipFind(sheet,ent,who),rows=sheet.relationships;
@@ -813,6 +846,7 @@ function relationshipWrite(who,entity,axis,value,R){
   R.muts.push((axis==="pair"?"Pair removal":"Bond change")+" staged: "+(who?who+" → ":"")+ent+" (\""+prev+"\" → "+(next?'"'+next+'"':"removed")+"; canon unchanged)");return true;
 }
 function relationshipLegacyProposal(who,entity,value,kind,R){
+  if(who&&_deferPendingRels){var _pNpc=_pendingSheetOwner(who);if(_pNpc)return _queuePendingSheetRel(_pNpc,who,entity,"legacy",kind,value,R);}
   var target=relationshipWriteTarget(who,entity,R);if(!target)return false;
   relationshipMigrateSheet(target.sheet,who);return _relationshipQueueAxis(who,target.entity,value,kind,R);
 }

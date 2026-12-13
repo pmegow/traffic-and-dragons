@@ -3661,7 +3661,11 @@ function applyMuts(text,opts){
   var _tqBefore=(typeof npcKeySet==="function")?npcKeySet():null;/* #504: the records this reply CREATES are stamped at the seam below */
   var _w2Plan=(typeof w2PrepareResponse==="function")?w2PrepareResponse(text):{ordinary:text,txns:[]};
   var _allowChk=(opts&&typeof opts.allowCheck==="boolean")?opts.allowCheck:undefined;
-  var R=String(_w2Plan.ordinary||"").trim()?applyMutsTable(_w2Plan.ordinary,{deferCommit:true,mapSource:_mapSourceRaw,allowCheck:_allowChk}):{muts:[],turn:worldState.turn,errors:[]},_w2i;/* #481 D6: the source rides into the table */
+  var _prevDeferRels=(typeof _deferPendingRels==="boolean")?_deferPendingRels:false,R,_w2i;
+  _deferPendingRels=!!(opts&&opts.deferSave);
+  try{
+    R=String(_w2Plan.ordinary||"").trim()?applyMutsTable(_w2Plan.ordinary,{deferCommit:true,mapSource:_mapSourceRaw,allowCheck:_allowChk}):{muts:[],turn:worldState.turn,errors:[]};/* #481 D6: the source rides into the table */
+  }finally{_deferPendingRels=_prevDeferRels;}
   /* audit 2026-11-19, P5: a table handler that THROWS has already written whatever it wrote before the throw. The error was
      kept in R.errors and read by nobody: no line for the player, no ring entry, no report. Said on every channel. */
   var _hErr=(R.errors||[]).slice(),_hEi;
@@ -3745,7 +3749,11 @@ function applyMuts(text,opts){
     worldState.tagLog.push(_tlEntry);
     if(worldState.tagLog.length>TAG_LOG_CAP)worldState.tagLog=worldState.tagLog.slice(worldState.tagLog.length-TAG_LOG_CAP);
   }catch(_tle){if(typeof console!=="undefined")console.warn("[tags] provenance ring write failed:",_tle&&_tle.message);}
-  applyMutsShow("the summary line",function(){mutsSummaryEmit(R);/* #431: the one writer of the turn's summary line (tag_table.js) — appends the HERE readout */});
+  var _prevSpoken=(typeof _nameMaskSpoken==="string")?_nameMaskSpoken:"";
+  if(typeof nameProseSplit==="function")_nameMaskSpoken=nameProseSplit(String(text||"").replace(/\[[A-Z][A-Z0-9_]*:[^\]]*\]/g,"")).said;
+  try{
+    applyMutsShow("the summary line",function(){mutsSummaryEmit(R);/* #431: the one writer of the turn's summary line (tag_table.js) — appends the HERE readout */});
+  }finally{_nameMaskSpoken=_prevSpoken;}
   /* #272 D1: opts.deferSave — passed ONLY by commitGmTurn, which owns the turn's SINGLE save
      after the transcript pair and the speaker stamp land (three full-transcript LZ passes per
      turn collapse to one; the f70 mechanism). Every other caller keeps the immediate save. UA6

@@ -2031,6 +2031,7 @@ function attachCompanionSheet(npcName,sheet){
   npc.charSheet=sheet;npc.portrait=null;delete npc.sheetPending;
   releaseRowVoicePins(npc);
   if(memory&&memory.npcs&&memory.npcs[npcName])memory.npcs[npcName].partyMember=true;
+  if(typeof relationshipFlushPending==="function")relationshipFlushPending(npc.name);
   return npc;
 }
 var _sheetGenInFlight=keyedDict();
@@ -2077,7 +2078,7 @@ function processPendingCompanionSheets(){
        build read any namesake as the joiner and fused a tavern Bram with the owner's archmage Bram in silence. The adoption is
        said in a toast, not only on the console. */
     var e=(typeof libraryEntryFor==="function"&&recordPersonBond(worldState.character,n.name))?libraryEntryFor(legacyLibCache,n.name):null;
-    if(e&&adoptLibraryCompanion(n,e.character,(typeof e.updatedAt==="number")?e.updatedAt:null)){delete n.sheetPending;if(typeof console!=="undefined")console.info("[party] #623 "+n.name+" joins with their library sheet");if(typeof showToast==="function")showToast(n.name+" joins with their library sheet \u2014 one of your own people, on record",5000);saveAll();continue;}
+    if(e&&adoptLibraryCompanion(n,e.character,(typeof e.updatedAt==="number")?e.updatedAt:null)){delete n.sheetPending;if(typeof relationshipFlushPending==="function")relationshipFlushPending(n.name);if(typeof console!=="undefined")console.info("[party] #623 "+n.name+" joins with their library sheet");if(typeof showToast==="function")showToast(n.name+" joins with their library sheet \u2014 one of your own people, on record",5000);saveAll();continue;}
     generateCompanionSheet(n.name);
   }
 }

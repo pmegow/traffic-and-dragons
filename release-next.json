@@ -1,6 +1,7 @@
 {
-  "version": "v1.1558",
+  "version": "v1.1559",
   "actions": [
+    "Joining companions now keep same-turn bonds, spoken names align across the summary line and sidebar, and stale NPC moods clear.",
     "Premature conclusions in suggestions, quest steps and roll stakes are now held without discarding valid scenes, while confirmed discoveries pass.",
     "Unclear item handoffs now preview the GM's narration first, kept loans survive multi-tag turns, and unexplained losses of unique carried items are held.",
     "Disputed or mistitled quest, arc and act transitions are held quietly so the scene plays once, and same-turn quest steps are recorded.",

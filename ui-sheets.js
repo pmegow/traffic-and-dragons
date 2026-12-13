@@ -528,7 +528,8 @@ function showNpcSheet(name){
   // ── NPC sections (always shown) ───────────────────────────────────────────
   var statusBlock="";
   if(_formView.desc)statusBlock+=csKv("Appearance",escHtml(_formView.desc));/* #743: the current form's look */
-  if(wsNpc){statusBlock+=csKv("Status",escHtml(wsNpc.status||"—"));if(wsNpc.pronouns)statusBlock+=csKv("Pronouns",escHtml(wsNpc.pronouns));}/* model-authored (#22/UA18) */
+  var _shownStatus=(wsNpc&&typeof npcFreshStatus==="function")?npcFreshStatus(wsNpc,worldState&&worldState.turn):(wsNpc&&wsNpc.status);
+  if(wsNpc){statusBlock+=csKv("Status",escHtml(_shownStatus||"—"));if(wsNpc.pronouns)statusBlock+=csKv("Pronouns",escHtml(wsNpc.pronouns));}/* model-authored (#22/UA18) */
   // #47: identity aliases (memory — the resolution spine, e.g. a merged "Woman in Bronze")
   // + schema epithets (charSheet.aliases), deduped. The merge machinery's work, made visible.
   var _aka=[],_ak;
