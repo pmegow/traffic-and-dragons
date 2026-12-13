@@ -23,3 +23,15 @@ Record the implementation plan, drift review and verification status in the proj
 Compare stable and volatile prompt bytes on the same three existing saves. The stable SHA-256 prefixes at the checkpoint are `33f73bc69650` (Silence, turn 7), `beea521b42bf` (Runelords, turn 1903 repaired) and `b11d6a34c57d` (model test, turn 10). The volatile prefixes are `c9c5adf076f8`, `a65f4d36a849` and `36fd0f599014`. Use detached reads. The first capture emitted the existing atlas version warning.
 
 Check real reply replays against the existing oracles. Keep tag docs, parser order, canonical transactions, transcript pairing, cache split and style position intact. Test the rejected path and a legitimate control for each change. Compare short-turn allocations with long saves, avoid per-turn history duplication and unbounded retry loops, and include device quota in the local save tests. No change here needs new audio or WASM resources.
+
+## Evidence receipts after implementation
+
+The checkpoint above remains the implementation baseline. The three completed read-only briefs supplied the observations below. Tool calls and elapsed times are the investigators' estimates. Token counts were unavailable. Earlier interrupted work is excluded from these estimates.
+
+| Brief | Tool calls | Elapsed | Evidence used |
+|---|---:|---:|---|
+| Progression | ~18 | ~4 min | Both #836 runs, the arc wall, payment order, delegated want and local Silence ending |
+| Disclosure and custody | ~22 | ~4 min | Check speech and display, continuation reasons, 38 corpora and the #829 transfer controls |
+| NPC continuity | ~18 | ~3 min | Both lookup orders, role controls, party and cast effects, aliases and literal sentry control |
+
+The briefs distinguished observed behavior from possible explanations, reported fixture errors and stayed within read-only scope. The full campaign operands were unavailable for the reported sentry reveal. A repeat investigation should capture the exact GM response and pre-turn snapshot with player consent. It should also request the expected outcome for every incident separately, including differently titled side quests. See the [implementation report](../ChatGPT_REVIEW/Implementation_Astra6.3.html) for verification and limits.

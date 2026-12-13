@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Traffic &amp; Dragons · Implementation review · Astra 6.3</title>
+<style>
+*{box-sizing:border-box}html{scroll-padding-top:16px}body{--paper:#fbfaf5;--ink:#173338;--pine:#0f5f52;--line:#cad5ca;--ochre:#f3c078;--rust:#913c21;color:var(--ink);background:var(--paper);margin:0;font:17px/1.57 "Segoe UI",Arial,sans-serif}
+a{color:var(--pine);text-underline-offset:.19em;text-decoration-thickness:1px}a:focus-visible{outline:3px solid #ca7832;outline-offset:3px}
+header,footer{background:#102c30;color:#fffbef}header a,footer a{color:var(--ochre)}
+.wrap,main{max-width:1110px;margin:auto;padding-inline:clamp(18px,5vw,68px)}
+header .wrap{padding-block:40px 48px}h1,h2,h3,p{margin:0}p+p{margin-top:12px}
+.eyebrow,dt,th,.top{font-size:.78rem;font-weight:700;letter-spacing:.105em;text-transform:uppercase}
+.top{display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px;color:var(--ochre);padding-bottom:24px;border-bottom:1px solid #50716b}
+h1,h2,h3,.big{font-family:Georgia,"Times New Roman",serif;font-weight:400;line-height:1.07;letter-spacing:-.038em}
+h1{font-size:clamp(3.1rem,7.2vw,5.7rem);margin:32px 0 20px;max-width:900px}header p{max-width:740px;font-size:1.15rem;color:#e2e8dd}
+nav{padding-top:26px;display:flex;flex-wrap:wrap;gap:9px 19px;font-size:.94rem}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding:28px 0 32px;border-bottom:2px solid var(--ink)}
+.stats div{display:flex;flex-direction:column;font-size:.91rem}.big{font-size:clamp(2.45rem,5.6vw,4rem);color:var(--pine);font-variant-numeric:lining-nums}
+section{padding:35px 0;border-bottom:1px solid var(--line)}h2{font-size:clamp(2rem,4.8vw,3.25rem);margin:6px 0 19px}h3{font-size:1.75rem;margin:26px 0 11px}
+.eyebrow{color:var(--pine)}.intro{max-width:840px;font-size:1.15rem}dl{display:grid;grid-template-columns:156px 1fr;gap:14px 24px;margin:24px 0 0}
+dt{border-top:1px solid var(--line);padding-top:10px;color:var(--pine)}dd{margin:0;padding-top:7px;border-top:1px solid var(--line)}
+dt.risk{color:var(--rust)}code{font: .9em/1.5 Consolas,monospace;overflow-wrap:anywhere}aside{padding:15px 20px;background:#f6ebd7;border-left:4px solid #b55f32;margin-top:20px}
+table{width:100%;border-collapse:collapse;margin:18px 0;font-size:.94rem}th,td{text-align:left;border-bottom:1px solid var(--line);padding:9px 8px 9px 0;vertical-align:top}
+th{color:var(--pine)}td:last-child,th:last-child{padding-right:0}td:first-child{font-weight:600}footer .wrap{padding-block:30px 42px}footer p{font-size:.92rem}
+ol{padding-left:21px}li+li{margin-top:8px}
+@media(max-width:710px){.stats{grid-template-columns:1fr 1fr}dl{display:block}dd{border:none;padding:4px 0 15px}dt{padding-top:12px}body{font-size:16px}table{font-size:.875rem}thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}table,tr,td,tbody{display:block}tr{padding:12px 0;border-top:1px solid var(--line)}td{display:grid;grid-template-columns:90px minmax(0,1fr);gap:12px;border:0;padding:3px 0}td:before{content:attr(data-label);color:var(--pine);font-weight:600}td:first-child{font-size:1rem}}
+@media print{body{font-size:10pt;background:white}header,footer{background:white;color:#102c30}header p,header a,.top,footer a{color:#102c30}nav{display:none}.wrap,main{padding:0}.stats{grid-template-columns:repeat(4,1fr)}h1{font-size:32pt}h2{font-size:22pt}h2,h3,dt,.eyebrow{break-after:avoid}tr,dd,aside{break-inside:avoid}section{padding:18px 0}a{color:inherit}header .wrap{padding:0 0 10px}}
+</style>
+</head>
+<body>
+<header id="top"><div class="wrap">
+<div class="top"><span>Traffic &amp; Dragons &nbsp; / &nbsp; Engineering review</span><span>Astra 6.3 &nbsp; · &nbsp; 12 December 2026</span></div>
+<h1>What counts as a turn?</h1>
+<p>A fleeing player can survive an ambush. That alone cannot prove the slavers were repelled. Five changes protect the difference between what the story proposes, what the player knows and what the campaign records.</p>
+<nav aria-label="On this page"><a href="#record">Release log</a><a href="#progress">Progress</a><a href="#knowledge">Secrets</a><a href="#people">People</a><a href="#items">Custody</a><a href="#save">Saving</a><a href="#proof">Verification</a></nav>
+</div></header>
+<main>
+<div class="stats"><div><span class="big">42</span>additional engine assertions</div><div><span class="big">1,314</span>recorded GM replies</div><div><span class="big">6 / 6</span>prompt halves identical</div><div><span class="big">0</span>new model calls per turn</div></div>
+<section id="record"><div class="eyebrow">Release log · v1.1547 → v1.1553</div>
+<h2>Five changes, six commits</h2>
+<p class="intro">The two campaigns provided 52 turns of observations. This implementation checked those findings against recorded replies, recreated the missing inputs in fixtures and tested the resulting code in Chromium. No player save was edited.</p>
+<aside><strong>Watch the cost to the player.</strong> Ambiguous acquisitions would ask for a decision in 39 of 1,314 recorded replies. A rejected reply can cost another call if the player retries. The checks add no automatic model requests. The language checks are conservative English rules and cannot establish every fictional outcome.</aside>
+<table><thead><tr><th scope="col">Build</th><th scope="col">Concern</th><th scope="col">Commit</th><th scope="col">Assertions</th></tr></thead><tbody>
+<tr><td data-label="Build">v1.1547</td><td data-label="Concern">Checkpoint and annotated tag</td><td data-label="Commit"><a href="https://github.com/pmegow/traffic-and-dragons/commit/975ac614"><code>975ac614</code></a></td><td data-label="Assertions">3,393</td></tr>
+<tr><td data-label="Build">v1.1548</td><td data-label="Concern">NPC role conflict</td><td data-label="Commit"><a href="https://github.com/pmegow/traffic-and-dragons/commit/03428c50"><code>03428c50</code></a></td><td data-label="Assertions">3,396</td></tr>
+<tr><td data-label="Build">v1.1549</td><td data-label="Concern">Disclosure before publication</td><td data-label="Commit"><a href="https://github.com/pmegow/traffic-and-dragons/commit/2cc0a375"><code>2cc0a375</code></a></td><td data-label="Assertions">3,401</td></tr>
+<tr><td data-label="Build">v1.1550</td><td data-label="Concern">Inventory custody</td><td data-label="Commit"><a href="https://github.com/pmegow/traffic-and-dragons/commit/3a7af8ef"><code>3a7af8ef</code></a></td><td data-label="Assertions">3,412</td></tr>
+<tr><td data-label="Build">v1.1551</td><td data-label="Concern">Progress and ending decisions</td><td data-label="Commit"><a href="https://github.com/pmegow/traffic-and-dragons/commit/22d3c4e4"><code>22d3c4e4</code></a></td><td data-label="Assertions">3,421</td></tr>
+<tr><td data-label="Build">v1.1552</td><td data-label="Concern">Local save publication</td><td data-label="Commit"><a href="https://github.com/pmegow/traffic-and-dragons/commit/48ac4dfa"><code>48ac4dfa</code></a></td><td data-label="Assertions">3,432</td></tr>
+<tr><td data-label="Build">v1.1553</td><td data-label="Concern">Recovery objective follow-up</td><td data-label="Commit"><a href="https://github.com/pmegow/traffic-and-dragons/commit/21a0d9d5"><code>21a0d9d5</code></a></td><td data-label="Assertions">3,435</td></tr>
+</tbody></table>
+<p>The annotated tag <code>pre-review_overhaul</code> points to the four reports, <a href="../DOC/pre-review_overhaul.md">investigation plan</a> and <a href="../TODO.md">tracker</a> before any engine edits. The baseline passed after granting Windows the required file-link and Git permissions. No regression gate was skipped. The NPC decision under #202 is unchanged.</p>
+<p>For a selective rollback, revert that concern’s commits in reverse order. For #861, start with v1.1553. Keep the other workstreams and assign fresh version and cache markers when resolving the shared files. Use the normal release gates.</p>
+</section>
+<section id="progress"><div class="eyebrow">01 · #861 · 12 assertions</div>
+<h2>Progress must match the outcome</h2>
+<p class="intro">On turn 9 the hero walked away while slavers kept their captives. The quest paid 50 XP for repelling them. In the second recording, rest ticked a discovery about sorcery and the arc wall archived the quest as abandoned.</p>
+<dl>
+<dt>Root cause</dt><dd>The parser awards XP and archives quests before final step ticks. Its title and sequence checks cannot establish whether the narration actually supports success. Even a refused act could carry gold and XP.</dd>
+<dt>Implementation</dt><dd><a href="../story-progress.js">Progress review</a> checks required steps, exact live titles, companion wants and selected contradictions before discovery or commitment. A final tick can satisfy a required step in the same reply. A waived fee, an investigation with a fugitive still at large or leaving without the required object can stop the whole turn.</dd>
+<dt>Alternate routes</dt><dd>A later completed quest with an exact future title can trigger a bounded review of the current sequential arc. The GM can close a resolved or moot arc or explain why it stays open. The staging reminder defers during review. An explicit epilogue request can open the existing early-close confirmation. Canceling preserves the campaign.</dd>
+<dt>Rejected</dt><dd>Automatically closing every earlier arc could sweep live quests and pay for skipped acts. Treating escape as failure removes a legitimate solution. A post-payment correction would have to reverse mirrored awards and archives.</dd>
+<dt>Drift and tests</dt><dd>The cooldown, note snapshot, parser order and canonical transactions stay intact. Both #836 recordings stop with unchanged state. A negotiated flue route with an optional objective outstanding earns one 50 XP milestone. The follow-up reproduces the original River crossing case with a differently named side quest.</dd>
+<dt class="risk">Residual risk</dt><dd>A plausible false success can escape detection. A valid implicit success can be held. Newly coined quests, claims inside transaction envelopes and reports delivered off screen still need judgment. The local Silence blueprint differs from the played edition. The exact cause of that campaign’s stall remains uncertain.</dd>
+</dl></section>
+<section id="knowledge"><div class="eyebrow">02 · #862 · 5 assertions</div>
+<h2>Keep private explanations private</h2>
+<p class="intro">A check disclosed the forged parcel before the roll. A continuation receipt identified the library before the messenger arrived. The check stakes could also reach speech.</p>
+<dl>
+<dt>Root cause</dt><dd>The continuation handler printed its private reason. The check card parsed raw replies independently of the roll setting. The held-facts prompt instructed the GM, but the player-facing text had no equivalent review.</dd>
+<dt>Implementation</dt><dd><a href="../story-disclosure.js">Publication checks</a> use existing held-fact rows and release statuses. They cover normalized phrases, selected inversions and a small group of unsupported check and item labels. They check story replies, rerolls, suggestions, definitions and recaps. The arc retains its private reason. Stored chapter text remains intact.</dd>
+<dt>Rejected</dt><dd>A blanket replacement of “forged” would damage ordinary smithing and later discoveries. A second model call would add latency. Editing only the visible roll card would leave speech exposed.</dd>
+<dt>Drift and tests</dt><dd>The prompt builder, tag vocabulary and canonical memory stay intact. All five failures turned green, including the forged parcel, stamp, library, proposed sleeve attribution, speech and recap. Released facts and forged steel remain available. The narrow unmarked-label screen flagged none of the 1,314 recorded replies.</dd>
+<dt class="risk">Residual risk</dt><dd>None of the 13 inspected sample blueprints supplied held facts. Synonyms, implied clues and unscripted prose can disclose information. Old raw history and diagnostics remain unchanged. Authors can give critical clues a precise held fact and an observable cover detail.</dd>
+</dl></section>
+<section id="people"><div class="eyebrow">03 · #863 · 3 assertions</div>
+<h2>Two roles can share a description</h2>
+<p class="intro">A turtle-shelled merchant could inherit a gaoler’s history. Even a cast-only reference could put the wrong person in the mine.</p>
+<dl>
+<dt>Root cause</dt><dd>The matcher dropped merchant as a title. The remaining words matched a single longer candidate in either direction. The candidate supplied the history, presence and voice without a formal merge.</dd>
+<dt>Implementation</dt><dd><a href="../memory.js">The identity conflict check</a> treats distinct role endings after an identical lead as contrary evidence when a role would be dropped. It preserves exact names, registered aliases, abbreviations and offices before names.</dd>
+<dt>Rejected</dt><dd>A location change cannot distinguish travelers from other people. Disabling shortened names would break recall. A global identity migration would cross every memory tier and conflict with the owner’s #202 decision.</dd>
+<dt>Drift and tests</dt><dd>Two tests reproduced the join. A third preserved positive controls. Both introduction orders, party records, notes, cast, speech and names were exercised. Identity fuzzing covered 1,000 sequences and 4,461 replies without a violation.</dd>
+<dt class="risk">Residual risk</dt><dd>The literal Iron-Ward Sentry and Cedric labels stayed distinct in the fixture. The live operands were unavailable, so that incident remains unattributed. The change cannot reconstruct already-fused histories or detect every occupation.</dd>
+</dl></section>
+<section id="items"><div class="eyebrow">04 · #864 · 11 assertions</div>
+<h2>Seeing evidence does not transfer it</h2>
+<p class="intro">Orris held the button. The player pointed without moving it. A ledger inspection in the other campaign produced a fitting without a narrated handoff.</p>
+<dl>
+<dt>Root cause</dt><dd>A gain tag alone could grant possession. The existing handlers reconcile payments, stacks, quantities and paired transfers. A proposed definition and a gain are separate operations. Declining a description leaves an acquired item in the pack.</dd>
+<dt>Implementation</dt><dd><a href="../inventory.js">Custody review</a> checks the player’s action, recipient, narrated handoff and same-block loss pairs. A conflict holds the whole proposal before payment or definition. A single confirmation lists uncertain items and related changes. Approval is bound to the world, turn, action and reply. Canceling leaves the turn unapplied. Car Mode uses spoken retry. Define cannot grant an item.</dd>
+<dt>Rejected</dt><dd>Deleting an item afterwards could remove an older copy or leave a payment behind. Exact label matching found just 22 of 123 gain tags in narration. A permissive verb search confused watching another person take something with taking it yourself.</dd>
+<dt>Drift and tests</dt><dd>The parser still controls quantities, short transfers and refunds. A leaf-shaped gift, deliberate tuck into mail, trades and companion controls pass. The accusation in the king’s fist and an offer of a different object require review. An existing bundled-supplies test caught an overstrict rule and passed after the handoff was recognized.</dd>
+<dt class="risk">Residual risk</dt><dd>Of 95 gain replies, 53 passed directly, 39 were uncertain and three conflicted. That is a review rate. It does not measure errors. Pronouns, multiple similar items and other languages can mislead the check. No permanent holder ledger was added. Approved rewards and sheet corrections retain their existing authority.</dd>
+</dl></section>
+<section id="save"><div class="eyebrow">05 · #865 · 11 assertions</div>
+<h2>Recover one complete local turn</h2>
+<p class="intro">When writing the session failed, the world and memory could advance while the conversation stayed a turn behind. The in-memory fallback could also conceal a failed write.</p>
+<dl>
+<dt>Root cause</dt><dd>The three independent key writes had no durable point of publication. Exception handling cannot recover a process killed between writes.</dd>
+<dt>Implementation</dt><dd><a href="../save-journal.js">The journal</a> stages the three values, records how to restore their prior values and verifies writes. Removing the journal commits the turn. Recovery checks every affected key before restoring anything and restores shrinking keys first. It can resume after a second failure. A corrupted record blocks adoption. Metadata waits for success. Cloud scheduling remains independent.</dd>
+<dt>Rejected</dt><dd>Another full campaign copy would crowd out long saves. Replacing the live storage format would strand standalone readers. The journal stores changed ranges and refers to unchanged runs. Switches include the active ID and can use a verified outgoing slot as backup.</dd>
+<dt>Drift and tests</dt><dd>Legacy keys, compression, ownership and map backup ordering stay intact. The map viewer and story compiler decline pending reads. Tests cover every write boundary, blocked recovery, corruption, denied access, quota, missing keys, retry and switch identity. Eight #337 switch tests and 29 map migration groups passed.</dd>
+<dt class="risk">Residual risk</dt><dd>The transaction assumes one writer. Earlier target-slot preparation, metadata, cloud acknowledgements and simultaneous tab races remain outside it. The 524,288-character journal limit or device quota can refuse a large rewrite. If saving fails, keep the tab open, export the campaign and free space before retrying.</dd>
+</dl></section>
+<section id="proof"><div class="eyebrow">Verification record</div>
+<h2>What changed in replay</h2>
+<p class="intro">The checkpoint and final engine received the same 38 recordings. I ran the proposal checks separately and still fed every original reply to both parsers. That kept later turns comparable even if a real game would have asked for a retry.</p>
+<h3>Prompt and save checks</h3>
+<p>Every capture used the same detached save and normal capture preparation. Both full byte buffers were compared. The table shows the first 12 hexadecimal characters of each SHA-256 digest. The existing atlas-version warning recurred on the Silence capture.</p>
+<table><thead><tr><th scope="col">Save</th><th scope="col">Stable</th><th scope="col">Volatile</th><th scope="col">Peak journal</th><th scope="col">Median write</th></tr></thead><tbody>
+<tr><td data-label="Save">Silence · t7</td><td data-label="Stable"><code>33f73bc69650</code></td><td data-label="Volatile"><code>c9c5adf076f8</code></td><td data-label="Peak journal">3,540</td><td data-label="Median write">4 ms</td></tr>
+<tr><td data-label="Save">Runelords · t1903 repaired</td><td data-label="Stable"><code>beea521b42bf</code></td><td data-label="Volatile"><code>a65f4d36a849</code></td><td data-label="Peak journal">3,594</td><td data-label="Median write">35 ms</td></tr>
+<tr><td data-label="Save">Model test · t10</td><td data-label="Stable"><code>b11d6a34c57d</code></td><td data-label="Volatile"><code>36fd0f599014</code></td><td data-label="Peak journal">3,600</td><td data-label="Median write">2 ms</td></tr>
+</tbody></table>
+<p>Journal size is in UTF-16 code units. Each detached save received seven synthetic updates to the turn, character, log, lore and transcript. Timings include serialization and the in-memory storage harness. Actual browser writes and phone latency will vary. The long fixture contained 1,556,215 characters across the three live values.</p>
+<h3>Parser and decision checks</h3>
+<ol>
+<li>In the expanded replay, all 1,314 projections of XP, coin, inventory, live quest checklists, archived quest keys and arc statuses matched. One changes line differed. At v1823 Sonnet turn 31, a guard’s combat death no longer generated an identity quarantine warning against the surrendering trader. The trader remained alive in both runs.</li>
+<li>The same older fixture error occurred on both trees in <code>corpus_playtest_v1660_gemini36.json</code>, turn 33. The message was <code>SCENE_DEATH: handle does not resolve to the transaction subject</code>. This comparison does not establish whether the original campaign had that error.</li>
+<li>Of 300 replies with progress proposals, the new review held <a href="../dev/corpus_playtest_v11540_gemini38.json">#836 run one, turn 9</a>, <a href="../dev/corpus_playtest_v11540_gemini38_run2.json">run two, turn 10</a> and <a href="../dev/corpus_playtest_v1645_gemini37low_muir.json">Muir, turn 23</a> for an open required objective. The other recordings used the shared engine fixture, so the counts cannot establish production accuracy.</li>
+<li>All 208 standalone suites passed alongside the engine checks. The pre-push browser gate covers 54 suites, including legacy maps, standalone tools and the designer. The four frozen parser oracles stayed unchanged. Focused tests and deliberate breakages exercised the guard paths on scratch copies. Stored canon, transcript compression, prompt cache boundaries and the style position retain their existing tests.</li>
+</ol>
+<h3>Failures that changed the implementation</h3>
+<p>The baseline sandbox denied a hard link and Git shell initialization. Running the unchanged suite with the required permissions cleared both. The recap change initially displaced two HTML escaping checks. Restoring the same escaping calls kept both tests intact. The custody review initially blocked a legitimate bundled gift. The original test caught that and passed after the rule changed.</p>
+<p>The new save retry protected the data even after two map safeguards were deliberately broken. I strengthened the migration test to require the map-specific refusal as well. All 22 map mutations were caught on rerun. The switch and local-save sabotage tests follow the moved code and still exercise a real quota failure.</p>
+<h3>Browser evidence</h3>
+<p id="browser-result">An isolated Chromium profile at 390 × 844 verified separate NPC resolution, refusal of the three unsupported story proposals, the letter case, canceling the early ending and recovery of an interrupted localStorage write. The injected cut held the newer world and session beside older memory. Loading restored all three older values and cleared the marker.</p>
+<p>The actual Send path restored the player’s input after a held check. Declining the handoff left turn 12 intact. Accepting it on retry published turn 13 with one blanket and one exchange in the session history. Three player sends produced three simulated story calls. A fourth call came from the existing #776 item classification feature and was counted separately.</p>
+<p>A seeded local stress test used 3,000 pairs of UTF-16 strings, including insertions, deletions and missing values. Another 300 randomized three-key transactions produced 1,104 distinct write boundaries. Restoring from each cut returned the complete old or complete new values with no mixed tuple.</p>
+<p>These tests used a disposable test world with external calls blocked. No paid model was asked to regenerate the two previous campaigns. Real play remains the right test of how often interruptions feel warranted, whether another language needs different handling and how naturally a bypass is acknowledged.</p>
+</section>
+<section><div class="eyebrow">Next field checks</div><h2>What to watch in play</h2>
+<ol><li>In Riverlight, keep the button with Orris and waive the fee. Confirm the inventory, purse, findings and suggestions reflect separate decisions.</li>
+<li>In Silence, return through the flue with and without Rowan’s confirmation. Look for a single review of an outdated goal. Check the end decision before accepting it.</li>
+<li>Replay an ambiguous gift and a purchase in both regular and hands-free modes. Record the rate of unnecessary prompts, retries and successful transfers.</li></ol>
+</section></main>
+<footer><div class="wrap"><p><a href="#top">Back to top</a> &nbsp; · &nbsp; <a href="ProjectReview_Astra6.3.html">Project review</a> &nbsp; · &nbsp; <a href="Riverlight_Playthrough_Astra6.3.html">Riverlight</a> &nbsp; · &nbsp; <a href="Silence_Playthrough_Astra6.3.html">Silence</a> &nbsp; · &nbsp; <a href="Silence_Riverlight_Comparison_Astra6.3.html">Comparison</a></p></div></footer>
+</body></html>
