@@ -96,20 +96,24 @@ Several rows may share each of the two commits in one run.
 
 ## Step 5: split a partly finished row
 
-1. Give the finished part the next free number. Add it as a new row at the bottom of the same
-   table as its parent (tables are sorted by number). Its title says what it is and ends
-   "(split from #<parent>)". Its status cell is ✅ and carries the finished claims in the
-   parent's own words as far as possible, then the verdict sentence from step 4.
-2. Rewrite the parent so it holds only what remains: its title, a one-sentence TLDR, what is
-   still owed, and "Finished part: #<new>". Keep the parent's glyph: ◉ when only testing is owed,
-   ◐ when work is owed. Nothing the parent said may be lost: every sentence is in the parent or
-   in the new row.
-3. Commit both changes together (the verdict commit), then move the new ✅ row to the archive in
-   the archive commit, as in step 4.
-4. A row is split at most once per run. Do not split a part that is one sentence long: note it in
-   the report as "small finished part left in place".
+1. Give the finished part the next free number. Write it STRAIGHT INTO `DOC/TODO_ARCHIVE.md`, at
+   the end of the table that matches its parent's section. It never sits in a tracker: a tracker
+   row is capped at 6,144 bytes and the archive is not, and a row written straight into the
+   archive is not a move, so the byte-identical rule does not apply to it (first run, 2026-12-12).
+   The new row is the parent AS IT STOOD, whole: its title with "(split from #<parent>)" added,
+   and a status that opens "✅ The finished part of #<parent>, closed <date>. What is still owed
+   stays on #<parent>", then the parent's old status text unchanged, then the verdict sentence
+   from step 4. Copying the parent whole is what guarantees nothing is lost.
+2. Rewrite the parent in place so it holds only what remains: the first bold sentence of its
+   title, a one-sentence TLDR, "Still owed: …", and "Finished part: #<new>". Keep the parent's
+   glyph: ◉ when only testing or the owner's look is owed, ◐ when work is owed.
+3. Both changes go in the verdict commit. There is no archive commit for a split.
+4. A row is split at most once: a parent that already says "Finished part: #" is left alone
+   until what it owes is done. Do not split a part that is one sentence long: note it in the
+   report as "small finished part left in place".
 
-Check both rows against the row size cap (`node dev/lint-todo.js`) before committing.
+Run `node dev/lint-todo.js --cap` and `node dev/lint-todo.js --cap --tracker TODO_Atlas.md`
+before committing.
 
 ## Step 6: commit and push
 
