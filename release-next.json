@@ -1,6 +1,7 @@
 {
-  "version": "v1.1555",
+  "version": "v1.1556",
   "actions": [
+    "Disputed or mistitled quest, arc and act transitions are held quietly so the scene plays once, and same-turn quest steps are recorded.",
     "Cloud-backed campaign switches no longer hit the recovery record limit, and non-quota save refusals now show their real reason.",
     "Inspect evidence without taking it. Unclear handoffs now appear in the story, and you can leave a standalone offer without losing the scene.",
     "Keep a recovery goal open when the party leaves without the named object, even if a side quest has a different title.",

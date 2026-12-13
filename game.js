@@ -2954,6 +2954,7 @@ function commitGmTurn(resp,opts){
   if(_spMap&&narEl)narEl._sp=_spMap;   // the per-message replay button reads this at click time
   var _heldSpeech=_held&&!(typeof carMode!=="undefined"&&carMode);/* #767: held prose is not read out either; Car Mode has no page to hold it on and its loop waits on the narration, so a drive hears it as before */
   speakNarration(_heldSpeech?"":clean,_heldSpeech?null:_spMap);/* #96: map derived from the response's own [SAY:] tags; #177: entry + owning array were captured together at the stamp */
+  if(!_refusal&&o.progress){if(o.progress.ping&&!worldState.skelTitlePing)worldState.skelTitlePing=o.progress.ping;if(o.progress.held&&o.progress.held.length&&typeof consolePush==="function"){consolePush("Progress held: "+o.progress.held.join("; "),"notice",false);if(typeof consoleDotPaint==="function")consoleDotPaint();}}
   if(!_refusal&&o.custody&&o.custody.notice)addMsg("system",o.custody.notice);
   generateActions(narEl);
   processPendingCompanionSheets();// draw up sheets for any narrative-path join this turn (audit P2)
@@ -3233,7 +3234,8 @@ async function sendAction(override,opts){
       // The whole commit sequence lives in commitGmTurn (audit 07-16 #5) — shared with
       // beginAdventure. This path's order is the canonical one commitGmTurn reproduces.
       if(typeof atlasDiscoveryCheck==="function")atlasDiscoveryCheck(_mapTurnContext);
-      reviewProgress(resp,txt);
+      var _prog=prepareStoryProgress(resp,txt);
+      resp=_prog.text;
       var _custody=prepareStoryCustody(resp,txt,opts&&opts.rollTag);
       if(_custody.ask.length)_custody=await chooseStoryTransfer(_custody,txt);
       resp=_custody.text;
@@ -3241,7 +3243,7 @@ async function sendAction(override,opts){
       _rollReply=(opts&&opts.rollTag)||null;/* #793: which roll this reply answers - taken once by the commit below. Set here, above the #759 wait: suites pin the wait to the commit */
       if(opts&&opts.silent&&opts.rollTag&&typeof diceRevealWait==="function")await diceRevealWait();/* #759: the reply to a roll is shown only once its dice have come to rest — requested at the click, held here, bounded by DICE_REVEAL_MAX_MS */
       if(opts&&opts.deathArrival&&worldState.deathScene)delete worldState.deathScene.arrivalOwed;/* the arrival is in the book with this commit */
-      commitGmTurn(resp,{mapExtraction:_mapDiscoveries,userMsg:apiTxt,playerTxt:txt,logPlayer:(!isTT&&!(opts&&opts.silent))/* #28: same exclusions the old pre-call write had — TT and silent engine sends leave no player line */,custody:_custody,rollContinuation:!!(opts&&opts.silent&&opts.rollTag),allowCheck:_wantPlayerDice,audioScope:_audioScope,latchSnap:(typeof _latchSnap!=="undefined"?_latchSnap:null)/* #197: a refusal commit un-burns the delivered note latches — same snapshot the catch below uses */,onMutated:function(){_committed=true;/* a later throw must NOT offer a re-applying Retry (E82) */},replacesRefusal:!!_rfPair,onLogged:function(){_rfLogged=true;if(_rfPair)lastNarratorRemove();},resend:{txt:txt,silent:!!(opts&&opts.silent),rollTag:(opts&&opts.rollTag)||null}/* U3 */});
+      commitGmTurn(resp,{mapExtraction:_mapDiscoveries,userMsg:apiTxt,playerTxt:txt,logPlayer:(!isTT&&!(opts&&opts.silent))/* #28: same exclusions the old pre-call write had — TT and silent engine sends leave no player line */,progress:_prog,custody:_custody,rollContinuation:!!(opts&&opts.silent&&opts.rollTag),allowCheck:_wantPlayerDice,audioScope:_audioScope,latchSnap:(typeof _latchSnap!=="undefined"?_latchSnap:null)/* #197: a refusal commit un-burns the delivered note latches — same snapshot the catch below uses */,onMutated:function(){_committed=true;/* a later throw must NOT offer a re-applying Retry (E82) */},replacesRefusal:!!_rfPair,onLogged:function(){_rfLogged=true;if(_rfPair)lastNarratorRemove();},resend:{txt:txt,silent:!!(opts&&opts.silent),rollTag:(opts&&opts.rollTag)||null}/* U3 */});
       if(typeof atlasDirectionsSettle==="function")await atlasDirectionsSettle(resp,txt);/* #766: the map asks for the directions it is still owed — after the commit, inside the turn; never throws */
       if(typeof atlasGroundSettle==="function")await atlasGroundSettle(resp,txt);/* #771: and for the ground of a place whose name does not say it — once per place; never throws */
       if(typeof atlasRegionSettle==="function")atlasRegionSettle();/* #771 P3: a place visited for the first time is set down on the region, once its ground is known; never throws */
@@ -4144,12 +4146,13 @@ async function beginAdventure(){
     // Unified commit (audit 07-16 #5): inherits sendAction's canonical UA6 order — transcript/
     // sessionLog/state now persist BEFORE the opening scene renders, so a display throw can no
     // longer strand a saved state that lacks the opening narration. isOpening: no turn++.
-    reviewProgress(resp,"");
+    var _openingProg=prepareStoryProgress(resp,"");
+    resp=_openingProg.text;
     var _openingCustody=prepareStoryCustody(resp,"");
     if(_openingCustody.ask.length)_openingCustody=await chooseStoryTransfer(_openingCustody,"");
     resp=_openingCustody.text;
     var _openingDiscoveries=(typeof atlasDiscoveryRequest==="function")?await atlasDiscoveryRequest(resp):null;
-    commitGmTurn(resp,{mapExtraction:_openingDiscoveries,userMsg:intro,audioScope:_openingAudioScope,isOpening:true,custody:_openingCustody,onMutated:function(){_openingCommitted=true;/* E82 latch for the opening (user ruling 2026-07-16) */}});
+    commitGmTurn(resp,{mapExtraction:_openingDiscoveries,userMsg:intro,audioScope:_openingAudioScope,isOpening:true,progress:_openingProg,custody:_openingCustody,onMutated:function(){_openingCommitted=true;/* E82 latch for the opening (user ruling 2026-07-16) */}});
     if(typeof atlasDirectionsSettle==="function")await atlasDirectionsSettle(resp,"");/* #766: the opening's seen features too */
     if(typeof atlasGroundSettle==="function")await atlasGroundSettle(resp,"");/* #771: the opening place's ground too */
     if(typeof atlasRegionSettle==="function")atlasRegionSettle();/* #771 P3: the opening place is the region's first */

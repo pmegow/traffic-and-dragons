@@ -93,6 +93,109 @@ function reviewProgress(raw,action){
     if(task)check(task.want);
   }
 }
+/* #867: hold disputed or mistitled progression tags instead of throwing away a playable
+   story scene. reviewProgress stays the fail-closed boundary inside commitGmTurn. */
+function prepareStoryProgress(raw,action){
+  var text=String(raw||"");
+  if(!/\[(?:QUEST(?:_STEP)?|ARC_COMPLETE|ACT_COMPLETE|COMPANION_AGENDA_DONE):/.test(text))return {text:text,held:[],ping:null};
+  var log=typeof sessionLog!=="undefined"&&sessionLog||[],prev="",i,j,k,m;
+  for(i=log.length-1;i>=0&&i>=log.length-4;i--)if(log[i]&&log[i].role==="assistant"){prev=log[i].content;break;}
+  var ctx={action:String(action||""),prose:cleanTxt(text),rest:/\[REST:/i.test(text),paid:goldRewardIn(text)>0,
+    disengaged:/\[COMBAT_END:\s*disengaged\s*\]/i.test(text)||(!/\[COMBAT_(?:END|START):/.test(text)&&/\[COMBAT_END:\s*disengaged\s*\]/i.test(prev))};
+  var key=function(s){return String(s||"").trim().toLowerCase();};
+  var held=[],ping=null,strippedCompletion=false,next=text;
+  var ticks=keyedDict(),failed=keyedDict(),continued=keyedDict();
+  /* 1. Strip conflicting QUEST_STEP completion ticks and collect surviving ticks. */
+  next=next.replace(/\[QUEST_STEP:([^|\]]+)\|([^|\]]+)\|?([^\]]*)\]/g,function(tag,qTitle,qObj,qTail){
+    var done=/(?:^|\|)\s*(?:true|done|1|yes|x)\s*(?:\||$)/i.test(qTail||"");
+    var title=key(qTitle),obj=key(qObj);
+    if(done&&progressConflict(qObj,ctx)){held.push("step '"+qObj.trim()+"' conflicts with scene");return "";}
+    if(!ticks[title])ticks[title]=keyedDict();
+    ticks[title][obj]=done;
+    return tag;
+  });
+  /* Pre-scan failed quests and continued arcs so conflicts are detected deterministically. */
+  var fm,fRe=/\[QUEST:([^|\]]+)\|([^|\]]+)(?:\|[^\]]*)?\]/g;
+  while((fm=fRe.exec(next)))if(/^(?:failed|abandoned|dropped)$/.test(key(fm[2])))failed[key(fm[1])]=true;
+  var cm=next.match(/\[ARC_CONTINUE:([^|\]]+)/);
+  if(cm)continued[skeletonTitleKey(cm[1])]=true;
+  var quests=worldState&&worldState.questLog||[],questById=keyedDict();
+  for(i=0;i<quests.length;i++)questById[key(quests[i].title)]=quests[i];
+  function hasOpenRequired(q){
+    if(!q)return false;
+    var id=key(q.title),steps=q.objectives||[],si;
+    for(si=0;si<steps.length;si++){
+      var stp=steps[si],tick=ticks[id]&&ticks[id][key(stp.text)];
+      if(!stp.optional&&!(tick===undefined?stp.done:tick))return true;
+    }
+    return false;
+  }
+  /* 2. Strip conflicting or premature QUEST completion tags. */
+  next=next.replace(/\[QUEST:([^|\]]+)\|([^|\]]+)(?:\|[^\]]*)?\]/g,function(tag,qTitle,qStat){
+    var st=key(qStat),id=key(qTitle);
+    if(!/^(?:completed?|done|finished)$/.test(st))return tag;
+    if(failed[id]){held.push("quest '"+qTitle.trim()+"' had conflicting results");strippedCompletion=true;return "";}
+    if(progressConflict(qTitle,ctx)){held.push("quest '"+qTitle.trim()+"' conflicts with scene");strippedCompletion=true;return "";}
+    if(hasOpenRequired(questById[id])){held.push("quest '"+qTitle.trim()+"' still has a required step open");strippedCompletion=true;return "";}
+    return tag;
+  });
+  /* 3. Strip invalid, chained, continued, or conflicting ARC_COMPLETE tags. */
+  var acts=worldState&&worldState.skeleton&&worldState.skeleton.acts||[],act=null,live=keyedDict(),closing=keyedDict(),arcs=[],liveTitles=[];
+  for(i=0;i<acts.length;i++)if(acts[i]&&acts[i].status==="active"){act=acts[i];arcs=act.arcs||[];break;}
+  for(i=0;i<arcs.length;i++)if(arcs[i].status==="active"){var lk=skeletonTitleKey(arcs[i].title);live[lk]=arcs[i];if(arcs[i].title)liveTitles.push(arcs[i].title);}
+  var actAllTitles=keyedDict();
+  for(i=0;i<arcs.length;i++)if(arcs[i].title)actAllTitles[skeletonTitleKey(arcs[i].title)]=arcs[i].status;
+  next=next.replace(/\[ARC_COMPLETE:([^\]]+)\]/g,function(tag,aTitle){
+    if(!act)return tag;
+    var ak=skeletonTitleKey(aTitle);
+    if(!live[ak]){
+      held.push("arc '"+aTitle.trim()+"' is not active");strippedCompletion=true;
+      if(!ping&&actAllTitles[ak]!=="pending")ping={turn:(worldState&&worldState.turn)||0,kind:"arc",operation:"complete",given:String(aTitle).trim().slice(0,120),titles:liveTitles.slice(0,6)};
+      return "";
+    }
+    if(continued[ak]){held.push("arc '"+aTitle.trim()+"' was both continued and closed");strippedCompletion=true;return "";}
+    if(progressConflict(live[ak].objective,ctx)){held.push("arc '"+aTitle.trim()+"' objective conflicts with scene");strippedCompletion=true;return "";}
+    /* Check if any active quest sharing this arc title still has an open required step (unless failed). */
+    for(j=0;j<quests.length;j++){
+      var q=quests[j],qid=key(q.title);
+      if(q.status==="active"&&skeletonTitleKey(q.title)===ak&&!failed[qid]&&hasOpenRequired(q)){
+        held.push("arc '"+aTitle.trim()+"' still has a required quest step open");strippedCompletion=true;return "";
+      }
+    }
+    closing[ak]=true;
+    return tag;
+  });
+  /* 4. Strip mistitled or premature ACT_COMPLETE tags. */
+  next=next.replace(/\[ACT_COMPLETE:([^\]]+)\]/g,function(tag,actTitle){
+    if(!act)return tag;
+    if(act.title&&skeletonTitleKey(actTitle)!==skeletonTitleKey(act.title)){
+      held.push("act '"+actTitle.trim()+"' does not match active act '"+act.title+"'");strippedCompletion=true;
+      if(!ping)ping={turn:(worldState&&worldState.turn)||0,kind:"act",operation:"complete",given:String(actTitle).trim().slice(0,120),titles:[act.title]};
+      return "";
+    }
+    for(i=0;i<arcs.length;i++){
+      var arcRow=arcs[i];
+      if(arcRow.status!=="completed"&&!closing[skeletonTitleKey(arcRow.title)]){
+        held.push("act '"+(act.title||actTitle.trim())+"' still has an open arc");strippedCompletion=true;return "";
+      }
+    }
+    return tag;
+  });
+  /* 5. Strip conflicting COMPANION_AGENDA_DONE tags. */
+  next=next.replace(/\[COMPANION_AGENDA_DONE:([^|\]]+)(?:\|([^\]]*))?\]/g,function(tag,who,frag){
+    var cs=findCompanionChar(who);if(!cs)return tag;
+    var task=cs.agenda,fKey=key(frag),queue=cs.agendaQueue||[];
+    if(fKey)for(j=0;j<queue.length;j++)if(key(queue[j].want).indexOf(fKey)>=0){task=queue[j];break;}
+    if(task&&progressConflict(task.want,ctx)){held.push(who.trim()+"'s agenda conflicts with scene");return "";}
+    return tag;
+  });
+  /* 6. When a disputed completion was stripped, hold standalone [XP:] tags riding with it. */
+  if(strippedCompletion){
+    next=next.replace(/\[XP:\s*\+?\d+[^\]]*\]/g,"");
+  }
+  if(held.length&&typeof console!=="undefined")console.warn("[progress] #867 held "+held.length+" disputed progression tag(s) so the scene plays once: "+held.join("; "));
+  return {text:next,held:held,ping:ping};
+}
 /* An exact later achievement is evidence for a question, never a transition.
    Use the existing drift cooldown so failed sends restore it with the other notes. */
 function earlySolutionNote(sk,quests,preview){

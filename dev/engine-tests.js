@@ -34418,6 +34418,72 @@ t("genderLabel: F→Female, NB→Non-binary, else Male (incl. unset)",function()
     return true;
   });
 
+  section("#867 progress holds without losing the scene");
+  t("#867 wrong act title, open arc and inactive arc close strip the bad tag so the scene plays once",function(){
+    if(typeof prepareStoryProgress!=="function")return "no prepareStoryProgress";
+    var bads=[
+      {tag:"[ACT_COMPLETE:Wrong Act]",kind:"act"},
+      {tag:"[ACT_COMPLETE:The Court]",kind:null},
+      {tag:"[ARC_COMPLETE:Not Live]",kind:"arc"},
+      {tag:"[ARC_COMPLETE:The Inquiry][ARC_COMPLETE:The Road]",kind:null},
+      {tag:"[ARC_CONTINUE:The Inquiry|still open][ARC_COMPLETE:The Inquiry]",kind:null}
+    ];
+    for(var i=0;i<bads.length;i++){
+      progress861("Check the pulse");
+      var raw="You call for a healer and check the pulse. [TIME_ADVANCE:5m] "+bads[i].tag;
+      var p=prepareStoryProgress(raw,"I call for a healer and check for a pulse.");
+      if(!p.held.length)return "did not hold bad tag "+i;
+      if(cleanTxt(p.text).trim()!=="You call for a healer and check the pulse.")return "prose altered on "+i;
+      /* The sanitized reply must pass commitGmTurn's reviewProgress cleanly and pay no act/arc credit. */
+      reviewProgress(p.text,"I call for a healer and check for a pulse.");
+      var r=quiet(function(){return applyMuts(p.text);}).r;
+      if(worldState.skeleton.acts[0].status!=="active"||worldState.character.xp!==0)return "invalid transition or XP landed on "+i;
+      if(bads[i].kind&&(!p.ping||p.ping.kind!==bads[i].kind))return "missing skelTitlePing on "+i;
+    }
+    return true;
+  });
+  t("#867 disputed quest/arc credit holds only the contested tags while keeping valid narration and shortcuts",function(){
+    if(typeof prepareStoryProgress!=="function")return "no prepareStoryProgress";
+    letter861();
+    var raw="You flee empty-handed down the bank. [TIME_ADVANCE:10m][QUEST_STEP:The ferryman's errand|Talk to the ferryman|true][ARC_COMPLETE:River crossing][XP:25]";
+    var p=prepareStoryProgress(raw,"I run.");
+    if(!p.held.length||/ARC_COMPLETE|XP:25/.test(p.text))return "contested arc/XP not held: "+p.text;
+    reviewProgress(p.text,"I run.");
+    quiet(function(){applyMuts(p.text);});
+    if(worldState.skeleton.acts[0].arcs[0].status!=="active"||worldState.character.xp!==0)return "disputed arc closed or paid XP";
+    /* Valid shortcut still passes untouched and pays once. */
+    progress861("Enter the mine");
+    var okRaw="The guard agrees. You enter through the flue. [QUEST_STEP:The Inquiry|Enter the mine|yes][QUEST:The Inquiry|completed][ARC_COMPLETE:The Inquiry]";
+    var okP=prepareStoryProgress(okRaw,"I negotiate a passage.");
+    if(okP.held.length||okP.text!==okRaw)return "valid shortcut altered: "+JSON.stringify(okP);
+    return true;
+  });
+  t("#867 quest created and completed in one reply records its trailing completed objectives (R49/S50)",function(){
+    w503();
+    var raw="The bench grants restitution. [QUEST:Winter Restitution|active][QUEST:Winter Restitution|completed][QUEST_STEP:Winter Restitution|Clear the four names|true][QUEST_STEP:Winter Restitution|Order skiff timbers|true]";
+    var r=quiet(function(){return applyMuts(raw);}).r;
+    var arch=memory.quests&&memory.quests["Winter Restitution"];
+    if(!arch||arch.status!=="completed")return "quest not archived completed";
+    if((arch.objectives||[]).length!==2||!arch.objectives[0].done||!arch.objectives[1].done)return "same-turn objectives lost: "+JSON.stringify(arch.objectives);
+    if(r.muts.some(function(m){return /objective not recorded/i.test(m);}))return "spurious objective refusal: "+r.muts.join(" | ");
+    /* A step on a quest archived in an EARLIER turn still refuses (#265②). */
+    var r2=quiet(function(){return applyMuts("[QUEST_STEP:Winter Restitution|Late step|true]");}).r;
+    return r2.muts.some(function(m){return /objective not recorded/i.test(m);})?true:"late step on earlier archived quest was not refused";
+  });
+  t("#867 player-facing quest and act refusals omit raw internal tag instructions (T7)",function(){
+    progress861("Find proof");
+    memory.quests["Old Thread"]={title:"Old Thread",status:"abandoned",by:"wall",turn:1,objectives:[]};
+    var r1=quiet(function(){return applyMuts("[QUEST:Old Thread|active]");}).r;
+    var p2=prepareStoryProgress("The scene continues. [ACT_COMPLETE:The Court]","I listen.");
+    if(r1.muts.some(function(m){return /\[QUEST:/i.test(m);}))return "raw QUEST tag leaked into player muts: "+r1.muts.join(" | ");
+    if(p2.held.some(function(m){return /\[ARC_COMPLETE:|\[ARC_CONTINUE:/i.test(m);}))return "raw ARC tag leaked into held progress: "+p2.held.join(" | ");
+    return r1.muts.some(function(m){return /not re-registered/.test(m);})&&p2.held.length===1&&!/ACT_COMPLETE/.test(p2.text)?true:"missing refusal receipts";
+  });
+  t("#867 story turn and opening preflight through prepareStoryProgress instead of throwing reviewProgress",function(){
+    var g=__fsForTests.readFileSync(__rootForTests+"/game.js","utf8");
+    return (g.match(/prepareStoryProgress\(resp,/g)||[]).length===2?true:"missing prepareStoryProgress wiring in game.js";
+  });
+
   section("#503 a name that contradicts the record is another person");
   function w503(){makeIdWorld();worldState.turn=78;worldState.npcs=[];memory.npcs={};}
   function roster503(){return worldState.npcs.map(function(n){return n.name+" ["+(n.status||"")+"|"+(n.pronouns||"?")+"]";}).join("; ");}
