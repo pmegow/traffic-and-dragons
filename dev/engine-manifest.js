@@ -30,6 +30,7 @@ var ENGINE_MANIFEST = [
   { file: "helpers.js",            sym: "skillLevel" },
   { file: "inventory.js",          sym: "itemKey" },/* #599 (b): the inventory module — both forms, one key */
   { file: "state.js",              sym: "blankMemory" },
+  { file: "item-registry.js",      sym: "itemRegistryAdmit" },
   { file: "save-journal.js", sym: "recoverLiveTurn" },
   { file: "storage-adapter.js",    sym: "storageAdapter" },
   { file: "memory.js",             sym: "resolveNpcName" },

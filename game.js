@@ -47,6 +47,7 @@ function startGame(char,toneName,toneVoice,authorId){
   // travel, so first-visit [LOCATION_DESC/SIZE/ITEM] and NPC last-seen stamps at the opening
   // location were silently dropped (fileLocationDesc/etc. early-return with no node).
   startNodeStamp();/* #481 C11: visited from turn 0 even when a village or blueprint minted the node first */
+  itemRegistryAdmit(worldState);
   /* Public geography exists before the first save and opening; private generated recipes never seed a new game. */
   try{atlasCreate(null,{knowledge:true});atlasFollow();}
   catch(_ae){delete worldState.atlas;atlasProblem("starting the public map",_ae);}
@@ -445,10 +446,11 @@ function ledgerApply(plan,ctx){
     if(ln.kind==="sell"||ln.kind==="stow"){for(j=0;j<n;j++)removeInventoryItem(c.inventory,ln.name);muts.push("-"+ln.name+qs);}
     if(ln.kind==="buy"||ln.kind==="take"){for(j=0;j<n;j++)addInventoryItem(c.inventory,ln.name);muts.push("+"+ln.name+qs);}
     if(ln.kind==="sell"){var w=(ln.wantKey!=null&&typeof retireWantedAt==="function")?retireWantedAt({key:key},ln.name,ln.wantKey):null;/* #577: the want the line was PRICED at retires (exact identity, from shopTradePlan) — never the first same-base want by name; a line priced at no offer retires none (a stale plan must not retire an offer it never paid) */if(w)muts.push("Want met: "+w.item+(w.by?" ("+w.by+")":""));if(typeof _clearConsumablePending==="function")_clearConsumablePending(null,ln.name);}
-    if(ln.kind==="stow"){var st=fileLocationItem(ln.name,"placed",R.turn,null,null,{key:key,units:n});/* #599 (c): the count is an argument, never " xN" baked into a name (§4) */muts.push("Left: "+ln.name+(st.qty>1?" ×"+st.qty:""));stashMoveRecord(R,{name:ln.name,units:n,action:"placed",key:st.key,by:c.name,pack:{name:ln.name,units:n}});moved=true;}
+    if(ln.kind==="stow"){var st=fileLocationItem(ln.name,"placed",R.turn,null,null,{key:key,units:n});/* #599 (c): the count is an argument, never " xN" baked into a name (§4) */muts.push("Left: "+ln.name+(st.qty>1?" ×"+st.qty:""));R.itemFragment=removeInventoryItem.lastRow;stashMoveRecord(R,{name:ln.name,units:n,action:"placed",key:st.key,by:c.name,pack:{name:ln.name,units:n}});moved=true;}
     if(ln.kind==="take"){var tk=fileLocationItem(ln.name,"taken",R.turn,null,null,{key:key,units:n});muts.push("Taken: "+ln.name+(n>1?" ×"+n:""));stashMoveRecord(R,{name:ln.name,units:tk.n||n,action:"taken",key:tk.key,by:c.name,pack:{name:ln.name,units:n}});moved=true;}}
   if(net){c.coin=(Number(c.coin)||0)-net;muts.push((net<0?"+":"-")+fmtCoin(Math.abs(net)));}
   invHealSheet(c);/* cleanup 1: the writer leaves a HEALED sheet — a leftover worn list folds into the rows' flags (what wornPrune did under its old name) */
+  if(worldState.itemRegistry)itemRegistryAdmit(worldState);
   if(moved&&R.moveGrp)worldState.stashUndoGrp=R.moveGrp;else delete worldState.stashUndoGrp;/* #481 D1: a trade ends the chance to undo what came before */
   ledgerLog(muts,"ledger");
   return {ok:true,muts:muts,grp:R.moveGrp||null};
@@ -1957,6 +1959,7 @@ function _stashUndoApply(e,muts){
     if(sh){for(j=0;j<e.pack.units;j++)addInventoryItem(sh.inventory,e.pack.name);muts.push("+"+e.pack.name+(e.pack.units>1?" x"+e.pack.units:"")+((e.by&&e.by!==hero)?" ("+e.by+")":""));}}
   else{if(sh){for(j=0;j<e.pack.units;j++)removeInventoryItem(sh.inventory,e.pack.name);muts.push("-"+e.pack.name+(e.pack.units>1?" x"+e.pack.units:"")+((e.by&&e.by!==hero)?" ("+e.by+")":""));invHealSheet(sh);/* cleanup 1: the heal wornPrune was */}
     fileLocationItem(e.name,"placed",worldState.turn,null,null,{key:e.key,units:e.units});muts.push("Left: "+e.name+(e.units>1?" ×"+e.units:""));}
+  if(worldState.itemRegistry){itemPlace(worldState,{name:e.name,units:e.units,key:e.key,by:e.by,pack:e.pack,action:e.action==="taken"?"placed":"taken"},sh&&e.action==="taken"?removeInventoryItem.lastRow:null);itemRegistryAdmit(worldState);}
 }
 function _stashUndoSaid(e){
   var hero=worldState.character&&worldState.character.name,nm=e.name+(e.units>1?" x"+e.units:"");
@@ -4581,6 +4584,7 @@ function restFromButton(){
   restSpells();
 }
 function restSpells(fromTag){
+  itemRegistryRest(worldState);
   if(!worldState)return 0;
   var _landed=(typeof landOwedLevels==="function")?landOwedLevels():0;/* #349: levels land FIRST, so the heal and the mana refill below fill to the NEW maximums */
   if(typeof restHealFull==="function")restHealFull();/* #300: a long rest heals the party to full — the one site, both paths */

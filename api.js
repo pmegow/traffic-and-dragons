@@ -2921,6 +2921,7 @@ function buildSysPrompt(){
     // to the battle-tested hand-written text (frozen by an engine test + a pre/post stable-half
     // capture). Doc wording changes are separate deliberate commits, never bundled with mechanics.
     +buildStateTagsDoc()
+    +(worldState.itemRegistry?itemPromptRules():"")
     +buildNamingClause()/* #156: the identity-discipline clause — campaign-constant by construction (assembled from IDENTITY_DOMAINS namingRules + fixed literals), so it is cache-safe in the stable half; engine-tested for call-stability */
     +buildDeepTimeBlock()/* #227: the world age ladder — written once at campaign start and never mutated in play, so it is cache-safe in the stable half; ""-clean for every campaign without a ladder, which keeps legacy saves byte-identical */
     +buildPartyHistoriesBlock()/* #341: companions' authored past — constant between recruit/death/import, ""-clean without one */
@@ -2931,6 +2932,7 @@ function buildSysPrompt(){
     +"Stats: STR "+c.stats.STR+" DEX "+c.stats.DEX+" CON "+c.stats.CON+" INT "+c.stats.INT+" WIS "+c.stats.WIS+" CHA "+c.stats.CHA+"\n"
     +(c.trait||c.flaw||c.motivation?(c.trait?"Trait: "+c.trait:"")+(c.flaw?" | Flaw: "+c.flaw:"")+(c.motivation?" | Motivation: "+c.motivation:"")+"\n":"")+(c.deity?"Deity: "+c.deity+"\n":"")/* trailing \n so "Motivation:" doesn't glue to the next line (audit E54) */
     +"Abilities: "+abilstr+"\nSpells: "+spstr+"\n"+manaStr+"Inventory: "+invTextList(c.inventory).join(", ")+"\n"
+    +(worldState.itemRegistry?itemPromptRegister(worldState):"")
     +(attireLine(c)?attireLine(c)+"\n":"")/* #388: what is ON — "" when never set (byte-identical) */
     +condStr+relStr+saveStr+langStr+skillStr
     +buildSpellBibleBlock()

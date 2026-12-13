@@ -81,6 +81,7 @@ var TAG_STRIP_BARE=["ENEMY_SURRENDERS","ENEMY_SLAIN","SUBLOCATION_LEAVE","NO_CHA
 /* Operator-only repair tag: deliberately absent from TAG_DOC_LINES so the GM cannot invent it.
    It must still share the parser's strip registry or the repair instruction would leak to prose. */
 TAG_STRIP_NAMES.splice(7,0,"NPC_DEATH_RETRACTED");
+TAG_STRIP_NAMES.push("ITEM_OP");
 TAG_STRIP_NAMES=["SCENE_REF","SCENE_NOT","SCENE_REVEAL","SCENE_DEATH","CANON_TXN_BEGIN","CANON_TXN_END"].concat(TAG_STRIP_NAMES);
 // SCENE_CAST (#194): parse-less ON PURPOSE — cast presence commits at the POST-HANDLER seam
 // (derivePresenceFromResponse, identity.js) beside the guestbook arrival drain, because the
@@ -667,6 +668,11 @@ var TAG_TABLE=[
     var dg=_g.cp,_gb=Number(worldState.character.coin)||0,_ga=Math.max(0,_gb+dg),_gm=_ga-_gb;worldState.character.coin=_ga;if(_gm>0){R.goldIn=(R.goldIn||0)+_gm;if(!R.goldInAt)R.goldInAt=keyedDict();var _gIBlk=rBlockAt(R,text,goldOff[gli]);R.goldInAt[_gIBlk]=(R.goldInAt[_gIBlk]||0)+_gm;}/* #481 A2: the sale half (copper), for the pair check in ITEM_LOST; #591: and what each tag BLOCK was paid — a want is met only by a payment in its loss's own block (wantedSaleSettle) */if(_gm<0){if(!R.spendAt)R.spendAt=keyedDict();var _gBlk=rBlockAt(R,text,goldOff[gli]);R.spendAt[_gBlk]=(R.spendAt[_gBlk]||0)-_gm;}/* #517 (d): what this block paid */
     if(_gm!==0||dg===0)R.muts.push((_gm>0?"+":_gm<0?"-":"")+fmtCoin(Math.abs(_gm)));
     if(dg<0&&_gm!==dg)R.muts.push("⚠ Overspend — "+_g.raw+" asked "+fmtCoin(-dg)+"; the purse held "+fmtCoin(_gb)+" (floored at 0)");}}},
+{t:"ITEM_OP",apply:function(text,R){
+  if(text.indexOf("[ITEM_OP:")<0)return;
+  var changes=itemOpsFromText(worldState,text,true);
+  for(var oi=0;oi<changes.length;oi++)R.muts.push("Inventory: "+changes[oi]);
+}},
 {t:"ITEM_GAINED",apply:function(text,R){var igTags=text.match(/\[ITEM_GAINED:([^\]]+)\]/g)||[],igCounts=keyedDict(),igi,igOff=tagOffsets(text,/\[ITEM_GAINED:([^\]]+)\]/);
   if(R.villageTradeRefused&&igTags.length){R.muts.push("⚠ Trade refused — nothing gained ("+igTags.length+" item tag"+(igTags.length>1?"s":"")+" rode with the refused coin)");if(typeof console!=="undefined")console.warn("[tags] ITEM_GAINED refused with the village trade: "+igTags.join(" "));return;}/* #6 F5 */
   /* #518 ⑰ (acceptance 2026-10-12): a gain that a same-block TAKE pair covers came from the companion's hands, not from where it
@@ -816,7 +822,7 @@ var TAG_TABLE=[
   if(_lst.roomRefused)R.muts.push("⚠ room refused for "+_lnm+" — "+_lst.roomRefused);/* #408 ④ */
   if(!_lst.noop){/* #481 D9/D1: the move record — what actually moved: the row's units, and the pack half this reply's paired tag landed */
     var _mqm=!!(typeof kindDef==="function"&&kindDef().stashQuantities),_mq=_qtyParse(_lnm),_mu=_mqm?(_lact==="taken"?(_lst.n||1):_mq.n):1,_mpn=null,_mpu=0,_mpi;
-    for(_mpi=0;_mpi<_mu;_mpi++){var _mpx=itemPairTake(R,_lact==="placed"?"ilHits":"igHits",_lnm,_liB);if(!_mpx)break;_mpn=_mpx;_mpu++;}
+    for(_mpi=0;_mpi<_mu;_mpi++){var _mpx=itemPairTake(R,_lact==="placed"?"ilHits":"igHits",_lnm,_liB);if(!_mpx)break;_mpn=_mpx;_mpu++;if(worldState.itemRegistry&&_lact==="placed")R.itemFragment=itemPairTake(R,"ilFrags",_lnm,_liB);}
     stashMoveRecord(R,{name:_mqm?_mq.base:_lnm,units:_mu,action:_lact,key:_lst.key,by:_mpu?worldState.character.name:null,pack:_mpu?{name:_mpn,units:_mpu}:null});}
   R.muts.push((_lact==="placed"?"Left: ":"Taken: ")+_lnm+(_lst.qty>1?" ×"+_lst.qty:"")+(_lplace?" — at "+_lplace:"")+((_lroom&&!_lst.roomRefused)?" — "+_lroom:""));}}},
 // #105 (B17): the durable state-change record — a place the party materially changed must never
@@ -1964,7 +1970,8 @@ var spBase=sp.nm.replace(/\s*\(.*\)/,"").toLowerCase().trim();if(spBase===spNm||
        Now the fields land on a row of exactly the units that moved. #613: the shortfall never reaches the units this take pairs
        (gain x1 against a take of x3 from Bram's one used to take back Bram's torch too). */
     var _tsb=0,_tsx,_tsh=(cIlHit&&cIlHit<cIlq.n)?Math.min(cIlq.n-cIlHit,_tlG-_tlP):0;while(_tsh>0&&(_tsx=itemPairTake(R,"igHits",cIlm[2],_tlB))){removeInventoryItem(worldState.character.inventory,_tsx);_tsb++;_tsh--;}
-    if(_tlP>0&&invFragsHaveFields(_tlF)){var _tlC=invCarryFields(worldState.character.inventory,cIlq.base,_tlF[0],_tlP);if(!_tlC.ok){var _tlx,_tlr,_tlN=_tlP;while(_tlN>0&&(_tlx=itemPairTake(R,"igHits",cIlq.base,_tlB))){removeInventoryItem(worldState.character.inventory,_tlx);_tlN--;}for(_tlr=0;_tlr<_tlF.length;_tlr++)addInventoryItem(cIlCs.inventory,_tlF[_tlr].name,_tlF[_tlr]);R.muts.push("⚠ Nothing moved — '"+cIlm[2].trim()+"' carries fields "+(worldState.character.name||"the hero")+"'s pack cannot take ("+_tlC.reason+")");if(typeof console!=="undefined")console.warn("[tags] COMPANION_ITEM_LOST restored for '"+cIlm[2].trim()+"': "+_tlC.reason+" — both sides as they were (#599 c2, I5)");continue;}}/* #599 (c2), review 4b: a TAKE's fragment puts its fields on the hero's fresh row, or the whole move is restored */if(cIlHit){R.muts.push(cIlm[1].trim()+": -"+cIlq.base+(cIlHit>1?" x"+cIlHit:""));_clearConsumablePending(cIlm[1].trim(),cIlq.base);/* cleanup 1: the flag left with the row *//* #388 */for(_tlN=0;_tlN<_tlP;_tlN++)itemPairTake(R,"igHits",cIlq.base,_tlB);/* #613: the take consumes the gain units it pairs, as a gift consumes its loss units — two take pairs in one block with Bram holding one used to end hero 0, Bram 0: the second take's miss took back every gain unit, the first pair's included */}else{if(typeof console!=="undefined")console.warn("[tags] COMPANION_ITEM_LOST: '"+cIlm[2].trim()+"' not in "+cIlm[1].trim()+"'s inventory — no receipt (#136⑤)");
+    if(_tlP>0&&invFragsHaveFields(_tlF)){var _tlC=invCarryFields(worldState.character.inventory,cIlq.base,_tlF[0],_tlP);if(!_tlC.ok){var _tlx,_tlr,_tlN=_tlP;while(_tlN>0&&(_tlx=itemPairTake(R,"igHits",cIlq.base,_tlB))){removeInventoryItem(worldState.character.inventory,_tlx);_tlN--;}for(_tlr=0;_tlr<_tlF.length;_tlr++)addInventoryItem(cIlCs.inventory,_tlF[_tlr].name,_tlF[_tlr]);R.muts.push("⚠ Nothing moved — '"+cIlm[2].trim()+"' carries fields "+(worldState.character.name||"the hero")+"'s pack cannot take ("+_tlC.reason+")");if(typeof console!=="undefined")console.warn("[tags] COMPANION_ITEM_LOST restored for '"+cIlm[2].trim()+"': "+_tlC.reason+" — both sides as they were (#599 c2, I5)");continue;}}/* #599 (c2), review 4b: a TAKE's fragment puts its fields on the hero's fresh row, or the whole move is restored */if(cIlHit){if(_tlP>0&&worldState.itemRegistry)itemAttachTransfer(worldState.character.inventory,cIlq.base,_tlF.slice(0,_tlP));R.muts.push(cIlm[1].trim()+": -"+cIlq.base+(cIlHit>1?" x"+cIlHit:""));_clearConsumablePending(cIlm[1].trim(),cIlq.base);/* cleanup 1: the flag left with the row *//* #388 */for(_tlN=0;_tlN<_tlP;_tlN++)itemPairTake(R,"igHits",cIlq.base,_tlB);/* #613: the take consumes the gain units it pairs, as a gift consumes its loss units — two take pairs in one block with Bram holding one used to end hero 0, Bram 0: the second take's miss took back every gain unit, the first pair's included */}else{if(typeof console!=="undefined")console.warn("[tags] COMPANION_ITEM_LOST: '"+cIlm[2].trim()+"' not in "+cIlm[1].trim()+"'s inventory — no receipt (#136⑤)");
+
     /* #481 A2 (b): the take pair — the companion never held it, so the hero's same-reply [ITEM_GAINED:] of it is taken back (no copy from nowhere) */
     var _tpb=itemPairTake(R,"igHits",cIlm[2],_tlB),_tpn=0;while(_tpb){removeInventoryItem(worldState.character.inventory,_tpb);_tpn++;_tpb=itemPairTake(R,"igHits",cIlm[2],_tlB);}/* #518 ②: every unit of the gain, not one */if(_tpn){R.muts.push("⚠ Nothing moved — '"+cIlm[2].trim()+"' is not on "+cIlm[1].trim()+"'s sheet");/* #517 (d) (Astra's fixture 2026-10-03): [GOLD:-2][COMPANION_ITEM_LOST:Bram|Torch][ITEM_GAINED:Torch] with Bram holding none said "Nothing moved" and kept the 2 gp spent. The coin a block paid comes back when that block's only item tags are the take that moved nothing; a block with other item tags keeps its coin (whose it was is not knowable). */var _tpRef=rBlockSpend(R,text,_tlB,["ITEM_GAINED","COMPANION_ITEM_LOST"],cIlq.base);if(_tpRef>0){worldState.character.coin=(Number(worldState.character.coin)||0)+_tpRef;R.muts.push("⚠ "+fmtCoin(_tpRef)+" returned — the coin in that block paid for the take that moved nothing (#517)");}}}
     /* #518 ②: the take is bounded by what the companion HELD — the hero's same-reply gain of the shortfall is taken back, unit by
@@ -2276,6 +2283,7 @@ function applyMutsTable(text,opts){
     try{applyShopKeeper(R.pendingShopKeepers[ki],text,R,true);}
     catch(e){R.errors.push("SHOP_KEEPER: "+(e&&e.message));console.warn("[tags] deferred SHOP_KEEPER threw:",e&&e.message);}
   }
+  if(worldState.itemRegistry)itemRegistryAdmit(worldState);
   stampQuestCompletion();
   // #131: reconcile the clock to the GM's declared time-of-day AFTER every tag handler has run —
   // a same-response [TIME_ADVANCE:]/[REST:long] lands first, so a consistent pair no-ops via the

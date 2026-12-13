@@ -1,6 +1,7 @@
 {
-  "version": "v1.1560",
+  "version": "v1.1561",
   "actions": [
+    "Carried items keep their identity through loans and storage. Supplies refill on purchase, and charged items show their remaining uses.",
     "Spoken introductions now match across Present, previews and NPC cards, article masking no longer doubles, and pending companion lookups stay silent.",
     "Joining companions now keep same-turn bonds, spoken names align across the summary line and sidebar, and stale NPC moods clear.",
     "Premature conclusions in suggestions, quest steps and roll stakes are now held without discarding valid scenes, while confirmed discoveries pass.",

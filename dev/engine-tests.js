@@ -9733,7 +9733,7 @@ function runEngineTests(R){
     // #408 (v1.926): +LAYOUT strip entry — source grew exactly 7 chars = "LAYOUT|". The room graph is engine-only in the
     // doc (the doc golden is byte-unchanged) but MUST strip: a leaked [LAYOUT:] would read the floor plan aloud in TTS
     // and put it in the transcript's clean text. Golden diffed by eye in the same commit.
-    if(__djb2(_CT_TAGS.source)!==-153052723||_CT_TAGS.source.length!==1931)return "_CT_TAGS diverged from the frozen literal";/* #803 (v1.1511): COMBAT_CREATURE joins the strip vocabulary (+16, after COMBAT_RESIST; the golden diffed on exactly that one name) *//* #786 (v1.1494): NPC_NAMED and NPC_SEEN_AS join the strip vocabulary (+22, after NPC_PRONOUN; the golden diffed on exactly those two names) *//* #751 (v1.1426): ABILITY_USED and COMPANION_ABILITY_USED join the strip vocabulary (+36, after SPELL_USED; the golden diffed on exactly those two names) */ /* #743 (v1.1419): FORM joins the strip vocabulary (+5 = "FORM|", after COMBAT_GROUP; the name list diffed: one added, none removed, order kept) *//* MAP_REVEAL is stripped in every channel; only a canonical narrated commit publishes its validated readable receipt. *//* #702 (v1.1362): MAP_PLACE joins the strip vocabulary (+10) *//* #612 (v1.1241): COMBAT_GROUP joins the strip vocabulary (+13) *//* #481 B4 (2026-09-30): SHOP_KEEPER joins the strip vocabulary (+12) *//* audit 2026-09-18 A10: the body quantifier is `*` (an empty [HP:] strips too) — same length, new hash; golden re-baselined in the same commit *//* #415 (v1.949): EXIT joins the strip vocabulary (+5) *//* #388 (v1.869): WORN + OUTFIT join the strip vocabulary (+12). *//* #386 (v1.867): COMPANION_INITIATIVE joins the strip vocabulary. *//* #370 (v1.855): COMPANION_GROWTH joins the strip vocabulary. *//* #357 (v1.841): COMPANION_SKILL_SUCCESS joins the strip vocabulary (+24 chars = "COMPANION_SKILL_SUCCESS|"). *//* #329 (v1.805): CHECK joins the strip vocabulary. *//* #328 (v1.804): SUGGEST joins the strip vocabulary. *//* #317/#207 (v1.785): WHISPER + LOCATION_HOURS join the strip vocabulary; the LOCATION_HOURS doc line lands (WHISPER is engine-only). *//* #301 (v1.775): DEATH_ANSWER joins the strip vocabulary (+13 chars). *//* #300 (v1.774): DOWNED_RESOLVED joins the strip vocabulary (+16 chars). *//* #303 (v1.772): WARES + WANTED join the strip vocabulary (+13 chars = "WARES|WANTED|"). *//* #216 (v1.700): TIME_CHECK joins the strip vocabulary (+11 chars). *//* #168 W7: explicit bond/dynamic/pair-removal tags for player and companion; compatibility tags remain stripped. */
+    if(__djb2(_CT_TAGS.source)!==-1467088778||_CT_TAGS.source.length!==1939)return "_CT_TAGS diverged from the frozen literal";/* #803 (v1.1511): COMBAT_CREATURE joins the strip vocabulary (+16, after COMBAT_RESIST; the golden diffed on exactly that one name) *//* #786 (v1.1494): NPC_NAMED and NPC_SEEN_AS join the strip vocabulary (+22, after NPC_PRONOUN; the golden diffed on exactly those two names) *//* #751 (v1.1426): ABILITY_USED and COMPANION_ABILITY_USED join the strip vocabulary (+36, after SPELL_USED; the golden diffed on exactly those two names) */ /* #743 (v1.1419): FORM joins the strip vocabulary (+5 = "FORM|", after COMBAT_GROUP; the name list diffed: one added, none removed, order kept) *//* MAP_REVEAL is stripped in every channel; only a canonical narrated commit publishes its validated readable receipt. *//* #702 (v1.1362): MAP_PLACE joins the strip vocabulary (+10) *//* #612 (v1.1241): COMBAT_GROUP joins the strip vocabulary (+13) *//* #481 B4 (2026-09-30): SHOP_KEEPER joins the strip vocabulary (+12) *//* audit 2026-09-18 A10: the body quantifier is `*` (an empty [HP:] strips too) — same length, new hash; golden re-baselined in the same commit *//* #415 (v1.949): EXIT joins the strip vocabulary (+5) *//* #388 (v1.869): WORN + OUTFIT join the strip vocabulary (+12). *//* #386 (v1.867): COMPANION_INITIATIVE joins the strip vocabulary. *//* #370 (v1.855): COMPANION_GROWTH joins the strip vocabulary. *//* #357 (v1.841): COMPANION_SKILL_SUCCESS joins the strip vocabulary (+24 chars = "COMPANION_SKILL_SUCCESS|"). *//* #329 (v1.805): CHECK joins the strip vocabulary. *//* #328 (v1.804): SUGGEST joins the strip vocabulary. *//* #317/#207 (v1.785): WHISPER + LOCATION_HOURS join the strip vocabulary; the LOCATION_HOURS doc line lands (WHISPER is engine-only). *//* #301 (v1.775): DEATH_ANSWER joins the strip vocabulary (+13 chars). *//* #300 (v1.774): DOWNED_RESOLVED joins the strip vocabulary (+16 chars). *//* #303 (v1.772): WARES + WANTED join the strip vocabulary (+13 chars = "WARES|WANTED|"). *//* #216 (v1.700): TIME_CHECK joins the strip vocabulary (+11 chars). *//* #168 W7: explicit bond/dynamic/pair-removal tags for player and companion; compatibility tags remain stripped. */
     return _CT_BARE.source==="\\[(ENEMY_SURRENDERS|ENEMY_SLAIN|SUBLOCATION_LEAVE|NO_CHANGE)\\]"?true:"_CT_BARE diverged";/* v1.463: bare ENEMY_SLAIN strips (unsupported form — warn + no-op, but never leaks) */
   });
   t("the cast-cost prohibition rides the SPELL_USED doc line; the [MANA:] external-effects line exists (#138 narrowing of the v1.555 clause)",function(){
@@ -34182,6 +34182,153 @@ t("genderLabel: F→Female, NB→Non-binary, else Male (incl. unset)",function()
     return true;
   });
 
+  section("#868 object registry");
+  function pack868(){
+    w503();worldState.character.inventory=["Travel rations x100","Charcoal rubbing","Lantern flower","Cloud lamp"];
+    worldState.npcs=[{name:"Hilde",partyMember:true,charSheet:{name:"Hilde",inventory:[]}}];
+    worldState.itemBible={"cloud lamp":{category:"tool",uses:"3/day",effect:"light"}};
+    itemRegistryAdmit(worldState);
+  }
+  function by868(ref){return itemRegistryIndex(worldState)[ref];}
+  function op868(body){return itemOperation(worldState,body);}
+  t("#868 a split has two UUIDs and conserves the source",function(){
+    pack868();var id=by868("I1").uuid;
+    op868("move|I1|hero|Hilde|30");
+    var b=by868("I5");
+    if(!b||b.uuid===id||b.charges!==30||by868("I1").charges!==70)return "split cloned or lost units";
+    op868("move|I5|Hilde|hero");
+    return !by868("I5")&&by868("I1").uuid===id&&by868("I1").charges===100?true:"merge lost source identity";
+  });
+  t("#868 an acquisition refills a stack in place without a new ID",function(){
+    pack868();var id=by868("I1").uuid,n=worldState.itemRegistry.next;
+    addInventoryItem(worldState.character.inventory,"Travel rations x20");itemRegistryAdmit(worldState);
+    return by868("I1").uuid===id&&by868("I1").charges===120&&worldState.itemRegistry.next===n?true:"purchase minted another stack";
+  });
+  t("#868 empty devices survive, spent supplies disappear, rest recharges only eligible objects",function(){
+    pack868();op868("use|I4|3");op868("use|I1|100");
+    if(by868("I4").charges!==0||by868("I1"))return "wrong zero behavior";
+    itemRegistryRest(worldState);
+    return by868("I4").charges===3&&!by868("I1")?true:"bad rest";
+  });
+  t("#868 equal labels retain independent charges and refs through save and reload",function(){
+    pack868();addInventoryItem(worldState.character.inventory,"Cloud lamp");itemRegistryAdmit(worldState);
+    var a=by868("I4").uuid,b=by868("I5").uuid;
+    op868("use|I4|2");op868("move|I5|hero|Hilde");op868("move|I5|Hilde|hero");
+    worldState=parseWorldState(serializeWorldState(worldState));itemRegistryAdmit(worldState);
+    return a!==b&&by868("I4").uuid===a&&by868("I5").uuid===b&&by868("I4").charges===1&&by868("I5").charges===3?true:"twins fused";
+  });
+  t("#868 invalid transfers, overdrafts and free refills leave packs byte-identical",function(){
+    pack868();var start=JSON.stringify(worldState),cases=["use|I1|101","use|I1|-1","move|I1|hero|Hilde|101","move|I2|Hilde|hero","move|I2|hero|Nobody","move|I77|hero|Hilde","move|I4|hero|Hilde|2","recharge|I4|2|water","recharge|I1|4|purchase","recharge|I4|1|rest"];
+    for(var i=0;i<cases.length;i++){
+      try{op868(cases[i]);return "accepted "+cases[i];}catch(e){if(!e.custody)throw e;}
+      if(JSON.stringify(worldState)!==start)return "partial write "+cases[i];
+    }return true;
+  });
+  t("#868 object tags move only the named item and roll back a bad batch",function(){
+    pack868();var start=JSON.stringify(worldState),bad="[ITEM_OP:move|I3|hero|Hilde][ITEM_OP:use|I1|101]";
+    try{prepareStoryCustody("She nods. "+bad,"I give Hilde the flower.");return "bad batch permitted";}catch(e){if(!e.custody)throw e;}
+    if(JSON.stringify(worldState)!==start)return "preview wrote";
+    var raw="She accepts. [ITEM_OP:move|I3|hero|Hilde]";
+    if(cleanTxt(raw).trim()!=="She accepts.")return "tag leaked";
+    applyMuts(raw,{deferSave:true});
+    return by868("I3").holder==="Hilde"&&by868("I2").holder==="hero"?true:"wrong holder";
+  });
+  t("#868 already held return is idempotent, actual loan and return keep identity",function(){
+    pack868();var id=by868("I2").uuid;op868("move|I2|hero|hero");op868("move|I2|hero|Hilde");op868("move|I2|Hilde|hero");
+    return by868("I2").uuid===id&&inventoryCountOf(worldState.character.inventory,"Charcoal rubbing")===1?true:"copy minted";
+  });
+  t("#868 object references are live only, UUIDs stay private",function(){
+    pack868();var s=buildSysPrompt(),id=by868("I1").uuid;
+    op868("use|I1|7");var s2=buildSysPrompt();
+    return s.stable===s2.stable&&s2.stable.indexOf("[ITEM_OP:")!==-1&&s2.volatile.indexOf("I1 ")!==-1&&s2.volatile.indexOf("93")!==-1&&(s2.stable+s2.volatile).indexOf(id)<0?true:"stale prompt, leaked identity or cache churn";
+  });
+  t("#868 legacy handoff keeps the same device and its remaining charges on return",function(){
+    pack868();var id=by868("I4").uuid;op868("use|I4|2");
+    applyMuts("[ITEM_LOST:Cloud lamp][COMPANION_ITEM_GAINED:Hilde|Cloud lamp]",{deferSave:true});
+    if(!by868("I4")||by868("I4").holder!=="Hilde")return "gift lost identity";
+    applyMuts("[COMPANION_ITEM_LOST:Hilde|Cloud lamp][ITEM_GAINED:Cloud lamp]",{deferSave:true});
+    var a=by868("I4");return a&&a.uuid===id&&a.holder==="hero"&&a.charges===1?true:"return reminted the lamp";
+  });
+  t("#868 resting or moving cannot regenerate a refillable device",function(){
+    pack868();worldState.itemBible.flask={category:"tool",uses:"6 charges (water)",effect:"drink"};
+    addInventoryItem(worldState.character.inventory,"Flask");itemRegistryAdmit(worldState);
+    op868("use|I5|6");itemRegistryRest(worldState);op868("move|I5|hero|Hilde");
+    if(by868("I5").charges!==0)return "empty flask refilled without water";
+    op868("recharge|I5|4|water");return by868("I5").charges===4?true:"refill failed";
+  });
+  t("#868 the ledger stores and returns the same partially drained device",function(){
+    pack868();var id=by868("I4").uuid;op868("use|I4|1");
+    startNodeStamp();var ctx={key:currentNodeKey()};
+    function line(kind){return ledgerApply({netCp:0,lines:[{name:"Cloud lamp",qty:1,kind:kind}]},ctx);}
+    if(!line("stow").ok||inventoryCountOf(worldState.character.inventory,"Cloud lamp"))return "bad placement";
+    if(!line("take").ok)return "take refused";
+    var a=by868("I4");return a&&a.uuid===id&&a.holder==="hero"&&a.charges===2?true:"chest reminted the lamp";
+  });
+  t("#868 a typed item transfer cannot override an explicit refusal, even on a roll",function(){
+    pack868();op868("move|I2|hero|Hilde");
+    var raw="Hilde hands you the rubbing. [ITEM_OP:move|I2|Hilde|hero]",act="I inspect the rubbing without taking it.";
+    worldState.transcript=[{r:"player",t:77,x:act},{r:"gm",t:78,x:"Roll."}];
+    try{prepareStoryCustody(raw,act);return "refusal ignored";}catch(e){if(!e.custody)throw e;}
+    try{prepareStoryCustody(raw,"Success.","roll");return "rolled refusal ignored";}catch(e){return !!e.custody;}
+  });
+  t("#868 ambiguous legacy changes show counts without erasing legitimate second copies",function(){
+    pack868();
+    var p=prepareStoryCustody("The kings nod. [ITEM_GAINED:Charcoal rubbing]","I take my charcoal rubbing back.");
+    if(p.ask.join(" ").indexOf("1 → 2")<0)return "blind duplicate grant";
+    p=prepareStoryCustody("Hilde accepts. [ITEM_LOST:Charcoal rubbing][ITEM_LOST:Lantern flower][COMPANION_ITEM_GAINED:Hilde|Lantern flower]","I give Hilde my lantern flower.");
+    return p.ask.join(" ").indexOf("1 → 0")>=0?true:"silent second loss";
+  });
+  t("#868 duplicate IDs and references fail closed on admission",function(){
+    pack868();var a=worldState.character.inventory;a[1].instance.uuid=a[0].instance.uuid;
+    try{itemRegistryAdmit(worldState);return "admitted duplicate";}catch(e){return !!e.custody;}
+  });
+  t("#868 unknown fields survive and references never become item names",function(){
+    pack868();var r=worldState.character.inventory[1];r.origin="village";
+    op868("move|I2|hero|Hilde");op868("move|I2|Hilde|hero");
+    if(!worldState.character.inventory.some(function(v){return v.origin==="village";}))return "metadata lost";
+    try{prepareStoryCustody("You take it. [ITEM_GAINED:I2]","I take it.");return "reference treated as new item";}catch(e){return !!e.custody;}
+  });
+  t("#868 importing a copy gives it fresh IDs without refilling a device",function(){
+    pack868();op868("use|I4|1");
+    var ad=sheetAdmit({name:"Lin",inventory:[worldState.character.inventory[3]]},{mode:"cross",typed:true,door:"test import",stage:"preview"});
+    if(!ad.ok)return ad.reason;
+    worldState.npcs.push({name:"Lin",partyMember:true,charSheet:ad.sheet});
+    itemRegistryAdmit(worldState);
+    return by868("I5")&&by868("I5").uuid!==by868("I4").uuid&&by868("I5").charges===2?true:"copy did not acquire its own ID";
+  });
+  t("#868 a later item definition supplies capacity once and preserves the UUID",function(){
+    pack868();var id=by868("I3").uuid;
+    worldState.itemBible["lantern flower"]={category:"tool",uses:"3 charges (magic)",effect:"light"};
+    itemRegistryAdmit(worldState);op868("use|I3|1");itemRegistryAdmit(worldState);
+    return by868("I3").charges===2&&by868("I3").uuid===id?true:"definition lost or reset";
+  });
+  t("#868 a stored device stays registered and undo restores its actual charge",function(){
+    pack868();op868("use|I4|1");startNodeStamp();var id=by868("I4").uuid;
+    var res=ledgerApply({netCp:0,lines:[{name:"Cloud lamp",qty:1,kind:"stow"}]},{key:currentNodeKey()});
+    if(!res.ok||!by868("I4")||by868("I4").uuid!==id||itemPromptRegister(worldState).indexOf("I4 ")>=0)return "stowed device missing or offered in pack";
+    _stashUndoApply(worldState.stashMoves[0],[]);
+    return by868("I4").holder==="hero"&&by868("I4").uuid===id&&by868("I4").charges===2?true:"undo reminted device";
+  });
+  t("#868 a reference never authorizes an unrelated or refused charge debit",function(){
+    pack868();var before=JSON.stringify(worldState);
+    try{prepareStoryCustody("The council votes. [ITEM_OP:use|I4|1]","I vote yes.");return "silent debit";}catch(err){if(!err.custody)throw err;}
+    try{prepareStoryCustody("The lamp lights up. [ITEM_OP:use|I4|1]","I do not use the lamp.");return "refusal ignored";}catch(err){if(!err.custody)throw err;}
+    prepareStoryCustody("The lamp lights up. [ITEM_OP:use|I4|1]","I use the lamp.");
+    return JSON.stringify(worldState)===before;
+  });
+  t("#868 a damaged second pack cannot be silently erased by a use",function(){
+    pack868();var inv=worldState.npcs[0].charSheet.inventory;
+    inv.push({name:"Note",qty:1,equipped:false,origin:function(){}});
+    try{op868("use|I4|1");return "accepted unreadable party pack";}catch(e){if(!e.custody)throw e;}
+    return worldState.npcs[0].charSheet.inventory===inv&&by868("I4").charges===3;
+  });
+  t("#868 the shop replenishes rations against the purse and the current supply",function(){
+    pack868();var id=by868("I1").uuid;worldState.character.coin=40;op868("use|I1|98");
+    var buy=ledgerApply({netCp:12,lines:[{name:"Travel rations",qty:4,kind:"buy"}]},{});
+    if(!buy.ok||by868("I1").charges!==6||worldState.character.coin!==28||by868("I1").uuid!==id)return "purchase did not refill in place";
+    var fail=ledgerApply({netCp:30,lines:[{name:"Travel rations",qty:10,kind:"buy"}]},{});
+    return !fail.ok&&by868("I1").charges===6&&worldState.character.coin===28;
+  });
   section("#868 custody at the story boundary");
   function story868(text,act,roll){
     return prepareStoryCustody(text,act,roll);
@@ -36932,8 +37079,8 @@ t("#527(15) own speaker stays exempt and current memories remain available",func
     var tail=invEquippedTailHtml();if(tail.indexOf("(equipped)")<0||tail.indexOf('class="inv-eqp-word"')<0||tail.indexOf('aria-hidden="true"')<0)return "the tail: "+tail;
     if(invEquippedMarkHtml().indexOf("◆")<0)return "the mark before the name stays";
     var fs=__fsForTests,R=__rootForTests,p=fs.readFileSync(R+"/ui-panels.js","utf8"),s=fs.readFileSync(R+"/ui-sheets.js","utf8"),x=fs.readFileSync(R+"/index.html","utf8");
-    if(p.indexOf("+(eqp?invEquippedMarkHtml():'')+invItemHtml(row.name,row.qty)+(eqp?invEquippedTailHtml():'')+'</div>'")<0)return "the panel: mark, name, then the word";
-    if(s.indexOf("+(_eqp?invEquippedMarkHtml():'')+invItemHtml(_row.name,_row.qty)+(_eqp?invEquippedTailHtml():'')+'</span>")<0)return "the sheet: mark, name, then the word";
+    if(p.indexOf("+(eqp?invEquippedMarkHtml():'')+invItemHtml(row.name,row.qty)+escHtml(itemDisplayCharge(row.raw))+(eqp?invEquippedTailHtml():'')+'</div>'")<0)return "the panel: mark, name, then the word";
+    if(s.indexOf("+(_eqp?invEquippedMarkHtml():'')+invItemHtml(_row.name,_row.qty)+escHtml(itemDisplayCharge(_row.raw))+(_eqp?invEquippedTailHtml():'')+'</span>")<0)return "the sheet: mark, name, then the word";
     if(x.indexOf(".inv-eqp-word{color:var(--t2);font-size:10px}")<0)return "the word is the old dim small text";
     if(x.indexOf(".cs-inv-cat{margin:9px 0 3px;font-size:16px;")<0||x.indexOf(".inv-cat{margin:7px 0 2px;font-size:15px;")<0)return "the headings grew by half (10.5 → 16, 10 → 15)";
     return true;

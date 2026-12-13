@@ -31,7 +31,7 @@ prove("inventory.js", [
     find: "for(i=0;i<inv.length;i++)if(!invRowOf(inv[i]).ok)keep.push(inv[i]);", replace: "for(i=0;i<inv.length;i++)if(!invEntryRow(inv[i]))keep.push(inv[i]);",
     mustFail: R7 },
   { label: "addInventoryItem ignores the fragment it is handed",
-    find: "r=invAdd(inv,d.name,d.qty,frag?invExtras(frag):null);", replace: "r=invAdd(inv,d.name,d.qty);",
+    find: "r=invAdd(inv,d.name,d.qty,frag?invExtras(frag):null,frag&&frag.instance);", replace: "r=invAdd(inv,d.name,d.qty);",
     mustFail: R4A },
   { label: "removeInventoryItem exposes no fragment (a transfer has nothing to carry)",
     find: "removeInventoryItem.lastRow=r.removed;", replace: "removeInventoryItem.lastRow=null;",

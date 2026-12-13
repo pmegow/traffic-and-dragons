@@ -82,5 +82,9 @@ function sheetAdmit(source,ctx){
   if(typeof ctx.name==="string"&&ctx.name)cand.name=ctx.name;
   for(p=0;p<phases.length;p++){phase=phases[p];
     for(i=0;i<SHEET_ADMISSION.length;i++){e=SHEET_ADMISSION[i];if(e.phase!==phase||!e.applies(ctx))continue;e.run(cand,ctx);ran.push(e.name);}}
+  /* An imported sheet is a copy, even when its campaign of origin is still live. */
+  if(ctx.mode==="cross"&&Array.isArray(cand.inventory))cand.inventory.forEach(function(row){
+    if(row&&row.instance&&typeof row.instance==="object")row.instance.imported=true;
+  });
   return {ok:true,sheet:cand,reason:"",ran:ran,gate:null};
 }

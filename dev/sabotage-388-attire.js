@@ -29,7 +29,7 @@ var rc2 = sabotage.prove({
   cases: [
     /* #599 (c) re-anchor: the invariant holds by construction (a row leaves with its flag) — the mutation keeps the emptied row, so the lost shield stays worn */
     { label: "ITEM_LOST no longer prunes worn (a lost shield stays 'worn')",
-      find: 'row.qty-=take;if(row.qty<=0)rows.splice(i,1);', replace: 'row.qty-=take;if(row.qty<=0){row.qty=0;}' }
+      find: 'if(row.qty<=0)rows.splice(i,1);', replace: 'if(row.qty<=0){row.qty=0;}' }
   ]
 });
 var rc3 = sabotage.prove({

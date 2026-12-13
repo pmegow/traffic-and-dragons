@@ -1162,6 +1162,7 @@ function stashActorSheet(name){
 }
 function stashMoveRecord(R,mv){
   if(!worldState||!R||!mv)return null;
+  if(worldState.itemRegistry){itemPlace(worldState,mv,R.itemFragment);R.itemFragment=null;}
   if(typeof kindDef==="function"&&kindDef().populateFromLibrary)stashJournalEnsure(worldState,true);
   var ring=worldState.stashMoves||(worldState.stashMoves=[]),tail=ring[ring.length-1],pk=mv.pack||null,by=mv.by||null;
   if(!R.moveGrp)R.moveGrp=(tail?(tail.grp||0):0)+1;

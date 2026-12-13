@@ -34,7 +34,7 @@ prove("inventory.js", [
     find: "    if(hits.length>1)return {ok:false,rows:null,reason:\"'\"+lines[i]+\"' matches \"+hits.length+\" rows that print alike (\"+hits.map(function(h){return src[h].name+\" ×\"+src[h].qty;}).join(\", \")+\") — edit those on the sheet\"};\n", replace: "",
     mustFail: SYNC },
   { label: "an edited Sync line becomes a NEW row (the flag and the fields are lost)",
-    find: "    if(kh>=0){claimed[kh]=1;row=src[kh];row.name=nr.row.name;row.qty=nr.row.qty;out.push(row);}/* an edited count or spelling keeps the row — its flag and its fields */\n    else out.push(nr.row);", replace: "    out.push(nr.row);",
+    find: "    if(kh>=0){claimed[kh]=1;row=src[kh];row.name=nr.row.name;if(row.instance&&row.instance.kind!==\"stack\"&&nr.row.qty!==1)return {ok:false,rows:null,reason:\"An individual item cannot be multiplied by editing its count.\"};row.qty=nr.row.qty;if(row.instance&&row.instance.kind===\"stack\")row.instance.charges=row.qty;out.push(row);}/* an edited count or spelling keeps the row — its flag and its fields */\n    else out.push(nr.row);", replace: "    out.push(nr.row);",
     mustFail: SYNC },
   { label: "a mark matches the whole entry again (a row is never equal to a name)",
     find: "function _invMarkIs(inv,i,name){return itemKey(invEntryName(inv,i))===itemKey(name);}", replace: "function _invMarkIs(inv,i,name){return inv[i]===name;}",

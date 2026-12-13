@@ -82,7 +82,7 @@ prove("ui-panels.js", [
     find: "+(eqp?' eqp':'')+'\" data-item=\"'+escHtml(row.text)", replace: "+'\" data-item=\"'+escHtml(row.text)",
     mustFail: MARK },
   { label: "the panel drops the small (equipped) word after the name (owner 2026-10-10)",
-    find: "+invItemHtml(row.name,row.qty)+(eqp?invEquippedTailHtml():'')+'</div>'", replace: "+invItemHtml(row.name,row.qty)+'</div>'",
+    find: "+invItemHtml(row.name,row.qty)+escHtml(itemDisplayCharge(row.raw))+(eqp?invEquippedTailHtml():'')+'</div>'", replace: "+invItemHtml(row.name,row.qty)+escHtml(itemDisplayCharge(row.raw))+'</div>'",
     mustFail: "#599d3" },
   { label: "the panel's tooltip loses the word",
     find: "+(eqp?\"\\n\"+INV_EQUIPPED_WORD:\"\"))+'\">'", replace: ")+'\">'",

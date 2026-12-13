@@ -649,6 +649,7 @@ function inventoryAdmitWorld(ws,door){
    Every write boundary stamps: saveCore, checkpointCapture, the two .tnd exports (ui-files.js), the wire form (_syncNow).
    Returns true when it stamped. */
 function inventoryStampWorld(ws){
+  if(ws&&ws.itemRegistry&&typeof itemRegistryAdmit==="function")itemRegistryAdmit(ws);
   if(!ws||typeof ws!=="object"||(typeof ws.ver==="number"&&ws.ver>=SAVE_VER))return false;
   var sheets=worldSheetsOf(ws),i;for(i=0;i<sheets.length;i++)if(sheets[i].sheet&&invHoldsRow(sheets[i].sheet.inventory)){ws.ver=SAVE_VER;return true;}
   return false;
@@ -787,6 +788,7 @@ function migrateWorldState(){
      and the world is stamped v11 once every sheet is through. The #50(d) duplicate fold lives in that heal now (invRows
      folds same-key entries). A refusal is said and leaves every pack and the world's version as they were. */
   var _lsa=inventoryAdmitWorld(worldState,"load");if(_lsa.changed)_mig=true;
+  if(_lsa.ok&&typeof itemRegistryAdmit==="function"&&itemRegistryAdmit(worldState))_mig=true;
   // B3 (v1.361): NPC death became a first-class flag — stamp it from legacy death statuses so old
   // saves' dead NPCs join the DECEASED canon (they were roster-hidden by a status regex before).
   // dead=true means "died before the flag existed" (turn unknown). Statuses the new detection
@@ -976,6 +978,7 @@ function checkpointRestore(snap,opts){
   /* #599 (c): a camp taken before the row form holds string packs — the restored world's sheets enter the registry in SAME
      mode (the load door), all or nothing; a refusal rolls the live campaign back untouched, like the memory heal above. */
   var _cia=inventoryAdmitWorld(worldState,"checkpoint restore");
+  if(_cia.ok&&typeof itemRegistryAdmit==="function"){try{itemRegistryAdmit(worldState);}catch(err){_cia={ok:false,reason:err.message};}}
   if(!_cia.ok){worldState=prevWs;sessionLog=prevSl;memory=prevMem;
     if(typeof console!=="undefined")console.error("[checkpoint] restore REFUSED — a sheet's pack could not be prepared ("+_cia.reason+"); the live campaign is rolled back untouched");
     return {ok:false,reason:"the camp's items could not be prepared ("+_cia.reason+")"};}

@@ -67,7 +67,7 @@ function invDeepEqual(a,b){
   var ka=Object.keys(a).sort(),kb=Object.keys(b).sort();if(ka.length!==kb.length)return false;
   for(i=0;i<ka.length;i++){if(ka[i]!==kb[i]||!invDeepEqual(a[ka[i]],b[kb[i]]))return false;}return true;
 }
-function invExtras(row){var o=keyedDict(),k;for(k in row)if(Object.prototype.hasOwnProperty.call(row,k)&&k!=="name"&&k!=="qty"&&k!=="equipped")o[k]=row[k];return o;}/* a null-prototype bag: an own "__proto__" field is a field, never the prototype (review (b) 12) */
+function invExtras(row){var o=keyedDict(),k;for(k in row)if(Object.prototype.hasOwnProperty.call(row,k)&&k!=="name"&&k!=="qty"&&k!=="equipped"&&k!=="instance")o[k]=row[k];return o;}/* a null-prototype bag: an own "__proto__" field is a field, never the prototype (review (b) 12) */
 /* one entry → {ok,row,diag} (a detached row), {ok:false,diag} (junk: not an item), or {refuse} (the whole preparation stops) */
 function invRowOf(entry){
   if(typeof entry==="string"){var p=invStoredParse(entry);if(!p.name)return {ok:false,diag:{reason:"an empty name",original:entry}};if(p.qty>INV_QTY_MAX)return {refuse:"a stored count above "+INV_QTY_MAX+" ('"+entry+"')"};return {ok:true,row:{name:p.name,qty:p.qty,equipped:false},diag:null};}
@@ -93,7 +93,7 @@ function invRows(list,worn){
     if(r.refuse)return {ok:false,rows:null,diagnostics:[],reason:r.refuse};
     if(!r.ok){diags.push(r.diag);continue;}
     if(r.diag)diags.push(r.diag);
-    k=itemKey(r.row.name);
+    k=itemKey(r.row.name);if(r.row.instance)k+="\u0000"+r.row.instance.ref;
     if(idx[k]!==undefined){have=rows[idx[k]];
       if(!invDeepEqual(invExtras(have),invExtras(r.row)))return {ok:false,rows:null,diagnostics:[],reason:"two rows share the key '"+k+"' with different fields ('"+have.name+"', '"+r.row.name+"')"};
       if(have.qty+r.row.qty>INV_QTY_MAX)return {ok:false,rows:null,diagnostics:[],reason:"folding '"+have.name+"' and '"+r.row.name+"' passes "+INV_QTY_MAX};
@@ -112,7 +112,9 @@ function invRows(list,worn){
 function _invIsRow(e){return !!(e&&typeof e==="object"&&typeof e.name==="string");}
 function invFind(rows,name){
   var t=itemKey(name),i,hits=[],b;invFind.last=null;
-  for(i=0;i<(rows||[]).length;i++)if(_invIsRow(rows[i])&&itemKey(rows[i].name)===t)return i;
+  for(i=0;i<(rows||[]).length;i++)if(_invIsRow(rows[i])&&itemKey(rows[i].name)===t)hits.push(i);
+  if(hits.length===1)return hits[0];
+  if(hits.length>1){invFind.last={why:"ambiguous",names:hits.map(function(h){return rows[h].name;})};return -1;}
   b=itemBaseKey(name);if(b)for(i=0;i<(rows||[]).length;i++)if(_invIsRow(rows[i])&&itemBaseKey(rows[i].name)===b)hits.push(i);
   if(hits.length===1)return hits[0];
   invFind.last=hits.length>1?{why:"ambiguous",names:hits.map(function(h){return rows[h].name;})}:{why:"absent"};return -1;
@@ -126,16 +128,19 @@ function invUnits(n){return (typeof n==="number"&&n===Math.floor(n)&&n>=1)?n:1;}
    property). `row[k]=v` with that key sets the row's PROTOTYPE instead: the field was lost in the move and the row inherited
    its value — against I5 (unknown fields ride every move). Defined, never assigned. */
 function invOwnSet(row,k,v){Object.defineProperty(row,k,{value:v,enumerable:true,writable:true,configurable:true});}
-function invAdd(rows,name,n,extras){
+function invAdd(rows,name,n,extras,source){
   n=invUnits(n);var nm=String(name==null?"":name).trim(),t,i,row,k,ex=(extras&&typeof extras==="object")?keyedDict(extras):null,exn=ex?Object.keys(ex).length:0;if(!nm)return {ok:false,reason:"no name"};t=itemKey(nm);
-  for(i=0;i<rows.length;i++)if(_invIsRow(rows[i])&&itemKey(rows[i].name)===t){if(exn&&!invDeepEqual(invExtras(rows[i]),ex))return {ok:false,reason:"'"+rows[i].name+"' carries different fields",fields:true};if(rows[i].qty+n>INV_QTY_MAX)return {ok:false,reason:"'"+rows[i].name+"' would pass "+INV_QTY_MAX};rows[i].qty+=n;return {ok:true,row:rows[i]};}
-  if(n>INV_QTY_MAX)return {ok:false,reason:"a count above "+INV_QTY_MAX};row={name:nm,qty:n,equipped:false};if(exn)for(k in ex)invOwnSet(row,k,JSON.parse(JSON.stringify(ex[k])));rows.push(row);return {ok:true,row:row};
+  for(i=0;i<rows.length;i++)if(_invIsRow(rows[i])&&itemKey(rows[i].name)===t){if(rows[i].instance&&rows[i].instance.kind!=="stack"||source&&source.kind!=="stack")continue;
+    if(exn&&!invDeepEqual(invExtras(rows[i]),ex))return {ok:false,reason:"'"+rows[i].name+"' carries different fields",fields:true};if(rows[i].qty+n>INV_QTY_MAX)return {ok:false,reason:"'"+rows[i].name+"' would pass "+INV_QTY_MAX};rows[i].qty+=n;if(!rows[i].instance&&source)rows[i].instance=JSON.parse(JSON.stringify(source));if(rows[i].instance)rows[i].instance.charges=rows[i].qty;return {ok:true,row:rows[i]};}
+  if(n>INV_QTY_MAX)return {ok:false,reason:"a count above "+INV_QTY_MAX};row={name:nm,qty:n,equipped:false};if(exn)for(k in ex)invOwnSet(row,k,JSON.parse(JSON.stringify(ex[k])));if(source){row.instance=JSON.parse(JSON.stringify(source));if(source.kind==="stack")row.instance.charges=n;}rows.push(row);return {ok:true,row:row};
 }
 /* invRemove returns the removed FRAGMENT — the row's unknown fields with the units taken (I5 through a transfer) */
 function invRemove(rows,name,n){
   n=invUnits(n);var i=invFind(rows,name),row,take,frag;
   if(i<0)return {ok:false,reason:(invFind.last&&invFind.last.why==="ambiguous")?"ambiguous: "+invFind.last.names.join(", "):"not carried",miss:invFind.last};
-  row=rows[i];take=Math.min(n,row.qty);frag=JSON.parse(JSON.stringify(row));frag.qty=take;row.qty-=take;if(row.qty<=0)rows.splice(i,1);
+  row=rows[i];take=Math.min(n,row.qty);frag=JSON.parse(JSON.stringify(row));frag.qty=take;row.qty-=take;
+  if(row.instance&&row.instance.kind==="stack"&&row.qty>0){row.instance.charges=row.qty;delete frag.instance;}
+  if(row.qty<=0)rows.splice(i,1);
   return {ok:true,removed:frag,units:take,remainder:row.qty<=0?0:row.qty,name:row.name};
 }
 function invRename(rows,from,to){
@@ -215,7 +220,7 @@ function invApplyLines(inv,lines){
     if(hits.length===1){claimed[hits[0]]=1;out.push(src[hits[0]]);continue;}
     nr=invRowOf(lines[i]);if(nr.refuse)return {ok:false,rows:null,reason:nr.refuse};if(!nr.ok)continue;/* a blank line (the caller trims; belt and braces) */
     k=itemKey(nr.row.name);kh=-1;for(j=0;j<src.length;j++)if(!claimed[j]&&itemKey(src[j].name)===k){kh=j;break;}
-    if(kh>=0){claimed[kh]=1;row=src[kh];row.name=nr.row.name;row.qty=nr.row.qty;out.push(row);}/* an edited count or spelling keeps the row — its flag and its fields */
+    if(kh>=0){claimed[kh]=1;row=src[kh];row.name=nr.row.name;if(row.instance&&row.instance.kind!=="stack"&&nr.row.qty!==1)return {ok:false,rows:null,reason:"An individual item cannot be multiplied by editing its count."};row.qty=nr.row.qty;if(row.instance&&row.instance.kind==="stack")row.instance.charges=row.qty;out.push(row);}/* an edited count or spelling keeps the row — its flag and its fields */
     else out.push(nr.row);
   }
   var fin=invRows(out);if(!fin.ok)return {ok:false,rows:null,reason:fin.reason};
@@ -318,7 +323,7 @@ var QTY_MAX=999;
 function _qtyParse(name){var m=(name||"").trim().match(/^(.*\S)\s+x([1-9]\d*)$/i);if(!m)return {base:(name||"").trim(),n:1};var n=parseInt(m[2],10);return n>QTY_MAX?{base:m[1],n:QTY_MAX,clamped:true}:{base:m[1],n:n};}
 /* addInventoryItem(inv, name): ONE unit by a count-free name (every tag handler and ledger line passes the decoded base);
    a legacy caller handing "Rope x3" adds three, as the raw push used to read back. Returns true when the unit landed. */
-function addInventoryItem(inv,name,frag){addInventoryItem.lastRefusal=null;addInventoryItem.lastFields=false;var p=invPrepare(inv);if(!p.ok){addInventoryItem.lastRefusal="the pack cannot be prepared: "+p.reason;return false;}var d=invStoredParse(name),r=invAdd(inv,d.name,d.qty,frag?invExtras(frag):null);/* #599 (c2): a fragment's fields ride the unit (I5); .lastRefusal says why a unit did not land, .lastFields that the destination's fields differ */
+function addInventoryItem(inv,name,frag){addInventoryItem.lastRefusal=null;addInventoryItem.lastFields=false;var p=invPrepare(inv);if(!p.ok){addInventoryItem.lastRefusal="the pack cannot be prepared: "+p.reason;return false;}var d=invStoredParse(name),r=invAdd(inv,d.name,d.qty,frag?invExtras(frag):null,frag&&frag.instance);/* #599 (c2): a fragment's fields ride the unit (I5); .lastRefusal says why a unit did not land, .lastFields that the destination's fields differ */
   if(!r.ok){addInventoryItem.lastRefusal=r.reason;addInventoryItem.lastFields=!!r.fields;if(typeof console!=="undefined")console.warn("[inventory] gain refused — '"+name+"': "+r.reason);}return r.ok;}
 /* inventoryCountOf(inv, name): units held under the name's key — read-only, both shapes (the reward measurement) */
 function inventoryCountOf(inv,name){
@@ -615,6 +620,7 @@ function custodyAssessment(text,action,kind){
     if(evidence===false){blocked=true;break;}
     if(evidence===null)ask.push((pending[i][2]||"You")+" — "+pending[i][3]);
   }
+  if(!blocked&&kind==="story"&&worldState.itemRegistry)itemLegacyQuestions(text,pending,ask);
   return {ask:ask,blocked:blocked,changes:text.match(/\[(?:GOLD|(?:COMPANION_)?ITEM_LOST):[^\]]+\]/g)||[]};
 }
 function custodyRefuse(){
@@ -622,6 +628,8 @@ function custodyRefuse(){
   err.custody=true;err.storyReview=true;console.warn("[inventory] "+err.message);throw err;
 }
 function reviewCustody(raw,playerTxt,kind,decide,receipt){
+  if(/\[ITEM_OP\b/.test(raw)&&kind!=="story")custodyRefuse();
+  if(worldState&&worldState.itemRegistry)itemReviewProposal(worldState,String(raw||""),String(playerTxt||""),false);
   var text=String(raw||""),action=String(playerTxt||"");
   if(!/\[(?:COMPANION_)?ITEM_GAINED:/.test(text))return;
   if(receipt&&receipt.ws===worldState&&receipt.turn===worldState.turn&&receipt.text===text&&receipt.action===action&&kind==="story")return;
@@ -713,6 +721,7 @@ function custodyUnexplainedLoss(text,action){
   return {text:next,ask:[],notice:"Kept "+kept.join(", ")+" — no transfer or loss in the scene."};
 }
 function prepareStoryCustody(raw,playerTxt,roll){
+  if(worldState&&worldState.itemRegistry)itemReviewProposal(worldState,String(raw||""),String(playerTxt||""),roll);
   var text=String(raw||""),action=String(playerTxt||""),plan={text:text,ask:[]};
   if(!/\[(?:COMPANION_)?ITEM_GAINED:/.test(text)){
     if(!roll&&/\[ITEM_LOST:[^\]]+\][\s\S]*\[ITEM_LOST:/.test(text)){
