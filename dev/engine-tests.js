@@ -34233,6 +34233,31 @@ t("genderLabel: F→Female, NB→Non-binary, else Male (incl. unset)",function()
     });
   });
 
+  section("#861 outcome of an untracked arc");
+  function letter861(){
+    w503();worldState.turn=5;
+    worldState.skeleton={acts:[{status:"active",title:"Crossings",arcs:[{title:"River crossing",status:"active",objective:"Recover the sealed letter."},{title:"Return",status:"pending"}]}]};
+    worldState.questLog=[{title:"The ferryman's errand",status:"active",bornArc:"River crossing",objectives:[{text:"Talk to the ferryman",done:false}]}];
+  }
+  t("#861 a correct arc title cannot sweep a different quest after flight without the required object",function(){
+    letter861();return blocked861("You flee without the letter. [ARC_COMPLETE:River crossing]","I run.");
+  });
+  t("#861 losing the required object or leaving it behind contradicts a recovery tick",function(){
+    var bad=["You leave the sealed letter behind.","You escape empty-handed.","You fail to retrieve the letter.","The sealed letter stays in the thief's hands."];
+    for(var i=0;i<bad.length;i++){
+      letter861();worldState.questLog[0].objectives[0].text="Recover the sealed letter";
+      if(blocked861(bad[i]+" [QUEST_STEP:The ferryman's errand|Recover the sealed letter|true][QUEST:The ferryman's errand|completed][XP:10]")!==true)return "accepted "+i;
+    }
+    return true;
+  });
+  t("#861 a witness, a bargained return or a recovered letter without combat can resolve the crossing",function(){
+    letter861();
+    ["You leave the boat behind and recover the letter.","The thief gives the letter back without a fight.","The witness proves the forgery. You no longer need the letter.","You flee without the sword. The ferryman delivers the letter."].forEach(function(p){
+      reviewProgress(p+" [ARC_COMPLETE:River crossing]","Take the alternative route.");
+    });
+    return true;
+  });
+
   section("#503 a name that contradicts the record is another person");
   function w503(){makeIdWorld();worldState.turn=78;worldState.npcs=[];memory.npcs={};}
   function roster503(){return worldState.npcs.map(function(n){return n.name+" ["+(n.status||"")+"|"+(n.pronouns||"?")+"]";}).join("; ");}

@@ -5,10 +5,26 @@ function progressRefuse(reason){
   var err=new Error("Progress did not match the record ("+reason+"). Retry or clarify the outcome.");
   err.progress=true;err.storyReview=true;console.warn("[progress] "+err.message);throw err;
 }
+/* A quest born in an arc can have an entirely different title. Check the
+   arc's own stated object as well as any checklist. Only use a simple noun
+   phrase, so “recover from the fever” cannot demand an item named fever. */
+function missingRecoveryObject(goal,prose){
+  var m=String(goal||"").toLowerCase().match(/\b(?:recover|retrieve|obtain|reclaim|bring back|secure|fetch)\s+(?:the|a|an|his|her|their|our|your)\s+([a-z'-]+(?: [a-z'-]+){0,4})(?:[.!?,;]|$)/);
+  if(!m||/\b(?:and|or|from|for|to|of|with|in|by|at|before|after)\b/.test(m[1]))return false;
+  var noun=m[1].split(" ").pop(),p=String(prose||"").toLowerCase();
+  if(!/^[a-z][a-z'-]+$/.test(noun))return false;
+  var obj="(?:[a-z'-]+ ){0,4}"+noun+"\\b";
+  var recovered=new RegExp("\\b(?:recover|retrieve|receive|obtain|deliver|return|reclaim|no longer need)(?:s|ed|d)? "+obj);
+  if(recovered.test(p.replace(/\b(?:fail(?:ed)? to|cannot|can't|unable to|never|did not|do not|don't) (?:recover|retrieve|obtain|reclaim|fetch)\b/g,"")))return false;
+  return /\b(?:flee|escape|return|leave|retreat) empty[- ]handed\b/.test(p)||
+    new RegExp("\\b(?:without |(?:fail(?:ed)? to|cannot|can't|unable to|never|did not|do not|don't) (?:recover|retrieve|obtain|reclaim|fetch) )"+obj+
+      "|\\b(?:leave|left) "+obj+" behind|\\b"+noun+" (?:remains|stays|is still) (?:in|with|behind)\\b").test(p);
+}
 function progressConflict(goal,ctx){
   /* These are contradictions, not required routes. Escape can satisfy survival,
      and a report can be delivered by someone other than the player. */
   var p=ctx.prose,a=ctx.action;
+  if(missingRecoveryObject(goal,p))return true;
   if(/\b(?:repel|defeat|drive (?:back|off)|vanquish)\b/i.test(goal)&&ctx.disengaged&&
      !/\b(?:repelled|routed|retreat|driven off|surrender|surrenders|flee|driven back|defeated|stand down|withdraw|truce)\b/i.test(p))return true;
   if(/\b(?:uncover|discover|expose|identify|determine|learn)\b/i.test(goal)&&ctx.rest&&
