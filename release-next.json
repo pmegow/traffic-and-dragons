@@ -1,6 +1,7 @@
 {
-  "version": "v1.1547",
+  "version": "v1.1548",
   "actions": [
+    "Characters with a shared description and different occupations keep separate introductions, voices and memories.",
     "Unnamed character masking no longer replaces words inside place names like Forest Road.",
     "Character creation and sheets now avoid duplicated ancestry names, stack starting rations cleanly, collapse voice pickers, and match current XP levels.",
     "Internal bookkeeping tags (sub-locations, exits, pronouns, descriptions) now go to the Console, and level-up dialogs follow the light theme.",

@@ -33845,6 +33845,43 @@ t("genderLabel: F→Female, NB→Non-binary, else Male (incl. unset)",function()
   });
 
 
+  section("#863 descriptive roles keep separate histories");
+  t("#863 shared description never transfers an introduction, a note or a party member's voice",function(){
+    var pairs=[["Turtle-Shelled Gaoler","Turtle-Shelled Merchant"],["Copper-Masked Ferryman","Copper-Masked Merchant"],["One-Eyed Keeper","One-Eyed Courier"],["Blue Cloak Guard","Blue Cloak Merchant"]],i;
+    for(i=0;i<pairs.length*2;i++){
+      w503();worldState.turn=12;
+      var a=pairs[i>>1][i%2],b=pairs[i>>1][1-i%2];
+      quiet(function(){applyMuts("The prison opens. [NPC:"+a+"|wary|acquaintance]");});
+      var first=wsNpcByName(a);first.partyMember=!!(i%2);first.voiceId="private";
+      worldState.turn=21;worldState.world.location="Mine";
+      if(resolveNpcName(b)!==b||_speakerVoiceSubject(b))return "speaker inherited "+a+" from "+b;
+      quiet(function(){applyMuts("The lantern rises. [NPC:"+b+"|helpful|acquaintance][NPC_NOTE:"+b+"|sells ore]");});
+      var second=wsNpcByName(b);
+      if(!second||second.met!==21||first.met!==12||first.status!=="wary"||!memory.npcs[b]||!/lantern/.test(memory.npcs[b].firstEncounter)||/sells ore/.test(JSON.stringify(memory.npcs[a]))||!/sells ore/.test(JSON.stringify(memory.npcs[b])))return roster503();
+      if(_speakerVoiceSubject(b).owner!==second)return "voice owner "+b;
+    }
+    return true;
+  });
+  t("#863 a cast or speech observation alone cannot move the gaoler to the mine",function(){
+    var a="Turtle-Shelled Gaoler",b="Turtle-Shelled Merchant",tags=["[SCENE_CAST:"+b+"]","[SAY:"+b+"]Welcome."],i;
+    for(i=0;i<tags.length;i++){
+      w503();on503(a);worldState.world.location="Mine";
+      var r=quiet(function(){return applyMuts(tags[i]);}).r;
+      if(scenePresentNow(a)||r.muts.join(" ").indexOf("Present: "+a)>=0)return r.muts.join(" ");
+    }
+    return true;
+  });
+  t("#863 explicit aliases, offices, abbreviated names, ambiguous descriptions and literal sentry controls",function(){
+    w503();var a="Turtle-Shelled Gaoler",b="Turtle-Shelled Merchant";on503(a);
+    if(resolveNpcName("Iron-Ward Sentry")!=="Iron-Ward Sentry"||resolveNpcName("Cedric Blackwell")!=="Cedric Blackwell")return "unrelated label";
+    memory.npcs[a].aliases.push(b);
+    if(resolveNpcName(b)!==a||_speakerVoiceSubject(b).owner!==wsNpcByName(a))return "registered alias";
+    w503();on503("Sheriff Belor Hemlock");on503("Morwen Zethran");
+    if(resolveNpcName("Hemlock")!=="Sheriff Belor Hemlock"||resolveNpcName("Captain Morwen")!=="Morwen Zethran")return "office/short form";
+    w503();on503(a);on503("Turtle-Shelled");
+    return resolveNpcName(b)===b?true:"veto selected a second candidate";
+  });
+
   section("#503 a name that contradicts the record is another person");
   function w503(){makeIdWorld();worldState.turn=78;worldState.npcs=[];memory.npcs={};}
   function roster503(){return worldState.npcs.map(function(n){return n.name+" ["+(n.status||"")+"|"+(n.pronouns||"?")+"]";}).join("; ");}

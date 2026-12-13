@@ -13,8 +13,8 @@ function npcWordTable(o){return keyedDict(o);}
 var _NPC_STOP=npcWordTable({sheriff:1,father:1,mother:1,lord:1,lady:1,ser:1,sir:1,captain:1,master:1,mistress:1,
   brother:1,sister:1,saint:1,st:1,king:1,queen:1,prince:1,princess:1,dame:1,elder:1,dr:1,doctor:1,
   professor:1,the:1,old:1,young:1,a:1,an:1,man:1,woman:1,girl:1,boy:1,child:1,lad:1,lass:1,
-  stranger:1,guard:1,barkeep:1,keeper:1,innkeeper:1,merchant:1,wife:1,husband:1,soldier:1,priest:1,
-  priestess:1,mage:1,wizard:1,knight:1,thief:1,beggar:1,drunk:1,unnamed:1});
+  stranger:1,guard:"role",barkeep:"role",keeper:"role",innkeeper:"role",merchant:"role",wife:1,husband:1,soldier:"role",priest:"role",
+  priestess:"role",mage:"role",wizard:"role",knight:"role",thief:"role",beggar:"role",drunk:"role",unnamed:1});
 // Memoized (AUDIT_FABLE_07_16 #3): pure function of an immutable string, recomputed O(N) per
 // resolveNpcName all-keys scan and O(N) per ragKnownNames rebuild. Map growth is bounded by the
 // distinct NPC-name vocabulary; no eviction. Null-prototype map so hostile keys ("__proto__",
@@ -142,13 +142,26 @@ function npcEndResponse(prev){_npcSaid=prev||null;}
 // "" = nothing contradicts; otherwise the reason in plain words, for the receipt. The crown clause asks for a
 // surname-only overlap (one shared token, and it closes the longer name): "King Underbough" beside "Prince Aldric
 // Underbough" is father and son, but "King Aldric" beside him is the same man, crowned.
+/* A role dropped from the END can make a shared description look like a short name
+   in either direction. Only one role needs to be in the stop table. Preserve a bare
+   short form and offices before names ("Captain Morwen"). */
+function npcRoleConflict(name,k){
+  function parts(s){
+    var w=npcNameWords(npcPossessed(s));
+    if(_NPC_POSS_ARTICLE[w[0]])w.shift();
+    return w;
+  }
+  var x=parts(name),y=parts(k),a=x.pop(),b=y.pop();
+  if(a===b||!x.length||x.length!==y.length||(_NPC_STOP[a]!=="role"&&_NPC_STOP[b]!=="role"))return "";
+  return x.join(" ")===y.join(" ")?a+" and "+b+" are different roles":"";
+}
 function npcKeptApart(name,k,shortT,longT){
   var a=npcNameSays(npcPossessed(name)),b=npcRecordSays(k),said=_npcSaid?npcSexOfPronouns(_npcSaid[String(name).trim()]):null;/* #616: the possessor's title is not the name's */
   if(said)a.sex=said;
   if(a.sex&&b.sex&&a.sex!==b.sex)return (a.sex==="m"?"he":"she")+", not "+(b.sex==="m"?"he":"she");
   if(a.age&&b.age&&a.age!==b.age)return a.age+", not "+b.age;
   if(a.crown&&b.crown&&a.crown!==b.crown&&shortT.length===1&&longT.length>1&&longT[longT.length-1]===shortT[0])return a.crown+", not "+b.crown;
-  return "";
+  return npcRoleConflict(name,k);
 }
 // ── #504 (owner ruling 2026-10-01): the one question the names cannot answer ────────────────
 // A kin or rank title plus a SURNAME only ("Queen Underbough"), beside the one record that has a given name and does not
