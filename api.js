@@ -1584,7 +1584,7 @@ function buildArcDriftNudge(){
       return "[ENGINE NOTE — ARC DRIFT CHECK (not a player action): the arc '"+arc.title+"' is still active, but its originating quest '"+mq+"' has already been completed. If this arc's story is genuinely finished, emit [ARC_COMPLETE:"+arc.title+"] with its reward. If real work legitimately remains, that is fine — do NOT force it closed: answer [ARC_CONTINUE:"+arc.title+"|why] to confirm it, and keep it converging toward the arc's objective"+(arc.objective?" ('"+arc.objective+"')":"")+" instead of sprawling into new open-ended threads. (Repeats about every "+ARC_DRIFT_RECHECK+" turns; after two unanswered checks it becomes a required choice.)]";
     }
   }
-  return"";
+  return earlySolutionNote(sk,memory.quests);
 }
 // #127-②: quest pressure through the FRONT door. When an arc is ACTIVE but the story has never
 // staged it — no live/offered quest matches its title AND no archived quest does (an archived
@@ -1608,6 +1608,7 @@ function buildArcStagingNudge(){
       for(k=0;k<ql.length;k++){if((ql[k].status==="active"||ql[k].status==="offered")&&arcTitleMatch(arc.title,ql[k].title)){tracked=true;break;}}
       if(!tracked)for(k=0;k<qkeys.length;k++){var aq=memory.quests[qkeys[k]];if(aq&&arcTitleMatch(arc.title,aq.title||qkeys[k])){tracked=true;break;}}
       if(tracked)continue;
+      if(qkeys.length&&earlySolutionNote(sk,memory.quests,true)===arc.title)continue;
       var last=worldState.arcStaged&&worldState.arcStaged[arc.title];
       if(last!=null&&(worldState.turn-last)<ARC_DRIFT_RECHECK)continue;
       if(!worldState.arcStaged)worldState.arcStaged=keyedDict();

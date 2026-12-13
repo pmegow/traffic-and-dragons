@@ -587,6 +587,7 @@ function confirmStoryTransfer(items,changes){
   return window.confirm("The handoff is unclear. Take these items as part of this turn?\n\n"+list+"\n\nCancel to leave this turn unapplied and try again.");
 }
 function validateSuggestion(text,man){
+  if(epilogueDecision(text)==="close")return {rule:"progress",detail:"campaign still open"};
   if(custodyRepeat(text))return {rule:"custody",detail:"already carried"};
   var i,j,t=String(text||""),npcs=worldState.npcs||[];
   var present=keyedDict();for(i=0;i<man.npcs.length;i++)present[String(man.npcs[i]).toLowerCase()]=1;
@@ -2735,6 +2736,7 @@ function commitGmTurn(resp,opts){
   try {
   var _audioMuts=null,_audioRespawns=worldState.respawns||0;
   var o=opts||{};
+  reviewProgress(resp,o.playerTxt);
   reviewCustody(resp,o.playerTxt,"story",null,o.custody);
   if(typeof clearPendingAction==="function")clearPendingAction();/* #14: a committed turn supersedes any persisted failed action */
   /* #197: an IN-BAND model refusal ("I cannot continue generating content for this scene…" —
@@ -3018,7 +3020,10 @@ async function sendAction(override,opts){
   /* #329: a typed action while a roll is pending lets the check lapse — the story moves on without it. */
   /* #325: the offered ending is a DECISION, not an action — no model call, a modal decides. */
   if(!(opts&&opts.silent)&&typeof endingChoiceFromText==="function"&&typeof endingOffered==="function"){var _eoTxt=override!==null?override:(inp?inp.value.trim():"");
-    if(_eoTxt&&endingChoiceFromText(_eoTxt)&&endingOffered()){if(inp)inp.value="";if(typeof showEndingOfferModal==="function")showEndingOfferModal();else endingDecide("write");return;}}
+    var _ep=(opts&&opts.ttRetry)||activeChatTab==="tabletalk"?"":epilogueDecision(_eoTxt);
+    if(_ep==="close"&&typeof showCloseCampaignModal==="function"){showCloseCampaignModal();return;}
+    if(_ep==="offer"&&!worldState.spineComplete)endingOffered();/* #325b: derive the stamp before a legacy ending can be decided */
+    if(_ep==="offer"||(_eoTxt&&endingChoiceFromText(_eoTxt)&&endingOffered())){if(inp)inp.value="";if(typeof showEndingOfferModal==="function")showEndingOfferModal();else endingDecide("write");return;}}
   var txt=override!==null?override:inp.value.trim();if(!txt)return;
   if(!(opts&&opts.silent)&&!(opts&&opts.replaceRefusal)&&refusalAgainChosen(txt)&&unappliedRefusalNow()){if(inp)inp.value="";return rerollLast();}/* #777 U3: the engine's own button after a refusal — a decision, not an action */
   if(worldState.clockHold)delete worldState.clockHold;/* #368: a hold lives for exactly one turn */
@@ -3189,6 +3194,7 @@ async function sendAction(override,opts){
       // The whole commit sequence lives in commitGmTurn (audit 07-16 #5) — shared with
       // beginAdventure. This path's order is the canonical one commitGmTurn reproduces.
       if(typeof atlasDiscoveryCheck==="function")atlasDiscoveryCheck(_mapTurnContext);
+      reviewProgress(resp,txt);
       var _custody=reviewCustody(resp,txt,"story",confirmStoryTransfer);
       var _mapDiscoveries=(typeof atlasDiscoveryRequest==="function")?await atlasDiscoveryRequest(resp):null;
       _rollReply=(opts&&opts.rollTag)||null;/* #793: which roll this reply answers - taken once by the commit below. Set here, above the #759 wait: suites pin the wait to the commit */
@@ -4097,6 +4103,7 @@ async function beginAdventure(){
     // Unified commit (audit 07-16 #5): inherits sendAction's canonical UA6 order — transcript/
     // sessionLog/state now persist BEFORE the opening scene renders, so a display throw can no
     // longer strand a saved state that lacks the opening narration. isOpening: no turn++.
+    reviewProgress(resp,"");
     var _openingCustody=reviewCustody(resp,"","story",confirmStoryTransfer);
     var _openingDiscoveries=(typeof atlasDiscoveryRequest==="function")?await atlasDiscoveryRequest(resp):null;
     commitGmTurn(resp,{mapExtraction:_openingDiscoveries,userMsg:intro,audioScope:_openingAudioScope,isOpening:true,custody:_openingCustody,onMutated:function(){_openingCommitted=true;/* E82 latch for the opening (user ruling 2026-07-16) */}});
@@ -4953,6 +4960,7 @@ async function suggestQuestCompletion(title){
     var resp=await callGM(auditMsg,null,700,upgradeModelFor(),{kind:"sync"});
     var _qs=questReviewSynthesize(resp,title);resp=_qs.text;/* #321: the verdict lines become the tags the model forgot */
     reviewDisclosure(resp);
+    reviewProgress(resp,"");
     reviewCustody(resp,"");
     var R=applyMuts(resp,{allow:REVIEW_CALL_TAGS});/* the one parser — reopen guards, #205b, reward parsing all apply; #264: quest/item/reward whitelist, everything else strips loudly */
     saveAll();if(typeof syncUI==="function")syncUI();

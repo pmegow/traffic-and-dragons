@@ -1,6 +1,7 @@
 {
-  "version": "v1.1550",
+  "version": "v1.1551",
   "actions": [
+    "Check progress before rewards, recognize alternate routes and ask before ending an unfinished campaign.",
     "Check who takes an item before changing inventory. Ask once when a handoff is unclear.",
     "Keep private arc reasons off screen and check for undiscovered facts before narrating, suggesting actions or reading recaps.",
     "Characters with a shared description and different occupations keep separate introductions, voices and memories.",

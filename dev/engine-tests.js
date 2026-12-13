@@ -34020,6 +34020,82 @@ t("genderLabel: F→Female, NB→Non-binary, else Male (incl. unset)",function()
     return reject===3&&calls===1?true:"a receipt escaped its scope or overrode a refusal";
   });
 
+  section("#861 progress before payment");
+  function progress861(objective){
+    w503();worldState.skeleton={acts:[{title:"The Court",status:"active",arcs:[{title:"The Inquiry",status:"active"},{title:"The Road",status:"pending"}]}]};
+    worldState.questLog=[{title:"The Inquiry",status:"active",objectives:[{text:objective,done:false},{text:"Salute the guard",optional:true,done:false}]}];
+  }
+  function blocked861(raw,action){
+    var before=JSON.stringify([worldState,sessionLog,memory]),e=null;
+    try{commitGmTurn(raw,{logPlayer:true,playerTxt:action||"I look.",userMsg:action||"I look."});}catch(err){e=err;}
+    return e&&e.progress&&JSON.stringify([worldState,sessionLog,memory])===before?true:"progress was not held: "+(e&&e.message);
+  }
+  t("#861 both #836 disengagements leave the full pre-reply state intact",function(){
+    var failures=[];
+    ["","_run2"].forEach(function(suffix){
+      w503();worldState.turn=0;
+      function read(name){return JSON.parse(__fsForTests.readFileSync(__rootForTests+"/"+name,"utf8"));}
+      applyBlueprint(read("samples/modeltestcampaign.blueprint"));
+      var c=read("dev/corpus_playtest_v11540_gemini38"+suffix+".json"),stop=suffix?10:9;
+      for(var i=0;i<stop;i++){
+        var x=c.raw[i];worldState.turn=x.turn;
+        var res=quiet(function(){return applyMuts(x.raw);}).r;
+        if(res.errors&&res.errors.length)throw new Error("replay error at "+i+": "+res.errors);
+        sessionLog.push({role:"assistant",content:x.raw});
+      }
+      if(!worldState.questLog.length||worldState.skeleton.acts[0].arcs[0].status!=="active")throw new Error("wrong preimage");
+      var result=blocked861(c.raw[stop].raw,c.log[stop-1].action);if(result!==true)failures.push("t"+stop+" "+result);
+    });
+    return failures.length?failures.join(", "):true;
+  });
+  t("#861 completion cannot pay through a missing, false, or retroactively optional required step",function(){
+    var bad=["[QUEST:The Inquiry|done]","[QUEST_STEP:The Inquiry|Find proof|false|optional][QUEST:The Inquiry|finished]","[QUEST_STEP:The Inquiry|Other|yes][ARC_COMPLETE:The Inquiry]","[QUEST_STEP:The Inquiry|Find proof|true][QUEST_STEP:The Inquiry|Find proof|false][QUEST:The Inquiry|complete]"];
+    for(var i=0;i<bad.length;i++){progress861("Find proof");if(blocked861("You move on. "+bad[i]+"[GOLD:+10][XP:10]")!==true)return "unguarded "+i;}
+    return true;
+  });
+  t("#861 a valid negotiated shortcut earns once with its last required tick, optional undone",function(){
+    if(typeof reviewProgress!=="function")return "no preflight";
+    progress861("Enter the mine");var raw="The guard agrees. You enter through the flue without fighting. [QUEST_STEP:The Inquiry|Enter the mine|yes][QUEST:The Inquiry|completed][ARC_COMPLETE:Arc 1: The Inquiry]";
+    reviewProgress(raw,"I negotiate a passage.");quiet(function(){applyMuts(raw);});
+    return memory.quests["The Inquiry"].objectives[0].done&&worldState.character.xp===50&&worldState.skeleton.acts[0].arcs[1].status==="active"?true:"wrong award, record or successor";
+  });
+  t("#861 wrong and chained titles and a live act cannot carry dependent rewards",function(){
+    var bad=["[ARC_COMPLETE:The Inquest]","[ARC_COMPLETE:The Inquiry][ARC_COMPLETE:The Road]","[ACT_COMPLETE:The Court]","[ACT_COMPLETE:Wrong]","[ARC_CONTINUE:The Inquiry|still open][ARC_COMPLETE:The Inquiry]"];
+    for(var i=0;i<bad.length;i++){progress861("Find proof");worldState.questLog=[];if(blocked861(bad[i]+"[XP:10]")!==true)return "accepted "+i;}
+    return true;
+  });
+  t("#861 a lead, permission, unopened exhibit and waived fee are not achieved outcomes",function(){
+    var rows=[["Reach the court","The guard grants you permission to travel. You turn away."],["Inspect the prison","You have leave to visit the prison. You remain outside."],["Expose both crimes","The annex lies folded. Nobody has compared the seals."],["Claim the fee","You waive the fee in exchange for an oath."],["Report to Rowan","Avel promises to deliver the message."],["Track down the witch","The patrol agrees to search. She remains at large."]];
+    for(var i=0;i<rows.length;i++){progress861(rows[i][0]);if(blocked861(rows[i][1]+" [QUEST_STEP:The Inquiry|"+rows[i][0]+"|true][QUEST:The Inquiry|completed]")!==true)return "unguarded "+i;}
+    return true;
+  });
+  t("#861 delegated companion want stays live, locating the quarry can resolve it",function(){
+    w503();on503("Petra","he/him");worldState.npcs[0].partyMember=true;worldState.npcs[0].charSheet={name:"Petra",agenda:{want:"Track down the witch"}};
+    var r=blocked861("The patrol agrees to investigate. The witch is still at large. [COMPANION_AGENDA_DONE:Petra]");if(r!==true)return r;
+    reviewProgress("The patrol finds the witch at the ford. [COMPANION_AGENDA_DONE:Petra]","Ask the patrol.");return true;
+  });
+  t("#861 exact future achievements prompt a bounded active-arc review without a chain close",function(){
+    progress861("Find proof");worldState.questLog=[];memory.quests["The Road"]={title:"The Road",status:"completed"};
+    var a=buildArcDriftNudge();
+    if(a.indexOf("ARC_COMPLETE:The Inquiry")<0||a.indexOf("ARC_CONTINUE:")<0||a.length>500||a.indexOf("ARC_COMPLETE:The Road")>=0||worldState.skeleton.acts[0].arcs[1].status!=="pending")return "wrong fork: "+a;
+    return !buildArcDriftNudge()?true:"repeated inside cooldown";
+  });
+  t("#861 an explicit epilogue routes to a decision while the live arc and XP remain untouched",function(){
+    progress861("Find proof");if(typeof epilogueDecision!=="function")return "no route";
+    if(epilogueDecision("I ask for an epilogue without a sequel.")!=="close"||epilogueDecision("I ask the bard to write the ending of her book.")||epilogueDecision("Do not write the ending."))return "wrong decision";
+    if(!validateSuggestion("Ask for an epilogue",buildSceneManifest())||worldState.ended||worldState.character.xp!==0)return "unearned ending offered or committed";
+    worldState.skeleton.acts[0].status="completed";
+    return epilogueDecision("Write the ending.")==="offer"?true:"earned ending missed";
+  });
+
+  section("#861 prompt consistency");
+  t("#861 an already bypassed route gets one question instead of conflicting marching orders",function(){
+    progress861("Find proof");worldState.questLog=[];memory.quests["The Road"]={title:"The Road",status:"completed"};
+    if(buildArcStagingNudge()||!buildArcDriftNudge())return "asked for a replay or lost the review";
+    worldState.turn++;if(buildArcStagingNudge()||buildArcDriftNudge())return "review cooldown contradicted";
+    delete memory.quests["The Road"];return buildArcStagingNudge()?true:"ordinary staging blocked";
+  });
+
   section("#503 a name that contradicts the record is another person");
   function w503(){makeIdWorld();worldState.turn=78;worldState.npcs=[];memory.npcs={};}
   function roster503(){return worldState.npcs.map(function(n){return n.name+" ["+(n.status||"")+"|"+(n.pronouns||"?")+"]";}).join("; ");}
