@@ -812,7 +812,9 @@ function applySuggestionGate(acts){
   var man=buildSceneManifest(),out=[],i;
   for(i=0;i<acts.length&&i<3;i++){
     var t=String(acts[i]||"").trim();
-    var bad=t?validateSuggestion(t,man):{rule:"empty",detail:"blank suggestion"};
+    var hidden=disclosureRisk("[SUGGEST:"+t+"]");
+    if(hidden)t="";
+    var bad=hidden?{rule:"disclosure",detail:"undiscovered fact"}:t?validateSuggestion(t,man):{rule:"empty",detail:"blank suggestion"};
     if(!bad){out.push(t);continue;}
     var fb=suggestionFallback(man,out.concat(acts));
     console.warn("[actions] suggestion REJECTED ("+bad.rule+"): \""+t+"\" — "+bad.detail+"; replaced with \""+fb+"\"");
@@ -2717,6 +2719,7 @@ function commitUndoHead(u){
   if(typeof console!=="undefined")console.warn("[commit] the turn threw before its tags landed — the player's line and the turn count were put back (turn "+u.turn+"; audit U9)");
 }
 function commitGmTurn(resp,opts){
+  reviewDisclosure(resp);
   var _mapExtraction=(typeof atlasDiscoveryAccept==="function")?atlasDiscoveryAccept(resp,opts&&opts.mapExtraction):null;
   audioCommitDepth++;
   try {
@@ -3156,6 +3159,7 @@ async function sendAction(override,opts){
       }catch(_rrE){if(typeof console!=="undefined")console.warn("[refusal] #323 retry call failed: "+(_rrE&&_rrE.message)+" \u2014 committing the original refusal");}
       if(_rrTh&&_rrTh.remove)_rrTh.remove();
     }
+    reviewDisclosure(resp);
     if(!isTT)refuseCutReply(resp,_respFin);/* #785: before the roll's record rides in front and before anything commits */
     if(opts&&opts.rollTag&&!isTT){var _re=rollEchoDrop(resp,opts.rollTag);if(_re.dropped){resp=_re.text;if(typeof console!=="undefined")console.warn("[dice] #791 the GM repeated the roll's own [DICE:] record "+_re.dropped+" time"+(_re.dropped>1?"s":"")+" - taken out; the engine's record is the roll");}}/* #791: one card for one roll */
     if(opts&&opts.rollTag&&!isTT)resp=opts.rollTag+"\n"+String(resp||"");/* #329: the player's roll rides the continuation as the [DICE:] record the transcript keeps */
@@ -3195,7 +3199,7 @@ async function sendAction(override,opts){
     // B16: ctx:"turn" alone could not tell a Story turn from a Table Talk question from a silent
     // engine send — three very different failures under one fingerprint. Kept in the detail (the
     // GAS sheet's column schema is fixed) and ctx left alone so existing rows still dedup.
-    if(typeof reportError==="function")reportError("turn",e.message,((e&&e.stack)||"")
+    if(!(e&&e.storyReview)&&typeof reportError==="function")reportError("turn",e.message,((e&&e.stack)||"")
       +"\n(turn: "+(isTT?"tabletalk":"story")+((opts&&opts.silent)?", silent engine send":"")+(_tSent?", "+(Date.now()-_tSent)+"ms in flight":", failed before send")+")"
       +(_committed?"\n(state committed; display step failed)":""));/* #16: the mobile console is invisible — mail the failure */
     if(_committed){addMsg("system","Turn applied, but a display step failed: "+e.message);if(typeof carNotify==="function")carNotify("say","The turn was applied, but it could not be shown.");}/* audit 2026-11-19, V1: "error" arms tap-to-retry in the car — the tap sent the same action again, over state that had already landed; "say" (owner 2026-11-19) speaks it and arms nothing *//* no Retry — the mutation already landed (E82) */
@@ -3318,6 +3322,7 @@ async function rerollLast(){
     var resp=await callGM(prevU.content+((typeof atlasKnowledgeRerollNote==="function")?atlasKnowledgeRerollNote():""),null,1500); // current voice; no muts, no turn++ (1500 = the turn budget, v1.540)
     th.remove();
     if(typeof atlasKnowledgeReroll==="function")resp=atlasKnowledgeReroll(resp,prevA.content);
+    reviewDisclosure(resp);
     sessionLog.push({role:"user",content:prevU.content},{role:"assistant",content:resp});
     var clean=cleanTxt(resp),dice=diceTxt(resp);
     /* #197: the replacement is judged like any narration — a rerolled-in refusal must not become
@@ -4074,6 +4079,7 @@ async function beginAdventure(){
     if(typeof atlasClassifyStart==="function")await atlasClassifyStart(function(tx){setThinking(th,tx||"The world stirs...");});/* #708: the start's kind is asked of the story BEFORE the opening is written, so its MAP block shows the start as the story has it */
     var _openingMapContext=(typeof atlasDiscoveryContext==="function"&&atlasKnowledgeActive())?atlasDiscoveryContext():null;
     var resp=await callGM(intro);th.remove();
+    reviewDisclosure(resp);
     refuseCutReply(resp,gmTurnFinish);/* #785: an opening cut before its prose is refused, never committed as a silent first scene */
     if(typeof atlasDiscoveryCheck==="function")atlasDiscoveryCheck(_openingMapContext);
     // Unified commit (audit 07-16 #5): inherits sendAction's canonical UA6 order — transcript/
@@ -4902,6 +4908,7 @@ async function defineItemFromStory(rawItem,ev){
   if(typeof showToast==="function")showToast("\u270E Consulting the story about: "+rawItem+"…");
   try{
     var resp=await callGM(auditMsg,null,500,upgradeModelFor(),{kind:"sync"});
+    reviewDisclosure(resp);
     applyMuts(resp,{allow:REVIEW_CALL_TAGS});/* #264: a Define hallucination must not move the party or touch canon outside the item class */
     saveAll();
     var landed=false;pend=worldState.pendingItemDefs||[];
@@ -4931,6 +4938,7 @@ async function suggestQuestCompletion(title){
   try{
     var resp=await callGM(auditMsg,null,700,upgradeModelFor(),{kind:"sync"});
     var _qs=questReviewSynthesize(resp,title);resp=_qs.text;/* #321: the verdict lines become the tags the model forgot */
+    reviewDisclosure(resp);
     var R=applyMuts(resp,{allow:REVIEW_CALL_TAGS});/* the one parser — reopen guards, #205b, reward parsing all apply; #264: quest/item/reward whitelist, everything else strips loudly */
     saveAll();if(typeof syncUI==="function")syncUI();
     var explanation=cleanTxt(resp);
@@ -4951,6 +4959,7 @@ function applySynopsisResp(resp,basis,reason){
   var got=JSON.parse(repairModelJson(resp));
   var about=got?String(got.about||"").trim():"",now=got?String(got.now||"").trim():"",why=got?String(got.why||"").trim():"",open=got?String(got.open||"").trim():"";/* why/open: the 2026-10-28 ruling — the why and what is still untold */
   if(!about)throw new Error("the recap came back without its paragraph");
+  reviewDisclosure([about,why,open,now].join("\n"));
   return {turn:(worldState&&worldState.turn)||0,at:Date.now(),about:about,why:why,open:open,now:now,reason:String(reason||""),
     basis:{spine:synopsisSpineCount(worldState),chapters:basis?basis.chapters.length:0,eras:basis?basis.eras.length:0}};
 }
@@ -5023,6 +5032,7 @@ async function syncCharSheet(){
     var invBefore={player:invSnapshot(worldState.character.inventory)};/* #599 (c): DETACHED — applyMuts changes row counts in place, so a shared copy would read the AFTER state (gate 14) */
     var ci,_ivParty=livingPartyCompanions();/* user ruling 2026-07-16 (AUDIT_FABLE_07_16 #6): matches the living-only companions list above */
     for(ci=0;ci<_ivParty.length;ci++)invBefore[_ivParty[ci].name]=invSnapshot(_ivParty[ci].charSheet.inventory);
+    reviewDisclosure(resp);
     applyMuts(resp);/* #40: deliberately NO detectCoreMoments here — a sheet-sync correction is bookkeeping, not a story moment */
     delete worldState.placeDecls;/* #702 (review 4, finding 6): a bookkeeping parse declares no map place — only the turn's commit does; left here, the pre-send follow of the same turn would act on it */
     var who;for(who in invBefore){

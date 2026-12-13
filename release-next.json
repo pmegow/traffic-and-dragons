@@ -1,6 +1,7 @@
 {
-  "version": "v1.1548",
+  "version": "v1.1549",
   "actions": [
+    "Keep private arc reasons off screen and check for undiscovered facts before narrating, suggesting actions or reading recaps.",
     "Characters with a shared description and different occupations keep separate introductions, voices and memories.",
     "Unnamed character masking no longer replaces words inside place names like Forest Road.",
     "Character creation and sheets now avoid duplicated ancestry names, stack starting rations cleanly, collapse voice pickers, and match current XP levels.",

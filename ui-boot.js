@@ -431,7 +431,7 @@ function initReplaySession(){
       var wbE=worldState.eventHistory[worldState.eventHistory.length-1];
       wbSrc=typeof wbE==="string"?wbE:(wbE&&wbE.summary)||null;
     }
-    if(wbSrc)addMsg("narrator","<p><em>Previously:</em> "+escHtml(wbSrc)+"</p>");
+    if(wbSrc)addMsg("narrator","<p><em>Previously:</em> "+escHtml(publicRecapText(wbSrc))+"</p>");
   }
 }
 // Home navigation carries intent in the URL; only the existing New Game flow may save/switch campaigns.

@@ -3652,7 +3652,7 @@ function carRecapText(){
   var where=(typeof worldState!=="undefined"&&worldState&&worldState.world)?(worldState.world.sublocation||worldState.world.location||""):"";
   if(!ch.length)return "No chapters yet — this is the beginning."+(where?" You are at "+where+".":"");
   var last=ch[ch.length-1];
-  return "Previously: "+String(last.summary||"").trim()+(where?" You are at "+where+".":"");
+  return "Previously: "+publicRecapText(String(last.summary||"").trim())+(where?" You are at "+where+".":"");
 }
 
 /* #19 fourth pass (owner ruling 2026-09-23): Car Mode's ENTRY read. "When car-mode starts, just read the current scene, and
@@ -4600,6 +4600,8 @@ function synopsisPrompt(basis){
 /* The journal's block — a string, so the engine suite can read it. A save without a recap says so and offers the
    button, never a blank; the receipt is collapsed with its count; every text is escaped. */
 function synopsisBlockHtml(syn,groups,nowLines,turn){
+  function recapHtml(s){return escHtml(publicRecapText(s));}
+  if(syn)syn={turn:syn.turn,about:publicRecapText(syn.about),why:publicRecapText(syn.why),open:publicRecapText(syn.open),now:publicRecapText(syn.now)};
   var h="<div id='qm-syn' style='margin:2px 0 12px;'>",i,j,k;
   var ago=(syn&&turn!=null&&turn>syn.turn)?turn-syn.turn:0;
   var stamp=syn?("as of t"+syn.turn+(ago?" · "+ago+" turn"+(ago===1?"":"s")+" ago":"")):"not written yet";
@@ -4609,16 +4611,16 @@ function synopsisBlockHtml(syn,groups,nowLines,turn){
        :"<div style='font-size:12px;color:var(--t2);font-style:italic;margin:6px 0 8px;'>No recap yet — one is written when an arc or act completes, or now with Refresh.</div>";
   if(syn&&syn.why)h+=lbl+"Why you fight</div><div style='font-size:13px;color:var(--t1);line-height:1.55;margin:0 0 8px;'>"+escHtml(syn.why)+"</div>";
   var n=0;for(i=0;i<groups.length;i++){n+=groups[i].items.length;for(j=0;j<groups[i].arcs.length;j++)n+=groups[i].arcs[j].items.length;}
-  function items(list,indent){var s="";for(k=0;k<list.length;k++){var it=list[k];s+="<div style='font-size:12px;color:var(--t2);margin:3px 0 3px "+indent+"px;line-height:1.45;'><span style='font-size:10px;opacity:.7;'>"+escHtml(it.era?"t"+it.from+"–"+it.turn:"t"+it.turn)+"</span> "/* H13 */+escHtml(it.text)+"</div>";}return s;}
+  function items(list,indent){var s="";for(k=0;k<list.length;k++){var it=list[k];s+="<div style='font-size:12px;color:var(--t2);margin:3px 0 3px "+indent+"px;line-height:1.45;'><span style='font-size:10px;opacity:.7;'>"+escHtml(it.era?"t"+it.from+"–"+it.turn:"t"+it.turn)+"</span> "/* H13 */+recapHtml(it.text)+"</div>";}return s;}
   if(n){h+="<details style='margin:4px 0 8px;'><summary style='cursor:pointer;font-size:12px;color:var(--t2);'>What has happened · "+n+" chapter"+(n===1?"":"s")+"</summary>";
     for(i=0;i<groups.length;i++){var g=groups[i];
-      if(g.label)h+="<div style='font-size:12px;color:var(--t1);margin:8px 0 2px;'>"+escHtml(g.label)+(g.status==="completed"?" <span style='color:var(--grn);'>✓</span>":"")+"</div>";
+      if(g.label)h+="<div style='font-size:12px;color:var(--t1);margin:8px 0 2px;'>"+recapHtml(g.label)+(g.status==="completed"?" <span style='color:var(--grn);'>✓</span>":"")+"</div>";
       h+=items(g.items,16);
-      for(j=0;j<g.arcs.length;j++){var a=g.arcs[j];h+="<div style='font-size:12px;color:var(--t2);margin:5px 0 2px 16px;'>“"+escHtml(a.title)+"”"+(a.status==="completed"?" <span style='color:var(--grn);'>✓</span>":a.status==="active"?" (current)":"")+"</div>"+items(a.items,28);}
+      for(j=0;j<g.arcs.length;j++){var a=g.arcs[j];h+="<div style='font-size:12px;color:var(--t2);margin:5px 0 2px 16px;'>“"+recapHtml(a.title)+"”"+(a.status==="completed"?" <span style='color:var(--grn);'>✓</span>":a.status==="active"?" (current)":"")+"</div>"+items(a.items,28);}
     }
     h+="</details>";}
   if(nowLines.length||(syn&&syn.now)){h+=lbl+"Where you stand</div>";
-    for(i=0;i<nowLines.length;i++)h+="<div style='font-size:12px;color:var(--t1);margin:2px 0;'>"+escHtml(nowLines[i])+"</div>";
+    for(i=0;i<nowLines.length;i++)h+="<div style='font-size:12px;color:var(--t1);margin:2px 0;'>"+recapHtml(nowLines[i])+"</div>";
     if(syn&&syn.now)h+="<div style='font-size:12px;color:var(--t1);line-height:1.5;margin:4px 0 0;font-style:italic;'>"+escHtml(syn.now)+"</div>";}
   var open=syn?String(syn.open||"").trim():"";
   if(open&&!/^nothing\.?$/i.test(open))h+=lbl+"Still unknown</div><div style='font-size:12px;color:var(--t1);line-height:1.5;margin:0 0 4px;'>"+escHtml(open)+"</div>";

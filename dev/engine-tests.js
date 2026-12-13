@@ -33882,6 +33882,50 @@ t("genderLabel: F→Female, NB→Non-binary, else Male (incl. unset)",function()
     return resolveNpcName(b)===b?true:"veto selected a second candidate";
   });
 
+  section("#862 disclosure before publication");
+  function secret862(){
+    w503();
+    worldState.skeleton={acts:[{title:"The court",status:"active",arcs:[{title:"Commission",status:"active"},{title:"Seals",status:"pending",heldFacts:[{fact:"The parcel is forged.",shows:"Grit in the wax."},{fact:"The inverted leaf stamp"},{fact:"The stranger is in the library."}]}]}]};
+    return worldState.skeleton.acts[0].arcs;
+  }
+  t("#862 a continuation keeps its private reason out of the changes line and ring",function(){
+    var arcs=secret862(),why="The stranger has not yet been discovered in the library.";
+    var r=quiet(function(){return applyMuts("Glass breaks. [ARC_CONTINUE:Commission|"+why+"]");}).r;
+    if(arcs[0].continueReason!==why)return "reason lost";
+    return !/library/i.test(JSON.stringify([r.muts,worldState.tagLog]))?true:JSON.stringify(r.muts);
+  });
+  t("#862 forged parcel held before story, dice and speech, definitions and in-band choices",function(){
+    var bad=["You miss the inverted leaf stamp.","[CHECK:Investigation|+2|DC 12|misreading the provenance of the forged parcel]","[DICE:Investigation|11|failure]The parcel is forged.","[ITEM_DEF:Packet|0|The inverted leaf stamp]","[SUGGEST:Open the forged parcel|Run|Hide]","[ITEM_GAINED:Forged parcel]","[SAY:Mira]The stranger is in the library."],i;
+    for(i=0;i<bad.length;i++){
+      secret862();var before=JSON.stringify([worldState,memory,sessionLog]),e=null;
+      try{commitGmTurn(bad[i]+"[XP:4]",{playerTxt:"Look.",userMsg:"Look.",logPlayer:true,allowCheck:true});}catch(err){e=err;}
+      if(!e||!e.disclosure||/parcel|stamp|library/i.test(e.message)||JSON.stringify([worldState,memory,sessionLog])!==before)return "unsafe commit "+i+": "+(e&&e.message);
+    }
+    return true;
+  });
+  t("#862 separate suggestions, spoken and written recaps cannot repeat an unopened fact",function(){
+    secret862();memory.chapters=[{summary:"The parcel is forged.",turn:3}];
+    var acts=applySuggestionGate(["Open the forged parcel","Ask about the grit","Walk north"]),rejected=false;
+    try{applySynopsisResp('{"about":"The parcel is forged."}',null,"button");}catch(e){rejected=!!e.disclosure;}
+    var html=synopsisBlockHtml({about:"The parcel is forged."},[{items:[{text:"The inverted leaf stamp"}],arcs:[]}],[],5);
+    if(!rejected||/forged|inverted/i.test([acts,carRecapText(),html].join(" ")))return "disclosed in suggestion or recap: "+acts[0]+" / "+carRecapText();
+    return acts[1]==="Ask about the grit"&&memory.chapters[0].summary==="The parcel is forged."?true:"safe choice or stored canon changed";
+  });
+  t("#862 unmarked mysteries still protect premature check and proposed item verdicts",function(){
+    w503();var n=0;
+    ["[CHECK:Investigation|+2|DC 12|misreading the provenance of the forged parcel]","[ITEM_DEF:Silver Button|0|From the killer's sleeve]"].forEach(function(raw){
+      try{reviewDisclosure(raw);}catch(e){if(e.disclosure)n++;}
+    });
+    return n===2?true:"unguarded verdict ("+n+" held)";
+  });
+  t("#862 release follows the arc and related words are safe in unrelated contexts",function(){
+    var arcs=secret862();if(typeof reviewDisclosure!=="function")return "no publication guard";
+    reviewDisclosure("Grit in the wax. The smith forged a sword. [ARC_CONTINUE:Commission|The parcel is forged.]");
+    reviewDisclosure("[CHECK:Smithing|+2|DC 12|damaging the forged steel]");
+    arcs[1].status="active";reviewDisclosure("The parcel is forged. [CHECK:Look|+2|DC 12|dropping the forged parcel]");
+    return true;
+  });
+
   section("#503 a name that contradicts the record is another person");
   function w503(){makeIdWorld();worldState.turn=78;worldState.npcs=[];memory.npcs={};}
   function roster503(){return worldState.npcs.map(function(n){return n.name+" ["+(n.status||"")+"|"+(n.pronouns||"?")+"]";}).join("; ");}

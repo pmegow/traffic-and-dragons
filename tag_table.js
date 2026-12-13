@@ -1801,7 +1801,7 @@ var spBase=sp.nm.replace(/\s*\(.*\)/,"").toLowerCase().trim();if(spBase===spNm||
         _cfound=true;
         if(_cr)_carcs[_cj].continueReason=_cr;
         if(worldState.arcDriftNudged){for(_ck in worldState.arcDriftNudged){if(_ck.toLowerCase().indexOf(_carcs[_cj].title.toLowerCase()+"|")===0)worldState.arcDriftNudged[_ck]={t:worldState.turn,n:0};}}
-        R.muts.push("Arc continues: "+_carcs[_cj].title+(_cr?" — "+_cr:""));
+        R.muts.push("Arc continues: "+_carcs[_cj].title);
         break;
       }
     }

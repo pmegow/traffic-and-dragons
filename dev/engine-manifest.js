@@ -60,6 +60,7 @@ var ENGINE_MANIFEST = [
   { file: "item-kinds.js",         sym: "itemKindsSettle" },/* #776: the story files a carried item under its obvious inventory section */
   { file: "tag_table.js",          sym: "TAG_TABLE" },
   { file: "api.js",                sym: "buildSysPrompt" },
+  { file: "story-disclosure.js", sym: "reviewDisclosure" },
   { file: "table-talk.js",         sym: "ttMenuOutline" },
   { file: "campaign_generator.js", sym: "validateSkeletonStructure" },
   { file: "game.js",               sym: "checkLevelUp" },
