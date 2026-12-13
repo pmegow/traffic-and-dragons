@@ -589,11 +589,16 @@ function chooseStoryTransfer(plan,action){
   line.className="msg custody-choice";
   line.setAttribute("role","group");line.setAttribute("aria-label","Proposed exchange");
   line.style.cssText="align-self:stretch;border-left:3px solid var(--acc);background:var(--bg2);padding:12px 14px;font:14px/1.5 var(--font);color:var(--t0);overflow-wrap:anywhere";
-  var title=document.createElement("strong"),details=document.createElement("div"),hint=document.createElement("div");
+  var title=document.createElement("strong"),preview=document.createElement("div"),details=document.createElement("div"),hint=document.createElement("div");
   title.textContent=plan.leave?"Take the offer?":"Accept this exchange?";title.style.color="var(--acc)";
+  var prevTxt=typeof cleanTxt==="function"?cleanTxt(raw).trim():"";
+  if(prevTxt&&typeof nameMaskText==="function")prevTxt=nameMaskText(prevTxt);
+  preview.className="custody-preview";
+  preview.style.cssText="white-space:pre-wrap;margin:8px 0;padding:8px 10px;background:var(--bg1);border-left:2px solid var(--brd);max-height:240px;overflow-y:auto;font-size:13px;line-height:1.55;color:var(--t0)";
+  preview.textContent=prevTxt;
   details.style.cssText="white-space:pre-wrap;margin:6px 0";details.textContent=list;
   hint.textContent=plan.leave?"Either way, the story continues.":"Revise to go back before the exchange and change your action.";hint.style.cssText="font-size:12px;color:var(--t1);margin-bottom:6px";
-  line.appendChild(title);line.appendChild(details);line.appendChild(hint);
+  line.appendChild(title);if(prevTxt)line.appendChild(preview);line.appendChild(details);line.appendChild(hint);
   if(activeChatTab==="tabletalk")showToast("A handoff needs your decision in Story.");
   return new Promise(function(resolve,reject){
     var done=false,observer;

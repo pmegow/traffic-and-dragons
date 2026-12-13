@@ -560,7 +560,7 @@ function custodyPapers(key,action,line){
     /\byou (?:roll|fold|tuck|stow|slip)\b.{0,110}\b(?:under|beneath|inside|into|in) your (?:[\w-]+ ){0,2}(?:mail|ring-mail|leathers|pack|pocket|bag|belt|satchel)\b/.test(line)&&
     !/\b(?:not|never|cannot|instead|without|try|fail|could|would|might)\b/.test(line);
 }
-function custodyEvidence(gain,action,prose,single){
+function custodyEvidence(gain,action,prose,single,rawText){
   var owner=String(gain[2]||"").trim().toLowerCase(),key=itemPairKey(gain[3]).replace(/-/g," "),noun=key.split(/\s+(?:of|from|with|for)\s+/)[0].split(/\s+/).pop(),i;
   function mentions(s){
     var words=" "+s.replace(/[^a-z0-9\u00c0-\uffff]+/g," ")+" ";
@@ -592,8 +592,13 @@ function custodyEvidence(gain,action,prose,single){
     }
   }
   if(took)return true;
+  /* #868: an explicit player take paired with prose confirmation ("Take the scrap", "Your hand closes on the haft") passes even when opened with "I ask", provided the gained item matches the object or category named. */
+  var _catPaper=/\b(?:letter|scroll|report|missive|dispatch|document|sheet|parchment|vellum|deed|writ|note|scrap|packet)\b/,_catWeapon=/\b(?:weapon|blade|sword|dagger|axe|mace|club|cudgel|spear|bow|staff|halberd|hammer|knife)\b/;
+  var _kindMatch=about||(_catPaper.test(key)&&_catPaper.test(a))||(_catWeapon.test(key)&&_catWeapon.test(a));
+  if(!owner&&single&&_kindMatch&&/\b(?:and i take|i take it|pick up|grab|seize|pocket|carry the)\b/.test(a)&&/\b(?:take (?:it|the|this|that)|carry (?:it|the|this|that)|hand closes|hands close|grasp|heft|into your|in your|tuck|strap|sling|belt|pack|palm|yours)\b/.test(p))return true;
   var request=/\?|^(?:i )?(?:ask|consider|inspect|discuss|look|check|watch|examine|decide whether)\b/.test(a);
   if(request)return null;
+  if(!owner&&rawText&&/\[GOLD:\s*-\d/.test(rawText)&&/\b(?:buy|buying|bought|purchase|purchasing|order|pay for)\b/.test(a))return true;
   if(!owner&&/\b(?:take .+ up on|accept) (?:the |their |his |her )?offer\b/.test(a)&&/\b(?:hands?|turns?|passes?) over\b[^.!?]*\b(?:supplies|goods|bundle|gear|equipment)\b/.test(p))return true;
   if((about||single&&/\b(?:it|them)\b/.test(a))&&acquire.test(a)&&(!owner||a.indexOf(owner)!==-1||/\b(?:party|companions)\b/.test(a)))return true;
   /* A requested haul or shopping list may span several names. An inspection
@@ -606,7 +611,7 @@ function custodyAssessment(text,action,kind){
   while((m=re.exec(text)))if(kind==="define"||!custodyPaired(text,spans,m))pending.push(m);
   var prose=cleanTxt(text),ask=[],blocked=false;
   for(var i=0;i<pending.length;i++){
-    var evidence=kind==="define"?false:custodyEvidence(pending[i],action,prose,pending.length===1);
+    var evidence=kind==="define"?false:custodyEvidence(pending[i],action,prose,pending.length===1,text);
     if(evidence===false){blocked=true;break;}
     if(evidence===null)ask.push((pending[i][2]||"You")+" — "+pending[i][3]);
   }
@@ -637,11 +642,12 @@ function custodySceneOnly(text,allowed){
 }
 function custodySingleGain(text,action,check){
   var gain=/\[ITEM_GAINED:([^\[\]]+)\]/.exec(text);
-  if(!gain||!custodySceneOnly(text.replace(gain[0],""),/\[(?:ITEM_DEF:[^\[\]]+|SKILL_SUCCESS:Investigation)\]/g))return null;
-  var q=_qtyParse(gain[1]),prose=cleanTxt(text),both=action+" "+prose;
+  if(!gain)return null;
+  var rest=text.replace(gain[0],""),q=_qtyParse(gain[1]),prose=cleanTxt(text),both=action+" "+prose;
   var held=worldState.character&&invHolds(worldState.character.inventory||[],q.base);
-  var keep=held&&q.n===1&&!check.blocked&&check.ask.length&&/\b(?:keep (?:it|the|your|that|this)|yours to keep|already (?:on|in|at) your)\b/i.test(prose)&&
+  var keep=held&&q.n===1&&!check.blocked&&check.ask.length&&!/\[(?:GOLD:\s*-|(?:COMPANION_)?ITEM_LOST:|(?:COMPANION_)?ITEM_GAINED:)/.test(rest)&&/\b(?:keep (?:it|the|your|that|this)|yours to keep|already (?:on|in|at) your)\b/i.test(prose)&&
     !/\b(?:another|additional|extra|second|more|new|two|pair|copy|spare|buy|purchase|loot)\b/i.test(both);
+  if(!keep&&!custodySceneOnly(rest,/\[(?:ITEM_DEF:[^\[\]]+|SKILL_SUCCESS:[^\[\]]+|NPC(?:_NOTE|_NAMED|_SEEN_AS|_PRONOUN)?:[^\[\]]+|SCENE_CAST:[^\[\]]+|LOCATION:[^\[\]]+|SUBLOCATION:[^\[\]]+|WEATHER:[^\[\]]+|SOUNDSCAPE:[^\[\]]+)\]/g))return null;
   /* A disputed act of taking cannot be rewritten as an inspection. */
   var look=/\b(?:inspect|examine|read|study|compare|observe|point|watch|look|show|check|without taking|leave .{0,50}(?:alone|in place|untouched))\b/i.test(action);
   var moved=/\b(?:hand(?:s|ed|ing)?|giv(?:e|es|ing)|pass(?:es|ed)?|lend(?:s)?|deliver(?:s|ed)?|offer(?:s|ed)?|sell(?:s)?|take|took|borrow|accept|purchase|buy|trade|pay|return|pick up|grab|collect|pocket|receive|recover|retrieve|seize|stow|tuck|slip|pack|satchel|palm|inventory|loot|claim|equip|wear|carry|carrying|acquire|obtain|steal|remove)\b/i;
@@ -658,7 +664,7 @@ function custodySingleGain(text,action,check){
    “only the ring” against exactly one carried item, never a fuzzy alias. */
 function custodyOnlyReturn(text,action){
   var only=action.match(/^(?:i )?(?:return|give back|hand back) only (?:the |my )?([^.,!?]+?)(?: to [^.,!?]+)?[.!]?$/i);
-  if(!only||!custodySceneOnly(text,/\[ITEM_LOST:[^\[\]]+\]/g))return null;
+  if(!only||!custodySceneOnly(text,/\[(?:ITEM_LOST|NPC(?:_NOTE|_NAMED|_SEEN_AS|_PRONOUN)?|SCENE_CAST|QUEST_STEP|LOCATION|SUBLOCATION):[^\[\]]+\]/g))return null;
   var inv=worldState.character.inventory||[],rows=invEntries(inv),key=itemKey(only[1]),target=null,i;
   if(!key||/\b(?:and|or)\b/.test(key))return null;
   for(i=0;i<rows.length;i++){
@@ -681,10 +687,43 @@ function custodyOnlyReturn(text,action){
   if(hits!==1||other!==1||conflict||cleanTxt(next)!==prose)return null;
   return {text:next,ask:[],notice:"Only the requested item was returned. Other belongings kept."};
 }
+/* #868 (S44): a carried unique item cannot vanish via [ITEM_LOST:] when neither the action
+   nor the prose mentions it (nor a trade/companion gift/general pack loss). */
+function custodyUnexplainedLoss(text,action){
+  if(!worldState||!worldState.character||/\[(?:GOLD:\s*\+?\d|ITEM_RENAMED:|COMPANION_ITEM_GAINED:)/.test(text))return null;
+  var inv=worldState.character.inventory||[],rows=invEntries(inv),prose=cleanTxt(text);
+  var both=" "+String(action+" "+prose).toLowerCase().replace(/[^a-z0-9\u00c0-\uffff]+/g," ")+" ";
+  var generalLoss=/\b(?:hand|give|pass|return|drop|leave|lose|lost|burn|tear|rip|break|smash|destroy|spend|use|drink|eat|consume|surrender|confiscate|steal|stole|snatch|toss|throw|file|place|put|set)\w*\s+(?:it|them|all|everything|your (?:pack|bag|gear|belongings))\b/i;
+  if(generalLoss.test(action+" "+prose))return null;
+  var kept=[],stop=/^(?:from|with|that|this|your|into|onto|over|under|piece|item)$/;
+  var next=text.replace(/\[ITEM_LOST:([^\[\]]+)\]/g,function(tag,label){
+    var q=_qtyParse(label);
+    if(q.n!==1)return tag;
+    var found=_invEntryFind(rows,q.base);
+    if(found<0||rows[found].qty!==1)return tag;
+    var words=itemPairKey(q.base).replace(/-/g," ").split(/\s+/).filter(function(w){return w.length>=4&&!stop.test(w);});
+    if(!words.length)return tag;
+    for(var wi=0;wi<words.length;wi++){
+      if(both.indexOf(" "+words[wi]+" ")!==-1||both.indexOf(" "+words[wi]+"s ")!==-1)return tag;
+    }
+    kept.push(q.base);
+    return "";
+  });
+  if(!kept.length||cleanTxt(next)!==prose)return null;
+  return {text:next,ask:[],notice:"Kept "+kept.join(", ")+" — no transfer or loss in the scene."};
+}
 function prepareStoryCustody(raw,playerTxt,roll){
   var text=String(raw||""),action=String(playerTxt||""),plan={text:text,ask:[]};
   if(!/\[(?:COMPANION_)?ITEM_GAINED:/.test(text)){
-    return !roll&&/\[ITEM_LOST:[^\]]+\][\s\S]*\[ITEM_LOST:/.test(text)&&custodyOnlyReturn(text,action)||plan;
+    if(!roll&&/\[ITEM_LOST:[^\]]+\][\s\S]*\[ITEM_LOST:/.test(text)){
+      var onlyRes=custodyOnlyReturn(text,action);
+      if(onlyRes)return onlyRes;
+    }
+    if(/\[ITEM_LOST:/.test(text)){
+      var lossRes=custodyUnexplainedLoss(text,action);
+      if(lossRes)return lossRes;
+    }
+    return plan;
   }
   /* A roll continuation carries an engine note, never fresh consent. Only
      recover the initiating action for a directly adjacent player/GM pair. */

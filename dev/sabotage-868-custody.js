@@ -1,5 +1,5 @@
 const sabotage = require("./sabotage.js");
-process.exitCode = sabotage.prove({
+let rc = sabotage.prove({
   file: "inventory.js", command: ["node", ["dev/run-tests.js", "#868 custody at the story boundary"]],
   cases: [
     { label: "leave a definition after suppressing the grant",
@@ -13,6 +13,18 @@ process.exitCode = sabotage.prove({
       mustFail: "#868 already carried loan" },
     { label: "let a silent roll overwrite a refusal",
       find: "if(roll&&intent&&custodyAssessment", replace: "if(false&&intent&&custodyAssessment",
-      mustFail: "#868 a rolled refusal" }
+      mustFail: "#868 a rolled refusal" },
+    { label: "let an unexplained unique loss vanish from inventory (S44)",
+      find: "var lossRes=custodyUnexplainedLoss(text,action);", replace: "var lossRes=null;",
+      mustFail: "#868 S44 unexplained loss" }
   ]
 });
+rc |= sabotage.prove({
+  file: "game.js", command: ["node", ["dev/run-tests.js", "#868 custody at the story boundary"]],
+  cases: [
+    { label: "ask the player blind without previewing GM narration",
+      find: 'preview.className="custody-preview";', replace: 'preview.className="";',
+      mustFail: "#868 chooseStoryTransfer previews the clean GM narration" }
+  ]
+});
+process.exitCode = rc;

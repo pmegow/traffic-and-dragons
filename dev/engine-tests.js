@@ -34015,6 +34015,48 @@ t("genderLabel: F→Female, NB→Non-binary, else Male (incl. unset)",function()
     return !/confirmStoryTransfer|The handoff is unclear/.test(g)&&
       (g.match(/prepareStoryCustody\(resp,[^;]+;[\s\S]{0,400}?atlasDiscoveryRequest\(resp\)/g)||[]).length===2?true:"missing story preflight or native prompt";
   });
+  t("#868 S48 kept loan works even when NPC, quest, or arc tags share the same turn",function(){
+    w503();worldState.character.inventory=["Fae Loop","Rowan's Ring"];
+    var raw='Stillwater says, "Keep the seeing stone, hunter." [NPC:King Stillwater|generous|ally][QUEST_STEP:The Door Between Leaves|Secure passage|true][ITEM_GAINED:Fae Loop]';
+    var p=story868(raw,"I ask for passage.");
+    if(p.ask.length||/ITEM_GAINED:Fae Loop/.test(p.text)||!/\[NPC:King Stillwater/.test(p.text)||!/\[QUEST_STEP:/.test(p.text))return "failed multi-tag keep: "+JSON.stringify(p);
+    quiet(function(){applyMuts(p.text);});
+    return invEntries(worldState.character.inventory).filter(function(r){return r.name==="Fae Loop";})[0].qty===1?true:"duplicated held loan";
+  });
+  t("#868 S14 rolled inspection with NPC or Perception skill tags keeps the roll result without adding the item",function(){
+    w503();worldState.transcript=[{r:"player",t:77,x:"I inspect every cell without taking anything."},{r:"gm",t:78,x:"Roll Investigation."}];
+    var dice="[DICE:Investigation|12|0|12|12|success]";
+    var raw=dice+"\nMoss and silt cover the floor. Orvaine watches quietly. [NPC:Orvaine|attentive|acquaintance][SKILL_SUCCESS:Perception][ITEM_GAINED:Dry cloth][ITEM_DEF:Dry cloth|category=gear|effect=planted]";
+    var p=story868(raw,"[ENGINE: Resolve the roll.]",dice);
+    return !p.ask.length&&p.notice&&!/ITEM_GAINED|ITEM_DEF/.test(p.text)&&/\[NPC:Orvaine/.test(p.text)&&/\[SKILL_SUCCESS:Perception\]/.test(p.text)?true:JSON.stringify(p);
+  });
+  t("#868 S44 unexplained loss of a carried unique item is held while genuine returns still remove it",function(){
+    w503();worldState.character.inventory=["Certified comparison copy","Fae Loop"];
+    var s44="Grist smashes the iron dies and flees down the shaft. [QUEST:Answer Grist|completed][ITEM_LOST:Certified comparison copy]";
+    var p=story868(s44,"I propose elected gatekeepers and public trade.");
+    if(p.ask.length||/ITEM_LOST:Certified comparison copy/.test(p.text)||!p.notice)return "unexplained S44 loss escaped: "+JSON.stringify(p);
+    var real="Brix files the comparison copy in his chest. [ITEM_LOST:Certified comparison copy]";
+    var p2=story868(real,"I hand the comparison copy to Brix.");
+    return p2.text===real?true:"genuine return was blocked: "+JSON.stringify(p2);
+  });
+  t("#868 natural purchase phrasing, category pickup and explicit take-permission pass without interrupting",function(){
+    w503();
+    var cases=[
+      ["Word reaching the factor means I leave now. I buy two days of travel rations.","The market takes your coin without ceremony. [GOLD:-4][ITEM_GAINED:Travel rations][ITEM_GAINED:Travel rations]"],
+      ["Pick up an abandoned slaver weapon from the ash.","Your hand closes on the iron-bound haft. [ITEM_GAINED:Slaver's Cudgel]"],
+      ["I ask the King to let me carry the letter with me, and I take it.",'King Rowan bows. "Take the scrap, sellsword. Carry it into the muck." [ITEM_GAINED:Sealed Letter]']
+    ];
+    for(var i=0;i<cases.length;i++){
+      var p=story868(cases[i][1],cases[i][0]);
+      if(p.ask.length||p.text!==cases[i][1])return "interrupted legitimate transfer "+i+": "+JSON.stringify(p);
+    }
+    return true;
+  });
+  t("#868 chooseStoryTransfer previews the clean GM narration before asking the player to decide",function(){
+    var g=__fsForTests.readFileSync(__rootForTests+"/game.js","utf8");
+    var fn=g.slice(g.indexOf("function chooseStoryTransfer("),g.indexOf("function validateSuggestion("));
+    return /custody-preview/.test(fn)&&/cleanTxt\(raw\)/.test(fn)?true:"chooseStoryTransfer still asks blind without previewing prose";
+  });
 
   section("#864 custody before credit");
   function custody864(act,raw){
