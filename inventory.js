@@ -306,6 +306,17 @@ function _invEntryFind(es,name){
    first (rows, the flag on the row); nothing uncarried is worn — refused LOUDLY, as always (#388). */
 function wornSet(cs,item,on,who,tag){tag=tag||"EQUIPPED";/* #599 (d2), review 7: the console names the spelling the GM used */if(!cs)return {ok:false,reason:"no sheet"};var h=invHealSheet(cs);if(!h.ok){if(typeof console!=="undefined")console.warn("[attire] "+tag+" refused — "+h.reason);return {ok:false,reason:h.reason};}
   var inv=cs.inventory,ii=_invLegacyFind(inv,item);
+  if(typeof worldState!=="undefined"&&worldState&&worldState.itemRegistry){
+    var owners=itemHolders(worldState).filter(function(h){return h.sheet===cs;});
+    if(owners.length){
+      try{
+        var holder=owners[0].name,idx=itemRegistryIndex(worldState),ref=itemResolve(idx,holder,item);
+        if(idx[ref].equipped===!!on)return {ok:false,reason:on?"already worn":"not worn",item:idx[ref].name};
+        itemBatch(worldState,[{fields:["update",ref,holder,"equipped",on?"on":"off"]}],true);
+        return {ok:true,item:idx[ref].name};
+      }catch(err){if(!err.custody)throw err;console.warn("[attire] "+err.message);return {ok:false,reason:err.message};}
+    }
+  }
   if(ii<0){if(on&&typeof console!=="undefined")console.warn("[attire] "+tag+": '"+item+"' is not in "+(who||cs.name||"?")+"'s inventory — nothing is equipped that is not carried; emit [ITEM_GAINED:] first (#388)");return {ok:false,reason:on?"not carried":"not worn"};}
   var r=invEquip(inv,inv[ii].name,on);if(r.ok)return {ok:true,item:r.row.name};return {ok:false,reason:on?"already worn":"not worn",item:inv[ii].name};}
 /* wornPrune and wornRename RETIRED (the #599 cleanup commit, v1.1209): on rows the invariant "nothing equipped that is not
@@ -502,10 +513,10 @@ function groupInventory(inv,sheet){/* #599 (d2), review 5: the SHEET (optional) 
 // the same row twice) so a GM turn that spliced the array between the mark and the button never drops
 // the row that slid into a marked index. Pure and DOM-free — the sheet is a thin shell over these.
 function invDropMarkKey(idx,name){return String(idx|0)+"|"+String(name);}
-function invDropToggle(marks,idx,name){
+function invDropToggle(marks,idx,name,inv){
   marks=marks||{};var k=invDropMarkKey(idx,name),out={},m;
-  for(m in marks){if(Object.prototype.hasOwnProperty.call(marks,m)&&marks[m]&&m!==k)out[m]=true;}
-  if(!marks[k])out[k]=true;
+  for(m in marks){if(Object.prototype.hasOwnProperty.call(marks,m)&&marks[m]&&m!==k)out[m]=marks[m];}
+  if(!marks[k])out[k]=inv&&inv[idx]&&inv[idx].instance?inv[idx].instance.uuid:true;
   return out;
 }
 function invDropCount(marks){var n=0,m;if(!marks)return 0;for(m in marks){if(Object.prototype.hasOwnProperty.call(marks,m)&&marks[m])n++;}return n;}
@@ -527,7 +538,9 @@ function invDropPlan(inv,marks){
   for(k in marks){
     if(!Object.prototype.hasOwnProperty.call(marks,k)||!marks[k])continue;
     var bar=k.indexOf("|"),idx=parseInt(k.slice(0,bar),10),name=k.slice(bar+1),at=-1;
-    if(idx>=0&&idx<inv.length&&_invMarkIs(inv,idx,name)&&!seen[idx])at=idx;
+    if(typeof marks[k]==="string"){
+      for(i=0;i<inv.length;i++)if(inv[i]&&inv[i].instance&&inv[i].instance.uuid===marks[k]&&!seen[i]){at=i;name=inv[i].name;break;}
+    }else if(idx>=0&&idx<inv.length&&_invMarkIs(inv,idx,name)&&!seen[idx])at=idx;
     else{for(i=0;i<inv.length;i++){if(_invMarkIs(inv,i,name)&&!seen[i]){at=i;break;}}}
     if(at<0){stale.push(name);continue;}
     seen[at]=true;live.push({idx:at,name:name});
@@ -535,8 +548,17 @@ function invDropPlan(inv,marks){
   live.sort(function(a,b){return a.idx-b.idx;});
   return {drop:live,stale:stale,count:live.length,ok:live.length>0};
 }
-function invDropApply(inv,plan){
+function invDropApply(inv,plan,ws,owner){
   var names=[],i;
+  if(ws&&ws.itemRegistry){
+    var ops=plan.drop.map(function(d){
+      var row=inv[d.idx];
+      if(!row||!row.instance||row.name!==d.name)itemIssue("selection changed");
+      names.push(row.name);
+      return {fields:["destroy",row.instance.ref,owner||"hero"],uuid:row.instance.uuid};
+    });
+    itemBatch(ws,ops,true);return names;
+  }
   for(i=plan.drop.length-1;i>=0;i--)inv.splice(plan.drop[i].idx,1);/* highest first: the lower indices stay true */
   for(i=0;i<plan.drop.length;i++)names.push(plan.drop[i].name);
   return names;
@@ -635,6 +657,7 @@ function reviewCustody(raw,playerTxt,kind,decide,receipt){
   if(/\[ITEM_OP\b/.test(raw)&&kind!=="story")custodyRefuse();
   raw=itemCanonicalText(worldState,String(raw||""));
   if(worldState&&worldState.itemRegistry)itemReviewProposal(worldState,String(raw||""),String(playerTxt||""),false);
+  if(worldState&&worldState.itemRegistry&&kind==="story")itemOpsFromText(worldState,raw,false);
   var text=String(raw||""),action=String(playerTxt||"");
   if(!/\[(?:COMPANION_)?ITEM_GAINED:/.test(text))return;
   if(receipt&&receipt.ws===worldState&&receipt.turn===worldState.turn&&receipt.text===text&&receipt.action===action&&kind==="story")return;

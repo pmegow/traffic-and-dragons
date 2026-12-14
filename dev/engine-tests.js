@@ -34554,6 +34554,170 @@ t("genderLabel: F→Female, NB→Non-binary, else Male (incl. unset)",function()
     itemSetDetails(worldState,"I4",by868("I4").uuid,{identified:true});
     return buildItemBibleBlock().indexOf(e.effect)>=0&&itemPromptRegister(worldState).indexOf("magical")>=0;
   });
+  section("#868 unified transactions");
+  function unchanged868(fn){
+    var before=JSON.stringify([worldState,memory]);
+    try{fn();return "accepted an invalid transaction";}catch(e){if(!e.custody)throw e;}
+    return JSON.stringify([worldState,memory])===before?true:"refusal wrote state";
+  }
+  t("#868 all six actions share a detached transaction and CREATE allocates only at commit",function(){
+    pack868();var start=JSON.stringify(worldState),ids=worldState.itemRegistry.next;
+    var b=["create|hero|Rain stone|1","update|I3|hero|equipped|on","destroy|I2|hero","move|I4|hero|Hilde","use|I1|2"];
+    itemBatch(worldState,b,false);
+    if(start!==JSON.stringify(worldState))return "preview wrote";
+    itemBatch(worldState,b,true);
+    if(by868("I2")||!by868("I3").equipped||by868("I4").holder!=="Hilde"||by868("I1").charges!==98||by868("I"+ids).name!=="Rain stone")return "wrong publication";
+    worldState.itemBible.flask={category:"tool",uses:"3 charges (water)",effect:"drink"};
+    op868("create|hero|Flask|1");op868("use|I6|2");op868("recharge|I6|1|water");
+    return by868("I6").charges===2;
+  });
+  t("#868 invalid last operation rolls back minting, ownership, equipment and destruction",function(){
+    pack868();return unchanged868(function(){itemBatch(worldState,["create|hero|Rain stone|1","update|I4|hero|equipped|on","destroy|I3|hero","move|I2|hero|Hilde","use|I1|101"],true);});
+  });
+  t("#868 a contextual gift changes ownership without a move or a second copy",function(){
+    pack868();var id=by868("I4").uuid;
+    itemSetDetails(worldState,"I4",id,{owner:"Hilde"});
+    var s="Hilde says the Cloud lamp is yours to keep. [ITEM_OP:update|I4|hero|owner|hero]";
+    var q=prepareStoryCustody(s,"I accept Hilde's gift of the lamp.");
+    applyMuts(q.text,{deferSave:true});
+    return by868("I4").owner==="hero"&&by868("I4").uuid===id&&inventoryCountOf(worldState.character.inventory,"Cloud lamp")===1;
+  });
+  t("#868 story create runs through inspection, declined offers and duplicate-copy review",function(){
+    pack868();var a=prepareStoryCustody("You read the Rain stone without touching it. [ITEM_OP:create|hero|Rain stone|1]","I inspect the Rain stone without taking it.");
+    if(/ITEM_OP|ITEM_GAINED/.test(a.text)||a.ask.length)return "inspection gained the stone";
+    var b=prepareStoryCustody("She gives you another Cloud lamp. [ITEM_OP:create|hero|Cloud lamp|1]","I accept another Cloud lamp.");
+    return b.ask.length===1&&/separate copy/.test(b.ask[0]);
+  });
+  t("#868 no invented identity, hidden loss, type rewrite or declined gift via the six actions",function(){
+    pack868();var cases=["destroy|I2|hero","update|I2|hero|effect|Flight","update|I3|hero|owner|Hilde","update|I4|hero|identified|true","create|hero|I33|1","create|hero|Arrows|-2","destroy|I3|Hilde","update|I1|hero|charges|999","recharge|I1|40|purchase"];
+    for(var i=0;i<cases.length;i++){
+      var result=unchanged868(function(){prepareStoryCustody("You inspect the rubbing. [ITEM_OP:"+cases[i]+"]","I look without giving or destroying anything.");});
+      if(result!==true)return cases[i]+": "+result;
+    }
+    return true;
+  });
+  t("#868 mixed typed and name changes resolve once, with no partial payment on late failure",function(){
+    pack868();worldState.character.coin=500;
+    var a=unchanged868(function(){applyMuts("[GOLD:-1 gp][ITEM_GAINED:Travel rations x2][ITEM_LOST:Missing stone]",{deferSave:true});});
+    if(a!==true)return a;
+    var r=applyMuts("[GOLD:-1 gp][ITEM_OP:create|hero|Travel rations|2]",{deferSave:true});
+    return !r.errors.length&&worldState.character.coin===400&&by868("I1").charges===102;
+  });
+  t("#868 registered sales and purchases cannot overdraw or land despite a failed shop gate",function(){
+    pack868();worldState.character.coin=2;
+    var a=unchanged868(function(){applyMuts("[ITEM_GAINED:Rain stone][GOLD:-10 gp]",{deferSave:true});});
+    if(a!==true)return a;
+    arrows868();var cash=worldState.character.coin;
+    var r=applyMuts("[GOLD:-1 gp][ITEM_OP:create|hero|Arrow|5]",{deferSave:true});
+    return worldState.character.coin===cash&&by868("I1").charges===100&&r.muts.some(function(m){return /Trade refused/.test(m);});
+  });
+  t("#868 legacy map admission assigns exactly one ID per live stack before pickup",function(){
+    arrows868();var node=memory.map.nodes[currentNodeKey()];
+    var next=worldState.itemRegistry.next,ref="I"+next;
+    node.items=[{name:"Arrow",qty:14,taken:false,by:worldState.character.name},{name:"Stone",qty:1,taken:true}];
+    itemRegistryAdmit(worldState,memory);
+    var a=by868(ref),mark=JSON.stringify([worldState,memory]);
+    if(!a||a.charges!==14||worldState.itemRegistry.next!==next+1)return "wrong migrated rows";
+    itemRegistryAdmit(worldState,memory);
+    if(mark!==JSON.stringify([worldState,memory]))return "migration repeated";
+    applyMuts("[ITEM_GAINED:Arrow x2]",{deferSave:true});
+    return by868(ref).uuid===a.uuid&&by868(ref).charges===12&&by868("I1").charges===102&&node.items[0].qty===12;
+  });
+  t("#868 processor is traversed by tags, counter, sheet equipment, details, rest and undo",function(){
+    pack868();startNodeStamp();var original=itemBatch,seen=[];
+    try{
+      itemBatch=function(ws,bodies,commit,ctx){if(commit)seen.push(bodies.length);return original.apply(this,arguments);};
+      function check(name,invoke){var before=seen.length;invoke();if(seen.length!==before+1)throw Error(name+" bypassed the batch or committed twice");}
+      check("tag",function(){applyMuts("[ITEM_GAINED:Travel rations x2]",{deferSave:true});});
+      check("rename",function(){applyMuts("[ITEM_RENAMED:Lantern flower|Sun flower]",{deferSave:true});});
+      check("details",function(){itemSetDetails(worldState,"I4",by868("I4").uuid,{condition:"worn"});});
+      check("attire",function(){wornSet(worldState.character,"Cloud lamp",true);});
+      op868("use|I4|1");
+      check("rest",function(){itemRegistryRest(worldState);});
+      check("counter",function(){ledgerApply({netCp:1,lines:[{kind:"buy",name:"Travel rations",qty:2}]},{});});
+      check("chest",function(){ledgerApply({netCp:0,lines:[{kind:"stow",name:"Cloud lamp",qty:1}]},{key:currentNodeKey()});});
+      check("undo",function(){_stashUndoApply(worldState.stashMoves[0],[]);});
+      return by868("I4").charges===3&&by868("I4").condition==="worn"&&by868("I3").name==="Sun flower";
+    }finally{itemBatch=original;}
+  });
+  t("#868 a stale mark or receipt cannot delete or reclaim a same-name replacement",function(){
+    pack868();startNodeStamp();
+    var inv=worldState.character.inventory,marks=invDropToggle({},3,"Cloud lamp",inv);
+    op868("destroy|I4|hero");op868("create|hero|Cloud lamp|1");
+    if(invDropPlan(worldState.character.inventory,marks).ok)return "the mark jumped to a replacement";
+    op868("move|I5|hero|here");
+    var entry=worldState.stashMoves[0];
+    op868("move|I5|here|hero");op868("destroy|I5|hero");op868("create|hero|Cloud lamp|1");op868("move|I6|hero|here");
+    return unchanged868(function(){itemUndo(worldState,[entry],[]);});
+  });
+  t("#868 manual sync preserves current identity, private details, order and device charge",function(){
+    pack868();op868("use|I4|1");var id=by868("I4").uuid;
+    var draft=invApplyLines(worldState.character.inventory,["Cloud lamp","Travel rations x4","Rain stone"]);
+    if(!draft.ok)return draft.reason;
+    itemSyncPack(worldState,draft.rows);
+    if(invEntryName(worldState.character.inventory,0)!=="Cloud lamp"||by868("I4").uuid!==id||by868("I4").charges!==2||by868("I1").charges!==4||by868("I2")||by868("I5").name!=="Rain stone")return "sync lost a copy";
+    op868("destroy|I4|hero");op868("create|hero|Cloud lamp|1");
+    return unchanged868(function(){itemSyncPack(worldState,draft.rows);});
+  });
+  t("#868 an unauthorized, repeated or different object cannot ride a transaction",function(){
+    pack868();var cases=[
+      ["A lamp shines. [ITEM_OP:update|I4|hero|name|Amulet]","I just inspect my lamp."],
+      ["Hilde gives you a lamp. [ITEM_OP:update|I1|hero|owner|hero]","I accept the lamp."],
+      ["You sell a Cloud lamp. [ITEM_OP:destroy|I4|hero][GOLD:+1 gp]","I will not sell my Cloud lamp."],
+      ["You take a stone. [ITEM_OP:create|hero|Rain stone|1][ITEM_GAINED:Rain stone]","I take the Rain stone."],
+      ["The lamp stays put. [ITEM_OP:move|I4|hero|Hilde][ITEM_GAINED:Cloud lamp]","I hand Hilde the Cloud lamp."],
+      ["You give Hilde a ration. [ITEM_LOST:Travel rations][COMPANION_ITEM_GAINED:Hilde|Travel rations x3]","I give Hilde a ration."]
+    ];
+    for(var i=0;i<cases.length;i++){
+      var a=unchanged868(function(){prepareStoryCustody(cases[i][0],cases[i][1]);});
+      if(a!==true)return cases[i][0]+" "+a;
+    }
+    return true;
+  });
+  t("#868 an authorized sale and relabel land once without resetting a device",function(){
+    pack868();worldState.character.coin=0;op868("use|I4|1");
+    var id=by868("I4").uuid;
+    var p=prepareStoryCustody("You rename your Cloud lamp Rain lantern. [ITEM_OP:update|I4|hero|name|Rain lantern]","I rename the Cloud lamp Rain lantern.");
+    applyMuts(p.text,{deferSave:true});
+    if(by868("I4").uuid!==id||by868("I4").charges!==2||by868("I4").name!=="Rain lantern")return "lost device";
+    p=prepareStoryCustody("You sell the Rain lantern. [GOLD:+12 sp][ITEM_OP:destroy|I4|hero]","I sell the Rain lantern.");
+    applyMuts(p.text,{deferSave:true});
+    return !by868("I4")&&worldState.character.coin===120;
+  });
+  t("#868 a library pack replay uses the processor and preserves stack identity",function(){
+    arrows868();var sh=worldState.character,id=by868("I1").uuid,prev=itemBatch,count=0;
+    worldState.stashMoves=[{at:2,by:sh.name,action:"placed",pack:{name:"Arrow",units:5}},{at:3,by:sh.name,action:"taken",pack:{name:"Arrow",units:2}}];
+    try{
+      itemBatch=function(ws,ops,commit){if(commit)count++;return prev.apply(this,arguments);};
+      var out=stashMovesReplay(sh,1);
+      return count>0&&out.applied===7&&by868("I1").uuid===id&&by868("I1").charges===97;
+    }finally{itemBatch=prev;}
+  });
+  t("#868 a stale allocator or wrong campaign cannot claim another item's reference",function(){
+    pack868();worldState.campId="my-world";var next=worldState.itemRegistry.next;
+    itemRegistryAdmit(worldState,{campId:"other",map:{nodes:{Forest:{items:[{name:"Ring",qty:1}]}}}});
+    if(worldState.itemRegistry.next!==next)return "foreign items imported";
+    worldState.itemRegistry.next=2;
+    return unchanged868(function(){itemBatch(worldState,["create|hero|Moon ring|1"],true);});
+  });
+  t("#868 story commands cannot address items minted earlier in the same batch",function(){
+    pack868();return unchanged868(function(){itemBatch(worldState,["create|hero|Rain stone|1","destroy|I5|hero"],true);});
+  });
+  t("#868 confirmed duplicate copies retain the duplicate warning and the original receipt",function(){
+    pack868();var id=by868("I4").uuid;
+    var r=applyMuts("[ITEM_OP:create|hero|Cloud lamp|1]",{deferSave:true});
+    return !!worldState.dupItemPending&&worldState.dupItemPending.item==="Cloud lamp"&&r.muts.indexOf("+Cloud lamp")!==-1&&by868("I4").uuid===id&&by868("I5").uuid!==id;
+  });
+  t("#868 declared sales cannot turn a gift into an extra sale or earn coin across blocks",function(){
+    pack868();worldState.character.coin=0;
+    return unchanged868(function(){applyMuts("[GOLD:+5 gp] The next thing happens. [ITEM_OP:destroy|I4|hero]",{deferSave:true});});
+  });
+  t("#868 registered stock cannot pay a purchase with a free copy of a nearby stash",function(){
+    pack868();startNodeStamp();worldState.character.coin=200;
+    op868("move|I4|hero|here");
+    applyMuts("[GOLD:-1 gp][ITEM_OP:create|hero|Cloud lamp|1]",{deferSave:true});
+    return by868("I4").holder!=="hero"&&by868("I5").holder==="hero"&&worldState.character.coin===100;
+  });
   section("#868 custody at the story boundary");
   function story868(text,act,roll){
     return prepareStoryCustody(text,act,roll);
@@ -36692,7 +36856,7 @@ t("#527(15) own speaker stays exempt and current memories remain available",func
     if(invMarkResolve(inv,1,"rope")!==1||invMarkResolve(inv,0,"Torch")!==0)return "a mark resolves by key, never by the whole entry";
     inv.splice(0,1);if(invMarkResolve(inv,1,"Rope")!==0)return "after a splice the name finds its row at the new index: "+invMarkResolve(inv,1,"Rope");
     var plan=invDropPlan(inv,{"1|Rope":true,"0|ropes":true,"5|Hat":true});if(plan.count!==2||plan.drop.map(function(d){return d.idx;}).join()!=="0,1"||plan.stale.join()!=="ropes")return "two marks for one row claim it once (the second is stale); a moved row is found by name: "+JSON.stringify(plan);
-    var us=__fsForTests.readFileSync(__rootForTests+"/ui-sheets.js","utf8");if(us.indexOf("invDropToggle(_invDropMarksFor(owner),at,invEntryName(cs.inventory,at))")<0||us.indexOf('data-name="\'+escHtml(invEntryName(c.inventory,_row.sourceIndex))')<0)return "the sheet marks by the entry's NAME (invEntryName), never its text";
+    var us=__fsForTests.readFileSync(__rootForTests+"/ui-sheets.js","utf8");if(us.indexOf("invDropToggle(_invDropMarksFor(owner),at,invEntryName(cs.inventory,at),cs.inventory)")<0||us.indexOf('data-name="\'+escHtml(invEntryName(c.inventory,_row.sourceIndex))')<0)return "the sheet marks by the entry's NAME (invEntryName), never its text";
     if(invEntryName(["Torch x3",{name:"Rope x2",qty:1}],0)!=="Torch"||invEntryName(["Torch x3",{name:"Rope x2",qty:1}],1)!=="Rope x2")return "invEntryName decodes a string and keeps a row's name literal";
     return true;
   });

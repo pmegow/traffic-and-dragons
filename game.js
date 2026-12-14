@@ -47,7 +47,7 @@ function startGame(char,toneName,toneVoice,authorId){
   // travel, so first-visit [LOCATION_DESC/SIZE/ITEM] and NPC last-seen stamps at the opening
   // location were silently dropped (fileLocationDesc/etc. early-return with no node).
   startNodeStamp();/* #481 C11: visited from turn 0 even when a village or blueprint minted the node first */
-  itemRegistryAdmit(worldState);
+  itemRegistryAdmit(worldState,memory);
   /* Public geography exists before the first save and opening; private generated recipes never seed a new game. */
   try{atlasCreate(null,{knowledge:true});atlasFollow();}
   catch(_ae){delete worldState.atlas;atlasProblem("starting the public map",_ae);}
@@ -432,11 +432,10 @@ function ledgerLog(muts,src){
 function ledgerApply(plan,ctx){
   var c=worldState&&worldState.character;if(!c||!plan||!plan.lines||!plan.lines.length)return {ok:false,reason:"nothing marked",muts:[]};
   var key=ctx&&ctx.key,net=plan.netCp|0,lines=plan.lines,muts=[],i,j,q;
+  if(worldState.itemRegistry)return itemLedger(worldState,plan,key);
   /* check: every removal against a copy of the pack, the coin against the purse, every take against the row */
   var sim=invSnapshot(c.inventory),node=key&&memory&&memory.map?memory.map.nodes[key]:null;/* #599 (c): DETACHED — the check removes from the copy, never from the live rows (gate 14) */
   for(i=0;i<lines.length;i++){var l=lines[i];
-    if((l.kind==="stow"||l.kind==="take")&&itemChestConflict(worldState,key,sim,l.name))
-      return {ok:false,reason:l.name+" has different ownership or details here — nothing moved",muts:[]};
     if(l.kind==="sell"||l.kind==="stow"){for(j=0;j<l.qty;j++){if(!removeInventoryItem(sim,l.name))return {ok:false,reason:(j?"only "+j+" of "+l.name+" x"+l.qty+" is in the pack":l.name+" is no longer in the pack")+" — nothing moved",muts:[]};if(l.kind==="stow"&&invFragsHaveFields([removeInventoryItem.lastRow]))return {ok:false,reason:l.name+" carries fields the chest cannot hold — nothing moved",muts:[]};}}/* #599 (c2), review 4c: I5 — a chest row is name and count */
     if(l.kind==="buy"||l.kind==="take"){for(j=0;j<l.qty;j++)if(!addInventoryItem(sim,l.name))return {ok:false,reason:l.name+" cannot land in the pack ("+(addInventoryItem.lastRefusal||"refused")+") — nothing moved",muts:[]};}/* #599 (c2), review 2: a refused gain is found on the COPY, before the coin moves */
     if(l.kind==="stow"||l.kind==="take"){if(!node)return {ok:false,reason:"no place on record — nothing moved",muts:[]};}
@@ -452,7 +451,6 @@ function ledgerApply(plan,ctx){
     if(ln.kind==="take"){var tk=fileLocationItem(ln.name,"taken",R.turn,null,null,{key:key,units:n});muts.push("Taken: "+ln.name+(n>1?" ×"+n:""));stashMoveRecord(R,{name:ln.name,units:tk.n||n,action:"taken",key:tk.key,by:c.name,pack:{name:ln.name,units:n}});moved=true;}}
   if(net){c.coin=(Number(c.coin)||0)-net;muts.push((net<0?"+":"-")+fmtCoin(Math.abs(net)));}
   invHealSheet(c);/* cleanup 1: the writer leaves a HEALED sheet — a leftover worn list folds into the rows' flags (what wornPrune did under its old name) */
-  if(worldState.itemRegistry)itemRegistryAdmit(worldState);
   if(moved&&R.moveGrp)worldState.stashUndoGrp=R.moveGrp;else delete worldState.stashUndoGrp;/* #481 D1: a trade ends the chance to undo what came before */
   ledgerLog(muts,"ledger");
   return {ok:true,muts:muts,grp:R.moveGrp||null};
@@ -1956,12 +1954,12 @@ function _stashUndoCheck(e,curKey,curWorld){
   return {ok:true};
 }
 function _stashUndoApply(e,muts){
+  if(worldState.itemRegistry)return itemUndo(worldState,[e],muts);
   var hero=worldState.character&&worldState.character.name,sh=e.pack?stashActorSheet(e.by||hero):null,j,qs=e.units>1?" x"+e.units:"";
   if(e.action==="placed"){fileLocationItem(e.name,"taken",worldState.turn,null,null,{key:e.key,units:e.units});/* #599 (c): the count rides as an argument */muts.push("Taken: "+e.name+(e.units>1?" ×"+e.units:""));
     if(sh){for(j=0;j<e.pack.units;j++)addInventoryItem(sh.inventory,e.pack.name);muts.push("+"+e.pack.name+(e.pack.units>1?" x"+e.pack.units:"")+((e.by&&e.by!==hero)?" ("+e.by+")":""));}}
   else{if(sh){for(j=0;j<e.pack.units;j++)removeInventoryItem(sh.inventory,e.pack.name);muts.push("-"+e.pack.name+(e.pack.units>1?" x"+e.pack.units:"")+((e.by&&e.by!==hero)?" ("+e.by+")":""));invHealSheet(sh);/* cleanup 1: the heal wornPrune was */}
     fileLocationItem(e.name,"placed",worldState.turn,null,null,{key:e.key,units:e.units});muts.push("Left: "+e.name+(e.units>1?" ×"+e.units:""));}
-  if(worldState.itemRegistry){itemPlace(worldState,{name:e.name,units:e.units,key:e.key,by:e.by,pack:e.pack,action:e.action==="taken"?"placed":"taken"},sh&&e.action==="taken"?removeInventoryItem.lastRow:null);itemRegistryAdmit(worldState);}
 }
 function _stashUndoSaid(e){
   var hero=worldState.character&&worldState.character.name,nm=e.name+(e.units>1?" x"+e.units:"");
@@ -1977,7 +1975,11 @@ function undoLastItemMove(){
   var grp=[];for(i=ring.length-1;i>=0&&ring[i].grp===g;i--)grp.push(ring[i]);/* newest first — undone in reverse */
   var cur=currentNodeKey(),curKey=(typeof locResolve==="function")?locResolve(cur):cur,curWorld=(typeof locResolve==="function")?locResolve(worldState.world.location):worldState.world.location;
   for(i=0;i<grp.length;i++){var chk=_stashUndoCheck(grp[i],curKey,curWorld);if(!chk.ok){if(typeof console!=="undefined")console.warn("[stash] undo refused — "+chk.reason+"; nothing moved (#481 D1)");return {ok:false,reason:chk.reason};}}
-  var muts=[];for(i=0;i<grp.length;i++)_stashUndoApply(grp[i],muts);
+  var muts=[];
+  if(worldState.itemRegistry){
+    try{itemUndo(worldState,grp,muts);}
+    catch(err){if(!err.custody)throw err;console.warn("[stash] "+err.message);return {ok:false,reason:err.message};}
+  }else for(i=0;i<grp.length;i++)_stashUndoApply(grp[i],muts);
   ring.splice(ring.length-grp.length,grp.length);delete worldState.stashUndoGrp;/* the undone moves leave the record — a refresh must not re-apply them */
   ledgerLog(muts,"undo");
   var said=grp.slice().reverse().map(_stashUndoSaid).join(" ");
@@ -1985,11 +1987,17 @@ function undoLastItemMove(){
   return {ok:true,name:grp.map(function(e){return e.name;}).reverse().join(", "),action:tail.action,key:tail.key,units:tail.units,pack:!!tail.pack,muts:muts,said:said};
 }
 function stashMovesReplay(sheet,copyMark){
+  if(sheet&&typeof worldState!=="undefined"&&worldState&&worldState.itemRegistry)itemRegistryAdmit(worldState);
   var out={applied:0,missed:[],legacy:0};if(!sheet||typeof worldState==="undefined"||!worldState||typeof kindDef!=="function"||!kindDef().populateFromLibrary)return out;
   if(!sheet.inventory)sheet.inventory=[];
   var ring=worldState.stashMoves||[],since=(typeof copyMark==="number")?copyMark:null,latest=null,firstTurn=null,i,j;
   for(i=0;i<ring.length;i++){var e=ring[i];if(!e.at||e.by!==sheet.name)continue;if(firstTurn===null)firstTurn=e.turn;if(latest===null||e.at>latest)latest=e.at;
     if(!e.pack||(since!==null&&e.at<=since))continue;
+    if(worldState.itemRegistry){
+      try{itemReplayReceipt(worldState,sheet,e);out.applied+=e.pack.units;}
+      catch(err){if(!err.custody)throw err;console.warn("[stash] replay refused: "+err.message);out.missed.push(e.pack.name);}
+      continue;
+    }
     if(e.action==="placed"){for(j=0;j<e.pack.units;j++){if(removeInventoryItem(sheet.inventory,e.pack.name))out.applied++;else{out.missed.push(e.pack.name);break;}}}
     else{for(j=0;j<e.pack.units;j++)addInventoryItem(sheet.inventory,e.pack.name);out.applied+=e.pack.units;}}
   if(latest!==null){if(!sheet.stashMarks)sheet.stashMarks=keyedDict();sheet.stashMarks[stashMarkKey()]=latest;}

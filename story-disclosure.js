@@ -54,7 +54,7 @@ function disclosureRisk(raw){
   }
   /* Older adventures have no authored rows. Only examine labels, never
      prohibit a discovery in prose. A question from the player is not proof. */
-  var labels=text.match(/\[(?:CHECK|DICE|ITEM_DEF|ITEM_GAINED|ITEM_RENAMED|SUGGEST|ACTIONS|QUEST|QUEST_STEP):[^\]]*\]/gi);
+  var labels=text.match(/\[(?:CHECK|DICE|ITEM_DEF|ITEM_OP|(?:COMPANION_)?ITEM_(?:GAINED|RENAMED)|SUGGEST|ACTIONS|QUEST|QUEST_STEP):[^\]]*\]/gi);
   if(!labels)return false;
   var verdicts=disclosureWords(labels.join(" ")).match(DISCLOSURE_VERDICT_RE);
   if(!verdicts)return false;

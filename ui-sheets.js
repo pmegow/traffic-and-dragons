@@ -58,7 +58,7 @@ function markInvItem(owner,idx,ev,name){
   idx=parseInt(idx,10);var cs=_invOwnerSheet(owner);if(!cs||isNaN(idx))return;
   var at=invMarkResolve(cs.inventory,idx,name);/* #481 F8: the × means ITS row — by name when a turn moved the pack under it */
   if(at<0){if(name&&typeof showToast==="function")showToast(name+" is no longer carried — nothing marked",4000);_invSheetRepaint(owner);return;}
-  _invDropMarks.by[owner]=invDropToggle(_invDropMarksFor(owner),at,invEntryName(cs.inventory,at));/* #599 (c): a mark names its ROW — the entry's name, matched by the one item key (§4.3), never its text */
+  _invDropMarks.by[owner]=invDropToggle(_invDropMarksFor(owner),at,invEntryName(cs.inventory,at),cs.inventory);
   _invSheetRepaint(owner);
 }
 function dropMarkedItems(owner,ev){
@@ -68,7 +68,9 @@ function dropMarkedItems(owner,ev){
   var plan=invDropPlan(cs.inventory,_invDropMarksFor(owner)),stale=plan.stale.length?" — no longer carried: "+plan.stale.join(", "):"";
   delete _invDropMarks.by[owner];
   if(!plan.ok){if(typeof showToast==="function")showToast("Nothing to delete"+stale,5000);_invSheetRepaint(owner);return;}
-  var names=invDropApply(cs.inventory,plan);
+  var names;
+  try{names=invDropApply(cs.inventory,plan,worldState,owner);}
+  catch(err){if(!err.custody)throw err;console.warn("[sheet] "+err.message);showToast(err.message,5000);_invSheetRepaint(owner);return;}
   saveAll();
   if(typeof showToast==="function")showToast("Deleted "+names.length+" item"+(names.length===1?"":"s")+": "+invDropNamesText(names)+stale,6000,{kind:"inventory"});/* #772 */
   _invSheetRepaint(owner);

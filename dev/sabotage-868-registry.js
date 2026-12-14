@@ -2,8 +2,23 @@
 const sabotage = require("./sabotage.js");
 process.exitCode = sabotage.prove({
   file: "item-registry.js",
-  command: ["node", ["dev/run-tests.js", "#868 object registry"]],
+  command: ["node", ["dev/run-tests.js", "#868"]],
   cases: [
+    { label: "a guessed reference can retire a copy minted during the batch",
+      find: "if(!found||!before[f[1]]||body.uuid", replace: "if(!found||body.uuid",
+      mustFail: "#868 story commands cannot address items minted" },
+    { label: "an unfunded order can overdraw the purse",
+      find: 'typeof delta!=="number"||cash<0||', replace: 'typeof delta!=="number"||',
+      mustFail: "#868 registered sales and purchases cannot overdraw" },
+    { label: "a sale can collect the payment in another block",
+      find: "o.block===t.block&&t.block>=0&&", replace: "t.block>=0&&",
+      mustFail: "#868 declared sales cannot turn a gift" },
+    { label: "a paid purchase consumes the player's existing stash",
+      find: "var local=!paid[block]&&place&&place.rows.some", replace: "var local=place&&place.rows.some",
+      mustFail: "#868 registered stock cannot pay a purchase" },
+    { label: "an inspection can rename a copy",
+      find: 'f[0]==="update"&&f[3]==="name"&&', replace: 'false&&',
+      mustFail: "#868 an unauthorized, repeated or different object" },
     { label: "a partial transfer duplicates the source identity",
       find: "if(!moving.instance.uuid&&commit)itemAssign(reg,moving.instance);",
       replace: "moving.instance.uuid=a.uuid;moving.instance.ref=a.ref;",
@@ -38,8 +53,8 @@ process.exitCode = sabotage.prove({
       find: 'receives?|lends?|presses?|places?)', replace: 'receives?|lends?|presses?|places?|offers?)',
       mustFail: "#868 a nonparty holder cannot be looted" },
     { label: "the chest returns a freshly charged replacement",
-      find: 'if(sh)itemAttachTransfer(sh.inventory,mv.pack.name,[r]);',
-      replace: 'if(sh)void sh;',
+      find: 'var moving=JSON.parse(JSON.stringify(r));moving.equipped=false;',
+      replace: 'var moving=JSON.parse(JSON.stringify(r));moving.equipped=false;if(e.source===place&&a.kind==="device")moving.instance.charges=a.maxCharges;',
       mustFail: "#868 the ledger stores and returns" }
   ]
 });

@@ -68,11 +68,15 @@ function itemUnitValue(row){
 var ITEM_CONDITIONS=["unknown","pristine","worn","damaged","broken"];
 var ITEM_DETAIL_LIMITS={owner:100,provenance:300,questRef:140,customNotes:1000};
 function itemSetDetails(ws,ref,uuid,changes){
-  var target=null,patch=keyedDict();
+  var target=null;
   itemWalk(ws,function(r,h){
-    if(r.instance&&r.instance.ref===ref&&r.instance.uuid===uuid&&(!h.npc||h.npc.partyMember&&!npcIsDead(h.npc)))target=r.instance;
+    if(r.instance&&r.instance.ref===ref&&r.instance.uuid===uuid&&(!h.npc||h.npc.partyMember&&!npcIsDead(h.npc)))target=h.name;
   });
   if(!target)itemIssue("this copy is no longer carried");
+  itemBatch(ws,[{fields:["update",ref,target,"details"],changes:changes}],true);
+}
+function itemApplyDetails(target,changes){
+  var patch=keyedDict();
   Object.keys(changes).forEach(function(key){
     var v=changes[key],limit=ownValue(ITEM_DETAIL_LIMITS,key);
     if(limit){
@@ -139,7 +143,7 @@ function itemRegistryIndex(ws){
 }
 /* Only run at admission or after a real write. No counter advance or ID generation
    in a prompt, a preview, or a read-only inventory display. */
-function itemRegistryAdmit(ws){
+function itemRegistryAdmit(ws,mem){
   if(!ws||!ws.character)return false;
   (ws.npcs||[]).forEach(function(n){
     if(!n||!n.charSheet||!n.itemCustody)return;
@@ -184,21 +188,40 @@ function itemRegistryAdmit(ws){
       r.instance=itemAssign(reg,p);itemRememberOwner(r,holders[i].name);changed=true;
     }
   }
+  var nodes=mem&&!memoryOwnerMismatch(ws,mem)&&mem.map&&mem.map.nodes;
+  Object.keys(nodes||{}).forEach(function(key){
+    if(!nodes[key]||!Array.isArray(nodes[key].items))return;
+    nodes[key].items.forEach(function(it){
+      if(!it||it.taken||it.qty===0||!it.name)return;
+      var k=JSON.stringify([key,stashKey(it.name)]),n=it.qty||1;
+      if(reg.places&&reg.places[k])return;
+      var a=itemProfile(it.name,n);
+      if(a.kind==="device"&&n>1)itemIssue("ambiguous devices at "+key);
+      a.owner=it.by===ws.character.name?"hero":it.by||"unknown";
+      var row={name:it.name,qty:n,equipped:false,instance:itemAssign(reg,a)};
+      itemCheck(row);
+      if(!reg.places)reg.places={};
+      reg.places[k]=[row];changed=true;
+    });
+  });
   ws.itemRegistry=reg;return changed;
 }
 function itemRegistryRest(ws){
   if(!ws||!ws.itemRegistry)return;
+  var ops=[];
   itemWalk(ws,function(row,h){
     var a=row.instance;
-    if(a&&a.kind==="device"&&a.rechargeMethods.indexOf("rest")>=0&&(!h.npc||h.npc.partyMember&&!npcIsDead(h.npc)))a.charges=a.maxCharges;
+    if(a&&a.kind==="device"&&a.charges<a.maxCharges&&a.rechargeMethods.indexOf("rest")>=0&&(!h.npc||h.npc.partyMember&&!npcIsDead(h.npc)&&!(h.sheet.splitLoc&&h.sheet.splitLoc.location)))
+      ops.push({fields:["recharge",a.ref,a.maxCharges-a.charges,"rest"],rest:true});
   });
+  if(ops.length)itemBatch(ws,ops,true);
 }
 function itemDisplayCharge(row){
   var a=row&&row.instance;
   return a&&a.kind==="device"&&itemDetails(row).identified?" · "+a.charges+"/"+a.maxCharges+" charges":"";
 }
 function itemPromptRules(){
-  return "\nITEM IDENTITIES: For registered items these instructions supersede older name-only examples. Use one ITEM_OP per listed reference, never invent a reference. [ITEM_OP:move|I17|hero|Hilde] hands over the object and unequips it. [ITEM_OP:move|I17|Hilde|hero|2] transfers two stack charges. Use exact holder names, hero for the player, here for the current mapped place. Only move to or from here without a change of scene. Use a present named NPC for a witnessed handoff. Do not repeat the move with gain, loss, location or equipment tags. Showing, inspecting or keeping an item is no change. [ITEM_OP:equip|I17|hero|on] equips it, off removes it. [ITEM_OP:use|I17|1] spends a charge. Refill only with an actual listed source, e.g. [ITEM_OP:recharge|I17|2|water] or magic. Rest is automatic. Unit value is catalog information, never a payment. New goods still need ITEM_GAINED by name. Actual payments, sales, rewards, losses, renames, rest and canon transactions retain their own paired tags. Do not combine those with ITEM_OP. For ITEM_DEF include description=visible appearance, magical=true or false only when established, weight=known pounds per unit if known, and effect=mechanics separately. Never disclose unidentified powers. For ITEM_DEF uses describe a device as N/day, N charges (water), N charges (magic) or N uses.\n";
+  return "\nITEM IDENTITIES: For registered items these instructions supersede older name-only examples. Use one ITEM_OP per listed reference, never invent a reference. [ITEM_OP:move|I17|hero|Hilde] hands over the object and unequips it. [ITEM_OP:move|I17|Hilde|hero|2] transfers two stack charges. Use exact holder names, hero for the player, here for the current mapped place. Only move to or from here without a change of scene. Use a present named NPC for a witnessed handoff. Do not repeat the move with gain, loss, location or equipment tags. Showing, inspecting or keeping an item is no change. [ITEM_OP:update|I17|hero|equipped|on] equips it, off removes it. [ITEM_OP:use|I17|1] spends a charge. Refill only with an actual listed source, e.g. [ITEM_OP:recharge|I17|2|water] or magic. Rest is automatic. Unit value is catalog information, never a payment. [ITEM_OP:create|hero|Travel rations|3] only for newly acquired goods, never a loan, return or existing copy. [ITEM_OP:destroy|I17|hero|1] removes one sold or destroyed unit. Include GOLD for the actual trade in the same block. [ITEM_OP:update|I17|hero|name|Rain stone] renames a copy. Use update|I17|hero|owner|hero only for a confirmed gift from the previous owner to the current holder. Do not combine ITEM_OP with rest or canon transactions. For ITEM_DEF include description=visible appearance, magical=true or false only when established, weight=known pounds per unit if known, and effect=mechanics separately. Never disclose unidentified powers. For ITEM_DEF uses describe a device as N/day, N charges (water), N charges (magic) or N uses.\n";
 }
 function itemPromptRegister(ws){
   var lines=[];
@@ -273,7 +296,22 @@ function itemPublishPlace(ws,p,receipt){
     (places[k]||(places[k]=[])).push(row);
   });
   p.node.items=p.items;
-  p.moves.forEach(function(m){stashRecordReceipt(receipt,m);});
+  if(!receipt.undo)p.moves.forEach(function(m){stashRecordReceipt(receipt,m);});
+}
+function itemFields(body){
+  var f=typeof body==="string"?body.split("|").map(function(s){return s.trim();}):body.fields;
+  if(f[0]==="equip"&&f.length===4)return ["update",f[1],f[2],"equipped",f[3]];
+  return f;
+}
+function itemLabel(name){
+  if(typeof name!=="string"||!name.trim()||/[\[\]|\x00-\x1f]|^I[0-9]+$|\s+x[+-]?\d+$/i.test(name))itemIssue("invalid item name");
+  return name.trim();
+}
+function itemResolve(index,who,name){
+  var holder=who==="here"?"location "+currentNodeKey():who;
+  var hits=Object.keys(index).filter(function(k){return index[k].holder===holder&&itemKey(index[k].name)===itemKey(name);});
+  if(hits.length!==1)itemIssue((hits.length?"ambiguous ":"missing ")+name+" with "+who);
+  return hits[0];
 }
 /* A complete response is simulated on detached holder lists. Publication has
    no resolvers or fallible steps. A failed second debit cannot spend the first. */
@@ -281,12 +319,22 @@ function itemBatch(ws,bodies,commit,receipt){
   if(!ws||!ws.itemRegistry)itemIssue("no active item registry");
   var h=itemHolders(ws),sheets=[],reg={next:ws.itemRegistry.next},log=[],seen=keyedDict();
   var place=null,participants=keyedDict();
-  bodies.forEach(function(b){var f=b.split("|");if(f[0].trim()==="move"&&f.length>=4){participants[f[2].trim()]=true;participants[f[3].trim()]=true;}});
+  var before=itemRegistryIndex(ws),cash=Number(ws.character.coin)||0;
+  if(Object.keys(before).some(function(k){return +k.slice(1)>=reg.next;}))itemIssue("stale item counter");
+  receipt=receipt||{turn:ws.turn};
+  (receipt.itemPayments||[]).forEach(function(delta){
+    cash+=delta;
+    if(typeof delta!=="number"||cash<0||cash>9007199254740991||cash!==Math.floor(cash))itemIssue("invalid payment or insufficient coin");
+  });
+  bodies.forEach(function(b){
+    var f=itemFields(b);
+    if(f[0]==="move"&&f.length>=4){participants[f[2]]=true;participants[f[3]]=true;}
+    if(b.map)participants.here=true;
+  });
   if(participants.here){place=itemPlaceDraft(ws);sheets.push(place);}
   (ws.npcs||[]).forEach(function(n){
     if(n&&!n.charSheet&&!n.itemCustody&&participants[n.name]&&!npcIsDead(n))h.push({name:n.name,npc:n,sheet:{inventory:[]},create:true});
   });
-  itemRegistryIndex(ws);
   h.forEach(function(owner){
     if(owner.npc&&(owner.name==="here"||owner.name==="hero")&&participants[owner.name])itemIssue("ambiguous holder "+owner.name);
     if(owner.npc&&(npcIsDead(owner.npc)||!owner.npc.partyMember&&!participants[owner.name]||
@@ -329,6 +377,7 @@ function itemBatch(ws,bodies,commit,receipt){
         dest.rows.push(moving);
       }
     }else dest.rows.push(moving);
+    if(place&&(dest===place||e.source===place))place.moves[place.moves.length-1].uuid=(into||moving).instance.uuid;
     return r.name+(n>1?" ×"+n:"")+" moved from "+e.source.name+" to "+dest.name;
   }
   function use(e,f){
@@ -342,9 +391,9 @@ function itemBatch(ws,bodies,commit,receipt){
     }
     return e.row.name+" used "+n+" ("+a.charges+" left)";
   }
-  function recharge(e,f){
+  function recharge(e,f,op){
     var a=e.row.instance,n=amount(f[2]);
-    if(f.length!==4||a.kind!=="device"||!/^(water|magic)$/.test(f[3])||a.rechargeMethods.indexOf(f[3])<0)itemIssue("invalid recharge source");
+    if(f.length!==4||a.kind!=="device"||!(/^(water|magic)$/.test(f[3])||op.rest&&f[3]==="rest")||a.rechargeMethods.indexOf(f[3])<0)itemIssue("invalid recharge source");
     if(a.charges+n>a.maxCharges)itemIssue("recharge exceeds capacity");
     a.charges+=n;return e.row.name+" recharged ("+a.charges+"/"+a.maxCharges+")";
   }
@@ -353,19 +402,86 @@ function itemBatch(ws,bodies,commit,receipt){
     e.row.equipped=f[3]==="on";
     return e.source.name+(e.row.equipped?" equipped ":" unequipped ")+e.row.name;
   }
-  var actions={move:transfer,use:use,recharge:recharge,equip:equip};
+  function update(e,f,op){
+    if(holder(f[2])!==e.source)itemIssue("wrong holder for update");
+    if(op.sync){
+      if(itemKey(op.sync.name)!==itemKey(e.row.name))itemIssue("the selected copy changed");
+      e.row.name=op.sync.name;
+      if(e.row.instance.kind==="stack")e.row.qty=e.row.instance.charges=amount(op.sync.qty);
+      else if(op.sync.qty!==1)itemIssue("cannot multiply an individual copy");
+      op.ordered.push(e.row);
+    }else if(op.changes)itemApplyDetails(e.row.instance,op.changes);
+    else if(f.length!==5)itemIssue("expected one item attribute");
+    else if(f[3]==="equipped")return equip(e,[f[0],f[1],f[2],f[4]]);
+    else if(f[3]==="name"){
+      var name=itemLabel(f[4]);
+      if(e.source.rows.some(function(r){return r!==e.row&&itemKey(r.name)===itemKey(name);}))itemIssue("duplicate name "+name);
+      e.row.name=name;
+    }else if(f[3]==="owner"&&f[4]===e.source.name)e.row.instance.owner=f[4];
+    else itemIssue("unauthorized attribute "+f[3]);
+    return e.row.name+" updated ("+f[3]+")";
+  }
+  function create(e,f,op){
+    if(f.length!==4)itemIssue("expected holder, item name and count");
+    var dest=holder(f[1]),name=itemLabel(f[2]),n=amount(f[3]),a=itemProfile(name,n),i;
+    if(dest.guest||dest===place&&!op.map)itemIssue("invalid recipient");
+    a.owner=op.replayOwner||(dest===place?"unknown":dest.name);
+    var r={name:name,qty:n,equipped:false,instance:a};
+    if(dest===place){
+      if(a.kind==="device"&&n>1)itemIssue("ambiguous devices here");
+      itemStageAt(ws,place,holder("hero"),r,n,true);
+      place.moves[place.moves.length-1].pack=null;
+    }
+    var matches=dest.rows.filter(function(x){
+      return a.kind==="stack"&&x.instance&&itemKey(x.name)===itemKey(name)&&itemStackCompatible(a,x.instance)&&!invHasFields(x);
+    });
+    if(matches.length>1)itemIssue("ambiguous supply "+name);
+    if(matches.length&&!op.ordered){
+      r=matches[0];
+      if(r.qty+n>INV_QTY_MAX)itemIssue("supply limit exceeded for "+name);
+      r.qty=r.instance.charges+=n;
+    }else{
+      for(i=0;i<(a.kind==="device"?n:1);i++){
+        var copy=ownAssign({},a);
+        if(commit)itemAssign(reg,copy);
+        r={name:name,qty:itemPhysicalUnits(copy),equipped:false,instance:copy};
+        dest.rows.push(r);
+        if(op.ordered)op.ordered.push(r);
+      }
+    }
+    if(dest===place)place.moves[place.moves.length-1].uuid=r.instance.uuid;
+    return (dest.name==="hero"?"":dest.name+": ")+"+"+name+(n>1?" x"+n:"");
+  }
+  function destroy(e,f,op){
+    if(f.length!==3&&f.length!==4||holder(f[2])!==e.source)itemIssue("invalid removal");
+    var r=e.row,n=f.length===4?amount(f[3]):r.qty;
+    if(n>r.qty)itemIssue("not enough "+r.name);
+    if(e.source===place){
+      itemStageAt(ws,place,holder("hero"),r,n,false);
+      place.moves[place.moves.length-1].pack=null;
+    }
+    if(n<r.qty){if(r.instance.kind!=="stack")itemIssue("indivisible item");r.qty=r.instance.charges-=n;}
+    else e.source.rows.splice(e.pos,1);
+    return (f[2]==="hero"?"":f[2]+": ")+"-"+r.name+(n>1?" x"+n:"");
+  }
+  var actions={create:create,move:transfer,use:use,recharge:recharge,update:update,destroy:destroy};
   bodies.forEach(function(body){
-    var f=body.split("|").map(function(s){return s.trim();}),found=null;
+    var f=itemFields(body),found=null;
+    if(f[0]==="create"){log.push(create(null,f,body));return;}
     if(!Object.prototype.hasOwnProperty.call(actions,f[0])||!/^I[1-9]\d*$/.test(f[1]))itemIssue("invalid item operation");
     if(seen[f[1]])itemIssue("duplicate operation for "+f[1]);
     seen[f[1]]=true;
     sheets.forEach(function(s){
       s.rows.forEach(function(r,i){if(r.instance&&r.instance.ref===f[1])found={source:s,pos:i,row:r};});
     });
-    if(!found)itemIssue("unknown or unavailable item "+f[1]);
-    if(f[0]!=="move"&&(found.source===place||found.source.guest))itemIssue("not a carried party item");
-    log.push(actions[f[0]](found,f));
+    if(!found||!before[f[1]]||body.uuid&&found.row.instance.uuid!==body.uuid)itemIssue("unknown or unavailable item "+f[1]);
+    if(f[0]!=="move"&&(found.source===place&&!body.map||found.source.guest))itemIssue("not a carried party item");
+    log.push(actions[f[0]](found,f,body));
   });
+  if(receipt.order){
+    if(receipt.order.length!==holder("hero").rows.length)itemIssue("incomplete pack edit");
+    holder("hero").rows=receipt.order;
+  }
   if(commit){
     if(place&&place.moves.length&&kindDef().populateFromLibrary)stashJournalEnsure(ws,true);
     sheets.forEach(function(s){
@@ -374,6 +490,7 @@ function itemBatch(ws,bodies,commit,receipt){
       if(s.create&&s.rows.length)s.npc.itemCustody=s.sheet;
     });
     if(place&&place.moves.length)itemPublishPlace(ws,place,receipt||{turn:ws.turn});
+    if(receipt.itemPayments&&receipt.itemPayments.length)ws.character.coin=cash;
     ws.itemRegistry.next=reg.next;
   }
   return log;
@@ -383,14 +500,22 @@ function itemOperation(ws,body){return itemBatch(ws,[body],true);}
    Only exact, unique references within the same transaction block can pair.
    Creation, retirement, priced trades and canon receipts own their existing
    authorization paths. They never become free transfers. */
-function itemCanonicalText(ws,text){
+function itemCanonicalText(ws,text,pairAll){
   if(!ws||!ws.itemRegistry||!haveItemSyntax(text))return text;
   function haveItemSyntax(s){return /\[(?:ITEM_OP|EQUIPPED|WORN|LOCATION_ITEM|COMPANION_ITEM_(?:GAINED|LOST))\b/.test(s);}
   var typed=/\[ITEM_OP\b/.test(text);
-  if(/\[(?:CANON_TXN_BEGIN|CANON_TXN_END|REST|GOLD|(?:COMPANION_)?ITEM_RENAMED)\b/.test(text)){
-    if(typed)itemIssue("cannot separate a payment, rest, rename or canon transaction");
+  if(/\[(?:CANON_TXN_BEGIN|CANON_TXN_END|REST)\b/.test(text)){
+    if(typed)itemIssue("cannot separate a rest or canon transaction");
     return text;
   }
+  /* Review acquisition proposals with the existing evidence, inspection and
+     duplicate-copy rules. No operation here authorizes its own reward. */
+  text=text.replace(/\[ITEM_OP:([^\[\]]+)\]/g,function(tag,body){
+    var f=itemFields(body);
+    if(f[0]!=="create")return tag;
+    if(f.length!==4||!f[1]||!/^[1-9]\d{0,2}$/.test(f[3]))itemIssue("invalid acquisition");
+    return (f[1]==="hero"?"[ITEM_GAINED:":"[COMPANION_ITEM_GAINED:"+f[1]+"|")+itemLabel(f[2])+(+f[3]>1?" x"+f[3]:"")+"]";
+  });
   var idx=itemRegistryIndex(ws),holders=itemHolders(ws),spans=tagBlockSpans(text),parts=[],losses=[],gains=[];
   function owner(name){
     if(name==="hero"||name===ws.character.name)return "hero";
@@ -449,7 +574,16 @@ function itemCanonicalText(ws,text){
     l.value="[ITEM_OP:move|"+l.ref+"|"+l.who+"|"+g.who+"|"+l.q.n+"]";g.value="";
   });
   var open=losses.concat(gains).filter(function(p){return p.raw===p.value;});
-  if(!typed&&open.length)return text;
+  open.forEach(function(p){
+    var name=itemKey(p.q.base);
+    if(open.some(function(q){return p!==q&&itemKey(q.q.base)===name&&
+      (p.who!==q.who||typed||itemProfile(p.q.base,1).kind!=="stack");}))itemIssue("ambiguous transfer of "+p.q.base);
+    if(parts.some(function(part){
+      var f=part.f,entry=idx[f[1]];
+      return part.op==="ITEM_OP"&&entry&&f[0]==="move"&&f[2]!==f[3]&&itemKey(entry.name)===name;
+    }))itemIssue("conflicting transfer of "+p.q.base);
+  });
+  if(!pairAll&&!typed&&open.length&&losses.some(function(l){return l.value!==l.raw;}))return text;
   var out="",end=0;
   parts.forEach(function(p){
     if(p.eq){
@@ -471,13 +605,92 @@ function itemCanonicalText(ws,text){
   if(!typed&&/\[(?:EQUIPPED|WORN)\b/.test(out))return text;
   return out;
 }
+var ITEM_WRITER=/^(?:ITEM_OP|(?:COMPANION_)?ITEM_(?:GAINED|LOST|RENAMED)|LOCATION_ITEM|EQUIPPED|WORN)$/;
+function itemStoryPlan(ws,text){
+  if(!ws.itemRegistry||!/\[(?:ITEM_OP|(?:COMPANION_)?ITEM_(?:GAINED|LOST|RENAMED)|LOCATION_ITEM|EQUIPPED|WORN)\b/.test(text))return null;
+  if(/\[CANON_TXN_(?:BEGIN|END)\b/.test(text))return null;
+  text=itemCanonicalText(ws,text,true);
+  var idx=itemRegistryIndex(ws),place=itemHere(ws),ops=[],payments=[],trade=[],spans=tagBlockSpans(text);
+  var paid=keyedDict();
+  text.replace(/\[GOLD:\s*-\d[^\]]*\]/g,function(tag,at){paid[tagBlockIndex(spans,at)]=true;return tag;});
+  var changing=/\[(?:LOCATION|SUBLOCATION|SUBLOCATION_LEAVE)\b/.test(text);
+  var rest=text.replace(/\[(ITEM_OP|(?:COMPANION_)?ITEM_(?:GAINED|LOST|RENAMED)|LOCATION_ITEM|GOLD):([^\[\]]+)\]/g,function(tag,key,body,at){
+    var f=body.split("|").map(function(s){return s.trim();}),block=tagBlockIndex(spans,at),op={at:at,block:block};
+    if(key==="GOLD"){
+      var g=goldTagParse(tag);
+      if(!g.ok||!/^\[GOLD:\s*[+-]?\d/.test(tag)||!isFinite(g.cp)||Math.abs(g.cp)>GOLD_TAG_MAX_CP)itemIssue("invalid payment");
+      payments.push(g.cp);trade.push({block:block,cp:g.cp});return "";
+    }
+    if(key==="ITEM_OP"){
+      op.fields=itemFields(body);
+      if(f[0]==="move"&&(f[2]==="here"||f[3]==="here")&&changing)itemIssue("choose the place before moving items");
+    }else{
+      var companion=key.indexOf("COMPANION_")===0,who=companion?f.shift():"hero";
+      if(companion&&(!who||who==="hero"||who==="here"))itemIssue("invalid companion");
+      var q=_qtyParse(f[0]),name=itemLabel(q.base);
+      if(q.clamped||f.length!==(/RENAMED$/.test(key)||key==="LOCATION_ITEM"?2:1))itemIssue("invalid "+key);
+      if(key==="LOCATION_ITEM"){
+        if(changing||!place||!/^(placed|taken)$/.test(f[1]))itemIssue("unresolved placement");
+        if(f[1]==="taken"&&kindDef().stashQuantities)itemIssue("a stash pickup requires an actor");
+        op.map=true;
+        op.fields=f[1]==="placed"?["create","here",name,q.n]:["destroy",itemResolve(idx,"here",name),"here",q.n];
+      }else if(/GAINED$/.test(key)){
+        var local=!paid[block]&&place&&place.rows.some(function(r){return stashKey(r.name)===stashKey(name);});
+        if(local&&changing)itemIssue("choose the place before pickup");
+        op.fields=local?["move",itemResolve(idx,"here",name),"here",who,q.n]:["create",who,name,q.n];
+      }else{
+        var ref=itemResolve(idx,who,name);
+        op.fields=/LOST$/.test(key)?["destroy",ref,who,q.n]:["update",ref,who,"name",f[1]];
+      }
+    }
+    ops.push(op);return "";
+  });
+  if(/\[(?:ITEM_OP|(?:COMPANION_)?ITEM_(?:GAINED|LOST|RENAMED)|LOCATION_ITEM|EQUIPPED|WORN|GOLD)\b/.test(rest))itemIssue("incomplete or unresolved item operation");
+  trade.forEach(function(t){
+    if(!ops.some(function(o){
+      var f=o.fields;
+      return o.block===t.block&&t.block>=0&&(f[0]==="create"&&f[1]==="hero"||t.cp>0&&f[0]==="destroy"&&f[2]==="hero");
+    }))itemIssue("payment has no matching item in its block");
+  });
+  return {ops:ops,payments:payments,index:idx};
+}
 function itemOpsFromText(ws,text,commit,receipt){
-  if(text.indexOf("[ITEM_OP")<0)return [];
-  if(/\[ITEM_OP:\s*move\s*\|[^\]]*\|\s*here\s*(?:\||\])/.test(text)&&/\[(?:LOCATION|SUBLOCATION|SUBLOCATION_LEAVE)\b/.test(text))itemIssue("choose the place before moving items");
-  var bodies=[],rest=text.replace(/\[ITEM_OP:([^\[\]]+)\]/g,function(tag,body){bodies.push(body);return "";});
-  if(!bodies.length||/\[ITEM_OP\b/.test(rest))itemIssue("incomplete item operation");
-  if(/\[(?:(?:COMPANION_)?ITEM_(?:GAINED|LOST|RENAMED)|LOCATION_ITEM|GOLD|EQUIPPED|WORN|CANON_TXN_BEGIN|REST)\b/.test(rest))itemIssue("mixed transfer instructions — use one transaction format");
-  return itemBatch(ws,bodies,commit,receipt);
+  var plan=itemStoryPlan(ws,text);
+  if(!plan)return [];
+  var ctx=receipt||{turn:ws.turn};
+  ctx.itemPayments=plan.payments;
+  return itemBatch(ws,plan.ops,commit,ctx);
+}
+function itemLandStory(ws,text,R){
+  var plan=R.itemPlan;
+  if(!plan||R.villageTradeRefused)return;
+  R.itemPayments=plan.payments;
+  var packs=keyedDict();
+  itemHolders(ws).forEach(function(h){packs[h.name]=h.sheet.inventory||[];});
+  var log=itemBatch(ws,plan.ops,true,R),losses=[];
+  plan.ops.forEach(function(op,i){
+    var f=op.fields,old=plan.index[f[1]];
+    if(f[0]==="create"&&!op.map){
+      var total=0;
+      plan.ops.forEach(function(other){
+        var g=other.fields;
+        if(g[0]==="create"&&g[1]===f[1]&&itemBaseName(g[2])===itemBaseName(f[2]))total+=+g[3];
+      });
+      duplicateItemGrantWarning(packs[f[1]],f[2],total,f[1]==="hero"?null:f[1],R,text);
+      _itemDefCandidate(f[2],R);
+    }
+    R.muts.push((f[0]==="create"||f[0]==="destroy"?"":"Inventory: ")+log[i]);
+    if(!old||op.map)return;
+    if(f[0]==="destroy"||f[0]==="use"||f[0]==="move"&&f[2]!=="here"&&f[2]!==f[3]){
+      _clearConsumablePending(old.holder==="hero"?null:old.holder,old.name);
+      if(f[0]==="destroy"&&f[2]==="hero"){
+        var names=[],n=f[3]||itemPhysicalUnits(old);
+        while(n-->0)names.push(old.name);
+        wantedLossRecords(losses,rBlockAt(R,text,op.at),op.at,names,R.muts.length);
+      }
+    }
+  });
+  if(losses.length)R.wantSettle=wantedSaleSettle(R,text,losses);
 }
 /* Existing name-based receipts can prove a transfer, but a name alone cannot
    distinguish a returned item from a second copy. Keep disputed changes visible. */
@@ -544,9 +757,24 @@ function itemReviewProposal(ws,text,action,roll){
   var intent=roll&&gm&&gm.r==="gm"&&gm.t===ws.turn&&pc&&pc.r==="player"&&pc.t===gm.t-1?String(pc.x||""):action;
   var index=itemRegistryIndex(ws),prose=cleanTxt(text);
   text.replace(/\[ITEM_OP:([^\[\]]+)\]/g,function(tag,body){
-    var f=body.split("|").map(function(part){return part.trim();});
+    var f=itemFields(body);
+    if(f[0]==="update"&&f[3]==="equipped")f=["equip",f[1],f[2],f[4]];
+    if(f[0]==="update"&&f[3]==="name"&&(!/\b(?:rename|name|call|label)\b/i.test(intent)||
+        /\b(?:not|never|without|don't|won't|refuse)\b|\?/i.test(intent)||prose.toLowerCase().indexOf(f[4].toLowerCase())<0))itemIssue("no confirmed rename");
+    if(f[0]==="destroy"){
+      var lost=itemPairKey(index[f[1]].name),act=itemPairKey(intent);
+      if(!lost||act.indexOf(lost)<0||!/\b(?:destroy|discard|break|burn|sell|shatter|throw away)\b/i.test(intent)||
+          /\b(?:not|never|without|don't|won't|refuse|avoid|inspect|consider)\b|\?/i.test(intent)||
+          !/\b(?:destroys?|destroyed|discard\w*|breaks?|broken|burn\w*|sell|sold|buys?|bought|shatter\w*|throw\w*|ashes)\b/i.test(prose))itemIssue("no confirmed sale or destruction of "+lost);
+    }
+    if(f[0]==="update"&&f[3]==="owner"){
+      var old=index[f[1]].owner,donor=wsNpcByName(old);
+      if(f[2]!=="hero"||!donor||!donor.partyMember||npcIsDead(donor)||!donor.charSheet||donor.charSheet.splitLoc&&donor.charSheet.splitLoc.location||
+         prose.indexOf(old)<0||!/\b(?:yours to keep|gives? you|gift(?:s|ed)? you)\b/i.test(prose)||
+         !/\baccept\b/i.test(intent)||/\b(?:not|never|without|don't|won't|refuse|decline)\b|\?/i.test(intent))itemIssue("no confirmed gift from "+old);
+    }
     if(f[0]==="equip"&&/\b(?:without (?:wearing|equipping|removing|taking off)|(?:never|don't|do not|refuse to|won't) (?:wear|equip|unequip|remove|put on|take off))\b/i.test(intent))itemIssue("you declined that equipment change");
-    if(f[0]==="equip"||f[0]==="use"||f[0]==="move"&&f[2]!==f[3]){
+    if(f[0]==="equip"||f[0]==="use"||f[0]==="update"||f[0]==="move"&&f[2]!==f[3]){
       var words=itemPairKey(index[f[1]].name).split(/[^a-z0-9\u00c0-\uffff]+/i);
       var scene=" "+(intent+" "+prose).toLowerCase().replace(/[^a-z0-9\u00c0-\uffff]+/g," ")+" ";
       var mentioned=words.some(function(w){return w.length>1&&(scene.indexOf(" "+w+" ")>=0||scene.indexOf(" "+w+"s ")>=0);});
@@ -563,60 +791,69 @@ function itemReviewProposal(ws,text,action,roll){
     return tag;
   });
 }
-/* The legacy pair credits the destination before it debits the source.
-   Attach only to that fresh row. A merge keeps the receiving stack's ID. */
-function itemAttachTransfer(rows,name,frags){
-  var i,j,a;
-  for(i=0;i<frags.length;i++){
-    a=frags[i]&&frags[i].instance;if(!a)continue;
-    for(j=0;j<rows.length;j++){
-      var r=rows[j];if(r.instance||itemKey(r.name)!==itemKey(name))continue;
-      r.instance=JSON.parse(JSON.stringify(a));
-      if(a.kind==="stack")r.instance.charges=r.qty;
-      break;
-    }
-  }
+/* Trusted UI plans use structured fields. Text from a model can never carry
+   a private patch, authorize a rest or reverse a journal entry. */
+function itemSyncPack(ws,rows){
+  var idx=itemRegistryIndex(ws),keep=keyedDict(),order=[];
+  var ops=rows.map(function(r){
+    if(!r.instance)return {fields:["create","hero",r.name,r.qty],ordered:order};
+    var ref=r.instance.ref;keep[ref]=true;
+    return {fields:["update",ref,"hero","sync"],sync:r,ordered:order,uuid:r.instance.uuid};
+  });
+  Object.keys(idx).forEach(function(ref){
+    if(idx[ref].holder==="hero"&&!keep[ref])ops.push({fields:["destroy",ref,"hero"]});
+  });
+  itemBatch(ws,ops,true,{order:order});
 }
-/* Location memory records names and counts. Keep the identities of deposited
-   party items alongside the allocator, out of prose and retrieved memories. */
-function itemChestConflict(ws,key,rows,name){
-  var reg=ws.itemRegistry,stored=reg&&reg.places&&reg.places[JSON.stringify([key,stashKey(name)])];
-  if(!stored||!stored.length)return false;
-  var r=invFindRow(rows,name);
-  if(!r||!r.instance||r.instance.kind!=="stack")return false;
-  return stored.some(function(s){return !itemStackCompatible(s.instance,r.instance);});
-}
-function itemPlace(ws,mv,fragment){
-  var reg=ws.itemRegistry,places=reg.places||(reg.places={});
-  var key=JSON.stringify([mv.key,stashKey(mv.name)]),list=places[key]||[],n=mv.units||1;
-  var sh=mv.pack&&(stashActorSheet(mv.by)||ws.character),a,r;
-  if(mv.action==="placed"){
-    if(!sh)return;
-    n=mv.pack.units;
-    a=fragment&&fragment.instance;
-    if(!a){
-      var source=invFindRow(sh.inventory,mv.name),profile=source&&source.instance;
-      a=itemAssign(reg,profile&&profile.kind==="stack"?itemSplitProfile(profile,n):itemSupply(n));
-      if(!a.owner)a.owner=sh===ws.character?"hero":mv.by||"unknown";
-    }
-    if(a.kind==="stack"){
-      a.charges=n;
-      if(list.length===1&&list[0].instance.kind==="stack"&&list[0].qty+n<=INV_QTY_MAX&&itemStackCompatible(a,list[0].instance)){
-        list[0].qty+=n;list[0].instance.charges=list[0].qty;return;
-      }
-    }
-    list.push({name:mv.name,qty:n,instance:a});places[key]=list;
-  }else if(mv.action==="taken"){
-    while(n>0&&list.length){
-      r=list[0];
-      if(r.qty>n){
-        if(sh&&sh.inventory.some(function(t){return !t.instance&&itemKey(t.name)===itemKey(mv.pack.name);}))
-          itemAttachTransfer(sh.inventory,mv.pack.name,[{instance:itemAssign(reg,itemSplitProfile(r.instance,n))}]);
-        r.qty-=n;r.instance.charges=r.qty;break;
-      }
-      n-=r.qty;list.shift();
-      if(sh)itemAttachTransfer(sh.inventory,mv.pack.name,[r]);
-    }
-    if(!list.length)delete places[key];
+function itemLedger(ws,plan,key){
+  var net=plan.netCp,ctx={turn:ws.turn,itemPayments:[-net]},muts;
+  try{
+    if(typeof net!=="number"||!isFinite(net)||net!==Math.floor(net))itemIssue("invalid trade total");
+    var idx=itemRegistryIndex(ws),ops=plan.lines.map(function(l){
+      var n=l.qty,name=itemLabel(l.name);
+      if(l.kind==="buy")return {fields:["create","hero",name,n]};
+      if(l.kind==="sell")return {fields:["destroy",itemResolve(idx,"hero",name),"hero",n]};
+      if(key!==currentNodeKey()||!/^(stow|take)$/.test(l.kind))itemIssue("invalid chest or trade line");
+      var from=l.kind==="take"?"here":"hero";
+      return {fields:["move",itemResolve(idx,from,name),from,from==="hero"?"here":"hero",n]};
+    });
+    muts=itemBatch(ws,ops,true,ctx);
+  }catch(err){
+    if(!err.custody)throw err;
+    console.warn("[ledger] "+err.message);return {ok:false,reason:err.message,muts:[]};
   }
+  plan.lines.forEach(function(l){
+    if(l.kind!=="sell")return;
+    var w=l.wantKey!=null?retireWantedAt({key:key},l.name,l.wantKey):null;
+    if(w)muts.push("Want met: "+w.item+(w.by?" ("+w.by+")":""));
+    _clearConsumablePending(null,l.name);
+  });
+  if(net)muts.push((net<0?"+":"-")+fmtCoin(Math.abs(net)));
+  if(ctx.moveGrp)ws.stashUndoGrp=ctx.moveGrp;else delete ws.stashUndoGrp;
+  ledgerLog(muts,"ledger");
+  return {ok:true,muts:muts,grp:ctx.moveGrp||null};
+}
+/* The place already reflects the journal. Only the refreshed library pack
+   needs the other half. A village resident may be outside the active party. */
+function itemReplayReceipt(ws,sheet,e){
+  var view={character:sheet,npcs:[],itemRegistry:ws.itemRegistry};
+  var name=e.pack.name,n=e.pack.units;
+  var f=e.action==="placed"?["destroy",itemResolve(itemRegistryIndex(view),"hero",name),"hero",n]:["create","hero",name,n];
+  itemBatch(view,[{fields:f,replayOwner:sheet===ws.character?"hero":sheet.name}],true);
+}
+function itemUndo(ws,group,muts){
+  var idx=itemRegistryIndex(ws);
+  var ops=group.map(function(e){
+    if(e.key!==currentNodeKey())itemIssue("the stash is no longer here");
+    var actor=e.by===ws.character.name?"hero":e.by,placed=e.action==="placed",from=placed?"here":actor;
+    if(!e.pack){
+      if(!placed)itemIssue("no receipt for the removed copy");
+      return {fields:["destroy",itemResolve(idx,"here",e.name),"here",e.units],uuid:e.uuid,map:true};
+    }
+    var ref=e.uuid?Object.keys(idx).filter(function(k){return idx[k].uuid===e.uuid;})[0]:itemResolve(idx,from,e.name);
+    if(!ref||idx[ref].name!==e.name||e.pack.units!==e.units)itemIssue("the recorded copy is unavailable");
+    return {fields:["move",ref,from,placed?actor:"here",e.units],uuid:e.uuid};
+  });
+  var log=itemBatch(ws,ops,true,{turn:ws.turn,undo:true});
+  log.forEach(function(line){muts.push(line);});
 }

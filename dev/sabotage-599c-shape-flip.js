@@ -103,7 +103,7 @@ prove("ui-modals.js", [
 ]);
 prove("ui-sheets.js", [
   { label: "the × hands the mark the entry's TEXT again (a stacked row's mark never resolves)",
-    find: "invDropToggle(_invDropMarksFor(owner),at,invEntryName(cs.inventory,at))", replace: "invDropToggle(_invDropMarksFor(owner),at,invEntryText(cs.inventory,at))",
+    find: "invDropToggle(_invDropMarksFor(owner),at,invEntryName(cs.inventory,at),cs.inventory)", replace: "invDropToggle(_invDropMarksFor(owner),at,invEntryText(cs.inventory,at),cs.inventory)",
     mustFail: MARKS }
 ]);
 prove("globals.js", [

@@ -1163,7 +1163,6 @@ function stashActorSheet(name){
 }
 function stashMoveRecord(R,mv){
   if(!worldState||!R||!mv)return null;
-  if(worldState.itemRegistry){itemPlace(worldState,mv,R.itemFragment);R.itemFragment=null;}
   return stashRecordReceipt(R,mv);
 }
 function stashRecordReceipt(R,mv){
@@ -1171,9 +1170,10 @@ function stashRecordReceipt(R,mv){
   var ring=worldState.stashMoves||(worldState.stashMoves=[]),tail=ring[ring.length-1],pk=mv.pack||null,by=mv.by||null;
   if(!R.moveGrp)R.moveGrp=(tail?(tail.grp||0):0)+1;
   var e=null;
-  if(tail&&tail.grp===R.moveGrp&&tail.name===mv.name&&tail.action===mv.action&&tail.key===mv.key&&tail.by===by&&(!tail.pack)===(!pk)&&(!pk||tail.pack.name===pk.name)){
+  if(tail&&tail.grp===R.moveGrp&&tail.name===mv.name&&tail.uuid===mv.uuid&&tail.action===mv.action&&tail.key===mv.key&&tail.by===by&&(!tail.pack)===(!pk)&&(!pk||tail.pack.name===pk.name)){
     e=tail;e.units+=mv.units;if(pk)e.pack.units+=pk.units;}
   else{e={name:mv.name,units:mv.units,action:mv.action,key:mv.key,by:by,pack:pk?{name:pk.name,units:pk.units}:null,turn:R.turn,grp:R.moveGrp};
+    if(mv.uuid)e.uuid=mv.uuid;
     if(typeof kindDef==="function"&&kindDef().populateFromLibrary)e.at=Date.now();
     ring.push(e);}
   if(e.at&&by){var sh=stashActorSheet(by);if(sh){if(!sh.stashMarks)sh.stashMarks=keyedDict();sh.stashMarks[stashMarkKey()]=e.at;}}

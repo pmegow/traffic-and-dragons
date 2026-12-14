@@ -32,7 +32,7 @@ prove("inventory.js", ENGINE, [/* #599 (b4): the drop-mark helpers live in inven
 prove("ui-sheets.js", SHEET, [
   { label: "the × drops at once again (the per-item thorn is back)",
     /* #481 F8 re-anchor: the mark now resolves its row first (invMarkResolve → at) */
-    find: '_invDropMarks.by[owner]=invDropToggle(_invDropMarksFor(owner),at,invEntryName(cs.inventory,at));', replace: 'cs.inventory.splice(at,1);saveAll();',/* #599 (c): the entry's NAME through the module */
+    find: '_invDropMarks.by[owner]=invDropToggle(_invDropMarksFor(owner),at,invEntryName(cs.inventory,at),cs.inventory);', replace: 'cs.inventory.splice(at,1);saveAll();',/* #599 (c): the entry's NAME through the module */
     mustFail: "the × marks a row" },
   { label: "the commit forgets to save",
     find: '  saveAll();\n  if(typeof showToast==="function")showToast("Deleted "', replace: '  if(typeof showToast==="function")showToast("Deleted "',

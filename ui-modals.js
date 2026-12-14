@@ -262,7 +262,10 @@ function showSyncModal(){
         for(_li=0;_li<_lm.length;_li++)if(mutLineWarns(_lm[_li]))notes.push(String(_lm[_li]));}/* #481 A7: the glyph marks a refusal */
       if(tm2)w2.time=tm2;if(wx2)w2.weather=wx2;
       var _scMana=document.getElementById("sc-mana");if(_scMana){var mn2=parseInt(_scMana.value);if(!isNaN(mn2))c2.mana=Math.max(0,Math.min(manaMax(c2),mn2));}/* #110 */
-      if(inv2)c2.inventory=inv2;/* always assign so emptying the textarea actually clears inventory (audit E63); (c): a refused mapping keeps the pack and says so below */
+      if(inv2&&worldState.itemRegistry){
+        try{itemSyncPack(worldState,inv2);}
+        catch(err){if(!err.custody)throw err;notes.push(err.message);console.warn("[sync] "+err.message);}
+      }else if(inv2)c2.inventory=inv2;
       else{notes.push("Inventory not changed — "+_ia.reason+".");if(typeof console!=="undefined")console.warn("[sync] inventory edit refused: "+_ia.reason);}
       invHealSheet(c2);/* audit E4/#388, cleanup 1: a leftover worn list folds into the rows' flags (the heal wornPrune was) */
       syncUI();saveAll();renderSync();

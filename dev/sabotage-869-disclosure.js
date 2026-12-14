@@ -5,8 +5,8 @@ process.exitCode = sabotage.prove({
   cases: [
     {
       label: "QUEST and QUEST_STEP tags no longer screened for premature verdicts",
-      find: "var labels=text.match(/\\[(?:CHECK|DICE|ITEM_DEF|ITEM_GAINED|ITEM_RENAMED|SUGGEST|ACTIONS|QUEST|QUEST_STEP):[^\\]]*\\]/gi);",
-      replace: "var labels=text.match(/\\[(?:CHECK|DICE|ITEM_DEF|ITEM_GAINED|ITEM_RENAMED|SUGGEST|ACTIONS):[^\\]]*\\]/gi);",
+      find: "var labels=text.match(/\\[(?:CHECK|DICE|ITEM_DEF|ITEM_OP|(?:COMPANION_)?ITEM_(?:GAINED|RENAMED)|SUGGEST|ACTIONS|QUEST|QUEST_STEP):[^\\]]*\\]/gi);",
+      replace: "var labels=text.match(/\\[(?:CHECK|DICE|ITEM_DEF|ITEM_OP|(?:COMPANION_)?ITEM_(?:GAINED|RENAMED)|SUGGEST|ACTIONS):[^\\]]*\\]/gi);",
       mustFail: "#869 R18 false alibi"
     },
     {
