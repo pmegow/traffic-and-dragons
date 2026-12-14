@@ -126,6 +126,42 @@ test('a fact read out of an act the story has not reached is locked everywhere: 
   assert.equal(worldState.knowledge.facts.filter(f => /seal/.test(f.fact))[0].observers.hero.turn, 5, 'and reads it once the act is under way');
 });
 
+test('a fact read out of an arc the story has not opened is locked the same way, and what was said before the arc opened proves nothing', () => {
+  /* owner 2026-12-14: "lock by arc". An authored held fact is gated by its arc already; a fact the engine read out of
+     an arc's own text now is too. */
+  const deed = (status, startTurn, transcript) => {
+    setup(); const later = worldState.skeleton.acts[0].arcs[1]; later.objective = 'The deed is forged.'; later.status = status; if (startTurn != null) later.startTurn = startTurn;
+    worldState.skeleton.acts[0].turningPoint = 'The annex is false.'; worldState.transcript = transcript || [];
+    delete worldState.knowledge; knowledgeAdmit(worldState, memory); delete worldState.knowledge.pending;
+    return worldState.knowledge.facts.filter(f => /deed/.test(f.fact))[0];
+  };
+  const proof = 'The clerk\'s record proves the deed is forged.', f = deed('pending');
+  assert.ok(f && !f.gate && f.source.kind === 'extracted' && f.source.path === 'acts.0.arcs.1.objective', 'the fixture: read out of a pending arc of the ACTIVE act, with no stored gate');
+  assert.deepEqual(knowledgeGate(f), { act: 0, arc: 1 }, 'its gate is where its text stands');
+  assert.equal(knowledgeOpen(worldState, f), false, 'locked');
+  const annex = worldState.knowledge.facts.filter(x => /annex/.test(x.fact))[0];
+  assert.deepEqual(knowledgeGate(annex), { act: 0, arc: null }); assert.equal(knowledgeOpen(worldState, annex), true, 'the act\'s own text is open while the act is under way');
+  assert.equal(knowledgeGate(fact(worldState.knowledge, DEAD)), null, 'the premise has no gate');
+  assert.deepEqual(knowledgeGate(fact(worldState.knowledge, TRAIL)), { act: 0, arc: 1 }, 'an authored gate is returned as stored');
+  assert.ok(knowledgeBrief(worldState).indexOf(f.ref + ' LOCKED | ' + f.fact) >= 0, 'the GM is told it is locked');
+  assert.ok(knowledgeJudgeOwed(worldState).indexOf(f) < 0, 'never sent to the judge');
+  assert.equal(disclosureRisk(proof), true, 'the word lists permit nothing');
+  assert.equal(fact(knowledgePlan(worldState, proof, []), f.ref).observers.hero, undefined, 'and record nothing');
+  assert.throws(() => knowledgePlan(worldState, proof, [['confirm', f.ref, 'hero', proof]]), e => e.disclosure === true && e.whole === true, 'the GM\'s own confirmation of it refuses the reply');
+  worldState.skeleton.acts[0].arcs[1].status = 'active';
+  assert.equal(knowledgeOpen(worldState, f), true, 'open once its arc is'); assert.ok(knowledgeBrief(worldState).indexOf(f.ref + ' ELIGIBLE, unknown | ') >= 0);
+  assert.equal(disclosureRisk(proof), false); assert.ok(knowledgeJudgeOwed(worldState).indexOf(f) >= 0);
+  worldState.skeleton.acts[0].arcs[1].status = 'completed'; assert.equal(knowledgeOpen(worldState, f), true, 'and after it');
+  worldState.skeleton.acts[0].arcs[1].status = 'pending'; worldState.skeleton.acts[0].status = 'completed';
+  assert.equal(knowledgeOpen(worldState, f), true, 'a completed act opens what its arcs held, as for an authored fact');
+  worldState.skeleton.acts[0].status = 'active'; worldState.skeleton.acts[0].arcs.length = 1;
+  assert.equal(knowledgeOpen(worldState, f), false, 'an arc the act no longer holds opens nothing');
+  const said = [{ r: 'gm', t: 5, x: proof }];
+  assert.equal(deed('pending', null, said).observers.hero, undefined, 'history confirms nothing of a locked arc');
+  assert.equal(deed('active', 6, said).observers.hero, undefined, 'nor does a line written before the arc opened');
+  assert.equal(deed('active', 4, said).observers.hero.turn, 5, 'a line written after it opened does');
+});
+
 test('a companion learns apart from the hero only when the quoted sentence names that companion', () => {
   setup(true);
   const text = 'Sable studies the two adjacent prints by the door. A cold draught moves the lamp flame.';

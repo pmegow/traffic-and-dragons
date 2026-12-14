@@ -1,6 +1,7 @@
 {
-  "version": "v1.1569",
+  "version": "v1.1570",
   "actions": [
+    "A secret from a later part of the current act also stays locked until the story reaches that part.",
     "A secret from a later act now stays locked until the story reaches that act, for the storyteller as well as the discovery check.",
     "The game now asks the story what a scene revealed, so real discoveries are recorded. An unverifiable private note no longer discards the scene.",
     "Clues, guesses and discoveries stay separate across saves. Reviewing campaign notes may use one extra model call. Placeholder text alone skips it.",

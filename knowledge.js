@@ -53,22 +53,23 @@ function knowledgeMatch(f,s){
   if(f.claim&&knowledgeClaims(s).some(function(c){return c.key===f.claim;}))return true;
   return false;
 }
-/* THE ONE test of eligibility: the GM's brief, the local checks, a directive and the judge all read it.
-   A fact the engine read out of the campaign's own private text carries no stored gate (the extraction has no
-   authority to choose one), so one read out of an act's text is locked until the story reaches that act (owner
-   2026-12-14, "lock everywhere"; before, a last-act twist was eligible on turn 1). Derived from where the text
-   stands, never stored: a save made before this rule is covered, and an act the skeleton no longer holds opens
-   nothing. */
+/* THE ONE gate of a fact: the stored one, or, for a fact the engine read out of the campaign's own private text
+   (which carries none: the extraction has no authority to choose one), the act and the arc its text stands in.
+   Owner 2026-12-14, "lock everywhere" and "lock by arc": before, a last-act twist was eligible on turn 1. Derived
+   from the source path, never stored, so a save made before this rule is covered. null = no gate (the premise, a
+   witnessed or improvised fact). */
+function knowledgeGate(f){
+  if(f.gate)return f.gate;
+  var m=f.source&&f.source.kind==="extracted"&&/^acts\.(\d+)\.(?:arcs\.(\d+)\.)?/.exec(String(f.source.path||""));
+  return m?{act:+m[1],arc:m[2]==null?null:+m[2]}:null;
+}
+/* THE ONE test of eligibility: the GM's brief, the local checks, a directive and the judge all read it. An act or
+   an arc the skeleton no longer holds opens nothing. */
 function knowledgeOpen(ws,f){
-  var acts=ws.skeleton&&ws.skeleton.acts,a;
-  if(!f.gate){
-    var m=f.source&&f.source.kind==="extracted"&&/^acts\.(\d+)\./.exec(String(f.source.path||""));
-    if(!m)return true;
-    a=acts&&acts[+m[1]];
-    return !!a&&(a.status==="active"||a.status==="completed");
-  }
-  a=acts&&acts[f.gate.act];var r=a&&a.arcs&&a.arcs[f.gate.arc];
-  return !!a&&(a.status==="completed"||(f.gate.arc==null?a.status==="active":!!r&&(r.status==="active"||r.status==="completed")));
+  var g=knowledgeGate(f);
+  if(!g)return true;
+  var a=ws.skeleton&&ws.skeleton.acts&&ws.skeleton.acts[g.act],r=a&&a.arcs&&a.arcs[g.arc];
+  return !!a&&(a.status==="completed"||(g.arc==null?a.status==="active":!!r&&(r.status==="active"||r.status==="completed")));
 }
 function knowledgeFailedRoll(text){
   return /\[DICE:[^\]]*\b(?:failure|fail|failed|miss)\b[^\]]*\]/i.test(text);
@@ -136,8 +137,9 @@ function knowledgeHistory(ws,reg,tail){
     sentences.forEach(function(line){knowledgeWitness(reg,line,t.t);});
     pending=pending.filter(function(f){
       if(f.source.kind==="improvised"&&t.t<=f.source.turn)return true;
-      if(f.gate&&f.gate.arc!=null){
-        var a=ws.skeleton.acts[f.gate.act],arc=a.arcs&&a.arcs[f.gate.arc];
+      var g=knowledgeGate(f);
+      if(g&&g.arc!=null){
+        var a=ws.skeleton.acts[g.act],arc=a.arcs&&a.arcs[g.arc];
         if(arc&&arc.startTurn>t.t)return true;
       }
       for(var j=0;j<sentences.length;j++){
