@@ -34483,6 +34483,77 @@ t("genderLabel: F→Female, NB→Non-binary, else Male (incl. unset)",function()
     var s=JSON.stringify(worldState);
     try{applyMuts("[ITEM_OP:use|I1|1][WORN:Tess|Cloud lamp|on][GOLD:+1]",{deferSave:true});return "bad batch wrote";}catch(e){return e.custody&&JSON.stringify(worldState)===s;}
   });
+  t("#868 magical is explicit, with separate appearance, effect and unit weight",function(){
+    pack868();var e=worldState.itemBible["cloud lamp"];
+    e.magical=true;e.description="Brass and milky glass";e.effect="Reveals invisible objects";e.weight=0.5;
+    var lamp=by868("I4"),food=by868("I1");
+    if(!lamp.magical||lamp.description!==e.description||lamp.effect!==e.effect||lamp.totalWeight!==0.5||lamp.owner!=="hero")return "incomplete item attributes";
+    if(food.magical!==false||food.effect===food.description||!lamp.canRecharge||lamp.isEmpty)return "wrong derived attributes";
+    op868("use|I4|3");return by868("I4").isEmpty&&by868("I4").totalWeight===0.5;
+  });
+  t("#868 old catalog magic is curated, never inferred from a name or prose",function(){
+    pack868();worldState.itemBible["cloud lamp"].effect="Reflects magic";
+    return itemLookup("Veil token pendant").magical===true&&itemLookup("plate harness").magical===false&&by868("I4").magical===false;
+  });
+  t("#868 ownership and notes survive loans, storage, reload and a subsequent gift",function(){
+    pack868();startNodeStamp();var id=by868("I4").uuid;
+    itemSetDetails(worldState,"I4",id,{owner:"Rowan",condition:"worn",provenance:"West Gate",questRef:"Q2",customNotes:"Three stars",identified:true});
+    op868("move|I4|hero|Hilde");if(by868("I4").owner!=="Rowan")return "loan conveyed ownership";
+    op868("move|I4|Hilde|hero");op868("move|I4|hero|here");op868("move|I4|here|hero");
+    worldState=parseWorldState(serializeWorldState(worldState));
+    itemSetDetails(worldState,"I4",id,{owner:"hero"});var a=by868("I4");
+    return a.owner==="hero"&&a.uuid===id&&a.holder==="hero"&&a.provenance==="West Gate"&&a.questRef==="Q2"&&a.condition==="worn"&&a.customNotes==="Three stars";
+  });
+  t("#868 untrusted instance edits cannot rewrite canon, identity, or a replacement row",function(){
+    pack868();var initial=JSON.stringify(worldState);
+    var bad=[{effect:"new ability"},{uuid:"new"},{identified:"false"},{condition:"??? "},{charges:80},{magical:true}];
+    for(var b=0;b<bad.length;b++)try{itemSetDetails(worldState,"I4",by868("I4").uuid,bad[b]);return "unsafe update";}catch(e){if(!e.custody)throw e;}
+    try{itemSetDetails(worldState,"I4",by868("I2").uuid,{owner:"Rowan"});return "stale card";}catch(e){if(!e.custody)throw e;}
+    return initial===JSON.stringify(worldState);
+  });
+  t("#868 only known magic is listed and matching copies stay distinct",function(){
+    pack868();var e=worldState.itemBible["cloud lamp"];e.magical=true;e.effect="See the hidden";e.description="Blue glass";
+    addInventoryItem(worldState.character.inventory,"Cloud lamp");itemRegistryAdmit(worldState);
+    itemSetDetails(worldState,"I5",by868("I5").uuid,{identified:false,customNotes:"PRIVATE_NOTES_TEST"});
+    var a=itemKnownDetails(by868("I5")),b=itemKnownDetails(by868("I4"));
+    return !a.magical&&!a.effect&&a.description==="Blue glass"&&b.magical&&b.effect===e.effect&&itemPromptRegister(worldState).indexOf("PRIVATE_NOTES_TEST")<0;
+  });
+  t("#868 typed definition changes await confirmation, positional definitions still read the same",function(){
+    pack868();addInventoryItem(worldState.character.inventory,"Rain lens");itemRegistryAdmit(worldState);
+    applyMuts("[ITEM_DEF:Rain lens|tool|+1 damage|at will|1 gp|description=Etched brass|magical=true|weight=0.25]",{deferSave:true});
+    if(by868("I5").magical||!itemDefAccept("rain lens"))return "premature or refused definition";
+    var a=by868("I5");return a.magical===true&&a.effect==="+1 damage"&&a.description==="Etched brass"&&a.weight===0.25;
+  });
+  t("#868 stack splits preserve attributes and incompatible lots never merge",function(){
+    pack868();worldState.itemBible["travel rations"]={category:"consumable",effect:"Food",weight:2};
+    itemSetDetails(worldState,"I1",by868("I1").uuid,{provenance:"Alder farm",owner:"Rowan"});
+    op868("move|I1|hero|Hilde|4");
+    if(by868("I5").totalWeight!==8||by868("I5").owner!=="Rowan"||by868("I5").provenance!=="Alder farm")return "split lost metadata";
+    itemSetDetails(worldState,"I5",by868("I5").uuid,{owner:"Hilde"});
+    op868("move|I5|Hilde|hero");
+    return by868("I5").charges===4&&by868("I1").charges===96;
+  });
+  t("#868 a personal stack cannot lose its record through a partial chest transfer",function(){
+    arrows868();var id=by868("I1").uuid;
+    itemSetDetails(worldState,"I1",id,{owner:"Ammut",provenance:"Orchard",customNotes:"Red fletching"});
+    var ctx={key:currentNodeKey()};
+    var line=function(kind,n){return ledgerApply({netCp:0,lines:[{name:"Arrow",qty:n,kind:kind}]},ctx);};
+    if(!line("stow",10).ok)return "could not place";
+    var held=itemRegistryIndex(worldState),copy=Object.keys(held).filter(function(k){return held[k].location===ctx.key;})[0];
+    if(!copy||held[copy].owner!=="Ammut"||held[copy].provenance!=="Orchard"||held[copy].charges!==10)return "placement lost metadata";
+    if(!line("stow",90).ok||!line("take",5).ok)return "stow or take failed";
+    var all=itemRegistryIndex(worldState);
+    return Object.keys(all).filter(function(k){return all[k].name==="Arrow";}).every(function(k){return all[k].customNotes==="Red fletching";});
+  });
+  t("#868 hidden powers stay out of canon until this copy is identified",function(){
+    pack868();var e=worldState.itemBible["cloud lamp"];e.effect="Reveals invisible NPCs";e.description="Blue glass";e.magical=true;
+    itemSetDetails(worldState,"I4",by868("I4").uuid,{identified:false});
+    if(buildItemBibleBlock().indexOf(e.effect)>=0||itemPromptRegister(worldState).indexOf("magical")>=0)return "unidentified effect leaked";
+    var hidden=itemCardHTML("Cloud lamp",e,itemKnownDetails(by868("I4")));
+    if(hidden.indexOf(e.effect)>=0||hidden.indexOf("Blue glass")<0)return "wrong card";
+    itemSetDetails(worldState,"I4",by868("I4").uuid,{identified:true});
+    return buildItemBibleBlock().indexOf(e.effect)>=0&&itemPromptRegister(worldState).indexOf("magical")>=0;
+  });
   section("#868 custody at the story boundary");
   function story868(text,act,roll){
     return prepareStoryCustody(text,act,roll);

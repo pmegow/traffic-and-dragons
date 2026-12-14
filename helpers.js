@@ -2766,7 +2766,7 @@ function defFieldRead(part,known){
   if(eq>=0)return{key:s.slice(0,eq).trim().toLowerCase(),val:s.slice(eq+1).trim(),keyed:true,known:false};/* "charges left=3" — keyed, unknown, warned by the caller */
   return{val:s.trim(),keyed:false,known:false};
 }
-var ITEM_DEF_KEYS={category:1,effect:1,uses:1,value:1};
+var ITEM_DEF_KEYS={category:1,effect:1,uses:1,value:1,description:1,magical:1,weight:1};
 /* #436: the clobber fingerprint — an effect that is nothing but a field label and its payload
    ("value:250 gp"). Nine accepted overlays across three campaigns carried it, each SEALED as real
    canon (write-once tests the effect) and injected every turn as "effect: value:250 gp". The
@@ -2916,6 +2916,9 @@ function itemDefAccept(key){
   if(prior){/* #294B ②: replacing a classification-only overlay — its DISPLAY fields (#157) survive unless the proposal carries its own */
     if(prior.inventoryCategories&&!p.entry.inventoryCategories)p.entry.inventoryCategories=prior.inventoryCategories;
     if(prior.aliases&&!p.entry.aliases)p.entry.aliases=prior.aliases;
+    ["magical","description","weight"].forEach(function(k){
+      if(ownValue(prior,k)!=null&&p.entry[k]==null)p.entry[k]=prior[k];
+    });
     if(typeof console!=="undefined")console.info("[items] classification-only overlay for '"+key+"' replaced by the accepted proposal (#294B)");
   }
   worldState.itemBible[key]=p.entry;
@@ -3064,9 +3067,19 @@ function bibleCardHTML(name,e){
 // visible); the itemLookup entry supplies TYPE canon. Canon-less items render HONESTLY — no
 // guessed fields; the carried string's own inline "—" description, when present, is shown as
 // what the sheet already says, and the card points at the 📖 Define path instead of inventing.
-function itemCardHTML(raw,e){
+function itemMagicMark(info){
+  if(!info.identified)return '<span title="Unidentified" aria-label="Unidentified" style="color:var(--t2)">? </span>';
+  return info.magical?'<span title="Magical" aria-label="Magical" style="color:var(--acc);margin-right:4px;">&#10022;</span>':"";
+}
+function itemCardHTML(raw,e,info){
   var chip="display:inline-block;font-size:10px;text-transform:uppercase;letter-spacing:.06em;padding:2px 7px;border-radius:10px;margin-right:6px;";
   var title='<div style="font-size:17px;font-weight:bold;color:var(--t0,#f0f0f0);margin-bottom:8px;">'+escHtml(String(raw||""))+'</div>';
+  var desc=info?info.description:e&&e.description,magic=info?info.magical:e&&e.magical===true;
+  function section(label,body){
+    return '<div style="margin:10px 0 4px;color:var(--t2);font-size:11px;text-transform:uppercase;letter-spacing:.07em;">'+label+'</div><div style="font-size:13px;color:var(--t1);line-height:1.5;">'+escHtml(body)+'</div>';
+  }
+  var appearance=desc?section("Description",desc):"";
+  if(info&&!info.identified)return '<div style="padding:22px 24px;">'+title+'<div style="color:var(--t2);">Unidentified</div>'+appearance+'</div>';
   if(!e){
     var m=String(raw||"").match(/[—–]\s*(.+)$/);
     return '<div style="padding:22px 24px;">'+title
@@ -3078,10 +3091,12 @@ function itemCardHTML(raw,e){
   if(e.inventoryCategories&&e.inventoryCategories.length&&e.inventoryCategories[0]!==e.category)badges+='<span style="'+chip+'background:var(--bg3,#2a2a2a);color:var(--t2,#999);">'+escHtml(e.inventoryCategories[0])+'</span>';
   function row(k,v){return '<tr><td style="padding:3px 10px 3px 0;color:var(--t2,#999);white-space:nowrap;vertical-align:top;">'+k+'</td><td style="padding:3px 0;color:var(--t1,#ddd);">'+escHtml(v||"N/A")+'</td></tr>';}
   var rows=row("Uses",e.uses)+row("Value",e.value);
+  if(info&&info.totalValueCp!==null&&info.kind==="stack")rows+=row("Stack value",fmtCoin(info.totalValueCp));
+  if(info&&info.totalWeight!=null)rows+=row("Weight",String(+info.totalWeight.toFixed(4))+" lb"+(info.kind==="stack"?" ("+info.weight+" lb each)":""));
   return '<div style="padding:22px 24px;">'+title
-    +'<div style="margin-bottom:14px;">'+badges+'</div>'
+    +'<div style="margin-bottom:14px;">'+badges+(magic?'<strong style="color:var(--acc);font-size:12px;">&#10022; Magical</strong>':'')+'</div>'
     +'<table style="border-collapse:collapse;font-size:12px;margin-bottom:14px;">'+rows+'</table>'
-    +'<div style="font-size:13px;color:var(--t1,#ccc);line-height:1.55;">'+(e.effect&&e.effect!=="N/A"?escHtml(e.effect):'<span style="color:var(--t2,#999);">Classification only — no effect canon recorded yet.</span>')+'</div>'
+    +appearance+section("Effect",e.effect&&e.effect!=="N/A"?e.effect:"Classification only — no effect canon recorded yet.")
     +'</div>';
 }
 // skillCardHTML (#52) — the shared skill-card renderer, bibleCardHTML's sibling. Pure:

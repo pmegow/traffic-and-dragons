@@ -178,11 +178,12 @@ function csSheetSections(c,invOwner,portable){
         // item's nature from its name each turn (the Cleaver class). Sends the RAW provenance
         // line; defineItemFromStory (game.js) runs the story-grounded review and the existing
         // #81 confirm modal keeps the player as the gate.
-        var _defBtn=(_canDrop&&typeof itemDefEligible==="function"&&itemDefEligible(_row.text))?'<button class="inv-def" data-raw="'+escHtml(_row.text)+'" onclick="defineItemFromStory(this.dataset.raw,event)" title="Define this item: the GM reviews the story for what is already established about it and proposes canon — you confirm before it binds. Canonized items are re-injected every turn, so their nature can no longer drift." style="background:none;border:none;color:var(--t2);cursor:pointer;font-size:12px;padding:0 2px;line-height:1;flex-shrink:0;" onmouseover="this.style.color=\'var(--acc)\'" onmouseout="this.style.color=\'var(--t2)\'">&#9998;</button>':"";/* #382: the quill, like every other edit control */
+        var _known=itemKnownDetails(itemDetails(_row.raw));
+        var _defBtn=(_known.identified&&_canDrop&&typeof itemDefEligible==="function"&&itemDefEligible(_row.text))?'<button class="inv-def" data-raw="'+escHtml(_row.text)+'" onclick="defineItemFromStory(this.dataset.raw,event)" title="Define this item: the GM reviews the story for what is already established about it and proposes canon — you confirm before it binds. Canonized items are re-injected every turn, so their nature can no longer drift." style="background:none;border:none;color:var(--t2);cursor:pointer;font-size:12px;padding:0 2px;line-height:1;flex-shrink:0;" onmouseover="this.style.color=\'var(--acc)\'" onmouseout="this.style.color=\'var(--t2)\'">&#9998;</button>':"";/* #382: the quill, like every other edit control */
         /* #295: the item text opens the click-card; the Define/Drop buttons sit in their own
            flex span, so their clicks never bubble into the card. */
         var _eqp=!!_row.equipped;/* #599 (d) §3.5: the ◆ mark, the .eqp lift, the word in the glyph's tooltip; (d2) review 5 */
-        invRows+='<div class="cs-list-row" style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;"><span class="inv-name'+(_marked?' inv-marked':'')+(_eqp?' eqp':'')+'" data-item="'+escHtml(_row.text)+'" onclick="showItemCard(this.dataset.item)" style="cursor:pointer;'+(_marked?'color:var(--dng);':'')+'">'+(_eqp?invEquippedMarkHtml():'')+invItemHtml(_row.name,_row.qty)+escHtml(itemDisplayCharge(_row.raw))+(_eqp?invEquippedTailHtml():'')+'</span><span style="display:flex;gap:2px;flex-shrink:0;">'+_defBtn+_dropBtn+'</span></div>';/* #388; #429: a marked row reads red */
+        invRows+='<div class="cs-list-row" style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;"><span class="inv-name'+(_marked?' inv-marked':'')+(_eqp?' eqp':'')+'" data-item="'+escHtml(_row.text)+'" data-ref="'+escHtml(_canDrop&&_row.raw.instance&&_row.raw.instance.ref||"")+'" onclick="showItemCard(this.dataset.item,{ref:this.dataset.ref,hidden:this.dataset.hidden})" data-hidden="'+(_known.identified?'no':'yes')+'"  style="cursor:pointer;'+(_marked?'color:var(--dng);':'')+'">'+itemMagicMark(_known)+(_eqp?invEquippedMarkHtml():'')+invItemHtml(_row.name,_row.qty)+escHtml(itemDisplayCharge(_row.raw))+(_eqp?invEquippedTailHtml():'')+'</span><span style="display:flex;gap:2px;flex-shrink:0;">'+_defBtn+_dropBtn+'</span></div>';/* #388; #429: a marked row reads red */
       }
     }
     if(_mkPlan.count)invRows+='<div class="cs-list-row inv-drop-bar" style="display:flex;justify-content:flex-end;padding-top:8px;"><button id="inv-drop-btn" data-own="'+escHtml(invOwner)+'" onclick="dropMarkedItems(this.dataset.own,event)" title="Delete every marked item now — nothing is left behind in the world, and there is no further prompt" style="font-size:12px;font-family:var(--font);padding:5px 12px;border:1px solid var(--dng);border-radius:var(--r);background:var(--bg2);color:var(--dng);cursor:pointer;">'+escHtml(invDropButtonText(_mkPlan.count))+'</button></div>';/* #429: the one commit, at the foot of the list, only while something is marked */
@@ -210,18 +211,66 @@ function showCapabilityCard(name){
     bibleCardHTML(name,e)+"<button id='cap-card-x' style='position:absolute;top:6px;right:10px;background:none;border:none;color:var(--t2);font-size:24px;line-height:1;cursor:pointer;'>&times;</button>",
     {z:400,bg:".9",boxCss:"background:var(--modal-bg,#181818);border:1px solid var(--acc);border-radius:12px;max-width:420px;width:100%;position:relative;",closeId:"cap-card-x",outside:true});
 }
+/* Player annotations stay on a single UUID. A card from an earlier turn
+   must never write to a replacement using the same short reference. */
+function itemCopyHTML(info){
+  var owner=info.owner==="hero"?worldState.character.name:info.owner;
+  function line(name,val){
+    return val?'<div style="margin:4px 0;"><span style="color:var(--t2);">'+name+' </span>'+escHtml(val)+'</div>':"";
+  }
+  function field(key,label){
+    var style="display:block;box-sizing:border-box;width:100%;padding:6px;margin:3px 0 8px;background:var(--bg);color:var(--t0);border:1px solid var(--brd);border-radius:var(--r);font:inherit;";
+    var attr=' id="copy-'+key+'" style="'+style+'" maxlength="'+ITEM_DETAIL_LIMITS[key]+'"';
+    return '<label>'+label+(key==="customNotes"?'<textarea rows="3"'+attr+'>'+escHtml(info[key])+'</textarea>':'<input'+attr+' value="'+escHtml(info[key])+'">')+'</label>';
+  }
+  return '<div style="margin:0 24px 18px;padding-top:12px;border-top:1px solid var(--brd);font-size:12px;color:var(--t1);line-height:1.5;">'
+    +line("Owner",owner)+line("Held by",info.holder==="hero"?worldState.character.name:info.holder)
+    +line("Condition",info.condition==="unknown"?"":info.condition)+line("Origin",info.provenance)+line("Quest",info.questRef)+line("Notes",info.customNotes)
+    +'<details style="margin-top:9px;"><summary style="cursor:pointer;color:var(--acc);">Edit this copy</summary><div style="margin-top:10px;">'
+    +field("owner","Owner (hero for the player)")+field("provenance","Origin")+field("questRef","Quest reference")
+    +'<label>Condition <select id="copy-condition">'+ITEM_CONDITIONS.map(function(c){return '<option'+(c===info.condition?' selected':'')+'>'+c+'</option>';}).join("")+'</select></label>'
+    +'<label style="margin-left:12px;"><input type="checkbox" id="copy-identified"'+(info.identified?' checked':'')+'> Identified</label>'
+    +'<div style="margin-top:10px;">'+field("customNotes","Private notes")+'</div><button id="copy-save" type="button" style="cursor:pointer;background:var(--acc);color:var(--on-acc);font:inherit;border:none;border-radius:var(--r);padding:7px 14px;">Save details</button></div></details></div>';
+}
+function itemWireDetails(modal,info,raw){
+  var ws=worldState,turn=ws.turn;
+  document.getElementById("copy-save").addEventListener("click",function(){
+    if(busy||worldState!==ws||turn!==ws.turn){showToast("Wait for the turn to finish and reopen this item.",3500);return;}
+    var changes={};
+    Object.keys(ITEM_DETAIL_LIMITS).concat(["condition","identified"]).forEach(function(k){
+      var field=document.getElementById("copy-"+k),v=k==="identified"?field.checked:field.value;
+      if(v!==info[k])changes[k]=v;
+    });
+    try{
+      itemSetDetails(ws,info.ref,info.uuid,changes);
+      saveAll();updateInvPanel();refreshCharSheetInPlace();
+      modal.remove();showItemCard(raw,{ref:info.ref});
+    }catch(e){
+      console.warn("[items] "+e.message);showToast(e.message,4500);
+    }
+  });
+}
 // #295: the inventory click-card — showCapabilityCard's item twin, rendering via the shared
 // pure itemCardHTML (helpers.js) from the SAME itemLookup canon the tooltip and the GM's
 // per-turn injection read (one data source, three surfaces).
 function showItemCard(raw,opts){
+  var info=null;
+  if(opts&&opts.ref&&worldState&&worldState.itemRegistry){
+    info=ownValue(itemRegistryIndex(worldState),opts.ref);
+    if(!info||itemKey(info.name)!==itemKey(_qtyParse(raw).base)){
+      showToast("That item changed. Reopen the inventory.",3000);return;
+    }
+  }
+  var hidden=!!(info&&!info.identified||opts&&opts.hidden==="yes");
   var e=(typeof itemLookup==="function")?itemLookup(raw):null;
   /* #558: the keeper's own line about a ware (the [WARES:] note) rides onto the card, labelled as theirs */
   var counter=(opts&&opts.note)?"<div style=\"padding:0 24px 14px;font-size:12.5px;color:var(--t1);\"><span style=\"color:var(--t2);font-size:11px;text-transform:uppercase;letter-spacing:.06em;\">At the counter</span><br>"+escHtml(String(opts.note))+"</div>":"";
-  var canDefine=!!(worldState&&worldState.character&&typeof itemDefEligible==="function"&&itemDefEligible(raw));
+  var canDefine=!!(!hidden&&worldState&&worldState.character&&typeof itemDefEligible==="function"&&itemDefEligible(raw));
   var action=canDefine?'<div style="padding:0 24px 22px;"><button id="item-card-define" type="button" style="width:100%;padding:12px 16px;font-family:var(--font);font-size:13px;background:var(--acc);color:var(--on-acc);border:none;border-radius:var(--r);cursor:pointer;font-weight:bold;">Consult story &amp; define</button><div style="margin-top:8px;font-size:12px;line-height:1.5;color:var(--t2);">Review what the story has established, then confirm the proposed definition.</div></div>':"";
   var modal=modalShell("item-card-modal",
-    itemCardHTML(raw,e)+counter+action+"<button id='item-card-x' style='position:absolute;top:6px;right:10px;background:none;border:none;color:var(--t2);font-size:24px;line-height:1;cursor:pointer;'>&times;</button>",
-    {z:400,bg:".9",boxCss:"background:var(--modal-bg,#181818);border:1px solid var(--acc);border-radius:12px;max-width:420px;width:100%;position:relative;",closeId:"item-card-x",outside:true});
+    itemCardHTML(raw,e,info?itemKnownDetails(info):hidden?{identified:false}:null)+(info?itemCopyHTML(info):"")+counter+action+"<button id='item-card-x' style='position:absolute;top:6px;right:10px;background:none;border:none;color:var(--t2);font-size:24px;line-height:1;cursor:pointer;'>&times;</button>",
+    {z:400,bg:".9",boxCss:"background:var(--modal-bg,#181818);border:1px solid var(--acc);border-radius:12px;max-width:420px;width:100%;max-height:88vh;overflow:auto;overflow-wrap:anywhere;position:relative;",closeId:"item-card-x",outside:true});
+  if(info)itemWireDetails(modal,info,raw);
   if(canDefine)document.getElementById("item-card-define").addEventListener("click",function(ev){
     // Check at click time: a card opened during a turn must work when the turn ends.
     if(busy){showToast("Wait for the turn to finish",3000);return;}

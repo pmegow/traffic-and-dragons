@@ -63,6 +63,61 @@ function itemUnitValue(row){
   var cp=itemValueCp(itemLookup(row.name)||itemLookup(itemKey(row.name)));
   return typeof cp==="number"&&cp>=0&&cp<=9007199254740991&&Math.floor(cp)===cp?cp:null;
 }
+/* Canon is resolved at read time so accepting a definition never has to
+   rewrite every copy. Only this particular object's history travels with it. */
+var ITEM_CONDITIONS=["unknown","pristine","worn","damaged","broken"];
+var ITEM_DETAIL_LIMITS={owner:100,provenance:300,questRef:140,customNotes:1000};
+function itemSetDetails(ws,ref,uuid,changes){
+  var target=null,patch=keyedDict();
+  itemWalk(ws,function(r,h){
+    if(r.instance&&r.instance.ref===ref&&r.instance.uuid===uuid&&(!h.npc||h.npc.partyMember&&!npcIsDead(h.npc)))target=r.instance;
+  });
+  if(!target)itemIssue("this copy is no longer carried");
+  Object.keys(changes).forEach(function(key){
+    var v=changes[key],limit=ownValue(ITEM_DETAIL_LIMITS,key);
+    if(limit){
+      if(typeof v!=="string"||v.length>limit||/[\x00-\x08\x0b-\x1f]/.test(v))itemIssue("invalid "+key);
+      v=v.trim();
+      if(key==="owner"&&!v)itemIssue("enter an owner or unknown");
+    }else if(key==="identified"){
+      if(typeof v!=="boolean")itemIssue("invalid identification");
+    }else if(key==="condition"){
+      if(ITEM_CONDITIONS.indexOf(v)<0)itemIssue("invalid condition");
+    }else itemIssue("cannot edit "+key+" on a copy");
+    patch[key]=v;
+  });
+  Object.keys(patch).forEach(function(k){target[k]=patch[k];});
+}
+function itemPhysicalUnits(a){
+  return a.kind==="stack"?a.charges:1;
+}
+function itemDetails(row,holder){
+  var a=row.instance||{},def=itemLookup(row.name)||itemLookup(itemKey(row.name))||{};
+  var units=itemPhysicalUnits(a);
+  var weight=typeof def.weight==="number"&&isFinite(def.weight)&&def.weight>=0?def.weight:null;
+  return {owner:a.owner||holder||"unknown",identified:typeof a.identified==="boolean"?a.identified:!(/\bunidentified\b/i.test(def.uses||"")),
+    condition:a.condition||"unknown",provenance:a.provenance||"",questRef:a.questRef||"",customNotes:a.customNotes||"",
+    properties:a.properties?JSON.parse(JSON.stringify(a.properties)):{},category:def.category||"unclassified",
+    description:def.description||"",effect:def.effect&&def.effect!=="N/A"?def.effect:"",magical:def.magical===true,
+    weight:weight,totalWeight:weight===null||!isFinite(weight*units)?null:weight*units,
+    isEmpty:a.charges===0,canRecharge:!!(a.rechargeMethods&&a.rechargeMethods.length)};
+}
+function itemKnownDetails(info){
+  if(info.identified)return info;
+  return ownAssign({},info,{magical:false,effect:"",properties:{},unitValueCp:null,totalValueCp:null,charges:null,maxCharges:null,rechargeMethods:[],canRecharge:false,isEmpty:false});
+}
+function itemSplitProfile(a,n){
+  var split=JSON.parse(JSON.stringify(a));
+  delete split.uuid;delete split.ref;
+  split.charges=n;return split;
+}
+function itemStackCompatible(a,b){
+  return invDeepEqual(itemSplitProfile(a,1),itemSplitProfile(b,1));
+}
+function itemRememberOwner(row,holder){
+  if(row.instance.owner)return false;
+  row.instance.owner=holder||"unknown";return true;
+}
 function itemRegistryIndex(ws){
   var out=keyedDict(),ids=keyedDict();
   function record(row,h){
@@ -71,8 +126,9 @@ function itemRegistryIndex(ws){
     if(a.imported)return;
     if(out[a.ref]||ids[a.uuid])itemIssue("duplicate item reference "+a.ref);
     ids[a.uuid]=true;
-    var cp=itemUnitValue(row),units=a.kind==="stack"?a.charges:1;
+    var cp=itemUnitValue(row),units=itemPhysicalUnits(a);
     out[a.ref]={name:row.name,holder:h.name,location:h.place||h.name,equipped:row.equipped===true,unitValueCp:cp,totalValueCp:cp===null||cp*units>9007199254740991?null:cp*units,uuid:a.uuid,ref:a.ref,kind:a.kind,charges:a.charges,maxCharges:a.maxCharges,rechargeMethods:a.rechargeMethods.slice()};
+    ownAssign(out[a.ref],itemDetails(row,h.name));
   }
   itemWalk(ws,record);
   var places=ws.itemRegistry&&ws.itemRegistry.places||{};
@@ -99,6 +155,9 @@ function itemRegistryAdmit(ws){
     var problem=invSheetIssue(sheet);if(problem)itemIssue(problem);
   }
   var known=itemRegistryIndex(ws);
+  Object.keys(reg.places||{}).forEach(function(k){
+    reg.places[k].forEach(function(row){if(itemRememberOwner(row,"unknown"))changed=true;});
+  });
   Object.keys(known).forEach(function(k){if(+k.slice(1)>=reg.next){reg.next=+k.slice(1)+1;changed=true;}});
   for(i=0;i<holders.length;i++){
     var cs=holders[i].sheet;if(!cs.inventory)continue;
@@ -109,10 +168,11 @@ function itemRegistryAdmit(ws){
       if(a&&a.imported){
         delete a.imported;itemAssign(reg,a);changed=true;
       }
+      if(a&&itemRememberOwner(r,holders[i].name))changed=true;
       if(a&&a.kind!=="object")continue;
       var p=itemProfile(r.name,r.qty);
       if(a){
-        if(p.kind!=="object"){p.uuid=a.uuid;p.ref=a.ref;r.instance=p;changed=true;}
+        if(p.kind!=="object"){r.instance=ownAssign({},a,p);changed=true;}
         continue;
       }
       if(p.kind==="device"&&r.qty>1){
@@ -121,7 +181,7 @@ function itemRegistryAdmit(ws){
           var twin=JSON.parse(JSON.stringify(r));twin.equipped=false;rows.push(twin);
         }
       }
-      r.instance=itemAssign(reg,p);changed=true;
+      r.instance=itemAssign(reg,p);itemRememberOwner(r,holders[i].name);changed=true;
     }
   }
   ws.itemRegistry=reg;return changed;
@@ -135,18 +195,20 @@ function itemRegistryRest(ws){
 }
 function itemDisplayCharge(row){
   var a=row&&row.instance;
-  return a&&a.kind==="device"?" · "+a.charges+"/"+a.maxCharges+" charges":"";
+  return a&&a.kind==="device"&&itemDetails(row).identified?" · "+a.charges+"/"+a.maxCharges+" charges":"";
 }
 function itemPromptRules(){
-  return "\nITEM IDENTITIES: For registered items these instructions supersede older name-only examples. Use one ITEM_OP per listed reference, never invent a reference. [ITEM_OP:move|I17|hero|Hilde] hands over the object and unequips it. [ITEM_OP:move|I17|Hilde|hero|2] transfers two stack charges. Use exact holder names, hero for the player, here for the current mapped place. Only move to or from here without a change of scene. Use a present named NPC for a witnessed handoff. Do not repeat the move with gain, loss, location or equipment tags. Showing, inspecting or keeping an item is no change. [ITEM_OP:equip|I17|hero|on] equips it, off removes it. [ITEM_OP:use|I17|1] spends a charge. Refill only with an actual listed source, e.g. [ITEM_OP:recharge|I17|2|water] or magic. Rest is automatic. Unit value is catalog information, never a payment. New goods still need ITEM_GAINED by name. Actual payments, sales, rewards, losses, renames, rest and canon transactions retain their own paired tags. Do not combine those with ITEM_OP. For ITEM_DEF uses describe a device as N/day, N charges (water), N charges (magic) or N uses.\n";
+  return "\nITEM IDENTITIES: For registered items these instructions supersede older name-only examples. Use one ITEM_OP per listed reference, never invent a reference. [ITEM_OP:move|I17|hero|Hilde] hands over the object and unequips it. [ITEM_OP:move|I17|Hilde|hero|2] transfers two stack charges. Use exact holder names, hero for the player, here for the current mapped place. Only move to or from here without a change of scene. Use a present named NPC for a witnessed handoff. Do not repeat the move with gain, loss, location or equipment tags. Showing, inspecting or keeping an item is no change. [ITEM_OP:equip|I17|hero|on] equips it, off removes it. [ITEM_OP:use|I17|1] spends a charge. Refill only with an actual listed source, e.g. [ITEM_OP:recharge|I17|2|water] or magic. Rest is automatic. Unit value is catalog information, never a payment. New goods still need ITEM_GAINED by name. Actual payments, sales, rewards, losses, renames, rest and canon transactions retain their own paired tags. Do not combine those with ITEM_OP. For ITEM_DEF include description=visible appearance, magical=true or false only when established, weight=known pounds per unit if known, and effect=mechanics separately. Never disclose unidentified powers. For ITEM_DEF uses describe a device as N/day, N charges (water), N charges (magic) or N uses.\n";
 }
 function itemPromptRegister(ws){
   var lines=[];
   itemWalk(ws,function(row,h){
     var a=row.instance;
     if(!a||h.npc&&(!h.npc.partyMember||npcIsDead(h.npc)))return;
+    var info=itemDetails(row,h.name);
+    if(!info.identified){lines.push([a.ref,h.name].join(" ")+" | "+row.name+" | unidentified (do not reveal its powers)");return;}
     var cp=itemUnitValue(row);
-    lines.push(a.ref+" "+h.name+" | "+row.name+(a.kind==="stack"?" x"+a.charges:a.kind==="device"?itemDisplayCharge(row)+" ("+a.rechargeMethods.join(", ")+")":"")+(row.equipped?" | equipped":"")+(cp===null?"":" | unit value "+fmtCoin(cp)+(a.kind==="stack"?" | total "+fmtCoin(cp*a.charges):"")));
+    lines.push(a.ref+" "+h.name+" | "+row.name+(a.kind==="stack"?" x"+a.charges:a.kind==="device"?itemDisplayCharge(row)+" ("+a.rechargeMethods.join(", ")+")":"")+(info.magical?" | magical":"")+(row.equipped?" | equipped":"")+(cp===null?"":" | unit value "+fmtCoin(cp)+(a.kind==="stack"?" | total "+fmtCoin(cp*a.charges):"")));
   });
   return lines.length?"ITEM REGISTER (reference, holder, item):\n"+lines.join("\n")+"\n":"";
 }
@@ -196,7 +258,7 @@ function itemStageAt(ws,p,pack,r,n,placing){
   var stored=p.rows.filter(function(it){return stashKey(it.name)===key;});
   var counted=!!kindDef().stashQuantities;
   if(matches.length>1||stored.length>1||matches.length!==stored.length||!placing&&!stored.length||
-     stored.length&&(counted&&(matches[0].qty||1)!==stored[0].qty||placing&&r.instance.kind!=="stack"))
+     stored.length&&(counted&&(matches[0].qty||1)!==stored[0].qty||placing&&(r.instance.kind!=="stack"||!itemStackCompatible(r.instance,stored[0].instance))))
     itemIssue("ambiguous stored item "+r.name);
   if(!counted&&n!==r.qty)itemIssue("only whole items can be left or recovered here");
   var m=fileLocationItem(r.name,action,ws.turn,null,null,{key:p.key,units:n},p.items);
@@ -253,10 +315,10 @@ function itemBatch(ws,bodies,commit,receipt){
     var moving=JSON.parse(JSON.stringify(r));moving.equipped=false;
     if(n<r.qty){
       if(a.kind!=="stack")itemIssue("indivisible item");
-      r.qty=a.charges-=n;moving.qty=n;moving.instance=itemSupply(n);
+      r.qty=a.charges-=n;moving.qty=n;moving.instance=itemSplitProfile(a,n);
     }else e.source.rows.splice(e.pos,1);
     if(a.kind==="stack"){
-      var target=dest.rows.filter(function(x){return x.instance&&x.instance.kind==="stack"&&itemKey(x.name)===itemKey(r.name)&&invDeepEqual(invExtras(x),invExtras(r));});
+      var target=dest.rows.filter(function(x){return x.instance&&x.instance.kind==="stack"&&itemKey(x.name)===itemKey(r.name)&&itemStackCompatible(a,x.instance)&&invDeepEqual(invExtras(x),invExtras(r));});
       if(target.length>1)itemIssue("ambiguous destination stack");
       if(target.length){
         var into=target[0];
@@ -517,6 +579,13 @@ function itemAttachTransfer(rows,name,frags){
 }
 /* Location memory records names and counts. Keep the identities of deposited
    party items alongside the allocator, out of prose and retrieved memories. */
+function itemChestConflict(ws,key,rows,name){
+  var reg=ws.itemRegistry,stored=reg&&reg.places&&reg.places[JSON.stringify([key,stashKey(name)])];
+  if(!stored||!stored.length)return false;
+  var r=invFindRow(rows,name);
+  if(!r||!r.instance||r.instance.kind!=="stack")return false;
+  return stored.some(function(s){return !itemStackCompatible(s.instance,r.instance);});
+}
 function itemPlace(ws,mv,fragment){
   var reg=ws.itemRegistry,places=reg.places||(reg.places={});
   var key=JSON.stringify([mv.key,stashKey(mv.name)]),list=places[key]||[],n=mv.units||1;
@@ -525,13 +594,26 @@ function itemPlace(ws,mv,fragment){
     if(!sh)return;
     n=mv.pack.units;
     a=fragment&&fragment.instance;
-    if(!a)a=itemAssign(reg,itemSupply(n));
-    if(a.kind==="stack")a.charges=n;
+    if(!a){
+      var source=invFindRow(sh.inventory,mv.name),profile=source&&source.instance;
+      a=itemAssign(reg,profile&&profile.kind==="stack"?itemSplitProfile(profile,n):itemSupply(n));
+      if(!a.owner)a.owner=sh===ws.character?"hero":mv.by||"unknown";
+    }
+    if(a.kind==="stack"){
+      a.charges=n;
+      if(list.length===1&&list[0].instance.kind==="stack"&&list[0].qty+n<=INV_QTY_MAX&&itemStackCompatible(a,list[0].instance)){
+        list[0].qty+=n;list[0].instance.charges=list[0].qty;return;
+      }
+    }
     list.push({name:mv.name,qty:n,instance:a});places[key]=list;
   }else if(mv.action==="taken"){
     while(n>0&&list.length){
       r=list[0];
-      if(r.qty>n){r.qty-=n;r.instance.charges=r.qty;break;}
+      if(r.qty>n){
+        if(sh&&sh.inventory.some(function(t){return !t.instance&&itemKey(t.name)===itemKey(mv.pack.name);}))
+          itemAttachTransfer(sh.inventory,mv.pack.name,[{instance:itemAssign(reg,itemSplitProfile(r.instance,n))}]);
+        r.qty-=n;r.instance.charges=r.qty;break;
+      }
       n-=r.qty;list.shift();
       if(sh)itemAttachTransfer(sh.inventory,mv.pack.name,[r]);
     }

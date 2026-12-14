@@ -3278,7 +3278,9 @@ function itemBibleLine(nm,e){
 function buildItemBibleBlock(){
   if(typeof itemLookup!=="function"||!worldState||!worldState.character)return"";
   var seen=keyedDict(),lines=[],i;
-  function add(list){list=invTextList(list);/* #599 (b5): the one text projection — a string verbatim, a row as its text (the ITEM CANON block is prompt) */
+  function add(list){
+    if(Array.isArray(list))list=list.filter(function(r){return !r||!r.instance||itemDetails(r).identified;});
+    list=invTextList(list);
     if(!list)return;
     for(var j=0;j<list.length;j++){
       var raw=list[j];if(!raw)continue;

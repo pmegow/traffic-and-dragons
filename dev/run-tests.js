@@ -825,7 +825,7 @@ try {
   var _biAliasOwner = {};
   for (var _bk in _biData) {
     var _be2 = _biData[_bk], _bfs = Object.keys(_be2).sort().join(",");
-    if (_bfs !== "aliases,category,effect,inventoryCategories,uses,value") _failBE("item '" + _bk + "' breaks the fixed attribute set (has: " + _bfs + ") — instance state never enters a TYPE definition, and #157's full shape is mandatory in the static bible");
+    if (_bfs !== "aliases,category,description,effect,inventoryCategories,magical,uses,value,weight") _failBE("item '" + _bk + "' breaks the fixed attribute set (has: " + _bfs + ") — instance state never enters a TYPE definition, and #157's full shape is mandatory in the static bible");
     if (!_biCats[_be2.category]) _failBE("item '" + _bk + "' has unknown category '" + _be2.category + "'");
     var _bic = _be2.inventoryCategories;
     if (!(_bic instanceof Array) || !_bic.length) _failBE("item '" + _bk + "' inventoryCategories must be a non-empty array");
@@ -847,7 +847,8 @@ try {
       if (_biAliasOwner[_bal]) _failBE("alias '" + _bal + "' claimed by BOTH '" + _biAliasOwner[_bal] + "' and '" + _bk + "' — one alias, one owner");
       _biAliasOwner[_bal] = _bk;
     }
-    for (var _bf in _be2) { if (_bf !== "inventoryCategories" && _bf !== "aliases" && typeof _be2[_bf] !== "string") _failBE("item '" + _bk + "." + _bf + "' is not a string"); }
+    if (typeof _be2.magical !== "boolean" || !(_be2.weight === null || Number.isFinite(_be2.weight) && _be2.weight >= 0)) _failBE("item '" + _bk + "' needs a magical boolean and a nonnegative unit weight or null");
+    for (var _bf in _be2) { if (_bf !== "inventoryCategories" && _bf !== "aliases" && _bf !== "magical" && _bf !== "weight" && typeof _be2[_bf] !== "string") _failBE("item '" + _bk + "." + _bf + "' is not a string"); }
     if (_bk !== _bk.toLowerCase()) _failBE("item key '" + _bk + "' is not lowercase — itemLookup can never resolve it");
   }
   // alias normalization needs the live itemBaseName — checked in the engine half via the #157

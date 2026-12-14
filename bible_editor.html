@@ -244,6 +244,7 @@ function serializeItemBible(bible) {
       category: se.category,
       inventoryCategories: sortedInv,
       aliases: (se.aliases instanceof Array) ? se.aliases.slice().sort() : [],
+      description: se.description || "", magical: se.magical === true, weight: se.weight == null ? null : se.weight,
       effect: se.effect, uses: se.uses, value: se.value
     };
   }
@@ -806,15 +807,15 @@ function serializeItemBible(bible) {
     var b = CUR.data.bible, keys = Object.keys(b), f = itemFilter.toLowerCase();
     var h = "<h2>Item bible <span class='muted'>" + keys.length + " entries — regenerated wholesale on save (canonical JSON)</span></h2>" +
       "<p class='muted'>TYPE definitions only — instance state (charges, provenance, counts) lives on the carried item — its row on the sheet — never here. mundane/treasure entries never inject to the GM.</p>" +
-      "<div class='row'><input type='search' id='itq' placeholder='filter by name or effect…' style='width:320px' value='" + esc(itemFilter) + "'>" +
+      "<div class='row'><input type='search' id='itq' placeholder='name, effect, description or magical…' style='width:320px' value='" + esc(itemFilter) + "'>" +
       "<button id='itadd'>+ new entry</button></div>";
     var shown = 0;
     for (var i = 0; i < keys.length; i++) {
       var k = keys[i], e = b[k];
-      if (f && (k + " " + e.effect).toLowerCase().indexOf(f) < 0) continue;
+      if (f && (k + " " + (e.magical ? "magical " : "") + (e.description || "") + " " + e.effect).toLowerCase().indexOf(f) < 0) continue;
       shown++;
       var _fu = (e.inventoryCategories instanceof Array && e.inventoryCategories.length) ? e.inventoryCategories.join(", ") : e.category;
-      h += "<div class='cap'><div class='k'>" + esc(k) +
+      h += "<div class='cap'><div class='k'>" + (e.magical ? "&#10022; " : "") + esc(k) +
         "<div class='meta'>" + esc(e.category) + " · files under: " + esc(_fu) + (e.aliases && e.aliases.length ? " · aka: " + esc(e.aliases.join(", ")) : "") + " · " + esc(e.uses) + " · " + esc(e.value) + (String(e.effect || "N/A") === "N/A" ? " · <span style='color:var(--orange,#e4a861)'>classification-only</span>" : "") + "</div></div>" +
         "<div class='eff'>" + esc(String(e.effect || "").slice(0, 190)) + "</div>" +
         "<div><button data-itedit='" + esc(k) + "'>edit</button> <button class='x' data-itdel='" + esc(k) + "'>✕</button></div></div>";
@@ -855,13 +856,16 @@ function serializeItemBible(bible) {
       }).join("");
     }
     var h = "<h3>" + esc(nm) + "</h3>" +
-      "<p class='muted'>Fixed attribute set — category/inventoryCategories/aliases/effect/uses/value, \"N/A\" where inapplicable. category is a hard dropdown (mundane/treasure never inject; a typo would silently change injection behaviour). The checkboxes are DISPLAY membership (which inventory sections apply); the primary is always included.</p>" +
+      "<p class='muted'>Fixed attribute set — category/inventoryCategories/aliases/description/magical/weight/effect/uses/value, \"N/A\" where inapplicable. category is a hard dropdown (mundane/treasure never inject; a typo would silently change injection behaviour). The checkboxes are DISPLAY membership (which inventory sections apply); the primary is always included.</p>" +
       "<div class='row'><span class='lbl'>category</span><select id='it-cat'>" +
       ITEM_CATEGORIES.map(function (c) { return "<option" + (c === d.category ? " selected" : "") + ">" + c + "</option>"; }).join("") + "</select></div>" +
       "<div class='row'><span class='lbl'>files under</span><span id='it-invcats'>" + catBoxes(d.category) + "</span></div>" +
       "<div class='row'><span class='lbl'>aliases</span><textarea id='it-aliases' rows='2' style='width:340px' placeholder='one exact alternate TYPE name per line — normalized, never fuzzy'>" + esc((d.aliases || []).join("\n")) + "</textarea></div>" +
       "<div class='row'><span class='lbl'>uses</span><input type='text' id='it-uses' style='width:260px' value='" + esc(d.uses) + "' placeholder='single use / at-will / 1/day / reusable'></div>" +
       "<div class='row'><span class='lbl'>value</span><input type='text' id='it-value' style='width:260px' value='" + esc(d.value) + "' placeholder='50 gp'></div>" +
+      "<div class='row'><label class='lbl' for='it-description'>description</label><textarea id='it-description' rows='2' placeholder='Visible appearance'>" + esc(d.description || "") + "</textarea></div>" +
+      "<div class='row'><label class='lbl' for='it-magical'>magical</label><input id='it-magical' type='checkbox'" + (d.magical ? " checked" : "") + "></div>" +
+      "<div class='row'><label class='lbl' for='it-weight'>unit weight (lb)</label><input type='number' step='any' min='0' id='it-weight' value='" + (d.weight == null ? "" : esc(String(d.weight))) + "' placeholder='Unknown'></div>" +
       "<div class='row'><span class='lbl'>effect</span><textarea id='it-effect' rows='4'>" + esc(d.effect) + "</textarea></div>" +
       "<div id='it-warn' style='color:var(--orange,#e4a861);font-size:12.5px'></div>" +
       "<div id='it-err' style='color:var(--bad);font-size:12.5px'></div>" +
@@ -871,6 +875,7 @@ function serializeItemBible(bible) {
     $("m-close").onclick = closeModal;
     $("it-cat").onchange = function () { $("it-invcats").innerHTML = catBoxes(this.value); };
     $("m-save").onclick = function () {
+      if (!$("it-weight").checkValidity()) { $("it-err").textContent = "Enter a nonnegative weight or leave it blank."; return; }
       var primary = $("it-cat").value;
       var invCats = [], boxes = $("modal-box").querySelectorAll(".it-invcat"), bi;
       var picked = { }; picked[primary] = 1;
@@ -891,6 +896,9 @@ function serializeItemBible(bible) {
         category: primary,
         inventoryCategories: invCats,
         aliases: aliases,
+        description: $("it-description").value.trim(),
+        magical: $("it-magical").checked,
+        weight: $("it-weight").value === "" ? null : Number($("it-weight").value),
         effect: $("it-effect").value.trim() || "N/A",
         uses: $("it-uses").value.trim() || "N/A",
         value: $("it-value").value.trim() || "N/A"

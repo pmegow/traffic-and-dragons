@@ -831,7 +831,9 @@ function showItemDefConfirmModal(opts){/* #382: opts.returnToSheet — opened fr
       var _shadow=(typeof itemDefShadowNote==="function")?itemDefShadowNote(p.key):"";/* #285: replacing a curated organize-only entry is said out loud, never silent */
       h+="<div style='border:1px solid var(--brd2);border-radius:var(--r);padding:12px;margin-bottom:10px;background:var(--bg2);'>"
         +"<div style='font-size:13px;color:var(--t0);font-weight:bold;'>"+escHtml(p.name)+"</div>"
-        +"<div style='font-size:11px;color:var(--t2);margin:4px 0 8px;'>"+escHtml(p.entry.category)+" · effect: "+escHtml(p.entry.effect)+" · uses: "+escHtml(p.entry.uses)+" · value: "+escHtml(p.entry.value)+"</div>"
+        +(p.entry.description?"<div style='font-size:12px;color:var(--t1);margin-top:6px;'>Description · "+escHtml(p.entry.description)+"</div>":"")
+        +"<div style='font-size:12px;color:var(--t1);margin-top:6px;'>Effect · "+escHtml(p.entry.effect)+"</div>"
+        +"<div style='font-size:11px;color:var(--t2);margin:4px 0 8px;'>"+escHtml(p.entry.category)+(p.entry.magical===true?" · &#10022; Magical":"")+(p.entry.weight!=null?" · "+escHtml(String(p.entry.weight))+" lb":"")+" · Uses "+escHtml(p.entry.uses)+" · Value "+escHtml(p.entry.value)+"</div>"
         +(_shadow?"<div style='font-size:10.5px;color:var(--acc);margin:0 0 8px;'>⚠ "+escHtml(_shadow)+"</div>":"")
         +"<div style='margin:0 0 9px;line-height:1.9;'><span style='font-size:10px;color:var(--t2);letter-spacing:.5px;text-transform:uppercase;margin-right:8px;'>Files under</span>"+cats+"</div>"
         +"<div style='display:flex;gap:8px;'>"

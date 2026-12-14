@@ -110,6 +110,10 @@ function invRows(list,worn){
    ambiguous — nothing is chosen, and invFind.last says why. Returns the index or -1. */
 /* a list may carry junk beside its rows (a bare list cannot file evidence — invPrepare keeps it verbatim); every row walk skips it */
 function _invIsRow(e){return !!(e&&typeof e==="object"&&typeof e.name==="string");}
+function invFindRow(rows,name){
+  var i=invFind(rows,name);
+  return i<0?null:rows[i];
+}
 function invFind(rows,name){
   var t=itemKey(name),i,hits=[],b;invFind.last=null;
   for(i=0;i<(rows||[]).length;i++)if(_invIsRow(rows[i])&&itemKey(rows[i].name)===t)hits.push(i);

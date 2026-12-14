@@ -1633,6 +1633,14 @@ var spBase=sp.nm.replace(/\s*\(.*\)/,"").toLowerCase().trim();if(spBase===spNm||
     idFields.push({key:idPos[idSlot++],val:idBare[idb]});}
   for(idp=0;idp<idFields.length;idp++){var idk=idFields[idp].key,idv=idFields[idp].val;
     if(idk==="category"){var idc=idv.toLowerCase();if(ownValue(ID_CATS,idc))idEntry.category=idc;else if(typeof console!=="undefined")console.warn("[tags] ITEM_DEF: unknown category '"+idv+"' on '"+idName+"' — kept as "+idEntry.category+" (#81)");}
+    else if(idk==="magical"||idk==="weight"){
+      if(idk==="magical"&&/^(true|false)$/i.test(idv))idEntry.magical=idv.toLowerCase()==="true";
+      else if(idk==="weight"&&/^\d+(?:\.\d+)?$/.test(idv)&&isFinite(+idv))idEntry.weight=+idv;
+      else if(idv&&idv!=="N/A"){
+        R.muts.push("⚠ Ignored invalid "+idk+" for "+idName);
+        if(typeof console!=="undefined")console.warn("[items] invalid "+idk+" on "+idName);
+      }
+    }
     else if(idv)idEntry[idk]=idv;}
   /* #436: the fingerprint can also arrive INSIDE a keyed effect ("effect=value:20 gp") — one predicate, every boundary */
   var idHeal=(typeof itemDefHeal==="function")?itemDefHeal(idEntry):"";

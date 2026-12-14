@@ -286,6 +286,12 @@ function invItemHtml(s,qty){
    category id, default OPEN so nothing hides on first use. Deliberately NOT persisted: this is
    page UI state, never campaign state (Sol §6.2). */
 var _invSecOpen={};
+function invToggleMagic(){
+  var list=document.getElementById("inv-list");
+  list.setAttribute("data-magic",list.getAttribute("data-magic")==="yes"?"no":"yes");
+  updateInvPanel();
+  var btn=document.getElementById("inv-magic-filter");if(btn)btn.focus();
+}
 function invToggleSec(id){_invSecOpen[id]=(_invSecOpen[id]===false);updateInvPanel();}
 /* Tooltip suffix for multi-category items — the row renders ONCE (highest-priority section);
    the tooltip names the rest: "Categories: Weapon, Quest · Filed under: Weapons" (Sol §6.1). */
@@ -321,8 +327,21 @@ function updateInvPanel(){
      weapon/armor guess is retired (canon decides; a miss shows honestly as Unclassified).
      Weapon/armor row emphasis (.eq) now derives from the SELECTED canonical section. */
   var groups=groupInventory(inv,_ap),h="",i,j;/* #599 (d2): the sheet rides along so a legacy worn list reads as equipped */
+  var list=document.getElementById("inv-list"),count=0,only=list.getAttribute&&list.getAttribute("data-magic")==="yes";
+  groups.forEach(function(group){
+    group.rows.forEach(function(r){
+      r.info=itemKnownDetails(itemDetails(r.raw));
+      if(r.info.magical)count++;
+    });
+  });
+  if(!count){only=false;if(list.removeAttribute)list.removeAttribute("data-magic");}
+  if(count)h='<button id="inv-magic-filter" type="button" aria-pressed="'+(only?"true":"false")+'" onclick="invToggleMagic()" style="background:'+(only?'var(--acc)':'transparent')+';color:'+(only?'var(--on-acc)':'var(--acc)')+';border:1px solid var(--acc);border-radius:var(--r);padding:5px 9px;cursor:pointer;font:inherit;font-size:12px;margin:2px 0 4px;">&#10022; Magic only ('+count+')</button>';
   for(i=0;i<groups.length;i++){
     var grp=groups[i],open=_invSecOpen[grp.id]!==false,unc=grp.id==="unclassified";
+    if(only){
+      grp.rows=grp.rows.filter(function(r){return r.info.magical;});
+      if(!grp.rows.length)continue;
+    }
     h+='<div class="inv-cat'+(unc?' unc':'')+' has-tip" data-sec="'+grp.id+'" onclick="invToggleSec(this.dataset.sec)"'+(unc?' title="These items have no item-bible classification yet — they are shown here rather than guessed (#157)"':'')+'>'+(open?"&#9662; ":"&#9656; ")+escHtml(grp.label)+' <span class="inv-cat-n">'+grp.rows.length+"</span></div>";
     if(!open)continue;
     for(j=0;j<grp.rows.length;j++){
@@ -330,7 +349,7 @@ function updateInvPanel(){
       /* #295: every item row opens the item-bible click-card (showItemCard, ui-sheets) — same
          canon as the hover tooltip, readable on touch where title-tooltips need a long-press. */
       var eqp=!!row.equipped;/* #599 (d) §3.5: the ◆ mark before the name, the name lifted by .eqp, the word in the tooltip; (d2) review 5: decided by groupInventory for both shapes */
-      h+='<div class="ii has-tip'+(gear?' gear':'')+(eqp?' eqp':'')+'" data-item="'+escHtml(row.text)+'" onclick="showItemCard(this.dataset.item)" style="cursor:pointer;" title="'+escHtml(itemTip(row.text)+_invTipCats(row,grp.id)+(eqp?"\n"+INV_EQUIPPED_WORD:""))+'">'+(eqp?invEquippedMarkHtml():'')+invItemHtml(row.name,row.qty)+escHtml(itemDisplayCharge(row.raw))+(eqp?invEquippedTailHtml():'')+'</div>';/* #388: no pill (the no-borders rule); #599 (c): the badge and the mark read the ROW (name, qty, flag) */
+      h+='<div class="ii has-tip'+(gear?' gear':'')+(eqp?' eqp':'')+'" data-item="'+escHtml(row.text)+'" data-ref="'+escHtml(row.raw.instance&&row.raw.instance.ref||"")+'" onclick="showItemCard(this.dataset.item,{ref:this.dataset.ref})" style="cursor:pointer;" title="'+escHtml(itemTip(row.text,row.info)+_invTipCats(row,grp.id)+(eqp?"\n"+INV_EQUIPPED_WORD:""))+'">'+itemMagicMark(row.info)+(eqp?invEquippedMarkHtml():'')+invItemHtml(row.name,row.qty)+escHtml(itemDisplayCharge(row.raw))+(eqp?invEquippedTailHtml():'')+'</div>';/* #388: no pill (the no-borders rule); #599 (c): the badge and the mark read the ROW (name, qty, flag) */
     }
   }
   /* #6 E8 → #431 (owner 2026-09-21): the "Your house" item group left this panel — what lies at the current node now
@@ -388,7 +407,9 @@ function spellTip(nm){
 // string (player-confirmed overlay first, then the curated ITEM_BIBLE base) and shows the
 // fixed-attribute definition. The fallback survives for genuine misses — most flavor items
 // are deliberately uncurated (curation is the user's editor pass).
-function itemTip(nm){
+function itemTip(nm,info){
+  if(info&&!info.identified)return "Unidentified"+(info.description?"\n"+info.description:"");
+  if(info&&info.magical)return "Magical\n"+(info.description?info.description+"\n":"")+itemTip(nm);
   var e=(typeof itemLookup==="function")?itemLookup(nm):null;
   if(e)return e.category+(e.effect!=="N/A"?" — "+e.effect:"")+(e.uses!=="N/A"?"\nUses: "+e.uses:"")+(e.value!=="N/A"?"\nValue: "+e.value:"");
   return "no description available for: "+String(nm||"");

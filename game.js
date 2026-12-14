@@ -435,6 +435,8 @@ function ledgerApply(plan,ctx){
   /* check: every removal against a copy of the pack, the coin against the purse, every take against the row */
   var sim=invSnapshot(c.inventory),node=key&&memory&&memory.map?memory.map.nodes[key]:null;/* #599 (c): DETACHED — the check removes from the copy, never from the live rows (gate 14) */
   for(i=0;i<lines.length;i++){var l=lines[i];
+    if((l.kind==="stow"||l.kind==="take")&&itemChestConflict(worldState,key,sim,l.name))
+      return {ok:false,reason:l.name+" has different ownership or details here — nothing moved",muts:[]};
     if(l.kind==="sell"||l.kind==="stow"){for(j=0;j<l.qty;j++){if(!removeInventoryItem(sim,l.name))return {ok:false,reason:(j?"only "+j+" of "+l.name+" x"+l.qty+" is in the pack":l.name+" is no longer in the pack")+" — nothing moved",muts:[]};if(l.kind==="stow"&&invFragsHaveFields([removeInventoryItem.lastRow]))return {ok:false,reason:l.name+" carries fields the chest cannot hold — nothing moved",muts:[]};}}/* #599 (c2), review 4c: I5 — a chest row is name and count */
     if(l.kind==="buy"||l.kind==="take"){for(j=0;j<l.qty;j++)if(!addInventoryItem(sim,l.name))return {ok:false,reason:l.name+" cannot land in the pack ("+(addInventoryItem.lastRefusal||"refused")+") — nothing moved",muts:[]};}/* #599 (c2), review 2: a refused gain is found on the COPY, before the coin moves */
     if(l.kind==="stow"||l.kind==="take"){if(!node)return {ok:false,reason:"no place on record — nothing moved",muts:[]};}
@@ -4963,7 +4965,7 @@ function buildItemDefinePrompt(rawItem){
     :"The carried item \""+rawItem+"\" has no entry in ITEM CANON. ";
   return "[GM ITEM CANON REVIEW — internal, not a player action] "+_opening
     +"Review what the story has ALREADY ESTABLISHED about it — how it was found, what it visibly did, what identification or use revealed — and capture that as canon. "
-    +"Emit exactly one [ITEM_DEF:"+key+"|category=...|effect=...|uses=...|value=...] (category one of "+invCategoryIds().join("/")+"; '=' per field, '|' between fields; effect free of '|' and ']'; \"N/A\" where truly inapplicable; TYPE definition only — never instance state like charges left or provenance). "
+    +"Separate appearance from mechanics. Include optional keyed description, magical (true or false), and weight (pounds per unit) only as established by the story. Emit exactly one [ITEM_DEF:"+key+"|category=...|effect=...|uses=...|value=...] (category one of "+invCategoryIds().join("/")+"; '=' per field, '|' between fields; effect free of '|' and ']'; \"N/A\" where truly inapplicable; TYPE definition only — never instance state like charges left or provenance). "
     +"Say only what "+((worldState.character&&worldState.character.name)||"the hero")+" has learned on screen, never what you know from the campaign skeleton: a thing the hero takes for genuine is not defined as false. "/* #829 */
     +"Ground every word in committed story: never invent powers, numbers, or lore the narrative has not shown. If the story has established nothing mechanical yet, emit NO tag and say so in one sentence. "
     +"After the tag, one short sentence naming which scene(s) the definition comes from.";

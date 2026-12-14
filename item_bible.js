@@ -52,6 +52,9 @@ var ITEM_BIBLE = {
       "consumable"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "Thrown flask that shatters and ignites: 1d4 fire damage on impact and 1d4 more at the start of the target's next turn until doused (an action to extinguish).",
     "uses": "single use — thrown",
     "value": "50 gp"
@@ -62,6 +65,9 @@ var ITEM_BIBLE = {
       "consumable"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "Placed or thrown explosive: 3d6 fire and concussive damage in a 10-ft radius (DEX save DC 13 for half); demolishes doors, thin walls, and rigged supports. Unmistakably loud.",
     "uses": "single use — fuse or trigger",
     "value": "75 gp"
@@ -72,6 +78,9 @@ var ITEM_BIBLE = {
       "consumable"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "Drunk as an action: restores 2d4+2 HP.",
     "uses": "single use",
     "value": "50 gp"
@@ -82,6 +91,9 @@ var ITEM_BIBLE = {
       "consumable"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "One day of preserved food for one person; a day without food risks exhaustion.",
     "uses": "single use — one day",
     "value": "5 sp"
@@ -92,6 +104,9 @@ var ITEM_BIBLE = {
       "consumable"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "Bright light 20 ft, dim light 20 ft beyond; can ignite flammables or serve as an improvised weapon for 1 fire damage.",
     "uses": "single use — burns about an hour",
     "value": "1 cp"
@@ -102,6 +117,9 @@ var ITEM_BIBLE = {
       "tool"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "Enable Lockpicking attempts on mechanical locks; the skill does the work, the picks make it possible. Incriminating if found during a search.",
     "uses": "reusable",
     "value": "25 gp"
@@ -112,6 +130,9 @@ var ITEM_BIBLE = {
       "tool"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "A full set of picks and tension bars: enables Lockpicking attempts and grants the working room to retry a failed lock once without breaking a pick.",
     "uses": "reusable",
     "value": "40 gp"
@@ -122,6 +143,9 @@ var ITEM_BIBLE = {
       "tool"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "Rigged across a path: a creature crossing must save (DEX DC 12) or fall prone; pairs with a bell or a blasting charge as an alarm or trap trigger.",
     "uses": "reusable once recovered",
     "value": "1 gp"
@@ -132,6 +156,9 @@ var ITEM_BIBLE = {
       "tool"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "50 ft of hemp line for climbing, binding, and hauling. A bound creature escapes only with STR DC 15 or an Escape Artistry success.",
     "uses": "reusable",
     "value": "1 gp"
@@ -142,6 +169,9 @@ var ITEM_BIBLE = {
       "weapon"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "Ranged: 1d8 piercing, range 80/320 ft; loading — one shot per action.",
     "uses": "at-will",
     "value": "25 gp"
@@ -152,6 +182,9 @@ var ITEM_BIBLE = {
       "weapon"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "Light finesse blade: 1d6 piercing or slashing; easily concealed.",
     "uses": "at-will",
     "value": "10 gp"
@@ -162,7 +195,10 @@ var ITEM_BIBLE = {
       "weapon"
     ],
     "aliases": [],
-    "effect": "Short blade that sheds a pale glow on command (dim light 10 ft); counts as magical against resistances; 1d6 piercing.",
+    "description": "A short blade.",
+    "magical": true,
+    "weight": null,
+    "effect": "Sheds a pale glow on command (dim light 10 ft); counts as magical against resistances; 1d6 piercing.",
     "uses": "at-will",
     "value": "N/A — not commonly sold"
   },
@@ -172,6 +208,9 @@ var ITEM_BIBLE = {
       "weapon"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "Small utility blade: 1d4 piercing; doubles as an eating and skinning knife.",
     "uses": "at-will",
     "value": "2 gp"
@@ -182,6 +221,9 @@ var ITEM_BIBLE = {
       "armor"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "Turns aside glancing cuts and grazes; a solid blow still lands. Quiet and light: no cost to stealth, climbing, or swimming.",
     "uses": "passive while worn",
     "value": "10 gp"
@@ -193,7 +235,10 @@ var ITEM_BIBLE = {
       "tool"
     ],
     "aliases": [],
-    "effect": "Worn iron-and-silver disc: once per day the bearer becomes hard to notice for a scene — advantage on stealth against casual attention; direct scrutiny breaks the effect.",
+    "description": "An iron-and-silver disc worn on a cord.",
+    "magical": true,
+    "weight": null,
+    "effect": "Once per day the bearer becomes hard to notice for a scene — advantage on stealth against casual attention; direct scrutiny breaks the effect.",
     "uses": "1/day",
     "value": "N/A — not commonly sold"
   },
@@ -203,6 +248,9 @@ var ITEM_BIBLE = {
       "quest"
     ],
     "aliases": [],
+    "description": "A rune-sealed vial recovered from a Pale Choir site.",
+    "magical": false,
+    "weight": null,
     "effect": "Rune-sealed vial recovered from Pale Choir sites; contents unidentified — opening or identifying it is a story action, not a mechanical use.",
     "uses": "N/A — unidentified",
     "value": "N/A"
@@ -215,6 +263,9 @@ var ITEM_BIBLE = {
     "aliases": [
       "small corked vial, violet residue"
     ],
+    "description": "An unmarked vial with a rune seal.",
+    "magical": false,
+    "weight": null,
     "effect": "Unmarked rune-sealed vial; contents unknown until identified in play.",
     "uses": "N/A — unidentified",
     "value": "N/A"
@@ -225,6 +276,9 @@ var ITEM_BIBLE = {
       "mundane"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "single use",
     "value": "2 sp"
@@ -235,6 +289,9 @@ var ITEM_BIBLE = {
       "treasure"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "N/A",
     "value": "120 gp"
@@ -245,6 +302,9 @@ var ITEM_BIBLE = {
       "weapon"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "single use — ammunition",
     "value": "1 gp per 20"
@@ -255,6 +315,9 @@ var ITEM_BIBLE = {
       "weapon"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "single use — ammunition",
     "value": "1 gp per 20"
@@ -265,6 +328,9 @@ var ITEM_BIBLE = {
       "weapon"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "single use — ammunition",
     "value": "1 gp each"
@@ -275,6 +341,9 @@ var ITEM_BIBLE = {
       "weapon"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "Ranged 1d10 piercing; loading (one bolt per action); range 100/400 ft.",
     "uses": "at-will",
     "value": "50 gp"
@@ -285,6 +354,9 @@ var ITEM_BIBLE = {
       "weapon"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "at-will",
     "value": "20 gp"
@@ -297,6 +369,9 @@ var ITEM_BIBLE = {
     "aliases": [
       "two throwing knives, utilitarian, unworn"
     ],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "Light thrown blade: 1d4 piercing; range 20/60 ft.",
     "uses": "at-will",
     "value": "2 gp each"
@@ -308,6 +383,9 @@ var ITEM_BIBLE = {
       "quest"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "at-will",
     "value": "15 gp"
@@ -320,6 +398,9 @@ var ITEM_BIBLE = {
     "aliases": [
       "second brass key"
     ],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "reusable",
     "value": "1 gp"
@@ -330,6 +411,9 @@ var ITEM_BIBLE = {
       "tool"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "reusable",
     "value": "1 gp"
@@ -340,6 +424,9 @@ var ITEM_BIBLE = {
       "tool"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "reusable",
     "value": "1 gp"
@@ -351,6 +438,9 @@ var ITEM_BIBLE = {
       "tool"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "reusable",
     "value": "12 gp"
@@ -361,6 +451,9 @@ var ITEM_BIBLE = {
       "tool"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "reusable",
     "value": "8 gp"
@@ -371,6 +464,9 @@ var ITEM_BIBLE = {
       "tool"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "reusable",
     "value": "5 gp"
@@ -381,6 +477,9 @@ var ITEM_BIBLE = {
       "tool"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "consumed per marking",
     "value": "4 gp"
@@ -391,6 +490,9 @@ var ITEM_BIBLE = {
       "tool"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "reusable",
     "value": "6 gp"
@@ -401,6 +503,9 @@ var ITEM_BIBLE = {
       "tool"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "reusable",
     "value": "1 gp"
@@ -411,6 +516,9 @@ var ITEM_BIBLE = {
       "tool"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "reusable",
     "value": "3 gp"
@@ -421,6 +529,9 @@ var ITEM_BIBLE = {
       "tool"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "reusable",
     "value": "1 gp"
@@ -431,6 +542,9 @@ var ITEM_BIBLE = {
       "tool"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "reusable",
     "value": "1 gp"
@@ -441,6 +555,9 @@ var ITEM_BIBLE = {
       "tool"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "reusable",
     "value": "5 sp"
@@ -451,6 +568,9 @@ var ITEM_BIBLE = {
       "tool"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "reusable",
     "value": "2 gp"
@@ -461,6 +581,9 @@ var ITEM_BIBLE = {
       "tool"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "reusable",
     "value": "25 gp"
@@ -471,6 +594,9 @@ var ITEM_BIBLE = {
       "tool"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "reusable",
     "value": "6 gp"
@@ -481,6 +607,9 @@ var ITEM_BIBLE = {
       "tool"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "reusable",
     "value": "4 gp"
@@ -491,6 +620,9 @@ var ITEM_BIBLE = {
       "tool"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "reusable",
     "value": "1 gp"
@@ -501,6 +633,9 @@ var ITEM_BIBLE = {
       "tool"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "reusable",
     "value": "60 gp"
@@ -511,6 +646,9 @@ var ITEM_BIBLE = {
       "tool"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "reusable — a working animal",
     "value": "50 gp"
@@ -521,6 +659,9 @@ var ITEM_BIBLE = {
       "tool"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "reusable — a riding animal",
     "value": "75 gp"
@@ -531,6 +672,9 @@ var ITEM_BIBLE = {
       "tool"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "reusable — a riding animal",
     "value": "90 gp"
@@ -543,6 +687,9 @@ var ITEM_BIBLE = {
     "aliases": [
       "spare spectacles with a cracked left lens she hasn't replaced"
     ],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "reusable",
     "value": "20 gp"
@@ -555,6 +702,9 @@ var ITEM_BIBLE = {
     "aliases": [
       "folded camp kit including a second ground cloth she has not mentioned aloud"
     ],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "reusable",
     "value": "10 gp"
@@ -565,6 +715,9 @@ var ITEM_BIBLE = {
       "consumable"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "single use — burns ~1 hour",
     "value": "1 cp"
@@ -577,6 +730,9 @@ var ITEM_BIBLE = {
     "aliases": [
       "dried provisions, travel-grade, efficiently packed"
     ],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "single use — one day's food",
     "value": "2 gp"
@@ -587,6 +743,9 @@ var ITEM_BIBLE = {
       "consumable"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "single use",
     "value": "1 gp"
@@ -597,6 +756,9 @@ var ITEM_BIBLE = {
       "consumable"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "several applications",
     "value": "1 gp"
@@ -607,6 +769,9 @@ var ITEM_BIBLE = {
       "consumable"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "single use",
     "value": "1 gp"
@@ -617,6 +782,9 @@ var ITEM_BIBLE = {
       "consumable"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "single use — applied",
     "value": "120 gp"
@@ -628,6 +796,9 @@ var ITEM_BIBLE = {
       "consumable"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "single use",
     "value": "150 gp"
@@ -638,6 +809,9 @@ var ITEM_BIBLE = {
       "quest"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "N/A",
     "value": "N/A"
@@ -648,6 +822,9 @@ var ITEM_BIBLE = {
       "quest"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "N/A",
     "value": "N/A"
@@ -658,6 +835,9 @@ var ITEM_BIBLE = {
       "quest"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "N/A",
     "value": "N/A"
@@ -668,6 +848,9 @@ var ITEM_BIBLE = {
       "quest"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "N/A",
     "value": "N/A — proof of a kill"
@@ -678,6 +861,9 @@ var ITEM_BIBLE = {
       "quest"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "N/A",
     "value": "N/A"
@@ -688,6 +874,9 @@ var ITEM_BIBLE = {
       "quest"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "N/A",
     "value": "N/A"
@@ -698,6 +887,9 @@ var ITEM_BIBLE = {
       "quest"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "N/A",
     "value": "N/A"
@@ -708,6 +900,9 @@ var ITEM_BIBLE = {
       "quest"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "N/A",
     "value": "N/A"
@@ -718,6 +913,9 @@ var ITEM_BIBLE = {
       "quest"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "N/A",
     "value": "N/A"
@@ -730,6 +928,9 @@ var ITEM_BIBLE = {
     "aliases": [
       "letter of introduction written in a dead contractual script, undelivered for eleven years"
     ],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "N/A",
     "value": "N/A"
@@ -740,6 +941,9 @@ var ITEM_BIBLE = {
       "quest"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "N/A",
     "value": "N/A"
@@ -750,6 +954,9 @@ var ITEM_BIBLE = {
       "quest"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "N/A",
     "value": "N/A"
@@ -760,6 +967,9 @@ var ITEM_BIBLE = {
       "quest"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "N/A",
     "value": "N/A"
@@ -770,6 +980,9 @@ var ITEM_BIBLE = {
       "quest"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "N/A",
     "value": "N/A"
@@ -780,6 +993,9 @@ var ITEM_BIBLE = {
       "quest"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "N/A",
     "value": "N/A"
@@ -790,6 +1006,9 @@ var ITEM_BIBLE = {
       "quest"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "N/A",
     "value": "N/A"
@@ -802,6 +1021,9 @@ var ITEM_BIBLE = {
     "aliases": [
       "worn map of the southern trade routes with seventeen locations marked in her own notation system"
     ],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "N/A",
     "value": "N/A"
@@ -814,6 +1036,9 @@ var ITEM_BIBLE = {
     "aliases": [
       "fieldwork journal, pre-reach contract law annotations, water-resistant binding"
     ],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "N/A",
     "value": "N/A"
@@ -824,6 +1049,9 @@ var ITEM_BIBLE = {
       "quest"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "N/A",
     "value": "N/A"
@@ -835,6 +1063,9 @@ var ITEM_BIBLE = {
       "quest"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "N/A",
     "value": "N/A"
@@ -845,6 +1076,9 @@ var ITEM_BIBLE = {
       "quest"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "N/A",
     "value": "N/A"
@@ -856,6 +1090,9 @@ var ITEM_BIBLE = {
       "treasure"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "N/A",
     "value": "N/A"
@@ -867,6 +1104,9 @@ var ITEM_BIBLE = {
       "treasure"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "N/A",
     "value": "N/A"
@@ -877,6 +1117,9 @@ var ITEM_BIBLE = {
       "treasure"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "N/A",
     "value": "N/A"
@@ -887,6 +1130,9 @@ var ITEM_BIBLE = {
       "treasure"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "N/A",
     "value": "N/A"
@@ -897,6 +1143,9 @@ var ITEM_BIBLE = {
       "treasure"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "N/A",
     "value": "N/A"
@@ -908,6 +1157,9 @@ var ITEM_BIBLE = {
       "treasure"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "N/A",
     "value": "N/A"
@@ -921,6 +1173,9 @@ var ITEM_BIBLE = {
     "aliases": [
       "wedding rings"
     ],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "N/A",
     "value": "N/A"
@@ -931,6 +1186,9 @@ var ITEM_BIBLE = {
       "mundane"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "N/A",
     "value": "N/A"
@@ -941,6 +1199,9 @@ var ITEM_BIBLE = {
       "mundane"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "N/A",
     "value": "N/A"
@@ -951,6 +1212,9 @@ var ITEM_BIBLE = {
       "mundane"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "N/A",
     "value": "N/A"
@@ -961,6 +1225,9 @@ var ITEM_BIBLE = {
       "mundane"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "N/A",
     "value": "N/A"
@@ -971,6 +1238,9 @@ var ITEM_BIBLE = {
       "mundane"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "N/A",
     "value": "N/A"
@@ -981,6 +1251,9 @@ var ITEM_BIBLE = {
       "mundane"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "N/A",
     "value": "N/A"
@@ -991,6 +1264,9 @@ var ITEM_BIBLE = {
       "mundane"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "N/A",
     "value": "N/A"
@@ -1001,6 +1277,9 @@ var ITEM_BIBLE = {
       "mundane"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "N/A",
     "value": "N/A"
@@ -1011,6 +1290,9 @@ var ITEM_BIBLE = {
       "mundane"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "N/A",
     "value": "N/A"
@@ -1023,6 +1305,9 @@ var ITEM_BIBLE = {
     "aliases": [
       "small river stone, smooth, kept in her left coat pocket"
     ],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "N/A",
     "value": "N/A"
@@ -1033,6 +1318,9 @@ var ITEM_BIBLE = {
       "mundane"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "N/A",
     "value": "N/A"
@@ -1043,6 +1331,9 @@ var ITEM_BIBLE = {
       "mundane"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "N/A",
     "value": "N/A"
@@ -1053,6 +1344,9 @@ var ITEM_BIBLE = {
       "mundane"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "N/A",
     "value": "N/A"
@@ -1063,6 +1357,9 @@ var ITEM_BIBLE = {
       "mundane"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "N/A",
     "value": "N/A"
@@ -1073,6 +1370,9 @@ var ITEM_BIBLE = {
       "mundane"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "N/A",
     "value": "N/A"
@@ -1083,6 +1383,9 @@ var ITEM_BIBLE = {
       "mundane"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "N/A",
     "value": "N/A"
@@ -1093,6 +1396,9 @@ var ITEM_BIBLE = {
       "mundane"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "N/A",
     "value": "N/A"
@@ -1103,6 +1409,9 @@ var ITEM_BIBLE = {
       "mundane"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "N/A",
     "value": "N/A"
@@ -1113,6 +1422,9 @@ var ITEM_BIBLE = {
       "mundane"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "N/A",
     "value": "N/A"
@@ -1123,6 +1435,9 @@ var ITEM_BIBLE = {
       "mundane"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "N/A",
     "uses": "N/A",
     "value": "N/A"
@@ -1137,6 +1452,9 @@ var ITEM_BIBLE = {
       "greed signet ring",
       "greed-signet ring"
     ],
+    "description": "",
+    "magical": true,
+    "weight": null,
     "effect": "UNIQUE — Karzoug's own signet. A spellcasting focus keyed to the Thassilonian school of Greed itself, not merely illusion and enchantment in general: worn, the bearer's charms land harder, lies hold longer, and conjured convictions become things their victims do not want to stop believing. Not cursed — no attunement cost, no hidden clause; it simply works the moment it slides on, built for a man who never once imagined anyone saying no.",
     "uses": "at-will (while worn)",
     "value": "beyond price — a Runelord's personal signet"
@@ -1147,6 +1465,9 @@ var ITEM_BIBLE = {
       "armor"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "Quilted layers that soak bruising blows and blunt a cut; anything with weight behind it comes through. Hot and slow to dry, otherwise no cost.",
     "uses": "passive while worn",
     "value": "5 gp"
@@ -1157,6 +1478,9 @@ var ITEM_BIBLE = {
       "armor"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "Rings over the torso turn most blades and arrows short of a heavy thrust; arms and legs stay bare. Rattles: a cost to stealth. Swimming in it is a fight.",
     "uses": "passive while worn",
     "value": "50 gp"
@@ -1167,6 +1491,9 @@ var ITEM_BIBLE = {
       "armor"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "Steel plates riveted under cloth: stops cuts outright and takes the worst out of crushing blows; a well-aimed thrust at a joint still finds skin. Heavy enough to tire on a long march; a cost to stealth and climbing.",
     "uses": "passive while worn",
     "value": "200 gp"
@@ -1177,6 +1504,9 @@ var ITEM_BIBLE = {
       "armor"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "Full steel: ordinary blades, arrows and clubs simply fail against it; only a heavy weapon, a joint, or magic gets through. Loud, exhausting, needs help to don; a hard cost to stealth, climbing and swimming, and a knight in it who falls in water drowns.",
     "uses": "passive while worn",
     "value": "1500 gp"
@@ -1187,6 +1517,9 @@ var ITEM_BIBLE = {
       "consumable"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "Rubbed into a wound over a few minutes: stops bleeding and restores 1d4 HP. Common at any apothecary or herbalist; useless mid-fight.",
     "uses": "single use",
     "value": "8 gp"
@@ -1197,6 +1530,9 @@ var ITEM_BIBLE = {
       "consumable"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "Drunk as an action: restores 4d4+4 HP and closes open wounds. Rare — an alchemist's work, not a market stall's.",
     "uses": "single use",
     "value": "150 gp"
@@ -1207,6 +1543,9 @@ var ITEM_BIBLE = {
       "consumable"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "Drunk as an action: ends one poison's ongoing effect and turns aside any new poison for the next hour.",
     "uses": "single use",
     "value": "25 gp"
@@ -1217,6 +1556,9 @@ var ITEM_BIBLE = {
       "consumable"
     ],
     "aliases": [],
+    "description": "",
+    "magical": false,
+    "weight": null,
     "effect": "Held under the nose: rouses an unconscious or stunned ally at once (not one at 0 HP). Enough for a handful of uses.",
     "uses": "3 uses",
     "value": "15 gp"
