@@ -62,7 +62,7 @@ test('each judged row is checked alone: an invented quote, a locked fact, an abs
   ]);
   const got = knowledgeJudgeRead(worldState, reply, null, knowledgeJudgeOwed(worldState), text);
   assert.equal(got.ok, true); assert.deepEqual(got.rows, [good]);
-  assert.deepEqual(got.skipped.map(s => s.why), ['quote not in the scene', 'fact not yet eligible', 'observer not present', 'unknown state', 'unknown fact', 'malformed row']);
+  assert.deepEqual(got.skipped.map(s => s.why), ['quote is not a whole sentence of the scene', 'fact not yet eligible', 'observer not present', 'unknown state', 'unknown fact', 'malformed row']);
   assert.ok(got.skipped.every(s => !/pulse|Orris|trail|steward/i.test(JSON.stringify(s))), 'a reason holds no story text');
   const asked = knowledgeJudgeRead(worldState, answer([row(DEAD, 'confirmed', '"Is Orris truly gone?"')]), null, knowledgeJudgeOwed(worldState), text);
   assert.deepEqual(asked.rows, []); assert.match(asked.skipped[0].why, /question cannot confirm/);
@@ -70,6 +70,45 @@ test('each judged row is checked alone: an invented quote, a locked fact, an abs
   const twice = knowledgeJudgeRead(worldState, answer([good, good]), null, knowledgeJudgeOwed(worldState), text);
   assert.equal(twice.rows.length, 1); assert.equal(twice.skipped[0].why, 'repeated row');
   assert.equal(knowledgeJudgeRead(worldState, answer([good]), null, [], text).skipped[0].why, 'fact was not asked');
+});
+
+test('a quote is whole sentences of the scene: a clause lifted out of a denial, a hedge or a question establishes nothing', () => {
+  setup(); const owed = knowledgeJudgeOwed(worldState), judged = (scene, quote, state) => knowledgeJudgeRead(worldState, answer([row(DEAD, state || 'confirmed', quote)]), null, owed, scene);
+  [['Nobody in this hall believes that Orris is dead, least of all his clerk.', 'Orris is dead'],
+    ['Perhaps Orris is dead, perhaps he merely fled the city.', 'Orris is dead'],
+    ['Could it be that Orris is dead? He will not say.', 'Could it be that Orris is dead? He will'],
+    ['The clerk insists that Orris is dead.', 'insists that Orris is dead.'],
+    ['Rain taps the shutters while the party eats in silence.', 'Rain taps']].forEach(c => {
+    const got = judged(c[0], c[1]); assert.deepEqual(got.rows, [], c[1]); assert.equal(got.skipped[0].why, 'quote is not a whole sentence of the scene');
+    assert.equal(judged(c[0], c[1], 'suspected').rows.length, 0, 'at any state');
+    assert.equal(fact(knowledgePlan(worldState, c[0], [], null, [row(DEAD, 'confirmed', c[1])]), DEAD).observers.hero, undefined, 'the plan checks again');
+  });
+  const hedged = 'Perhaps Orris is dead, perhaps he merely fled the city.';
+  assert.match(judged(hedged, hedged).skipped[0].why, /hedge/); assert.equal(judged(hedged, hedged, 'suspected').rows.length, 1, 'a hedged sentence may ground a suspicion');
+  assert.match(judged('Could it be that Orris is dead? He will not say.', 'Could it be that Orris is dead').skipped[0].why, /question cannot confirm/, 'the sentence is a question though the quote dropped its mark');
+  assert.equal(judged(PULSE, 'There is no pulse, and the skin is already cold').rows.length, 1, 'a missing full stop is the same sentence');
+  assert.equal(judged(PULSE, PULSE).rows.length, 1, 'two sentences in a row');
+  assert.equal(fact(knowledgePlan(worldState, PULSE, [], null, [row(DEAD, 'confirmed', 'There is no pulse, and the skin is already cold')]), DEAD).observers.hero.quote, QUOTE, 'the record holds the scene\'s own sentence');
+  const claim = 'The clerk insists that Orris is dead.';
+  assert.equal(disclosureRisk(claim, false, [row(DEAD, 'confirmed', 'Orris is dead')]), true, 'a lifted clause permits nothing');
+});
+
+test('a fact read out of an act the story has not reached is out of the judge\'s reach: never sent, never permitted, never filed', () => {
+  /* independent review of 402a4f4b: such a fact carries no gate, so the judge could publish a last-act twist on turn 1 */
+  setup(); worldState.skeleton.acts.push({ title: 'End', status: 'pending', turningPoint: 'The seal is forged.' });
+  delete worldState.knowledge; knowledgeAdmit(worldState, memory); delete worldState.knowledge.pending;
+  const seal = worldState.knowledge.facts.filter(f => /seal/.test(f.fact))[0], said = 'The clerk turns the wax to the light. The seal is forged.';
+  assert.ok(seal && !seal.gate && knowledgeOpen(worldState, seal), 'the fixture: read out of a pending act, and no gate holds it');
+  assert.equal(knowledgeJudgeReach(worldState, seal), false);
+  assert.ok(knowledgeJudgeOwed(worldState).indexOf(seal) < 0, 'never sent');
+  const mine = [row(seal.ref, 'confirmed', 'The seal is forged.')];
+  assert.deepEqual(knowledgePublicEvidence(worldState, said, false).ask, [], 'nothing a confirmation could settle');
+  assert.equal(disclosureRisk(said, false, mine), true, 'never permitted');
+  assert.equal(fact(knowledgePlan(worldState, said, [], null, mine), seal.ref).observers.hero, undefined, 'never filed');
+  worldState.skeleton.acts[1].status = 'active';
+  assert.equal(knowledgeJudgeReach(worldState, seal), true, 'reached once its act is under way');
+  assert.ok(knowledgeJudgeOwed(worldState).indexOf(seal) >= 0); assert.equal(disclosureRisk(said, false, mine), false);
+  assert.equal(knowledgeJudgeReach(worldState, fact(worldState.knowledge, DEAD)), true, 'the premise is in reach from the start');
 });
 
 test('a companion learns apart from the hero only when the quoted sentence names that companion', () => {
@@ -99,7 +138,8 @@ test('the envelope is read whole or refused: prose, a bare list, a stray field, 
   setup(); const owed = knowledgeJudgeOwed(worldState), ok = row(DEAD, 'confirmed', QUOTE);
   assert.equal(knowledgeJudgeRead(worldState, '```json\n' + answer([ok]) + '\n```', null, owed, PULSE).rows.length, 1, 'a fenced answer is read');
   assert.deepEqual(knowledgeJudgeRead(worldState, answer([]), null, owed, PULSE), { ok: true, rows: [], skipped: [] }, 'an empty list is an answer');
-  assert.match(knowledgeJudgeRead(worldState, 'The hero learned that Orris is dead.', null, owed, PULSE).reason, /JSON was refused/);
+  assert.match(knowledgeJudgeRead(worldState, 'The hero learned that Orris is dead.', null, owed, PULSE).reason, /could not be read as JSON/);
+  assert.equal(knowledgeJudgeRead(worldState, 'Here is what I found: ' + answer([ok]) + ' Hope that helps.', null, owed, PULSE).rows.length, 1, 'words around the object are set aside');
   assert.match(knowledgeJudgeRead(worldState, JSON.stringify([ok]), null, owed, PULSE).reason, /envelope is malformed/);
   assert.match(knowledgeJudgeRead(worldState, JSON.stringify({ found: [ok], note: 'x' }), null, owed, PULSE).reason, /envelope is malformed/);
   assert.match(knowledgeJudgeRead(worldState, answer(Array.from({ length: KNOWLEDGE_JUDGE_ROWS + 1 }, () => ok)), null, owed, PULSE).reason, /at most 12/);
@@ -161,11 +201,14 @@ test('before the commit: asked only when the local check would refuse for a fact
   assert.equal(log[0].opts.noHistory, true); assert.equal(log[0].opts.kind, 'knowledge'); assert.equal(log[0].opts.noRetry, true); assert.equal(log[0].max, KNOWLEDGE_JUDGE_TOKENS);
   assert.equal(frozen(), before, 'nothing is written before a commit'); assert.equal(saves, 0);
   reviewDisclosure(BARE, false, rows);
+  assert.equal(await knowledgeJudgeAtRisk(BARE, '[DICE:Medicine|d20 = 3 + 1 = 4|failure]'), null, 'the roll this reply answers failed: nothing could permit it'); assert.equal(log.length, 1);
+  assert.equal(await knowledgeJudgeAtRisk('The hall is quiet and the lamps burn low tonight. [ARC_CONTINUE:Open|Orris is dead.]'), null, 'a private continuation reason is not the scene'); assert.equal(log.length, 1);
   gm(new Error('503 overloaded'), log = []);
-  assert.equal(await knowledgeJudgeAtRisk(BARE), null); assert.match(toasts[toasts.length - 1], /could not be read for discoveries: 503 overloaded/);
+  assert.equal(await knowledgeJudgeAtRisk(BARE), false, 'asked and failed: false, so the second door does not ask again'); assert.match(toasts[toasts.length - 1], /could not be read for discoveries: 503 overloaded/);
   assert.throws(() => reviewDisclosure(BARE, false, null), e => e.disclosure === true, 'the local verdict stands');
-  gm('I think the hero learned it.', log = []);
-  assert.equal(await knowledgeJudgeAtRisk(BARE), null); assert.match(toasts[toasts.length - 1], /JSON was refused/);
+  gm('Orris is dead, I believe, and the trail is fabricated.', log = []);
+  assert.equal(await knowledgeJudgeAtRisk(BARE), false); assert.match(toasts[toasts.length - 1], /could not be read as JSON/);
+  assert.ok(!/Orris|trail|fabricated/.test(toasts[toasts.length - 1]), 'what is said holds none of the answer\'s words');
   gm(answer([row(DEAD, 'confirmed', 'The steward closes the dead eyes.')]), log = []);
   assert.deepEqual(await knowledgeJudgeAtRisk(BARE), [], 'an invented quote yields no row'); assert.equal(disclosureRisk(BARE, false, []), true);
 });
@@ -173,10 +216,18 @@ test('before the commit: asked only when the local check would refuse for a fact
 test('after the commit: what the scene established is recorded once through the plan; nothing owed, nothing asked; a failure writes nothing', async () => {
   setup(); let log = [];
   gm(answer([row(DEAD, 'confirmed', QUOTE)]), log);
-  assert.equal(await knowledgeSettle(PULSE, [row(DEAD, 'confirmed', QUOTE)]), null, 'the first door already answered: no second request'); assert.equal(log.length, 0);
+  assert.equal(await knowledgeSettle(PULSE, false), null, 'the first door asked and failed: no second request'); assert.equal(log.length, 0); assert.equal(saves, 0);
+  const mine = [row(DEAD, 'confirmed', QUOTE)];
+  assert.equal(await knowledgeSettle(PULSE, mine), mine, 'the first door answered: no second request'); assert.equal(log.length, 0);
+  assert.equal(fact(worldState.knowledge, DEAD).observers.hero.state, 'confirmed', 'and what it permitted is on record even when the commit withheld its draft'); assert.equal(saves, 1);
+  assert.equal(await knowledgeSettle(PULSE, mine), mine); assert.equal(saves, 1, 'already on record: nothing written');
+  setup(true); worldState.knowledge.facts.forEach(f => { f.observers = {}; }); saves = 0;
+  await knowledgeSettle('The runner admits the trail was fabricated. ' + PULSE, mine);
+  assert.equal(fact(worldState.knowledge, TRAIL).observers.hero, undefined, 'only the judged rows are filed here: a local proof the commit withheld stays withheld');
+  setup();
   assert.equal(await knowledgeSettle('Yes.', null), null, 'no scene to read'); assert.equal(log.length, 0);
   const rows = await knowledgeSettle(PULSE, null);
-  assert.equal(rows.length, 1); assert.equal(log.length, 1); assert.equal(saves, 1);
+  assert.equal(rows.length, 1); assert.equal(log.length, 1); assert.equal(saves, 1);/* (saves was reset by setup) */
   assert.deepEqual(fact(worldState.knowledge, DEAD).observers.hero, { state: 'confirmed', turn: 9, quote: QUOTE });
   assert.equal(disclosureRisk(BARE), false, 'the next scene may say it');
   assert.equal(await knowledgeSettle(PULSE, null), null, 'every eligible fact is confirmed'); assert.equal(log.length, 1);
@@ -198,7 +249,7 @@ test('an answer that arrives in another campaign is dropped, said, and writes in
 
 test('wiring: both doors stand at the turn and the opening, the rows reach the review and the commit, and the file is loaded and shipped', () => {
   const g = read('game.js');
-  const a = g.indexOf('    if(!isTT){var _disc=prepareStoryDisclosure(resp);resp=_disc.text;}\n    if(!isTT)_disc.judged=await knowledgeJudgeAtRisk(resp);'), b = g.indexOf('    reviewDisclosure(resp,false,_disc&&_disc.judged);', a);
+  const a = g.indexOf('    if(!isTT){var _disc=prepareStoryDisclosure(resp);resp=_disc.text;}\n    if(!isTT)_disc.judged=await knowledgeJudgeAtRisk(resp,opts&&opts.rollTag);'), b = g.indexOf('    reviewDisclosure(resp,false,_disc&&_disc.judged);', a);
   assert.ok(a > 0 && b > a && b - a < 280, 'the turn: prepared, judged at risk, reviewed with the rows');
   assert.ok(g.indexOf('knowledge:_disc.knowledge,judged:_disc.judged,custody:_custody,') > b, 'the rows ride to the commit');
   const c = g.indexOf('      commitGmTurn(resp,{mapExtraction:_mapDiscoveries'), s = g.indexOf('      if(typeof knowledgeSettle==="function")await knowledgeSettle(resp,_disc.judged);', c), ui = g.indexOf('    syncUI();if(!isTT)maybeRefreshSynopsis();', c);

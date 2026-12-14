@@ -34342,6 +34342,19 @@ t("genderLabel: F→Female, NB→Non-binary, else Male (incl. unset)",function()
     /* refused only after it was added (the scene itself states it): the trial copy is discarded with it */
     return knowledgePlan(worldState,"The smith supplies the enemy.",[["create","The smith supplies the enemy","Iron deliveries"]]).facts.length===1;
   });
+  t("#869 the GM's own confirmation of a locked fact, or on a failed roll, still refuses the reply",function(){
+    /* independent review of 402a4f4b: setting this directive aside published the paraphrased reveal it reported */
+    var arcs=k869(),said="The runner breaks down and tells you he laid every one of those prints himself.",op=" [KNOW:confirm|F1|hero|he laid every one of those prints himself]";
+    if(!rejected869(function(){prepareStoryDisclosure(said+op);}))return "a confirmed locked fact was published";
+    arcs[1].status="active";
+    if(!rejected869(function(){prepareStoryDisclosure("[DICE:Insight|4|failure]"+said+op);}))return "a failed roll confirmed";
+    return aside869(said+op);/* eligible, no failed roll, proof the word lists do not see: set aside, the scene plays */
+  });
+  t("#869 a directive that follows a set-aside create never attaches to an earlier fact",function(){
+    k869();
+    var draft=knowledgePlan(worldState,"You listen.",[["create","The smith supplies the enemy","Iron deliveries"],["create","The smith does not supply the enemy","Rumours"],["link","new","npc","Mira"]]);
+    return draft.facts.length===2&&draft.facts[1].links.length===0;
+  });
   t("#869 a private NPC secret stays out of the GM brief until the NPC act gate opens",function(){
     w503();worldState.skeleton={acts:[{status:"active",arcs:[]},{status:"pending",arcs:[]}]};
     memory.npcs.Mira={secrets:[{source:"blueprint",text:"The smith supplies the enemy.",revealAct:2}]};

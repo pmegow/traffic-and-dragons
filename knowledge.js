@@ -58,6 +58,16 @@ function knowledgeOpen(ws,f){
   var a=ws.skeleton&&ws.skeleton.acts[f.gate.act],r=a&&a.arcs&&a.arcs[f.gate.arc];
   return !!a&&(a.status==="completed"||(f.gate.arc==null?a.status==="active":!!r&&(r.status==="active"||r.status==="completed")));
 }
+/* Whether the judge may confirm this fact yet. A fact the engine read out of the campaign's own private text carries
+   no gate (the extraction has no authority to choose one), so the judge leaves one read out of an act the story has
+   not reached to the local checks, exactly as before the judge existed. Whether such a fact should carry its act's
+   gate everywhere is the intake's question (#869 step 3). */
+function knowledgeJudgeReach(ws,f){
+  var m=f&&f.source&&f.source.kind==="extracted"&&/^acts\.(\d+)\./.exec(String(f.source.path||""));
+  if(!m)return true;
+  var a=ws.skeleton&&ws.skeleton.acts&&ws.skeleton.acts[+m[1]];
+  return !!a&&(a.status==="active"||a.status==="completed");
+}
 function knowledgeFailedRoll(text){
   return /\[DICE:[^\]]*\b(?:failure|fail|failed|miss)\b[^\]]*\]/i.test(text);
 }
@@ -201,14 +211,14 @@ function knowledgePublicEvidence(ws,text,readOnly,judged){
   reg.facts.forEach(function(f){
     var known=knowledgeKnown(f);
     if(!known&&!knowledgeMatch(f,text))return;
-    if(known||!readOnly&&!knowledgeFailedRoll(text)&&knowledgeOpen(ws,f)&&(sentences.some(function(s){return knowledgeProof(f,s);})||knowledgeJudged(judged,f,prose))){
+    if(known||!readOnly&&!knowledgeFailedRoll(text)&&knowledgeOpen(ws,f)&&(sentences.some(function(s){return knowledgeProof(f,s);})||knowledgeJudgeReach(ws,f)&&knowledgeJudged(judged,f,prose))){
       allowed.push(f.fact);return;
     }
     var labels=text.match(/\[[^\]]*\]/g)||[];
     if(labels.some(function(tag){return knowledgeMatch(f,tag);})||
        sentences.some(function(s){return knowledgeMatch(f,s)&&(!knowledgeOpen(ws,f)||!knowledgeUncertain(s));})){
       risk=true;
-      if(readOnly||knowledgeFailedRoll(text)||!knowledgeOpen(ws,f))locked=true;else ask.push(f.ref);
+      if(readOnly||knowledgeFailedRoll(text)||!knowledgeOpen(ws,f)||!knowledgeJudgeReach(ws,f))locked=true;else ask.push(f.ref);
     }
   });
   return {risk:risk,words:disclosureWords(allowed.join(" ")),ask:locked?[]:ask};
@@ -243,6 +253,26 @@ function knowledgeSubject(fact){
 function knowledgeQuoteKey(s){
   return String(s||"").replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"').replace(/[*_]/g,"").replace(/\s+/g," ").trim();
 }
+/* The whole sentence or sentences of the scene that a quote names, or "" (review of 402a4f4b: a substring let a clause
+   be lifted out of a denial, a hedge or a question). Quote marks, emphasis marks, spacing and a missing last full stop
+   aside, the quote must begin where a sentence begins and end where one ends. */
+var KNOWLEDGE_HEDGE_RE=/\b(?:perhaps|maybe|might|possibly|whether|supposedly|allegedly|rumou?rs?|rumou?red)\b/i;
+function knowledgeSentenceKey(s){return knowledgeQuoteKey(s).replace(/"/g,"").replace(/\s+/g," ").trim();}
+function knowledgeQuoteSpan(prose,quote){
+  function bare(s){return s.replace(/[.?!\s]+$/,"");}
+  var lines=knowledgeLines(prose).map(knowledgeSentenceKey).filter(function(l){return bare(l).length>0;});
+  var want=bare(knowledgeSentenceKey(quote)),i,j,span;
+  if(want.length<8)return "";
+  for(i=0;i<lines.length;i++){
+    span="";
+    for(j=i;j<lines.length&&j<i+4;j++){
+      span=span?span+" "+lines[j]:lines[j];
+      if(bare(span)===want)return span;
+      if(span.length>want.length+8)break;
+    }
+  }
+  return "";
+}
 /* "" when the row stands, else the private reason it is set aside. reg: the registry the row would be filed in. */
 function knowledgeJudgeRow(ws,reg,text,prose,row){
   if(!row||typeof row!=="object"||typeof row.ref!=="string"||typeof row.who!=="string"||typeof row.state!=="string"||typeof row.quote!=="string")return "malformed row";
@@ -250,21 +280,36 @@ function knowledgeJudgeRow(ws,reg,text,prose,row){
   if(!f)return "unknown fact";
   if(KNOWLEDGE_JUDGE_STATES.indexOf(row.state)<0)return "unknown state";
   if(!knowledgeObserver(ws,row.who))return "observer not present";
-  if(!knowledgeOpen(ws,f))return "fact not yet eligible";
-  var quote=knowledgeQuoteKey(row.quote);
-  if(quote.length<8||row.quote.length>360||/[\[\]|\r\n]/.test(row.quote))return "quote out of bounds";
-  if(knowledgeQuoteKey(prose).indexOf(quote)<0)return "quote not in the scene";
-  if(row.who!=="hero"&&quote.indexOf(row.who)<0)return "quote does not name the observer";
-  if(row.state==="confirmed"&&(knowledgeFailedRoll(text)||quote.indexOf("?")>=0))return "a failed roll or a question cannot confirm";
+  if(!knowledgeOpen(ws,f)||!knowledgeJudgeReach(ws,f))return "fact not yet eligible";
+  if(knowledgeQuoteKey(row.quote).length<8||row.quote.length>360||/[\[\]|\r\n]/.test(row.quote))return "quote out of bounds";
+  var span=knowledgeQuoteSpan(prose,row.quote);
+  if(!span)return "quote is not a whole sentence of the scene";
+  if(row.who!=="hero"&&span.indexOf(row.who)<0)return "quote does not name the observer";
+  if(row.state==="confirmed"&&(knowledgeFailedRoll(text)||span.indexOf("?")>=0||KNOWLEDGE_HEDGE_RE.test(span)))return "a failed roll, a hedge or a question cannot confirm";
   return "";
 }
 /* Whether the judged rows hold the hero's confirmation of this fact, quoted from this prose. */
 function knowledgeJudged(judged,f,prose){
   if(!Array.isArray(judged))return false;
-  var scene=knowledgeQuoteKey(prose);
   return judged.some(function(r){
-    return r&&r.ref===f.ref&&r.who==="hero"&&r.state==="confirmed"&&typeof r.quote==="string"&&knowledgeQuoteKey(r.quote).length>=8&&scene.indexOf(knowledgeQuoteKey(r.quote))>=0;
+    return r&&r.ref===f.ref&&r.who==="hero"&&r.state==="confirmed"&&typeof r.quote==="string"&&!!knowledgeQuoteSpan(prose,r.quote);
   });
+}
+/* Files the judged rows that still stand in reg. The record keeps the scene's own sentence. */
+function knowledgeJudgedApply(ws,reg,text,prose,judged,turn){
+  if(!Array.isArray(judged))return;
+  judged.forEach(function(row){
+    if(knowledgeJudgeRow(ws,reg,text,prose,row))return;
+    var found=reg.facts.filter(function(x){return x.ref===row.ref;})[0];
+    try{knowledgeLearn(found,row.who,row.state,knowledgeQuoteSpan(prose,row.quote),turn);}catch(e){if(!e.disclosure)throw e;}
+  });
+}
+/* A draft holding the judged rows and nothing else: what the door after the commit files (the commit's own draft,
+   local proofs included, is the commit's to install or withhold). Nothing is written. */
+function knowledgeJudgedDraft(ws,text,judged,turn){
+  var reg=JSON.parse(JSON.stringify(ws.knowledge));
+  knowledgeJudgedApply(ws,reg,text,cleanTxt(text),judged,turn==null?ws.turn:turn);
+  return reg;
 }
 /* One private directive, applied to reg or refused with a reason. Returns the fact a later "new" refers to. */
 function knowledgeOp(ws,reg,a,fresh,text,lines,turn){
@@ -287,6 +332,9 @@ function knowledgeOp(ws,reg,a,fresh,text,lines,turn){
   if(!state||!knowledgeObserver(ws,who)||quote.length<8||quote.length>360||!lines.some(function(line){
     return line.indexOf(quote)>=0&&(!knowledgeUncertain(line)||op==="suspect")&&(who==="hero"||line.indexOf(who)>=0);
   }))throw knowledgeError("observer absent or quote not in the scene");
+  /* The GM itself reports that this scene confirms a fact that is locked, or on a failed roll: that is a spoiler
+     report, not an optional note. It refuses the reply, as it always did (review of 402a4f4b). */
+  if(op==="confirm"&&(knowledgeFailedRoll(text)||!knowledgeOpen(ws,f))){var spoil=knowledgeError("the GM reports a confirmation of a locked fact or on a failed roll");spoil.whole=true;throw spoil;}
   var subject=f.claim?f.claim.slice(f.claim.indexOf(" ")+1):knowledgeKey(f.fact).split(" ")[0];
   var related=disclosureWords(quote).indexOf(" "+subject+" ")>=0||f.shows&&factInWords(disclosureWords(quote),f.shows);
   if(!related||op==="confirm"&&(knowledgeFailedRoll(text)||!knowledgeOpen(ws,f)||!knowledgeProof(f,quote))||
@@ -313,17 +361,15 @@ function knowledgePlan(ws,text,ops,turn,judged,out){
     try{mine=knowledgeOp(ws,trial,a,mine,text,lines,turn);}
     catch(e){
       if(!e.disclosure)throw e;
+      if(e.whole){console.warn("[knowledge] "+e.message+" ("+e.why+")");throw e;}
       if(out)out.skipped.push(a[0]);
+      if(a[0]==="create")fresh=null;/* a later "new" must not reach back to an earlier fact */
       console.warn("[knowledge] #869 a private "+(KNOWLEDGE_OPS.indexOf(a[0])>=0?a[0]:"unknown")+" directive was set aside ("+(e.why||"unverified")+"). The scene is unaffected.");
       return;
     }
     reg=trial;fresh=mine;if(out)out.kept.push(a);
   });
-  (judged||[]).forEach(function(row){
-    if(knowledgeJudgeRow(ws,reg,text,prose,row))return;
-    var found=reg.facts.filter(function(x){return x.ref===row.ref;})[0];
-    try{knowledgeLearn(found,row.who,row.state,knowledgeQuoteKey(row.quote),turn);}catch(e){if(!e.disclosure)throw e;}
-  });
+  knowledgeJudgedApply(ws,reg,text,prose,judged,turn);
   reg.facts.forEach(function(f){
     if(knowledgeKnown(f))return;
     lines.some(function(line){

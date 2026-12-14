@@ -31,7 +31,7 @@ function knowledgeJudgeOwed(ws,first){
   var reg=ws&&ws.knowledge,out=[],used=0,lead=first||[];
   if(!reg||!Array.isArray(reg.facts))return out;
   function take(f){
-    if(out.length>=KNOWLEDGE_JUDGE_FACTS||out.indexOf(f)>=0||knowledgeKnown(f)||!knowledgeOpen(ws,f))return;
+    if(out.length>=KNOWLEDGE_JUDGE_FACTS||out.indexOf(f)>=0||knowledgeKnown(f)||!knowledgeOpen(ws,f)||!knowledgeJudgeReach(ws,f))return;
     var size=f.fact.length+(f.shows?f.shows.length:0);
     if(used+size>KNOWLEDGE_JUDGE_FACT_CHARS)return;
     used+=size;out.push(f);
@@ -58,7 +58,8 @@ function knowledgeJudgeRead(ws,reply,finish,owed,text){
     if(typeof reply!=="string"||reply.length>KNOWLEDGE_JUDGE_REPLY_MAX)return refuse("the discovery answer exceeds its bounded JSON contract");
     var body=reply.trim(),fence=/^```(?:json)?\s*\n([\s\S]*?)\n```$/.exec(body),obj,keys,rows=[],skipped=[],seen=keyedDict();
     if(fence)body=fence[1];
-    obj=JSON.parse(body);
+    try{obj=JSON.parse(typeof repairModelJson==="function"?repairModelJson(body):body);}
+    catch(bad){return refuse("the discovery answer could not be read as JSON");}/* never the parser's message: it quotes the answer */
     keys=obj&&typeof obj==="object"&&!Array.isArray(obj)?Object.keys(obj):[];
     if(keys.length!==1||keys[0]!=="found"||!Array.isArray(obj.found))return refuse("the discovery envelope is malformed");
     if(obj.found.length>KNOWLEDGE_JUDGE_ROWS)return refuse("the discovery answer lists "+obj.found.length+" rows, at most "+KNOWLEDGE_JUDGE_ROWS+" are read");
@@ -73,14 +74,14 @@ function knowledgeJudgeRead(ws,reply,finish,owed,text){
       rows.push({ref:row.ref,who:row.who,state:row.state,quote:row.quote});
     });
     return {ok:true,rows:rows,skipped:skipped};
-  }catch(e){return refuse("the discovery JSON was refused: "+((e&&e.message)||e));}
+  }catch(e){return refuse("the discovery answer could not be read");}
 }
 function knowledgeJudgeSay(msg){
   if(typeof console!=="undefined")console.warn("[knowledge] #869 "+msg);
   if(typeof showToast==="function")showToast("⚠ Discoveries: "+msg,8000);
 }
-/* The one request. Returns the verified rows ([] when the scene established nothing), or null when nothing could be
-   asked or the ask failed (said). Never throws, writes nothing. first: refs to send ahead of the caps. */
+/* The one request. Returns the verified rows ([] when the scene established nothing), null when there was nothing to
+   ask, or false when it asked and failed (said). Never throws, writes nothing. first: refs to send ahead of the caps. */
 async function knowledgeJudge(ws,text,first){
   var th=null,options={noHistory:true,kind:KNOWLEDGE_JUDGE_USAGE,noRetry:true},mark,owed,scene,ask,reply,read;
   try{
@@ -92,7 +93,7 @@ async function knowledgeJudge(ws,text,first){
     mark=campaignMark();
     if(typeof addMsg==="function")th=addMsg("thinking","Weighing what was learned...");
     reply=await callGM(ask.user,ask.system,KNOWLEDGE_JUDGE_TOKENS,null,options);
-    if(!campaignStill(mark,"the discovery check")||worldState!==ws){knowledgeJudgeSay("the campaign changed while the scene was being read; nothing was recorded");return null;}
+    if(!campaignStill(mark,"the discovery check")||worldState!==ws){knowledgeJudgeSay("the campaign changed while the scene was being read; nothing was recorded");return false;}
     read=knowledgeJudgeRead(ws,reply,options.finish,owed,text);
     if(!read.ok)throw new Error(read.reason);
     read.skipped.forEach(function(s){if(typeof console!=="undefined")console.warn("[knowledge] #869 a judged row for "+s.ref+" was set aside ("+s.why+")");});
@@ -100,33 +101,38 @@ async function knowledgeJudge(ws,text,first){
     return read.rows;
   }catch(e){
     knowledgeJudgeSay("the scene could not be read for discoveries: "+((e&&e.message)||e)+". Nothing was recorded; the local checks stand.");
-    return null;
+    return false;
   }finally{if(th&&typeof th.remove==="function")th.remove();}
 }
 /* Before the commit. Asks only when the local check would refuse this reply for facts a confirmation could settle
-   (knowledgePublicEvidence.ask). Null when it did not ask or the ask failed. */
-async function knowledgeJudgeAtRisk(text){
+   (knowledgePublicEvidence.ask). Null when it did not ask, false when it asked and failed. rollTag: the record of the
+   roll this reply answers, which the turn puts in front of the reply only later: a failed roll permits nothing, so
+   it is read here. The text is read as the disclosure check reads it (disclosureText). */
+async function knowledgeJudgeAtRisk(text,rollTag){
   var ws=(typeof worldState!=="undefined")?worldState:null,ev;
+  text=(rollTag?String(rollTag)+"\n":"")+String(text||"");
   try{
     if(!ws||!ws.knowledge)return null;
-    ev=knowledgePublicEvidence(ws,String(text||""),false);
+    ev=knowledgePublicEvidence(ws,disclosureText(text),false);
     if(!ev.risk||!ev.ask.length)return null;
   }catch(e){
     knowledgeJudgeSay("the scene could not be read for discoveries: "+((e&&e.message)||e)+". The local checks stand.");
-    return null;
+    return false;
   }
   return await knowledgeJudge(ws,text,ev.ask);
 }
-/* After the commit. judged: what the first door answered for this reply (already applied by the commit): no second
-   ask. Records through knowledgePlan, the same draft-and-install the commit uses. Never throws. */
+/* After the commit. judged: what the first door answered for this reply: rows mean no second ask, false means it
+   asked and failed (said there; not asked twice). Files the judged rows alone (knowledgeJudgedDraft) and saves only
+   when that changed the record: rows the commit already installed change nothing, rows whose draft the commit
+   withheld (a tag error) are filed here, since the player has read the scene. Never throws. */
 async function knowledgeSettle(text,judged){
   var ws=(typeof worldState!=="undefined")?worldState:null,rows,draft;
   try{
-    if(judged||!ws||!ws.knowledge)return null;
-    rows=await knowledgeJudge(ws,text,null);
-    if(!rows||!rows.length||worldState!==ws)return rows;
-    draft=knowledgePlan(ws,text,[],ws.turn,rows);
-    if(!draft)return rows;
+    if(judged===false||!ws||!ws.knowledge)return null;
+    rows=Array.isArray(judged)?judged:await knowledgeJudge(ws,text,null);
+    if(!rows||!rows.length||worldState!==ws)return rows||null;
+    draft=knowledgeJudgedDraft(ws,text,rows,ws.turn);
+    if(JSON.stringify(draft)===JSON.stringify(ws.knowledge))return rows;
     ws.knowledge=draft;
     if(typeof saveAll==="function")saveAll();
     return rows;

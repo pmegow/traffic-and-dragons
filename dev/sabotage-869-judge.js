@@ -6,6 +6,8 @@ var sabotage = require("./sabotage.js");
 var P = "FAIL #869 judge ", CMD = ["node", ["dev/tests-869-knowledge-judge.js"]];
 var T1 = P + "the gap this closes: the word lists see no discovery in a pulse check, a verified quote records it, and a draft writes nothing",
   T2 = P + "each judged row is checked alone: an invented quote, a locked fact, an absent observer, a question, a state that is no state",
+  TQ = P + "a quote is whole sentences of the scene: a clause lifted out of a denial, a hedge or a question establishes nothing",
+  TR = P + "a fact read out of an act the story has not reached is out of the judge's reach: never sent, never permitted, never filed",
   T3 = P + "a companion learns apart from the hero only when the quoted sentence names that companion",
   T4 = P + "a failed roll confirms nothing, and typographic quotes or emphasis marks do not hide a true quote",
   T5 = P + "the envelope is read whole or refused: prose, a bare list, a stray field, too many rows, a cut answer, an oversized one",
@@ -17,25 +19,31 @@ var T1 = P + "the gap this closes: the word lists see no discovery in a pulse ch
   T11 = P + "an answer that arrives in another campaign is dropped, said, and writes in neither",
   T12 = P + "wiring: both doors stand at the turn and the opening, the rows reach the review and the commit, and the file is loaded and shipped";
 var rows = [
-  { label: "a row confirms from a quote the scene does not hold", find: 'if(knowledgeQuoteKey(prose).indexOf(quote)<0)return "quote not in the scene";', replace: "", mustFail: T2 },
-  { label: "a locked fact can be judged", find: 'if(!knowledgeOpen(ws,f))return "fact not yet eligible";', replace: "", mustFail: T2 },
+  { label: "a row confirms from a quote the scene does not hold", find: 'if(!span)return "quote is not a whole sentence of the scene";', replace: "", mustFail: T2 },
+  { label: "a fact of an unreached act is in the judge's reach", find: 'return !!a&&(a.status==="active"||a.status==="completed");\n}\nfunction knowledgeFailedRoll', replace: "return true;\n}\nfunction knowledgeFailedRoll", mustFail: TR },
+  { label: "a fact of an unreached act is permitted", find: "||knowledgeJudgeReach(ws,f)&&knowledgeJudged(judged,f,prose))){", replace: "||knowledgeJudged(judged,f,prose))){", mustFail: TR },
+  { label: "a fact of an unreached act is worth asking about", find: "||!knowledgeOpen(ws,f)||!knowledgeJudgeReach(ws,f))locked=true;", replace: "||!knowledgeOpen(ws,f))locked=true;", mustFail: TR },
+  { label: "a fact of an unreached act is filed", find: 'if(!knowledgeOpen(ws,f)||!knowledgeJudgeReach(ws,f))return "fact not yet eligible";', replace: 'if(!knowledgeOpen(ws,f))return "fact not yet eligible";', mustFail: TR },
+  { label: "a clause lifted out of a sentence counts as a quote", find: "if(bare(span)===want)return span;", replace: "if(span.indexOf(want)>=0)return span;", mustFail: TQ },
+  { label: "a hedged sentence confirms", find: '(knowledgeFailedRoll(text)||span.indexOf("?")>=0||KNOWLEDGE_HEDGE_RE.test(span))', replace: '(knowledgeFailedRoll(text)||span.indexOf("?")>=0)', mustFail: TQ },
+  { label: "a locked fact can be judged", find: 'if(!knowledgeOpen(ws,f)||!knowledgeJudgeReach(ws,f))return "fact not yet eligible";', replace: 'if(!knowledgeJudgeReach(ws,f))return "fact not yet eligible";', mustFail: T2 },
   { label: "an absent character learns", find: 'if(!knowledgeObserver(ws,row.who))return "observer not present";', replace: "", mustFail: T2 },
-  { label: "a question confirms", find: 'if(row.state==="confirmed"&&(knowledgeFailedRoll(text)||quote.indexOf("?")>=0))', replace: 'if(row.state==="confirmed"&&(knowledgeFailedRoll(text)))', mustFail: T2 },
-  { label: "a failed roll confirms", find: 'if(row.state==="confirmed"&&(knowledgeFailedRoll(text)||quote.indexOf("?")>=0))', replace: 'if(row.state==="confirmed"&&(quote.indexOf("?")>=0))', mustFail: T4 },
-  { label: "a quote of any length or with a tag in it is taken", find: 'if(quote.length<8||row.quote.length>360||/[\\[\\]|\\r\\n]/.test(row.quote))return "quote out of bounds";', replace: "", mustFail: T4 },
+  { label: "a question confirms", find: '(knowledgeFailedRoll(text)||span.indexOf("?")>=0||KNOWLEDGE_HEDGE_RE.test(span))', replace: "(knowledgeFailedRoll(text)||KNOWLEDGE_HEDGE_RE.test(span))", mustFail: T2 },
+  { label: "a failed roll confirms", find: '(knowledgeFailedRoll(text)||span.indexOf("?")>=0||KNOWLEDGE_HEDGE_RE.test(span))', replace: '(span.indexOf("?")>=0||KNOWLEDGE_HEDGE_RE.test(span))', mustFail: T4 },
+  { label: "a quote of any length or with a tag in it is taken", find: 'if(knowledgeQuoteKey(row.quote).length<8||row.quote.length>360||/[\\[\\]|\\r\\n]/.test(row.quote))return "quote out of bounds";', replace: "", mustFail: T4 },
   { label: "typographic quotes hide a true quote", find: '.replace(/[\\u201c\\u201d]/g,\'"\')', replace: "", mustFail: T4 },
-  { label: "a companion's row need not name the companion", find: 'if(row.who!=="hero"&&quote.indexOf(row.who)<0)return "quote does not name the observer";', replace: "", mustFail: T3 },
+  { label: "a companion's row need not name the companion", find: 'if(row.who!=="hero"&&span.indexOf(row.who)<0)return "quote does not name the observer";', replace: "", mustFail: T3 },
   { label: "a suspicion permits a spoiler", find: 'r.who==="hero"&&r.state==="confirmed"&&typeof r.quote', replace: 'r.who==="hero"&&typeof r.quote', mustFail: T6 },
   { label: "a companion's knowledge permits a spoiler", find: 'r&&r.ref===f.ref&&r.who==="hero"&&', replace: "r&&r.ref===f.ref&&", mustFail: T6 },
   { label: "a row for another fact permits", find: "return r&&r.ref===f.ref&&", replace: "return r&&", mustFail: T6 },
-  { label: "the permit ignores what the reply says", find: "&&scene.indexOf(knowledgeQuoteKey(r.quote))>=0;", replace: ";", mustFail: T6 },
-  { label: "the judge is asked about a locked fact", find: "if(readOnly||knowledgeFailedRoll(text)||!knowledgeOpen(ws,f))locked=true;else ask.push(f.ref);", replace: "ask.push(f.ref);", mustFail: T7 },
-  { label: "the plan does not file judged rows", find: "try{knowledgeLearn(found,row.who,row.state,knowledgeQuoteKey(row.quote),turn);}catch(e){if(!e.disclosure)throw e;}", replace: "", mustFail: T1 },
+  { label: "the permit ignores what the reply says", find: "&&!!knowledgeQuoteSpan(prose,r.quote);", replace: ";", mustFail: T6 },
+  { label: "the judge is asked about a locked fact", find: "if(readOnly||knowledgeFailedRoll(text)||!knowledgeOpen(ws,f)||!knowledgeJudgeReach(ws,f))locked=true;else ask.push(f.ref);", replace: "ask.push(f.ref);", mustFail: T7 },
+  { label: "the plan does not file judged rows", find: "try{knowledgeLearn(found,row.who,row.state,knowledgeQuoteSpan(prose,row.quote),turn);}catch(e){if(!e.disclosure)throw e;}", replace: "", mustFail: T1 },
   { label: "the plan files a row without checking it", find: "if(knowledgeJudgeRow(ws,reg,text,prose,row))return;", replace: "", mustFail: T4 }
 ];
 var judge = [
-  { label: "a locked fact is sent", find: "out.indexOf(f)>=0||knowledgeKnown(f)||!knowledgeOpen(ws,f))return;", replace: "out.indexOf(f)>=0||knowledgeKnown(f))return;", mustFail: T8 },
-  { label: "a confirmed fact is asked again", find: "out.indexOf(f)>=0||knowledgeKnown(f)||!knowledgeOpen(ws,f))return;", replace: "out.indexOf(f)>=0||!knowledgeOpen(ws,f))return;", mustFail: T8 },
+  { label: "a locked fact is sent", find: "out.indexOf(f)>=0||knowledgeKnown(f)||!knowledgeOpen(ws,f)||", replace: "out.indexOf(f)>=0||knowledgeKnown(f)||", mustFail: T8 },
+  { label: "a confirmed fact is asked again", find: "out.indexOf(f)>=0||knowledgeKnown(f)||!knowledgeOpen(ws,f)||", replace: "out.indexOf(f)>=0||!knowledgeOpen(ws,f)||", mustFail: T8 },
   { label: "the request is uncapped", find: "if(out.length>=KNOWLEDGE_JUDGE_FACTS||out.indexOf(f)>=0", replace: "if(out.indexOf(f)>=0", mustFail: T8 },
   { label: "the scene is sent with its tags", find: 'return cleanTxt(String(text||"")).trim().slice(0,KNOWLEDGE_JUDGE_SCENE);', replace: 'return String(text||"").trim().slice(0,KNOWLEDGE_JUDGE_SCENE);', mustFail: T8 },
   { label: "the request carries a durable id", find: "var row={ref:f.ref,fact:f.fact};", replace: "var row={ref:f.ref,fact:f.fact,uuid:f.uuid};", mustFail: T8 },
@@ -47,13 +55,21 @@ var judge = [
   { label: "the first door asks on every reply", find: "if(!ev.risk||!ev.ask.length)return null;", replace: "", mustFail: T9 },
   { label: "a failed ask is silent", find: 'knowledgeJudgeSay("the scene could not be read for discoveries: "+((e&&e.message)||e)+". Nothing was recorded; the local checks stand.");', replace: "", mustFail: T9 },
   { label: "the request is billed as a turn", find: "kind:KNOWLEDGE_JUDGE_USAGE,noRetry:true}", replace: "noRetry:true}", mustFail: T9 },
-  { label: "the second door asks again after the first", find: "if(judged||!ws||!ws.knowledge)return null;", replace: "if(!ws||!ws.knowledge)return null;", mustFail: T10 },
+  { label: "a fact of an unreached act is sent", find: "||knowledgeKnown(f)||!knowledgeOpen(ws,f)||!knowledgeJudgeReach(ws,f))return;", replace: "||knowledgeKnown(f)||!knowledgeOpen(ws,f))return;", mustFail: TR },
+  { label: "the second door asks again after the first answered", find: "rows=Array.isArray(judged)?judged:await knowledgeJudge(ws,text,null);", replace: "rows=await knowledgeJudge(ws,text,null);", mustFail: T10 },
+  { label: "the second door asks again after the first failed", find: "if(judged===false||!ws||!ws.knowledge)return null;", replace: "if(!ws||!ws.knowledge)return null;", mustFail: T10 },
+  { label: "the second door installs local proofs the commit withheld", find: "draft=knowledgeJudgedDraft(ws,text,rows,ws.turn);", replace: "draft=knowledgePlan(ws,text,[],ws.turn,rows);", mustFail: T10 },
+  { label: "a failed first door reads as never asked", find: "return false;\n  }finally", replace: "return null;\n  }finally", mustFail: T9 },
+  { label: "the first door does not see the failed roll it answers", find: 'text=(rollTag?String(rollTag)+"\\n":"")+String(text||"");', replace: 'text=String(text||"");', mustFail: T9 },
+  { label: "the first door reads a private continuation reason as the scene", find: "ev=knowledgePublicEvidence(ws,disclosureText(text),false);", replace: "ev=knowledgePublicEvidence(ws,text,false);", mustFail: T9 },
+  { label: "what is said quotes the answer", find: 'catch(bad){return refuse("the discovery answer could not be read as JSON");}', replace: 'catch(bad){return refuse("the discovery answer could not be read as JSON: "+bad.message);}', mustFail: T9 },
   { label: "a recorded discovery is not saved", find: '    if(typeof saveAll==="function")saveAll();\n    return rows;', replace: "    return rows;", mustFail: T10 },
   { label: "a scene of one word is sent", find: "if(scene.length<KNOWLEDGE_JUDGE_SCENE_MIN||", replace: "if(", mustFail: T10 },
   { label: "an answer lands in another campaign", find: 'if(!campaignStill(mark,"the discovery check")||worldState!==ws){', replace: "if(false){", mustFail: T11 }
 ];
 var game = [
-  { label: "a turn never asks at risk", find: "    if(!isTT)_disc.judged=await knowledgeJudgeAtRisk(resp);", replace: "    ", mustFail: T12 },
+  { label: "a turn never asks at risk", find: "    if(!isTT)_disc.judged=await knowledgeJudgeAtRisk(resp,opts&&opts.rollTag);", replace: "    ", mustFail: T12 },
+  { label: "the roll is not handed to the first door", find: "knowledgeJudgeAtRisk(resp,opts&&opts.rollTag);", replace: "knowledgeJudgeAtRisk(resp);", mustFail: T12 },
   { label: "the rows never reach the review", find: "reviewDisclosure(resp,false,_disc&&_disc.judged);", replace: "reviewDisclosure(resp);", mustFail: T12 },
   { label: "a turn never settles", find: '      if(typeof knowledgeSettle==="function")await knowledgeSettle(resp,_disc.judged);', replace: "      ", mustFail: T12 },
   { label: "the opening never settles", find: '    if(typeof knowledgeSettle==="function")await knowledgeSettle(resp,_openDisc.judged);', replace: "    ", mustFail: T12 },
@@ -65,7 +81,9 @@ var shell = [{ label: "the offline shell lacks the file", find: '  "/knowledge-j
 /* step 6, guarded by the engine suite's section */
 var ENGINE = ["node", ["dev/run-tests.js", "#869 knowledge registry"]];
 var aside = [
-  { label: "one unverifiable directive refuses the whole reply", find: "      if(!e.disclosure)throw e;\n      if(out)out.skipped.push(a[0]);", replace: "      throw e;", mustFail: "#869 private batch failure leaves IDs" },
+  { label: "the GM's own confirmation of a locked fact is set aside", find: 'if(e.whole){console.warn("[knowledge] "+e.message+" ("+e.why+")");throw e;}', replace: "", mustFail: "#869 the GM's own confirmation of a locked fact" },
+  { label: "a later new reaches back to an earlier fact", find: 'if(a[0]==="create")fresh=null;', replace: "", mustFail: "#869 a directive that follows a set-aside create" },
+  { label: "one unverifiable directive refuses the whole reply", find: "      if(!e.disclosure)throw e;\n      if(e.whole){", replace: "      throw e;\n      if(e.whole){", mustFail: "#869 private batch failure leaves IDs" },
   { label: "a directive refused after it wrote stays written", find: "var trial=JSON.parse(JSON.stringify(reg)),mine=", replace: "var trial=reg,mine=", mustFail: "#869 a private proposal cannot use a later link" },
   { label: "a hedged quote confirms through a directive", find: "return line.indexOf(quote)>=0&&(!knowledgeUncertain(line)||op===\"suspect\")&&", replace: "return line.indexOf(quote)>=0&&", mustFail: "#869 a failed roll or hedged claim" }
 ];

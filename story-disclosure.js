@@ -38,8 +38,12 @@ function disclosureVerdictKnown(known,released,v){
   if(/^(?:sealed|hidden|secret)$/.test(adj))return disclosureWordsNear(known,subj,DISCLOSURE_HIDDEN_EVIDENCE_RE);
   return false;
 }
+/* What of a reply is read for disclosure: a continuation keeps its title, never its private reason. */
+function disclosureText(raw){
+  return String(raw||"").replace(/\[ARC_CONTINUE:([^\]|]+)\|[^\]]*\]/g," $1 ");
+}
 function disclosureRisk(raw,readOnly,judged){
-  var text=String(raw||"").replace(/\[ARC_CONTINUE:([^\]|]+)\|[^\]]*\]/g," $1 ");
+  var text=disclosureText(raw);
   if(/\[\s*KNOW\b/i.test(text))return true;
   var evidence=knowledgePublicEvidence(typeof worldState!=="undefined"?worldState:null,text,readOnly,judged);
   if(evidence.risk)return true;
