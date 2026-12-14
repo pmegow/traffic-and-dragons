@@ -34374,6 +34374,15 @@ t("genderLabel: F→Female, NB→Non-binary, else Male (incl. unset)",function()
     return disclosureRisk("You discover the trail is fabricated.")&&disclosureRisk("You see a fabricated trail.")&&
       !disclosureRisk("The runner admits the trail was fabricated.");
   });
+  t("#869 bare titles or placeholder objectives cannot trigger a paid extraction on opening",function(){
+    w503();worldState.skeleton={premise:"PRIVATE_SEEDED_HUT",acts:[{title:"Start",goal:"Explore",arcs:[{title:"First",objective:"Explore"}]}]};
+    knowledgeAdmit(worldState,memory);
+    if(worldState.knowledge.pending)return "one-word material queued an extra model call";
+    delete worldState.knowledge;
+    worldState.skeleton.premise="The ferryman secretly carries orders for the baron.";
+    knowledgeAdmit(worldState,memory);
+    return worldState.knowledge.pending===true;
+  });
   section("#868 object registry");
   function pack868(){
     w503();worldState.character.inventory=["Travel rations x100","Charcoal rubbing","Lantern flower","Cloud lamp"];

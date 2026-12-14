@@ -165,7 +165,7 @@ function knowledgeAdmit(ws,mem){
       });
     });
   });
-  if(!reg.facts.some(function(f){return f.source.kind==="authored";})&&knowledgeSources(ws).length)reg.pending=true;
+  if(!reg.facts.some(function(f){return f.source.kind==="authored";})&&knowledgeSourceWindow(ws).length)reg.pending=true;
   knowledgeHistory(ws,reg);
   ws.knowledge=reg;return true;
 }
@@ -272,7 +272,9 @@ function knowledgeSourceWindow(ws){
   var used=0,input=[];
   knowledgeSources(ws).forEach(function(s){
     var text=s.text.slice(0,Math.min(4000,Math.max(0,24000-used)));
-    if(!text||input.length>=96)return;
+    /* A request needs at least a short clause. A lone name or a one-word
+       objective offers no subject and predicate for a source-grounded fact. */
+    if(text.trim().split(/\s+/).length<3||input.length>=96)return;
     input.push({path:s.path,text:text});used+=text.length;
   });
   return input;
