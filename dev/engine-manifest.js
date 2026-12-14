@@ -63,6 +63,7 @@ var ENGINE_MANIFEST = [
   { file: "tag_table.js",          sym: "TAG_TABLE" },
   { file: "api.js",                sym: "buildSysPrompt" },
   { file: "story-disclosure.js", sym: "reviewDisclosure" },
+  { file: "knowledge.js", sym: "knowledgeAdmit" },
   { file: "story-progress.js", sym: "reviewProgress" },
   { file: "table-talk.js",         sym: "ttMenuOutline" },
   { file: "campaign_generator.js", sym: "validateSkeletonStructure" },

@@ -2933,6 +2933,7 @@ function buildSysPrompt(){
     +(c.trait||c.flaw||c.motivation?(c.trait?"Trait: "+c.trait:"")+(c.flaw?" | Flaw: "+c.flaw:"")+(c.motivation?" | Motivation: "+c.motivation:"")+"\n":"")+(c.deity?"Deity: "+c.deity+"\n":"")/* trailing \n so "Motivation:" doesn't glue to the next line (audit E54) */
     +"Abilities: "+abilstr+"\nSpells: "+spstr+"\n"+manaStr+"Inventory: "+invTextList(c.inventory).join(", ")+"\n"
     +(worldState.itemRegistry?itemPromptRegister(worldState)+itemPromptPlaces(worldState):"")
+    +knowledgeBrief(worldState)
     +(attireLine(c)?attireLine(c)+"\n":"")/* #388: what is ON — "" when never set (byte-identical) */
     +condStr+relStr+saveStr+langStr+skillStr
     +buildSpellBibleBlock()

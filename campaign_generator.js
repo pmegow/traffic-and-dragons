@@ -25,14 +25,15 @@ var SKELETON_REVIEW_SYS="You are a meticulous, blunt reviewer of TTRPG campaign 
 function skelActsSchema(withDna){
   return '"acts":['
     +'{"title":"Act 1 title","goal":"What must be accomplished","turningPoint":"The event that ends this act and propels into the next","parallel":false,"arcs":['
-    +'{"title":"Arc title","objective":"What the player pursues in this arc","type":"combat or investigation or exploration or social"'+(withDna?',"dnaHint":"One vivid sentence: how THIS arc should feel and unfold in the narrative design above — specific to this arc, never generic procedure"':'')+'}]},'
-    +'{"title":"Act 2 title","goal":"...","turningPoint":"...","parallel":true,"arcs":[{"title":"...","objective":"...","type":"..."'+(withDna?',"dnaHint":"..."':'')+'}]},'
-    +'{"title":"Act 3 title","goal":"...","turningPoint":"The climax/resolution","parallel":false,"arcs":[{"title":"...","objective":"...","type":"..."'+(withDna?',"dnaHint":"..."':'')+'}]}'
+    +'{"title":"Arc title","objective":"What the player pursues in this arc","heldFacts":[{"fact":"One private truth","shows":"Observable clue"}],"type":"combat or investigation or exploration or social"'+(withDna?',"dnaHint":"One vivid sentence: how THIS arc should feel and unfold in the narrative design above — specific to this arc, never generic procedure"':'')+'}]},'
+    +'{"title":"Act 2 title","goal":"...","turningPoint":"...","parallel":true,"arcs":[{"title":"...","objective":"...","heldFacts":[],"type":"..."'+(withDna?',"dnaHint":"..."':'')+'}]},'
+    +'{"title":"Act 3 title","goal":"...","turningPoint":"The climax/resolution","parallel":false,"arcs":[{"title":"...","objective":"...","heldFacts":[],"type":"..."'+(withDna?',"dnaHint":"..."':'')+'}]}'
     +"]";
 }
 function skelRulesHead(withDna){
   return (withDna?"- Each arc MUST include a dnaHint: one concrete sentence telling the GM how to run THAT specific arc in the narrative design above. NOT generic procedure — e.g. for an investigation arc, not 'gather clues and interrogate' but how this author would twist it (who the clues implicate, what the truth costs, where the betrayal lies). The dnaHint is what keeps the campaign in voice turn after turn, so make it sharp and specific to the arc's content.\n":"")
     +"- Each act should have 2-4 arcs\n"
+    +"- For each mystery or secret put heldFacts on the earliest arc where discovery is allowed. Each row has fact (one short, definite private truth) and shows (a safe visible clue). Use [] for arcs without secrets. Split separate conclusions. Never put the answer in a public title or objective.\n"
     +"- Act 1: establish the world, introduce the threat, end with a revelation or loss\n"
     +"- Act 2: escalation, alliances, setbacks — the longest act\n"
     +"- Act 3: convergence and climax — the shortest act\n"
@@ -107,7 +108,7 @@ function skeletonHasDna(skel){
 // each finding carries exactly ONE fix — an alternatives-bearing fix is worthless here.
 var SKELETON_REVIEW_CONSTRAINTS=
   "CONSTRAINT CHECK — verify EVERY finding against these before you output; violations make the finding worthless:"
-  +"\n1. THE SCHEMA IS FIXED: premise + exactly 3 acts (title/goal/turningPoint/parallel), each with arcs (title/objective/type, optional dnaHint), plus an optional deepTime age ladder (name/when/note rungs, oldest first).  Never propose new fields, sections, NPC rosters, or stat blocks — every fix is an edit to an EXISTING field."
+  +"\n1. THE SCHEMA IS FIXED: premise + exactly 3 acts (title/goal/turningPoint/parallel), each with arcs (title/objective/type/heldFacts, optional dnaHint), plus an optional deepTime age ladder (name/when/note rungs, oldest first).  Never propose new fields, sections, NPC rosters, or stat blocks — every fix is an edit to an EXISTING field."
   +"\n2. EXACTLY ONE fix per finding — one sentence, self-contained, applyable as written. If 'or', 'alternatively', or 'either' would appear in it, pick the better option yourself instead."
   +"\n3. NO NEW HOLES. Any person, place, faction, or thing a fix introduces must already appear in the skeleton, or the fix must say to establish it in the premise as part of the same edit. A fix that name-drops something undefined is worse than no fix."
   +"\n4. ENGINE CONTRACT — the game runtime ALREADY handles these; do NOT raise findings about them: parallel:true acts (full parallel-play instructions are injected every turn), arc/act rewards, generic arc-type guidance, how content is delivered to the GM, and all stats/dice/HP/XP/leveling/combat mechanics.";
@@ -182,7 +183,7 @@ async function correctCampaignSkeleton(skel,findings,model,kind){
   var msg="Apply review fixes to this three-act campaign skeleton for a tabletop RPG. Output ONLY valid JSON, no markdown.\n\nSKELETON:\n"
     +JSON.stringify({premise:skel.premise,acts:skel.acts},null,1)
     +"\n\nFINDINGS — apply EVERY fix:\n"+lines.join("\n")
-    +"\n\nOutput the COMPLETE corrected skeleton in the exact same schema: {\"premise\":\"...\",\"acts\":[...]} with exactly 3 acts, every act keeping title/goal/turningPoint/parallel and its arcs keeping title/objective/type"+(withDna?"/dnaHint":"")+". Apply all fixes; keep everything not flagged verbatim; never add fields, and never drop an arc that was not flagged.";
+    +"\n\nOutput the COMPLETE corrected skeleton in the exact same schema: {\"premise\":\"...\",\"acts\":[...]} with exactly 3 acts, every act keeping title/goal/turningPoint/parallel and its arcs keeping title/objective/type/heldFacts (retain each fact and shows)"+(withDna?"/dnaHint":"")+". Apply all fixes; keep everything not flagged verbatim; never add fields, and never drop an arc that was not flagged.";
   var resp=await callGM(msg,SKELETON_ARCHITECT_SYS,8192,model,{noHistory:true,kind:kind||"other"});
   var fixed=JSON.parse(repairModelJson(resp));
   validateSkeletonStructure(fixed); // a correction that breaks structure throws → caller keeps the draft

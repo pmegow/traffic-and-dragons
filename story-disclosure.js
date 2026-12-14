@@ -1,9 +1,9 @@
 /* #862/#869. A reply is still disposable before discovery. A private reason belongs to
    the arc, never to its public receipt. Do not echo rejected text into diagnostics. */
-var DISCLOSURE_VERDICT_RE=/\b(?:(?:forged|counterfeit|fraudulent|false|fabricated|faked|bogus|planted|staged) (?:parcel|letter|missive|dispatch|message|seal|document|deed|signature|packet|annex|alibi|trail|commission|order|report|scroll|evidence|proof|ledger|entry|record|account|claim)|(?:sealed|hidden|secret) (?:mine road|road|passage|tunnel|vault|chamber|door|gate|path|route|way|room|cellar|crypt|annex|cache|compartment)|(?:killer|murderer|assassin)s (?:sleeve|coat|cloak|button))\b/g;
+var DISCLOSURE_VERDICT_RE=/\b(?:(?:forged|counterfeit|fraudulent|false|fabricated|faked|bogus|planted|staged) (?:cloth|scrap|prison report|parcel|letter|missive|dispatch|message|seal|document|deed|signature|packet|annex|alibi|trail|commission|order|report|scroll|evidence|proof|ledger|entry|record|account|claim)|(?:sealed|hidden|secret) (?:mine road|road|passage|tunnel|vault|chamber|door|gate|path|route|way|room|cellar|crypt|annex|cache|compartment)|(?:killer|murderer|assassin)s (?:sleeve|coat|cloak|button))\b/g;
 var DISCLOSURE_FALSE_EVIDENCE_RE=/\b(?:forged|forging|forgery|forgeries|counterfeit|counterfeited|fraudulent|false|fabricated|fabricating|faked|faking|bogus|planted|staged|contradicted|contradicts|disproved|disproves|refuted|refutes)\b/;
 var DISCLOSURE_HIDDEN_EVIDENCE_RE=/\b(?:sealed|hidden|secret|blocked|collapsed|barred|walled)\b/;
-var DISCLOSURE_SOFTEN_RE=/\b(?:forged|counterfeit|fraudulent|false|fabricated|faked|bogus|planted|staged)\s+(?=(?:parcel|letter|missive|dispatch|message|seal|document|deed|signature|packet|annex|alibi|trail|commission|order|report|scroll|evidence|proof|ledger|entry|record|account|claim)\b)/gi;
+var DISCLOSURE_SOFTEN_RE=/\b(?:forged|counterfeit|fraudulent|false|fabricated|faked|bogus|planted|staged)\s+(?=(?:cloth|scrap|prison report|parcel|letter|missive|dispatch|message|seal|document|deed|signature|packet|annex|alibi|trail|commission|order|report|scroll|evidence|proof|ledger|entry|record|account|claim)\b)/gi;
 function disclosureWords(s){
   return " "+String(s||"").toLowerCase().replace(/['’*_]/g,"").replace(/[\s.,!?;:()[\]{}"|“”‘–—\/-]+/g," ").trim()+" ";
 }
@@ -38,8 +38,11 @@ function disclosureVerdictKnown(known,released,v){
   if(/^(?:sealed|hidden|secret)$/.test(adj))return disclosureWordsNear(known,subj,DISCLOSURE_HIDDEN_EVIDENCE_RE);
   return false;
 }
-function disclosureRisk(raw){
+function disclosureRisk(raw,readOnly){
   var text=String(raw||"").replace(/\[ARC_CONTINUE:([^\]|]+)\|[^\]]*\]/g," $1 ");
+  if(/\[\s*KNOW\b/i.test(text))return true;
+  var evidence=knowledgePublicEvidence(typeof worldState!=="undefined"?worldState:null,text,readOnly);
+  if(evidence.risk)return true;
   var words=disclosureWords(text),sk=typeof worldState!=="undefined"&&worldState&&worldState.skeleton;
   var acts=(sk&&sk.acts instanceof Array)?sk.acts:[],released=" ",i,j,k;
   for(i=0;i<acts.length;i++){
@@ -58,8 +61,8 @@ function disclosureRisk(raw){
   if(!labels)return false;
   var verdicts=disclosureWords(labels.join(" ")).match(DISCLOSURE_VERDICT_RE);
   if(!verdicts)return false;
-  var known=disclosureWords(cleanTxt(text)),log=typeof sessionLog!=="undefined"&&sessionLog||[];
-  for(i=Math.max(0,log.length-24);i<log.length;i++)if(log[i]&&log[i].role==="assistant")known+=disclosureWords(cleanTxt(String(log[i].content||"")));
+  var known=evidence.words+disclosureWords(knowledgeAffirmed(cleanTxt(text))),log=typeof sessionLog!=="undefined"&&sessionLog||[];
+  for(i=Math.max(0,log.length-24);i<log.length;i++)if(log[i]&&log[i].role==="assistant"&&!log[i].rf&&!log[i].bk)known+=disclosureWords(knowledgeAffirmed(cleanTxt(String(log[i].content||""))));
   for(i=0;i<verdicts.length;i++){
     if(!disclosureVerdictKnown(known,released,verdicts[i]))return true;
   }
@@ -69,7 +72,14 @@ function disclosureRisk(raw){
    (SUGGEST/ACTIONS, CHECK stake, QUEST/QUEST_STEP) so valid scenes and rolls play once.
    Prose, speech, dice and item breaches stay untouched for reviewDisclosure to fail closed. */
 function prepareStoryDisclosure(raw){
-  var s=String(raw||""),prose=typeof cleanTxt==="function"?cleanTxt(s):"";
+  var proposal=knowledgeRead(raw);
+  if(proposal.ops.length){
+    var clean=prepareStoryDisclosure(proposal.text);
+    knowledgePlan(worldState,clean.text,proposal.ops);
+    clean.knowledge=proposal.ops;
+    return clean;
+  }
+  var s=knowledgeNarration(proposal.text),prose=typeof cleanTxt==="function"?cleanTxt(s):"";
   if(!disclosureRisk(s)||disclosureRisk(prose))return {text:s,held:0};
   var held=0;
   var out=s.replace(/\[(SUGGEST|ACTIONS|CHECK|QUEST_STEP|QUEST):([^\]]*)\]/gi,function(tag,kind,body){
@@ -119,15 +129,15 @@ function prepareStoryDisclosure(raw){
   if(held&&typeof console!=="undefined")console.warn("[disclosure] #869 held "+held+" premature label"+(held>1?"s":"")+" before discovery");
   return {text:out,held:held};
 }
-function reviewDisclosure(raw){
-  if(!disclosureRisk(raw))return;
+function reviewDisclosure(raw,readOnly){
+  if(!disclosureRisk(raw,readOnly))return;
   var err=new Error("The reply gave away an undiscovered detail. Retry for a fresh reply.");
   err.disclosure=true;err.storyReview=true;
   console.warn("[disclosure] "+err.message);
   throw err;
 }
 function publicRecapText(s){
-  if(!disclosureRisk(s))return s;
+  if(!disclosureRisk(s,true))return s;
   console.warn("[disclosure] private recap detail withheld");
   return "Recap detail unavailable.";
 }

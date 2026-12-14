@@ -789,6 +789,7 @@ function migrateWorldState(){
      folds same-key entries). A refusal is said and leaves every pack and the world's version as they were. */
   var _lsa=inventoryAdmitWorld(worldState,"load");if(_lsa.changed)_mig=true;
   if(_lsa.ok&&typeof itemRegistryAdmit==="function"&&itemRegistryAdmit(worldState,memory))_mig=true;
+  if(_lsa.ok&&typeof knowledgeAdmit==="function"&&knowledgeAdmit(worldState,memory))_mig=true;
   // B3 (v1.361): NPC death became a first-class flag — stamp it from legacy death statuses so old
   // saves' dead NPCs join the DECEASED canon (they were roster-hidden by a status regex before).
   // dead=true means "died before the flag existed" (turn unknown). Statuses the new detection
@@ -979,6 +980,7 @@ function checkpointRestore(snap,opts){
      mode (the load door), all or nothing; a refusal rolls the live campaign back untouched, like the memory heal above. */
   var _cia=inventoryAdmitWorld(worldState,"checkpoint restore");
   if(_cia.ok&&typeof itemRegistryAdmit==="function"){try{itemRegistryAdmit(worldState,memory);}catch(err){_cia={ok:false,reason:err.message};}}
+  if(_cia.ok&&typeof knowledgeAdmit==="function"){try{knowledgeAdmit(worldState,memory);}catch(kerr){_cia={ok:false,reason:kerr.message};}}
   if(!_cia.ok){worldState=prevWs;sessionLog=prevSl;memory=prevMem;
     if(typeof console!=="undefined")console.error("[checkpoint] restore REFUSED — a sheet's pack could not be prepared ("+_cia.reason+"); the live campaign is rolled back untouched");
     return {ok:false,reason:"the camp's items could not be prepared ("+_cia.reason+")"};}

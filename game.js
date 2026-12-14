@@ -2794,6 +2794,8 @@ function commitUndoHead(u){
   if(typeof console!=="undefined")console.warn("[commit] the turn threw before its tags landed — the player's line and the turn count were put back (turn "+u.turn+"; audit U9)");
 }
 function commitGmTurn(resp,opts){
+  var proposal=knowledgeRead(resp);
+  resp=proposal.text;
   reviewDisclosure(resp);
   var _mapExtraction=(typeof atlasDiscoveryAccept==="function")?atlasDiscoveryAccept(resp,opts&&opts.mapExtraction):null;
   audioCommitDepth++;
@@ -2802,6 +2804,7 @@ function commitGmTurn(resp,opts){
   var o=opts||{};
   reviewProgress(resp,o.playerTxt);
   reviewCustody(resp,o.playerTxt,"story",null,o.custody&&o.custody.receipt);
+  var knowledgeDraft=knowledgePlan(worldState,resp,o.knowledge||proposal.ops,worldState.turn+(o.isOpening||o.replacesRefusal||o.rollContinuation?0:1));
   if(typeof clearPendingAction==="function")clearPendingAction();/* #14: a committed turn supersedes any persisted failed action */
   /* #197: an IN-BAND model refusal ("I cannot continue generating content for this scene…" —
      field t1985) is judged on the CLEAN text before any mutation. A refusal turn still commits
@@ -2856,6 +2859,7 @@ function commitGmTurn(resp,opts){
     if(typeof erCrumb==="function")erCrumb("turn-refused",{t:worldState.turn,ch:String(resp||"").length});
   }else{
   _audioMuts=applyMuts(resp,{deferSave:true,allowCheck:o.allowCheck});delete worldState.unappliedRefusal;/* U3: tags have landed for this turn (or a later one) — the mark is spent HERE, so a failure in any step below can never let a re-roll apply them twice *//* #272 D1: the commit save below is THE turn's one save — applyMuts' trailing save was LZ pass 1 of three */
+  if(knowledgeDraft&&!(_audioMuts.errors&&_audioMuts.errors.length))worldState.knowledge=knowledgeDraft;
   if(o.latchSnap&&typeof noteLogCommit==="function")noteLogCommit();else if(typeof noteLogDiscard==="function")noteLogDiscard();/* #309: the notes ring files only DELIVERED gameplay notes (latchSnap rides only on those turns) */
   /* #149: a FIRED aftermath nudge is consumed by the turn that commits — whether the GM filed
      a [LOCATION_STATE:] or stayed silent, the one shot is spent. A pending stamped by THIS
@@ -3197,6 +3201,7 @@ async function sendAction(override,opts){
     // out-of-character instruction (#74 ②: GM narrated, was corrected, complied, then narrated
     // again next question). Its context now comes from buildTableTalkPrompt instead, including
     // a TT-only history. kind:"tabletalk" gives it its own Usage-modal bucket.
+    if(!isTT&&worldState.knowledge&&worldState.knowledge.pending)await knowledgePrepare(worldState,memory);
     var _mapTurnContext=(!isTT&&typeof atlasDiscoveryContext==="function"&&atlasKnowledgeActive())?atlasDiscoveryContext():null;
     var _wantPlayerDice=(typeof playerRollsDice!=="undefined"&&!!playerRollsDice);/* #839: snapshot at send time so toggling playerRollsDice OFF mid-flight cannot drop the GM's [CHECK:] */
     var _refusalRetried=false;/* #323/#335: ONE narrate-the-beat retry per turn, whichever refusal shape arrives first */
@@ -3270,7 +3275,7 @@ async function sendAction(override,opts){
       _rollReply=(opts&&opts.rollTag)||null;/* #793: which roll this reply answers - taken once by the commit below. Set here, above the #759 wait: suites pin the wait to the commit */
       if(opts&&opts.silent&&opts.rollTag&&typeof diceRevealWait==="function")await diceRevealWait();/* #759: the reply to a roll is shown only once its dice have come to rest — requested at the click, held here, bounded by DICE_REVEAL_MAX_MS */
       if(opts&&opts.deathArrival&&worldState.deathScene)delete worldState.deathScene.arrivalOwed;/* the arrival is in the book with this commit */
-      commitGmTurn(resp,{mapExtraction:_mapDiscoveries,userMsg:apiTxt,playerTxt:txt,logPlayer:(!isTT&&!(opts&&opts.silent))/* #28: same exclusions the old pre-call write had — TT and silent engine sends leave no player line */,progress:_prog,custody:_custody,rollContinuation:!!(opts&&opts.silent&&opts.rollTag),allowCheck:_wantPlayerDice,audioScope:_audioScope,latchSnap:(typeof _latchSnap!=="undefined"?_latchSnap:null)/* #197: a refusal commit un-burns the delivered note latches — same snapshot the catch below uses */,onMutated:function(){_committed=true;/* a later throw must NOT offer a re-applying Retry (E82) */},replacesRefusal:!!_rfPair,onLogged:function(){_rfLogged=true;if(_rfPair)lastNarratorRemove();},resend:{txt:txt,silent:!!(opts&&opts.silent),rollTag:(opts&&opts.rollTag)||null}/* U3 */});
+      commitGmTurn(resp,{mapExtraction:_mapDiscoveries,userMsg:apiTxt,playerTxt:txt,logPlayer:(!isTT&&!(opts&&opts.silent))/* #28: same exclusions the old pre-call write had — TT and silent engine sends leave no player line */,progress:_prog,knowledge:_disc.knowledge,custody:_custody,rollContinuation:!!(opts&&opts.silent&&opts.rollTag),allowCheck:_wantPlayerDice,audioScope:_audioScope,latchSnap:(typeof _latchSnap!=="undefined"?_latchSnap:null)/* #197: a refusal commit un-burns the delivered note latches — same snapshot the catch below uses */,onMutated:function(){_committed=true;/* a later throw must NOT offer a re-applying Retry (E82) */},replacesRefusal:!!_rfPair,onLogged:function(){_rfLogged=true;if(_rfPair)lastNarratorRemove();},resend:{txt:txt,silent:!!(opts&&opts.silent),rollTag:(opts&&opts.rollTag)||null}/* U3 */});
       if(typeof atlasDirectionsSettle==="function")await atlasDirectionsSettle(resp,txt);/* #766: the map asks for the directions it is still owed — after the commit, inside the turn; never throws */
       if(typeof atlasGroundSettle==="function")await atlasGroundSettle(resp,txt);/* #771: and for the ground of a place whose name does not say it — once per place; never throws */
       if(typeof atlasRegionSettle==="function")atlasRegionSettle();/* #771 P3: a place visited for the first time is set down on the region, once its ground is known; never throws */
@@ -3412,6 +3417,7 @@ async function rerollLast(){
     if(typeof atlasKnowledgeReroll==="function")resp=atlasKnowledgeReroll(resp,prevA.content);
     var _rrDisc=prepareStoryDisclosure(resp);resp=_rrDisc.text;
     reviewDisclosure(resp);
+    if(knowledgePublicEvidence(worldState,resp,true).risk)knowledgeRefuse();
     sessionLog.push({role:"user",content:prevU.content},{role:"assistant",content:resp});
     var clean=cleanTxt(resp),dice=diceTxt(resp);
     /* #197: the replacement is judged like any narration — a rerolled-in refusal must not become
@@ -4167,6 +4173,7 @@ async function beginAdventure(){
     var _openingAudioScope=audioRequestScope();
     if(typeof atlasClassifyStart==="function")await atlasClassifyStart(function(tx){setThinking(th,tx||"The world stirs...");});/* #708: the start's kind is asked of the story BEFORE the opening is written, so its MAP block shows the start as the story has it */
     var _openingMapContext=(typeof atlasDiscoveryContext==="function"&&atlasKnowledgeActive())?atlasDiscoveryContext():null;
+    await knowledgePrepare(worldState,memory);
     var resp=await callGM(intro);th.remove();
     var _openDisc=prepareStoryDisclosure(resp);resp=_openDisc.text;
     reviewDisclosure(resp);
@@ -4181,7 +4188,7 @@ async function beginAdventure(){
     if(_openingCustody.ask.length)_openingCustody=await chooseStoryTransfer(_openingCustody,"");
     resp=_openingCustody.text;
     var _openingDiscoveries=(typeof atlasDiscoveryRequest==="function")?await atlasDiscoveryRequest(resp):null;
-    commitGmTurn(resp,{mapExtraction:_openingDiscoveries,userMsg:intro,audioScope:_openingAudioScope,isOpening:true,progress:_openingProg,custody:_openingCustody,onMutated:function(){_openingCommitted=true;/* E82 latch for the opening (user ruling 2026-07-16) */}});
+    commitGmTurn(resp,{mapExtraction:_openingDiscoveries,userMsg:intro,audioScope:_openingAudioScope,isOpening:true,progress:_openingProg,knowledge:_openDisc.knowledge,custody:_openingCustody,onMutated:function(){_openingCommitted=true;/* E82 latch for the opening (user ruling 2026-07-16) */}});
     if(typeof atlasDirectionsSettle==="function")await atlasDirectionsSettle(resp,"");/* #766: the opening's seen features too */
     if(typeof atlasGroundSettle==="function")await atlasGroundSettle(resp,"");/* #771: the opening place's ground too */
     if(typeof atlasRegionSettle==="function")atlasRegionSettle();/* #771 P3: the opening place is the region's first */
@@ -5058,7 +5065,7 @@ function applySynopsisResp(resp,basis,reason){
   var got=JSON.parse(repairModelJson(resp));
   var about=got?String(got.about||"").trim():"",now=got?String(got.now||"").trim():"",why=got?String(got.why||"").trim():"",open=got?String(got.open||"").trim():"";/* why/open: the 2026-10-28 ruling — the why and what is still untold */
   if(!about)throw new Error("the recap came back without its paragraph");
-  reviewDisclosure([about,why,open,now].join("\n"));
+  reviewDisclosure([about,why,open,now].join("\n"),true);
   return {turn:(worldState&&worldState.turn)||0,at:Date.now(),about:about,why:why,open:open,now:now,reason:String(reason||""),
     basis:{spine:synopsisSpineCount(worldState),chapters:basis?basis.chapters.length:0,eras:basis?basis.eras.length:0}};
 }

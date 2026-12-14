@@ -1,6 +1,7 @@
 {
-  "version": "v1.1564",
+  "version": "v1.1565",
   "actions": [
+    "Clues, guesses and confirmed discoveries stay separate across saves. Adventures without authored secrets may use one extra model call to review campaign notes.",
     "Purchases, sales and handoffs now settle together. If an item is missing or payment fails, you keep your coins and belongings.",
     "Filter identified magic items, read effects separately from descriptions, and record ownership, condition, provenance, quest references and private notes for each copy.",
     "Equipment, companion handoffs and local stashes share item references. Stack values follow the remaining supplies, while discharged devices retain their catalog value.",

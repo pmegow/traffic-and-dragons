@@ -82,6 +82,7 @@ var TAG_STRIP_BARE=["ENEMY_SURRENDERS","ENEMY_SLAIN","SUBLOCATION_LEAVE","NO_CHA
    It must still share the parser's strip registry or the repair instruction would leak to prose. */
 TAG_STRIP_NAMES.splice(7,0,"NPC_DEATH_RETRACTED");
 TAG_STRIP_NAMES.push("ITEM_OP");
+TAG_STRIP_NAMES.push("KNOW");/* Consumed before publication. Never a write through applyMuts. */
 TAG_STRIP_NAMES=["SCENE_REF","SCENE_NOT","SCENE_REVEAL","SCENE_DEATH","CANON_TXN_BEGIN","CANON_TXN_END"].concat(TAG_STRIP_NAMES);
 // SCENE_CAST (#194): parse-less ON PURPOSE — cast presence commits at the POST-HANDLER seam
 // (derivePresenceFromResponse, identity.js) beside the guestbook arrival drain, because the
@@ -94,7 +95,7 @@ TAG_STRIP_NAMES=["SCENE_REF","SCENE_NOT","SCENE_REVEAL","SCENE_DEATH","CANON_TXN
    decision has somewhere to go besides prose; it mutates nothing and is stripped everywhere.
    Taught ONLY in ENGINE_NOTES_PROTOCOL (api.js) — deliberately absent from TAG_DOC_LINES so the
    GM never emits it outside a note response (the NPC_DEATH_RETRACTED operator-only precedent). */
-var TAG_NO_HANDLER=["ACTIONS","RETCON","SAY","CANON_TXN_BEGIN","CANON_TXN_END","SCENE_CAST","NO_CHANGE","WORN"];/* #599 (d): WORN is the permanent ALIAS of EQUIPPED — the one handler parses both spellings indefinitely (decision 4); the doc teaches only [EQUIPPED:] */
+var TAG_NO_HANDLER=["ACTIONS","RETCON","SAY","CANON_TXN_BEGIN","CANON_TXN_END","SCENE_CAST","NO_CHANGE","WORN","KNOW"];/* #599 (d): WORN is the permanent ALIAS of EQUIPPED — the one handler parses both spellings indefinitely (decision 4); the doc teaches only [EQUIPPED:] */
 function buildCtTags(){return new RegExp("\\[("+TAG_STRIP_NAMES.join("|")+"):[^\\]]*\\]","g");}/* audit A10: an EMPTY body ([HP:]) is stripped too — it used to fall through both nets for the two-letter names */
 function buildCtBare(){return new RegExp("\\[("+TAG_STRIP_BARE.join("|")+")\\]","g");}
 // ── #491 a canon envelope marker written WITHOUT its brackets (playtest v1.1078, gemini-3.7-flash, the first in 62) ──

@@ -9733,7 +9733,7 @@ function runEngineTests(R){
     // #408 (v1.926): +LAYOUT strip entry — source grew exactly 7 chars = "LAYOUT|". The room graph is engine-only in the
     // doc (the doc golden is byte-unchanged) but MUST strip: a leaked [LAYOUT:] would read the floor plan aloud in TTS
     // and put it in the transcript's clean text. Golden diffed by eye in the same commit.
-    if(__djb2(_CT_TAGS.source)!==-1467088778||_CT_TAGS.source.length!==1939)return "_CT_TAGS diverged from the frozen literal";/* #803 (v1.1511): COMBAT_CREATURE joins the strip vocabulary (+16, after COMBAT_RESIST; the golden diffed on exactly that one name) *//* #786 (v1.1494): NPC_NAMED and NPC_SEEN_AS join the strip vocabulary (+22, after NPC_PRONOUN; the golden diffed on exactly those two names) *//* #751 (v1.1426): ABILITY_USED and COMPANION_ABILITY_USED join the strip vocabulary (+36, after SPELL_USED; the golden diffed on exactly those two names) */ /* #743 (v1.1419): FORM joins the strip vocabulary (+5 = "FORM|", after COMBAT_GROUP; the name list diffed: one added, none removed, order kept) *//* MAP_REVEAL is stripped in every channel; only a canonical narrated commit publishes its validated readable receipt. *//* #702 (v1.1362): MAP_PLACE joins the strip vocabulary (+10) *//* #612 (v1.1241): COMBAT_GROUP joins the strip vocabulary (+13) *//* #481 B4 (2026-09-30): SHOP_KEEPER joins the strip vocabulary (+12) *//* audit 2026-09-18 A10: the body quantifier is `*` (an empty [HP:] strips too) — same length, new hash; golden re-baselined in the same commit *//* #415 (v1.949): EXIT joins the strip vocabulary (+5) *//* #388 (v1.869): WORN + OUTFIT join the strip vocabulary (+12). *//* #386 (v1.867): COMPANION_INITIATIVE joins the strip vocabulary. *//* #370 (v1.855): COMPANION_GROWTH joins the strip vocabulary. *//* #357 (v1.841): COMPANION_SKILL_SUCCESS joins the strip vocabulary (+24 chars = "COMPANION_SKILL_SUCCESS|"). *//* #329 (v1.805): CHECK joins the strip vocabulary. *//* #328 (v1.804): SUGGEST joins the strip vocabulary. *//* #317/#207 (v1.785): WHISPER + LOCATION_HOURS join the strip vocabulary; the LOCATION_HOURS doc line lands (WHISPER is engine-only). *//* #301 (v1.775): DEATH_ANSWER joins the strip vocabulary (+13 chars). *//* #300 (v1.774): DOWNED_RESOLVED joins the strip vocabulary (+16 chars). *//* #303 (v1.772): WARES + WANTED join the strip vocabulary (+13 chars = "WARES|WANTED|"). *//* #216 (v1.700): TIME_CHECK joins the strip vocabulary (+11 chars). *//* #168 W7: explicit bond/dynamic/pair-removal tags for player and companion; compatibility tags remain stripped. */
+    if(__djb2(_CT_TAGS.source)!==-1158910959||_CT_TAGS.source.length!==1944)return "_CT_TAGS diverged from the frozen literal";/* #869: exactly |KNOW after ITEM_OP. */ /* #803 (v1.1511): COMBAT_CREATURE joins the strip vocabulary (+16, after COMBAT_RESIST; the golden diffed on exactly that one name) *//* #786 (v1.1494): NPC_NAMED and NPC_SEEN_AS join the strip vocabulary (+22, after NPC_PRONOUN; the golden diffed on exactly those two names) *//* #751 (v1.1426): ABILITY_USED and COMPANION_ABILITY_USED join the strip vocabulary (+36, after SPELL_USED; the golden diffed on exactly those two names) */ /* #743 (v1.1419): FORM joins the strip vocabulary (+5 = "FORM|", after COMBAT_GROUP; the name list diffed: one added, none removed, order kept) *//* MAP_REVEAL is stripped in every channel; only a canonical narrated commit publishes its validated readable receipt. *//* #702 (v1.1362): MAP_PLACE joins the strip vocabulary (+10) *//* #612 (v1.1241): COMBAT_GROUP joins the strip vocabulary (+13) *//* #481 B4 (2026-09-30): SHOP_KEEPER joins the strip vocabulary (+12) *//* audit 2026-09-18 A10: the body quantifier is `*` (an empty [HP:] strips too) — same length, new hash; golden re-baselined in the same commit *//* #415 (v1.949): EXIT joins the strip vocabulary (+5) *//* #388 (v1.869): WORN + OUTFIT join the strip vocabulary (+12). *//* #386 (v1.867): COMPANION_INITIATIVE joins the strip vocabulary. *//* #370 (v1.855): COMPANION_GROWTH joins the strip vocabulary. *//* #357 (v1.841): COMPANION_SKILL_SUCCESS joins the strip vocabulary (+24 chars = "COMPANION_SKILL_SUCCESS|"). *//* #329 (v1.805): CHECK joins the strip vocabulary. *//* #328 (v1.804): SUGGEST joins the strip vocabulary. *//* #317/#207 (v1.785): WHISPER + LOCATION_HOURS join the strip vocabulary; the LOCATION_HOURS doc line lands (WHISPER is engine-only). *//* #301 (v1.775): DEATH_ANSWER joins the strip vocabulary (+13 chars). *//* #300 (v1.774): DOWNED_RESOLVED joins the strip vocabulary (+16 chars). *//* #303 (v1.772): WARES + WANTED join the strip vocabulary (+13 chars = "WARES|WANTED|"). *//* #216 (v1.700): TIME_CHECK joins the strip vocabulary (+11 chars). *//* #168 W7: explicit bond/dynamic/pair-removal tags for player and companion; compatibility tags remain stripped. */
     return _CT_BARE.source==="\\[(ENEMY_SURRENDERS|ENEMY_SLAIN|SUBLOCATION_LEAVE|NO_CHANGE)\\]"?true:"_CT_BARE diverged";/* v1.463: bare ENEMY_SLAIN strips (unsupported form — warn + no-op, but never leaks) */
   });
   t("the cast-cost prohibition rides the SPELL_USED doc line; the [MANA:] external-effects line exists (#138 narrowing of the v1.555 clause)",function(){
@@ -34182,6 +34182,198 @@ t("genderLabel: F→Female, NB→Non-binary, else Male (incl. unset)",function()
     return true;
   });
 
+  section("#869 knowledge registry");
+  function k869(){
+    var arcs=secret862();
+    worldState.transcript=[];
+    worldState.npcs=[{name:"Mira",partyMember:true,charSheet:{name:"Mira",inventory:[]}}];
+    arcs[1].heldFacts=[{fact:"The trail is fabricated.",shows:"Two adjacent prints."}];
+    itemRegistryAdmit(worldState);
+    knowledgeAdmit(worldState,memory);
+    return arcs;
+  }
+  function rejected869(fn){
+    var before=JSON.stringify([worldState,memory,sessionLog]);
+    try{fn();return false;}catch(e){if(!e.disclosure||/trail|Mira|smith|invoice|cloth/i.test(e.message))return false;}
+    return before===JSON.stringify([worldState,memory,sessionLog]);
+  }
+  t("#869 questions, negative evidence, guesses and labels cannot certify their own conclusion",function(){
+    w503();
+    var tag="[SUGGEST:Follow the fabricated trail]";
+    var cases=["Was the trail fabricated?","No evidence suggests the trail was fabricated.","The trail might be fabricated.","The trail was not fabricated.","I wonder whether the trail is fabricated."];
+    for(var i=0;i<cases.length;i++){
+      sessionLog=[{role:"assistant",content:cases[i]}];
+      if(!disclosureRisk(cases[i]+" "+tag))return cases[i];
+    }
+    return disclosureRisk("[QUEST_STEP:Search|Collect the planted cloth|false]");
+  });
+  t("#869 open is permission only, and neither a preview nor a rejected turn learns the answer",function(){
+    var arcs=k869(),raw="The runner admits the trail was fabricated.";
+    if(!disclosureRisk(raw))return "unopened";
+    arcs[1].status="active";
+    var label="[SUGGEST:Follow the fabricated trail]";
+    if(!disclosureRisk(label)||!disclosureRisk("The trail is fabricated."))return "arc taught the player";
+    var before=JSON.stringify(worldState);
+    if(prepareStoryDisclosure(raw+" "+label).held||JSON.stringify(worldState)!==before)return "preview";
+    try{commitGmTurn(raw+" [ITEM_OP:use|I999|1]",{playerTxt:"Listen"});return "invalid debit accepted";}catch(err){if(!err.custody)throw err;}
+    if(JSON.stringify(worldState)!==before)return "failed custody taught player";
+    var draft=knowledgePlan(worldState,raw,[]);
+    if(!disclosureRisk(label)||draft.facts[0].observers.hero.state!=="confirmed")return "no independent draft";
+    worldState.knowledge=draft;sessionLog=[];
+    worldState=parseWorldState(serializeWorldState(worldState));
+    return !disclosureRisk(label)&&!knowledgeAdmit(worldState,memory);
+  });
+  t("#869 existing campaigns extract anchored clues and reconcile only witnessed evidence",function(){
+    w503();worldState.skeleton={acts:[{status:"active",arcs:[{status:"active",title:"The cell",objective:"The named cell contains unused restraints, dry dust, and a staged scrap of green cloth laid over undisturbed bedding.",reward:"Evidence that the prison report was fabricated."}]}]};
+    memory.npcs.Mira={secrets:[{source:"blueprint",text:"Mira is the spy.",revealAct:1}]};
+    worldState.transcript=[{r:"player",x:"The cloth was planted."},{r:"gm",x:"Was the cloth planted? [SUGGEST:Find the planted cloth]"},{r:"gm",rf:true,x:"Mira admits she is the spy."},{r:"gm",t:4,x:"The runner admits the prison report was fabricated."}];
+    if(!knowledgeAdmit(worldState,memory))return "not admitted";
+    var facts=worldState.knowledge.facts,ids=facts.map(function(f){return f.uuid;});
+    if(facts.length<3||!facts.every(function(f,i){return f.source&&f.uuid&&ids.indexOf(f.uuid)===i;}))return "no source or ID";
+    if(!disclosureRisk("The scrap was carefully planted.")||!disclosureRisk("Mira is the spy.")||disclosureRisk("[SUGGEST:Read the fabricated prison report]"))return "wrong public record";
+    var before=JSON.stringify(worldState);
+    return !knowledgeAdmit(worldState,memory)&&JSON.stringify(worldState)===before;
+  });
+  t("#869 improvised private facts leave no trace in public history and cannot overwrite canon",function(){
+    k869();
+    var raw="Two wagons clatter past. [KNOW:create|The smith supplies the enemy|Regular iron deliveries]";
+    var p=prepareStoryDisclosure(raw),start=JSON.stringify(worldState);
+    if(/KNOW|smith|iron/.test(p.text)||!p.knowledge||p.knowledge.length!==1)return "private proposal escaped";
+    var next=knowledgePlan(worldState,p.text,p.knowledge);
+    if(next.facts.length!==2||JSON.stringify(worldState)!==start)return "preview wrote";
+    worldState.knowledge=next;
+    if(!disclosureRisk("The smith supplies the enemy.")||!disclosureRisk("[ITEM_GAINED:The smith supplies the enemy]"))return "unheld";
+    if(!rejected869(function(){prepareStoryDisclosure("Wait. [KNOW:create|The smith does not supply the enemy|Rumours]");}))return "contradiction";
+    return rejected869(function(){prepareStoryDisclosure("Wait. [KNOW:create|Mira is the spy");});
+  });
+  t("#869 beliefs are separate per observer and forged proof is rejected before publication",function(){
+    var arcs=k869();arcs[1].status="active";
+    var p=prepareStoryDisclosure("Mira examines two adjacent prints. [KNOW:observe|F1|Mira|Mira examines two adjacent prints]");
+    worldState.knowledge=knowledgePlan(worldState,p.text,p.knowledge);
+    var f=worldState.knowledge.facts[0];
+    if(!f.observers.Mira||f.observers.Mira.state!=="observed"||f.observers.hero&&f.observers.hero.state==="confirmed")return "observers fused";
+    if(!rejected869(function(){prepareStoryDisclosure("Mira waits. [KNOW:confirm|F1|hero|The runner admits the trail was fabricated]");}))return "invented proof";
+    if(!rejected869(function(){prepareStoryDisclosure("Mira asks whether the trail was fabricated. [KNOW:confirm|F1|hero|Mira asks whether the trail was fabricated]");}))return "question became proof";
+    return disclosureRisk("[QUEST_STEP:Search|Pursue the fabricated trail|false]");
+  });
+  t("#869 private instructions never enter stable context or authorize labels via recap",function(){
+    var arcs=k869(),a=buildSysPrompt(),id=worldState.knowledge.facts[0].uuid;
+    arcs[1].status="active";
+    var b=buildSysPrompt();
+    return a.stable===b.stable&&b.volatile.indexOf("KNOW:")>=0&&(b.stable+b.volatile).indexOf(id)===-1&&publicRecapText("The trail is fabricated.")==="Recap detail unavailable.";
+  });
+  t("#869 S11 planted scrap and R8 death cannot be published by labels or premature prose",function(){
+    w503();worldState.skeleton={premise:"Orris is already dead at the opening.",acts:[{status:"active",arcs:[{status:"active",objective:"The named cell contains a staged scrap of green cloth. He remembers the sealed mine road too, if asked."}]}]};
+    knowledgeAdmit(worldState,memory);
+    if(!disclosureRisk("Only a single scrap of green velvet, bright as moss, rests carefully planted against the threshold."))return "S11";
+    if(!disclosureRisk("No breath lifts the shoulders. [QUEST_STEP:Investigate|Find out why Orris died|false]"))return "R8";
+    if(disclosureRisk("You check Orris for a pulse. [CHECK:Medicine|+2|DC 12|losing precious time]"))return "pulse check blocked";
+    if(!worldState.knowledge.facts.some(function(f){return f.claim==="hidden mine road";}))return "conditional scene lost the road";
+    return !disclosureRisk("Your pulse check confirms Orris is dead. [QUEST_STEP:Investigate|Find out why Orris died|false]");
+  });
+  t("#869 migration accepts only private source spans and never treats a model assertion as a player discovery",function(){
+    w503();worldState.skeleton={premise:"The smith supplies the enemy. Nobody has spotted the hidden seal.",acts:[]};
+    knowledgeAdmit(worldState,memory);
+    var input=knowledgeSourceWindow(worldState),before=JSON.stringify(worldState);
+    var bad={facts:[{source:0,quote:"The smith supplies the enemy."},{source:0,quote:"The mayor stole the key."}]};
+    if(!rejected869(function(){knowledgeExtract(worldState,input,bad);}))return "unsupported material accepted";
+    var draft=knowledgeExtract(worldState,input,{facts:[{source:0,quote:"The smith supplies the enemy."}]});
+    if(JSON.stringify(worldState)!==before||!draft.facts.some(function(f){return f.fact==="The smith supplies the enemy."&&!f.observers.hero;}))return "wrong migration";
+    worldState.knowledge=draft;
+    return disclosureRisk("[SUGGEST:Tell the mayor the smith supplies the enemy]");
+  });
+  t("#869 ask for held facts during design and preserve them during corrections",function(){
+    return [false,true].every(function(dna){return /heldFacts/.test(skelActsSchema(dna))&&/heldFacts/.test(skelRulesHead(dna));});
+  });
+  t("#869 one committed private proposal cannot leak into stored text, speech or receipts",function(){
+    k869();var secret="The smith supplies the enemy";
+    var raw="Two wagons clatter past. [KNOW:create|"+secret+"|Regular iron deliveries][KNOW:link|new|npc|Mira]";
+    if(cleanTxt(raw).indexOf(secret)>=0)return "display strip";
+    commitGmTurn(raw,{userMsg:"Watch",playerTxt:"Watch",logPlayer:true});
+    var f=worldState.knowledge.facts[1];
+    if(!f||f.links[0].id!=="Mira")return "missing proposal";
+    return JSON.stringify([sessionLog,worldState.transcript,worldState.tagLog,memory]).indexOf(secret)<0;
+  });
+  t("#869 a failed roll or hedged claim cannot grant confirmation even with a matching quote",function(){
+    var arcs=k869();arcs[1].status="active";
+    if(!disclosureRisk("[DICE:Insight|4|failure]The runner admits the trail was fabricated."))return "failed roll authorized discovery";
+    if(!rejected869(function(){prepareStoryDisclosure("Mira thinks the runner admits the trail was fabricated. [KNOW:confirm|F1|hero|the runner admits the trail was fabricated]");}))return "unwarranted confirmation";
+    return !!disclosureRisk("[ITEM_DEF:Coin|0|The trail was fabricated.]");
+  });
+  t("#869 R5 publish the same masked seal owner as preview, allow a spoken introduction",function(){
+    k869();worldState.nameGate=1;
+    worldState.npcs.push({name:"River-Lord Ossvane",seenAs:"the host"});
+    var raw="The wax bears an imitation of Ossvane's ring. [NPC:River-Lord Ossvane|neutral]";
+    var p=prepareStoryDisclosure(raw);
+    if(cleanTxt(p.text).indexOf("Ossvane")>=0||p.text.indexOf("[NPC:River-Lord Ossvane|neutral]")<0)return "name leaked or identity tag damaged";
+    var intro='"My name is Ossvane," says the host. Ossvane offers his hand.';
+    return prepareStoryDisclosure(intro).text===intro;
+  });
+  t("#869 a recap, suggestion or check cannot become its own evidence",function(){
+    k869()[1].status="active";
+    var q="The runner admits the trail was fabricated.";
+    if(publicRecapText(q)!=="Recap detail unavailable.")return "recap self-authorized";
+    return disclosureRisk("[CHECK:Insight|+2|DC 12|"+q+"]")&&disclosureRisk("[SUGGEST:"+q+"]");
+  });
+  t("#869 only current, witnessed associations and exact links can change a belief",function(){
+    k869()[1].status="active";
+    var ops=knowledgeRead("Mira suspects the trail is unreliable. [KNOW:suspect|F1|Mira|Mira suspects the trail is unreliable]").ops;
+    worldState.knowledge=knowledgePlan(worldState,"Mira suspects the trail is unreliable.",ops);
+    if(worldState.knowledge.facts[0].observers.Mira.state!=="suspected")return "lost suspicion";
+    var p=prepareStoryDisclosure("Mira disproves the trail theory. [KNOW:disprove|F1|Mira|Mira disproves the trail theory]");
+    worldState.knowledge=knowledgePlan(worldState,p.text,p.knowledge);
+    if(worldState.knowledge.facts[0].observers.Mira.state!=="disproved"||knowledgeKnown(worldState.knowledge.facts[0]))return "belief rewrote truth";
+    return rejected869(function(){prepareStoryDisclosure("You pause. [KNOW:link|F1|item|I999]");});
+  });
+  t("#869 a private proposal cannot use a later link to leak an existing fact or repeat the answer as a clue",function(){
+    k869();
+    return rejected869(function(){prepareStoryDisclosure("You look up. [KNOW:create|A drum signals the attack|The trail is fabricated.]");});
+  });
+  t("#869 a private NPC secret stays out of the GM brief until the NPC act gate opens",function(){
+    w503();worldState.skeleton={acts:[{status:"active",arcs:[]},{status:"pending",arcs:[]}]};
+    memory.npcs.Mira={secrets:[{source:"blueprint",text:"The smith supplies the enemy.",revealAct:2}]};
+    knowledgeAdmit(worldState,memory);
+    if(knowledgeBrief(worldState).indexOf("supplies the enemy")>=0)return "future NPC secret";
+    worldState.skeleton.acts[1].status="active";
+    return knowledgeBrief(worldState).indexOf("supplies the enemy")>=0&&disclosureRisk("The smith supplies the enemy.");
+  });
+  t("#869 a claim cut from a denial cannot become canon through the one-time review",function(){
+    w503();worldState.skeleton={premise:"There is no evidence the smith supplies the enemy.",acts:[]};
+    knowledgeAdmit(worldState,memory);
+    var draft=knowledgeExtract(worldState,knowledgeSourceWindow(worldState),{facts:[{source:0,quote:"the smith supplies the enemy"}]});
+    return draft.facts.length===0;
+  });
+  t("#869 reconciliation finds witnessed discoveries missing a directive without trusting guesses or summaries",function(){
+    w503();knowledgeAdmit(worldState,memory);
+    memory.chapters=[{summary:"Mira admits the alibi was fabricated."}];
+    worldState.transcript=[{r:"gm",x:"Was the parcel forged?",t:4},{r:"gm",x:"The runner admits the trail was fabricated.",t:6}];
+    knowledgeReconcile(worldState);
+    var a=worldState.knowledge.facts;
+    if(a.length!==1||a[0].claim!=="false trail"||!knowledgeKnown(a[0])||a[0].observers.hero.turn!==6)return "missed or invented a discovery";
+    var snap=JSON.stringify(worldState.knowledge);knowledgeReconcile(worldState);
+    return snap===JSON.stringify(worldState.knowledge);
+  });
+  t("#869 private batch failure leaves IDs, evidence, observers and every other turn surface untouched",function(){
+    k869();
+    return rejected869(function(){commitGmTurn("You listen. [KNOW:create|The smith supplies the enemy|Iron deliveries][KNOW:link|new|npc|Nobody][GOLD:+10]",{playerTxt:"Listen",userMsg:"Listen",logPlayer:true});});
+  });
+  t("#869 historical mentions preserve partial knowledge until independently supported",function(){
+    w503();worldState.skeleton={premise:"The cloth was staged. Orris is already dead. The annex is false.",acts:[]};
+    worldState.transcript=[
+      {r:"gm",t:8,x:"Orris slumps over the desk. No breath lifts the shoulders."},
+      {r:"gm",t:10,x:"Inside lies a signed agreement noting that the false annex names a wharf that appears nowhere in the rolls."},
+      {r:"gm",t:11,x:"The scrap of green velvet rests carefully planted against the threshold."},
+      {r:"gm",t:14,x:"Orris Vale lies dead among his rolls, Brix tells the assembly."}
+    ];
+    knowledgeAdmit(worldState,memory);
+    var known={};worldState.knowledge.facts.forEach(function(f){known[f.claim]=f.observers.hero;});
+    return !!known["false cloth"]&&known["false cloth"].state==="observed"&&known["dead orris"].turn===14&&known["false annex"].turn===10;
+  });
+  t("#869 a public story cannot unlock a private answer simply by calling it a discovery",function(){
+    k869()[1].status="active";
+    return disclosureRisk("You discover the trail is fabricated.")&&disclosureRisk("You see a fabricated trail.")&&
+      !disclosureRisk("The runner admits the trail was fabricated.");
+  });
   section("#868 object registry");
   function pack868(){
     w503();worldState.character.inventory=["Travel rations x100","Charcoal rubbing","Lantern flower","Cloud lamp"];
