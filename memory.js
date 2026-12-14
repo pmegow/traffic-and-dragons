@@ -1062,7 +1062,7 @@ function fileLocationState(note,turn,at){/* #481 A4: `at` = the reply's place wh
    missing node was a silent drop before, in every kind. In a kind with stashQuantities (the village) rows carry qty +
    provenance (placed turn, by whom, the clock) and two same-named items stay two; the adventure keeps its toggle rows
    byte-identical (no qty field ever appears on an adventure save). */
-function fileLocationItem(name,action,turn,place,room,at){
+function fileLocationItem(name,action,turn,place,room,at,plannedItems){
   if(!memory.map||!worldState||!worldState.world)return {ok:false,reason:"no map"};
   var key=(at&&at.key)?at.key:currentNodeKey();/* UA9; #481 A4: `at` = the reply's place where the tag happened */
   if(place){/* #481 A1: the place operand goes through the SAME resolver as the arrival, so every name that walks in also files items; null keeps the loud refusal (#6 E3) */
@@ -1074,6 +1074,7 @@ function fileLocationItem(name,action,turn,place,room,at){
   var node=memory.map.nodes[key];
   if(!node)return {ok:false,reason:"no such place on the map",key:key};
   var items=node.items,idx=-1,i;
+  if(plannedItems)items=plannedItems;
   var qtyMode=!!(typeof kindDef==="function"&&kindDef().stashQuantities);
   /* #481 D2: ONE stash identity (stashKey); in a stash kind the row stores the BASE name and the tag's count ("Hemp rope x2" is
      one row of two, never a row literally named "Hemp rope x2"). Adventure toggle rows keep the name as given (byte-identical). */
@@ -1163,6 +1164,9 @@ function stashActorSheet(name){
 function stashMoveRecord(R,mv){
   if(!worldState||!R||!mv)return null;
   if(worldState.itemRegistry){itemPlace(worldState,mv,R.itemFragment);R.itemFragment=null;}
+  return stashRecordReceipt(R,mv);
+}
+function stashRecordReceipt(R,mv){
   if(typeof kindDef==="function"&&kindDef().populateFromLibrary)stashJournalEnsure(worldState,true);
   var ring=worldState.stashMoves||(worldState.stashMoves=[]),tail=ring[ring.length-1],pk=mv.pack||null,by=mv.by||null;
   if(!R.moveGrp)R.moveGrp=(tail?(tail.grp||0):0)+1;

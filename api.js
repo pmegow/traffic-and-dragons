@@ -2932,7 +2932,7 @@ function buildSysPrompt(){
     +"Stats: STR "+c.stats.STR+" DEX "+c.stats.DEX+" CON "+c.stats.CON+" INT "+c.stats.INT+" WIS "+c.stats.WIS+" CHA "+c.stats.CHA+"\n"
     +(c.trait||c.flaw||c.motivation?(c.trait?"Trait: "+c.trait:"")+(c.flaw?" | Flaw: "+c.flaw:"")+(c.motivation?" | Motivation: "+c.motivation:"")+"\n":"")+(c.deity?"Deity: "+c.deity+"\n":"")/* trailing \n so "Motivation:" doesn't glue to the next line (audit E54) */
     +"Abilities: "+abilstr+"\nSpells: "+spstr+"\n"+manaStr+"Inventory: "+invTextList(c.inventory).join(", ")+"\n"
-    +(worldState.itemRegistry?itemPromptRegister(worldState):"")
+    +(worldState.itemRegistry?itemPromptRegister(worldState)+itemPromptPlaces(worldState):"")
     +(attireLine(c)?attireLine(c)+"\n":"")/* #388: what is ON — "" when never set (byte-identical) */
     +condStr+relStr+saveStr+langStr+skillStr
     +buildSpellBibleBlock()
@@ -3660,6 +3660,8 @@ function applyMuts(text,opts){
     }catch(_whe){if(typeof console!=="undefined")console.warn("[tags] provenance ring write failed (withheld reply):",_whe&&_whe.message);}
     return {muts:_whMuts,turn:worldState.turn,errors:[_mapMovementProblem],mapReveals:{raw:String(_mapSourceRaw||""),items:[],reason:_mapMovementProblem}};
   }
+  text=itemCanonicalText(worldState,text);
+  if(worldState.itemRegistry&&/\[ITEM_OP\b/.test(text))itemOpsFromText(worldState,text,false);
   var _npcSaidPrev=(typeof npcBeginResponse==="function")?npcBeginResponse(text):null;
   var _tqBefore=(typeof npcKeySet==="function")?npcKeySet():null;/* #504: the records this reply CREATES are stamped at the seam below */
   var _w2Plan=(typeof w2PrepareResponse==="function")?w2PrepareResponse(text):{ordinary:text,txns:[]};

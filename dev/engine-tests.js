@@ -34329,6 +34329,160 @@ t("genderLabel: F→Female, NB→Non-binary, else Male (incl. unset)",function()
     var fail=ledgerApply({netCp:30,lines:[{name:"Travel rations",qty:10,kind:"buy"}]},{});
     return !fail.ok&&by868("I1").charges===6&&worldState.character.coin===28;
   });
+  t("#868 the register projects equipment, location and copper unit value without changing the purse",function(){
+    pack868();worldState.character.coin=31;worldState.itemBible["cloud lamp"].value="3 sp";
+    var id=by868("I4").uuid;op868("equip|I4|hero|on");
+    var a=by868("I4");
+    if(a.equipped!==true||a.location!=="hero"||a.unitValueCp!==30||!isWorn(worldState.character,"Cloud lamp"))return "wrong registered attributes";
+    op868("move|I4|hero|Hilde");worldState=parseWorldState(serializeWorldState(worldState));
+    a=by868("I4");
+    return !a.equipped&&a.uuid===id&&a.location==="Hilde"&&a.unitValueCp===30&&worldState.character.coin===31?true:"move lost metadata or settled money";
+  });
+  t("#868 equip identifies the exact copy and cannot equip another holder's item",function(){
+    pack868();addInventoryItem(worldState.character.inventory,"Cloud lamp");itemRegistryAdmit(worldState);
+    op868("equip|I5|hero|on");
+    if(by868("I4").equipped||!by868("I5").equipped)return "wrong copy equipped";
+    var before=JSON.stringify(worldState);
+    var bodies=["equip|I5|Hilde|off","equip|I4|hero|maybe","equip|I99|hero|on"];for(var i=0;i<bodies.length;i++){var body=bodies[i];
+      try{op868(body);return "bad equipment accepted";}catch(e){if(!e.custody)throw e;}
+    }
+    return before===JSON.stringify(worldState);
+  });
+  t("#868 S6 equipment spellings share validation with a ration debit",function(){
+    ["WORN","EQUIPPED"].forEach(function(spelling){
+      pack868();op868("equip|I4|hero|on");
+      var text="You eat a travel ration and remove the lamp. [ITEM_OP:use|I1|1]["+spelling+":hero|Cloud lamp|off]";
+      var plan=prepareStoryCustody(text,"I eat one ration and remove my lamp.");
+      applyMuts(plan.text,{deferSave:true});
+      if(by868("I1").charges!==99||by868("I4").equipped)throw Error("different behavior for "+spelling);
+    });
+    return true;
+  });
+  t("#868 S25 a verified keep and an unequipped return consume only the intended row",function(){
+    pack868();var id=by868("I3").uuid;op868("equip|I4|hero|on");
+    var plan=prepareStoryCustody("You keep the flower and return the lamp. [ITEM_OP:move|I3|hero|hero][EQUIPPED:hero|Cloud lamp|off][ITEM_LOST:Cloud lamp]","I keep the flower and return only the lamp.");
+    applyMuts(plan.text,{deferSave:true});
+    return !by868("I4")&&by868("I3").uuid===id&&by868("I1").charges===100;
+  });
+  t("#868 duplicate debits, unknown holders and ambiguous equipment refuse the whole reply",function(){
+    pack868();addInventoryItem(worldState.character.inventory,"Cloud lamp");itemRegistryAdmit(worldState);
+    var start=JSON.stringify(worldState);
+    var extras=["[ITEM_LOST:Travel rations]","[WORN:hero|Cloud lamp|on]","[EQUIPPED:Unknown|Lantern flower|off]","[GOLD:+1]","[REST:long]","[ITEM_OP:move|I1|hero|Hilde]"];for(var i=0;i<extras.length;i++){var extra=extras[i];
+      try{prepareStoryCustody("You eat one travel ration. [ITEM_OP:use|I1|1]"+extra,"I eat a ration.");return "accepted "+extra;}catch(e){if(!e.custody)throw e;}
+    }
+    return start===JSON.stringify(worldState);
+  });
+  t("#868 a legacy companion pair and a use resolve through one UUID batch",function(){
+    pack868();var id=by868("I4").uuid;op868("use|I4|2");
+    var x="Hilde accepts the lamp and you eat one ration. [ITEM_LOST:Cloud lamp][COMPANION_ITEM_GAINED:Hilde|Cloud lamp][ITEM_OP:use|I1|1]";
+    var q=prepareStoryCustody(x,"I give Hilde my lamp and eat a ration.");
+    applyMuts(q.text,{deferSave:true});
+    return by868("I4").uuid===id&&by868("I4").holder==="Hilde"&&by868("I4").charges===1&&by868("I1").charges===99;
+  });
+  function arrows868(){
+    villageCD();worldState.character.inventory=["Arrow x100"];delete worldState.itemRegistry;
+    itemRegistryAdmit(worldState);
+  }
+  t("#868 unit value scales with stack charges only, never debits the purse",function(){
+    arrows868();var v=by868("I1");
+    if(v.unitValueCp!==5||v.totalValueCp!==500)return "100 arrows worth "+v.totalValueCp;
+    op868("use|I1|99");
+    if(by868("I1").totalValueCp!==5||worldState.character.coin!==2500)return "wrong remaining value";
+    pack868();worldState.itemBible["cloud lamp"].value="3 gp";op868("use|I4|3");
+    return by868("I4").totalValueCp===300&&by868("I2").totalValueCp===null;
+  });
+  t("#868 Ammut's arrows persist at distinct map nodes and can be partly retrieved",function(){
+    arrows868();var id=by868("I1").uuid;
+    function local(){var idx=itemRegistryIndex(worldState);return Object.keys(idx).map(function(k){return idx[k];}).filter(function(a){return a.location===currentNodeKey();})[0];}
+    function go(sub){worldState.world.sublocation=sub;}
+    go("the tavern");op868("move|I1|hero|here|20");
+    var a=local();if(!a||a.charges!==20||a.uuid===id)return "wrong tavern deposit";
+    go("the smithy");op868("move|I1|hero|here|30");
+    if(local().charges!==30||itemPromptPlaces(worldState).indexOf(a.ref+" ")>=0)return "remote leak";
+    worldState=parseWorldState(serializeWorldState(worldState));memory=JSON.parse(JSON.stringify(memory));itemRegistryAdmit(worldState);
+    try{op868("move|"+a.ref+"|here|hero|5");return "teleported";}catch(e){if(!e.custody)throw e;}
+    go("the tavern");op868("move|"+a.ref+"|here|hero|5");
+    var node=memory.map.nodes[currentNodeKey()];
+    if(local().uuid!==a.uuid||local().charges!==15||node.items[0].qty!==15||by868("I1").charges!==55||by868("I1").uuid!==id)return "lost place, count or identity";
+    go("the smithy");return local().charges===30&&memory.map.nodes[currentNodeKey()].items[0].qty===30;
+  });
+  t("#868 place movement is atomic, honors house custody and cannot spend a remote charge",function(){
+    arrows868();var start=JSON.stringify([worldState,memory]);
+    var raw="You leave arrows here. [ITEM_OP:move|I1|hero|here|20][ITEM_OP:use|I99|1]";
+    try{prepareStoryCustody(raw,"I leave twenty arrows.");return "bad batch accepted";}catch(e){if(!e.custody)throw e;}
+    if(JSON.stringify([worldState,memory])!==start)return "failed plan wrote";
+    op868("move|I1|hero|here");
+    memory.map.nodes[currentNodeKey()].owner="Another";
+    var bad=["use|I1|1","equip|I1|here|on","move|I1|here|hero"];
+    for(var i=0;i<bad.length;i++)try{op868(bad[i]);return "accepted "+bad[i];}catch(e){if(!e.custody)throw e;}
+    return by868("I1").charges===100;
+  });
+  t("#868 named nonparty recipients retain a returned object without gaining a character sheet",function(){
+    pack868();var id=by868("I4").uuid;op868("use|I4|2");
+    worldState.npcs.push({name:"King Rowan"});
+    var raw="King Rowan accepts your Cloud lamp. [ITEM_OP:move|I4|hero|King Rowan]";
+    try{prepareStoryCustody(raw,"I do not give the lamp to King Rowan.");return "refusal ignored";}catch(e){if(!e.custody)throw e;}
+    var plan=prepareStoryCustody(raw,"I return my lamp to King Rowan.");
+    applyMuts(plan.text,{deferSave:true});
+    worldState=parseWorldState(serializeWorldState(worldState));
+    if(worldState.npcs[1].charSheet||by868("I4").location!=="King Rowan"||by868("I4").uuid!==id)return "lost object or created a party sheet";
+    try{op868("use|I4|1");return "spent an NPC's charge";}catch(e){if(!e.custody)throw e;}
+    try{prepareStoryCustody("You look around. [ITEM_OP:move|I4|King Rowan|hero]","I ask about the lamp.");return "took the lamp remotely";}catch(e){if(!e.custody)throw e;}
+    return by868("I4").charges===1;
+  });
+  t("#868 a location pickup, a party move and old equipment tags share one plan",function(){
+    arrows868();worldState.world.sublocation="the smithy";
+    var q=prepareStoryCustody("You leave twenty arrows. [ITEM_LOST:Arrow x20][LOCATION_ITEM:Arrow x20|placed]","I leave twenty arrows.");
+    if(q.text.indexOf("[ITEM_OP:move|I1|hero|here|20]")<0)return "placement missed the planner";
+    applyMuts(q.text,{deferSave:true});
+    var idx=itemRegistryIndex(worldState),id=Object.keys(idx).filter(function(k){return idx[k].location===currentNodeKey();})[0];
+    q=prepareStoryCustody("You retrieve five arrows. [ITEM_GAINED:Arrow x5][LOCATION_ITEM:Arrow x5|taken]","I retrieve five arrows.");
+    if(q.text.indexOf("[ITEM_OP:move|"+id+"|here|hero|5]")<0)return "take missed the planner";
+    applyMuts(q.text,{deferSave:true});
+    return by868(id).charges===15&&by868("I1").charges===85&&worldState.stashMoves.length===2;
+  });
+  t("#868 redundant off accompanies a move but a second spend never does",function(){
+    pack868();op868("equip|I4|hero|on");
+    var raw="You give the lamp to Hilde. [EQUIPPED:hero|Cloud lamp|off][ITEM_OP:move|I4|hero|Hilde]";
+    var q=prepareStoryCustody(raw,"I give Hilde the lamp.");
+    applyMuts(q.text,{deferSave:true});
+    return by868("I4").holder==="Hilde"&&!by868("I4").equipped;
+  });
+  t("#868 a nonparty holder cannot be looted on mention or from another scene",function(){
+    pack868();startNodeStamp();worldState.npcs.push({name:"Rowan"});op868("move|I4|hero|Rowan");
+    var bad="Rowan offers the Cloud lamp. [ITEM_OP:move|I4|Rowan|hero]";
+    try{prepareStoryCustody(bad,"I take the lamp from Rowan.");return "offer treated as completed";}catch(e){if(!e.custody)throw e;}
+    memory.npcs.Rowan={lastSeenAt:"Elsewhere",lastSeenTurn:77};
+    try{prepareStoryCustody("Rowan hands the lamp to you. [ITEM_OP:move|I4|Rowan|hero]","I take the lamp from Rowan.");return "remote transfer";}catch(e){if(!e.custody)throw e;}
+    memory.npcs.Rowan.lastSeenAt=currentNodeKey();
+    var q=prepareStoryCustody("Rowan hands you the Cloud lamp. [ITEM_OP:move|I4|Rowan|hero]","I take the lamp from Rowan.");
+    applyMuts(q.text,{deferSave:true});
+    return by868("I4").holder==="hero";
+  });
+  t("#868 a player may refuse equipment and here never follows a scene change",function(){
+    pack868();startNodeStamp();
+    try{prepareStoryCustody("You equip the lamp. [ITEM_OP:equip|I4|hero|on]","I do not equip the lamp.");return "refusal lost";}catch(e){if(!e.custody)throw e;}
+    try{prepareStoryCustody("You leave the lamp. [ITEM_OP:move | I4 | hero | here ][LOCATION:Elsewhere]","I leave my lamp.");return "unstable place";}catch(e){if(!e.custody)throw e;}
+    return true;
+  });
+  t("#868 only witnessed local NPC receipts enter the live register, with the same identity on joining",function(){
+    pack868();startNodeStamp();var n={name:"Rowan"},id=by868("I4").uuid;worldState.npcs.push(n);
+    var raw="Rowan takes your Cloud lamp. [ITEM_OP:move|I4|hero|Rowan]";
+    try{prepareStoryCustody(raw,"I hand Hilde the lamp.");return "wrong recipient";}catch(e){if(!e.custody)throw e;}
+    op868("move|I4|hero|Rowan");
+    memory.npcs.Rowan={lastSeenAt:"Another town",lastSeenTurn:worldState.turn};
+    if(itemPromptPlaces(worldState).indexOf("I4 ")>=0)return "remote holder leaked";
+    memory.npcs.Rowan.lastSeenAt=currentNodeKey();
+    if(itemPromptPlaces(worldState).indexOf("I4 Rowan")<0)return "local handoff invisible";
+    n.partyMember=true;n.charSheet={name:"Rowan",inventory:[]};itemRegistryAdmit(worldState);
+    return !n.itemCustody&&n.charSheet.inventory.length===1&&by868("I4").uuid===id;
+  });
+  t("#868 duplicate same-name equipment and incoming offers cannot bypass a mixed refusal",function(){
+    pack868();addInventoryItem(worldState.character.inventory,"Cloud lamp");itemRegistryAdmit(worldState);
+    try{prepareStoryCustody("You equip a lamp. [EQUIPPED:hero|Cloud lamp|on]","I equip the lamp.");return "ambiguous name";}catch(e){if(!e.custody)throw e;}
+    var s=JSON.stringify(worldState);
+    try{applyMuts("[ITEM_OP:use|I1|1][WORN:Tess|Cloud lamp|on][GOLD:+1]",{deferSave:true});return "bad batch wrote";}catch(e){return e.custody&&JSON.stringify(worldState)===s;}
+  });
   section("#868 custody at the story boundary");
   function story868(text,act,roll){
     return prepareStoryCustody(text,act,roll);

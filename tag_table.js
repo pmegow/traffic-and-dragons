@@ -670,7 +670,7 @@ var TAG_TABLE=[
     if(dg<0&&_gm!==dg)R.muts.push("⚠ Overspend — "+_g.raw+" asked "+fmtCoin(-dg)+"; the purse held "+fmtCoin(_gb)+" (floored at 0)");}}},
 {t:"ITEM_OP",apply:function(text,R){
   if(text.indexOf("[ITEM_OP:")<0)return;
-  var changes=itemOpsFromText(worldState,text,true);
+  var changes=itemOpsFromText(worldState,text,true,R);
   for(var oi=0;oi<changes.length;oi++)R.muts.push("Inventory: "+changes[oi]);
 }},
 {t:"ITEM_GAINED",apply:function(text,R){var igTags=text.match(/\[ITEM_GAINED:([^\]]+)\]/g)||[],igCounts=keyedDict(),igi,igOff=tagOffsets(text,/\[ITEM_GAINED:([^\]]+)\]/);

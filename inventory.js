@@ -629,6 +629,7 @@ function custodyRefuse(){
 }
 function reviewCustody(raw,playerTxt,kind,decide,receipt){
   if(/\[ITEM_OP\b/.test(raw)&&kind!=="story")custodyRefuse();
+  raw=itemCanonicalText(worldState,String(raw||""));
   if(worldState&&worldState.itemRegistry)itemReviewProposal(worldState,String(raw||""),String(playerTxt||""),false);
   var text=String(raw||""),action=String(playerTxt||"");
   if(!/\[(?:COMPANION_)?ITEM_GAINED:/.test(text))return;
@@ -721,6 +722,7 @@ function custodyUnexplainedLoss(text,action){
   return {text:next,ask:[],notice:"Kept "+kept.join(", ")+" — no transfer or loss in the scene."};
 }
 function prepareStoryCustody(raw,playerTxt,roll){
+  raw=itemCanonicalText(worldState,String(raw||""));
   if(worldState&&worldState.itemRegistry)itemReviewProposal(worldState,String(raw||""),String(playerTxt||""),roll);
   var text=String(raw||""),action=String(playerTxt||""),plan={text:text,ask:[]};
   if(!/\[(?:COMPANION_)?ITEM_GAINED:/.test(text)){
