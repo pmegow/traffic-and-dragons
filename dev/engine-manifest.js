@@ -64,6 +64,7 @@ var ENGINE_MANIFEST = [
   { file: "api.js",                sym: "buildSysPrompt" },
   { file: "story-disclosure.js", sym: "reviewDisclosure" },
   { file: "knowledge.js", sym: "knowledgeAdmit" },
+  { file: "knowledge-judge.js", sym: "knowledgeSettle" },/* #869: the story is asked what a scene established; the engine verifies the answer */
   { file: "story-progress.js", sym: "reviewProgress" },
   { file: "table-talk.js",         sym: "ttMenuOutline" },
   { file: "campaign_generator.js", sym: "validateSkeletonStructure" },

@@ -1,6 +1,7 @@
 {
-  "version": "v1.1566",
+  "version": "v1.1567",
   "actions": [
+    "The game now asks the story what a scene revealed, so real discoveries are recorded. An unverifiable private note no longer discards the scene.",
     "Clues, guesses and discoveries stay separate across saves. Reviewing campaign notes may use one extra model call. Placeholder text alone skips it.",
     "Purchases, sales and handoffs now settle together. If an item is missing or payment fails, you keep your coins and belongings.",
     "Filter identified magic items, read effects separately from descriptions, and record ownership, condition, provenance, quest references and private notes for each copy.",

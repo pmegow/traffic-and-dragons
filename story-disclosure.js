@@ -38,10 +38,10 @@ function disclosureVerdictKnown(known,released,v){
   if(/^(?:sealed|hidden|secret)$/.test(adj))return disclosureWordsNear(known,subj,DISCLOSURE_HIDDEN_EVIDENCE_RE);
   return false;
 }
-function disclosureRisk(raw,readOnly){
+function disclosureRisk(raw,readOnly,judged){
   var text=String(raw||"").replace(/\[ARC_CONTINUE:([^\]|]+)\|[^\]]*\]/g," $1 ");
   if(/\[\s*KNOW\b/i.test(text))return true;
-  var evidence=knowledgePublicEvidence(typeof worldState!=="undefined"?worldState:null,text,readOnly);
+  var evidence=knowledgePublicEvidence(typeof worldState!=="undefined"?worldState:null,text,readOnly,judged);
   if(evidence.risk)return true;
   var words=disclosureWords(text),sk=typeof worldState!=="undefined"&&worldState&&worldState.skeleton;
   var acts=(sk&&sk.acts instanceof Array)?sk.acts:[],released=" ",i,j,k;
@@ -74,9 +74,10 @@ function disclosureRisk(raw,readOnly){
 function prepareStoryDisclosure(raw){
   var proposal=knowledgeRead(raw);
   if(proposal.ops.length){
-    var clean=prepareStoryDisclosure(proposal.text);
-    knowledgePlan(worldState,clean.text,proposal.ops);
-    clean.knowledge=proposal.ops;
+    /* Step 6: a directive that cannot be verified is set aside alone. Only those that stand ride to the commit. */
+    var clean=prepareStoryDisclosure(proposal.text),sorted={kept:[],skipped:[]};
+    knowledgePlan(worldState,clean.text,proposal.ops,null,null,sorted);
+    clean.knowledge=sorted.kept;clean.dropped=sorted.skipped.length;
     return clean;
   }
   var s=knowledgeNarration(proposal.text),prose=typeof cleanTxt==="function"?cleanTxt(s):"";
@@ -129,8 +130,9 @@ function prepareStoryDisclosure(raw){
   if(held&&typeof console!=="undefined")console.warn("[disclosure] #869 held "+held+" premature label"+(held>1?"s":"")+" before discovery");
   return {text:out,held:held};
 }
-function reviewDisclosure(raw,readOnly){
-  if(!disclosureRisk(raw,readOnly))return;
+/* judged: rows the discovery judge verified for this very reply (knowledge-judge.js). */
+function reviewDisclosure(raw,readOnly,judged){
+  if(!disclosureRisk(raw,readOnly,judged))return;
   var err=new Error("The reply gave away an undiscovered detail. Retry for a fresh reply.");
   err.disclosure=true;err.storyReview=true;
   console.warn("[disclosure] "+err.message);

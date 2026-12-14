@@ -2796,7 +2796,7 @@ function commitUndoHead(u){
 function commitGmTurn(resp,opts){
   var proposal=knowledgeRead(resp);
   resp=proposal.text;
-  reviewDisclosure(resp);
+  reviewDisclosure(resp,false,opts&&opts.judged);
   var _mapExtraction=(typeof atlasDiscoveryAccept==="function")?atlasDiscoveryAccept(resp,opts&&opts.mapExtraction):null;
   audioCommitDepth++;
   try {
@@ -2804,7 +2804,7 @@ function commitGmTurn(resp,opts){
   var o=opts||{};
   reviewProgress(resp,o.playerTxt);
   reviewCustody(resp,o.playerTxt,"story",null,o.custody&&o.custody.receipt);
-  var knowledgeDraft=knowledgePlan(worldState,resp,o.knowledge||proposal.ops,worldState.turn+(o.isOpening||o.replacesRefusal||o.rollContinuation?0:1));
+  var knowledgeDraft=knowledgePlan(worldState,resp,o.knowledge||proposal.ops,worldState.turn+(o.isOpening||o.replacesRefusal||o.rollContinuation?0:1),o.judged);
   if(typeof clearPendingAction==="function")clearPendingAction();/* #14: a committed turn supersedes any persisted failed action */
   /* #197: an IN-BAND model refusal ("I cannot continue generating content for this scene…" —
      field t1985) is judged on the CLEAN text before any mutation. A refusal turn still commits
@@ -3247,7 +3247,8 @@ async function sendAction(override,opts){
       if(_rrTh&&_rrTh.remove)_rrTh.remove();
     }
     if(!isTT){var _disc=prepareStoryDisclosure(resp);resp=_disc.text;}
-    reviewDisclosure(resp);
+    if(!isTT)_disc.judged=await knowledgeJudgeAtRisk(resp);/* #869: asked only when the local check would refuse; never throws */
+    reviewDisclosure(resp,false,_disc&&_disc.judged);
     if(!isTT)refuseCutReply(resp,_respFin);/* #785: before the roll's record rides in front and before anything commits */
     if(opts&&opts.rollTag&&!isTT){var _re=rollEchoDrop(resp,opts.rollTag);if(_re.dropped){resp=_re.text;if(typeof console!=="undefined")console.warn("[dice] #791 the GM repeated the roll's own [DICE:] record "+_re.dropped+" time"+(_re.dropped>1?"s":"")+" - taken out; the engine's record is the roll");}}/* #791: one card for one roll */
     if(opts&&opts.rollTag&&!isTT)resp=opts.rollTag+"\n"+String(resp||"");/* #329: the player's roll rides the continuation as the [DICE:] record the transcript keeps */
@@ -3275,12 +3276,13 @@ async function sendAction(override,opts){
       _rollReply=(opts&&opts.rollTag)||null;/* #793: which roll this reply answers - taken once by the commit below. Set here, above the #759 wait: suites pin the wait to the commit */
       if(opts&&opts.silent&&opts.rollTag&&typeof diceRevealWait==="function")await diceRevealWait();/* #759: the reply to a roll is shown only once its dice have come to rest — requested at the click, held here, bounded by DICE_REVEAL_MAX_MS */
       if(opts&&opts.deathArrival&&worldState.deathScene)delete worldState.deathScene.arrivalOwed;/* the arrival is in the book with this commit */
-      commitGmTurn(resp,{mapExtraction:_mapDiscoveries,userMsg:apiTxt,playerTxt:txt,logPlayer:(!isTT&&!(opts&&opts.silent))/* #28: same exclusions the old pre-call write had — TT and silent engine sends leave no player line */,progress:_prog,knowledge:_disc.knowledge,custody:_custody,rollContinuation:!!(opts&&opts.silent&&opts.rollTag),allowCheck:_wantPlayerDice,audioScope:_audioScope,latchSnap:(typeof _latchSnap!=="undefined"?_latchSnap:null)/* #197: a refusal commit un-burns the delivered note latches — same snapshot the catch below uses */,onMutated:function(){_committed=true;/* a later throw must NOT offer a re-applying Retry (E82) */},replacesRefusal:!!_rfPair,onLogged:function(){_rfLogged=true;if(_rfPair)lastNarratorRemove();},resend:{txt:txt,silent:!!(opts&&opts.silent),rollTag:(opts&&opts.rollTag)||null}/* U3 */});
+      commitGmTurn(resp,{mapExtraction:_mapDiscoveries,userMsg:apiTxt,playerTxt:txt,logPlayer:(!isTT&&!(opts&&opts.silent))/* #28: same exclusions the old pre-call write had — TT and silent engine sends leave no player line */,progress:_prog,knowledge:_disc.knowledge,judged:_disc.judged,custody:_custody,rollContinuation:!!(opts&&opts.silent&&opts.rollTag),allowCheck:_wantPlayerDice,audioScope:_audioScope,latchSnap:(typeof _latchSnap!=="undefined"?_latchSnap:null)/* #197: a refusal commit un-burns the delivered note latches — same snapshot the catch below uses */,onMutated:function(){_committed=true;/* a later throw must NOT offer a re-applying Retry (E82) */},replacesRefusal:!!_rfPair,onLogged:function(){_rfLogged=true;if(_rfPair)lastNarratorRemove();},resend:{txt:txt,silent:!!(opts&&opts.silent),rollTag:(opts&&opts.rollTag)||null}/* U3 */});
       if(typeof atlasDirectionsSettle==="function")await atlasDirectionsSettle(resp,txt);/* #766: the map asks for the directions it is still owed — after the commit, inside the turn; never throws */
       if(typeof atlasGroundSettle==="function")await atlasGroundSettle(resp,txt);/* #771: and for the ground of a place whose name does not say it — once per place; never throws */
       if(typeof atlasRegionSettle==="function")atlasRegionSettle();/* #771 P3: a place visited for the first time is set down on the region, once its ground is known; never throws */
       if(typeof itemKindsSettle==="function")await itemKindsSettle();/* #776: items with no canon are filed by name, once; never throws */
       if(typeof moduleMapMarksSettle==="function")moduleMapMarksSettle();/* #806: the author's marks here are filed, once; no model; never throws */
+      if(typeof knowledgeSettle==="function")await knowledgeSettle(resp,_disc.judged);/* #869: what the hero learned in this scene is judged and recorded; never throws */
     }
     syncUI();if(!isTT)maybeRefreshSynopsis();/* #671: the story so far — due after an arc or act completed in this commit; fire-and-forget, the turn never waits on it */
   }catch(e){th.remove();
@@ -4176,7 +4178,8 @@ async function beginAdventure(){
     await knowledgePrepare(worldState,memory);
     var resp=await callGM(intro);th.remove();
     var _openDisc=prepareStoryDisclosure(resp);resp=_openDisc.text;
-    reviewDisclosure(resp);
+    _openDisc.judged=await knowledgeJudgeAtRisk(resp);/* #869 */
+    reviewDisclosure(resp,false,_openDisc.judged);
     refuseCutReply(resp,gmTurnFinish);/* #785: an opening cut before its prose is refused, never committed as a silent first scene */
     if(typeof atlasDiscoveryCheck==="function")atlasDiscoveryCheck(_openingMapContext);
     // Unified commit (audit 07-16 #5): inherits sendAction's canonical UA6 order — transcript/
@@ -4188,12 +4191,13 @@ async function beginAdventure(){
     if(_openingCustody.ask.length)_openingCustody=await chooseStoryTransfer(_openingCustody,"");
     resp=_openingCustody.text;
     var _openingDiscoveries=(typeof atlasDiscoveryRequest==="function")?await atlasDiscoveryRequest(resp):null;
-    commitGmTurn(resp,{mapExtraction:_openingDiscoveries,userMsg:intro,audioScope:_openingAudioScope,isOpening:true,progress:_openingProg,knowledge:_openDisc.knowledge,custody:_openingCustody,onMutated:function(){_openingCommitted=true;/* E82 latch for the opening (user ruling 2026-07-16) */}});
+    commitGmTurn(resp,{mapExtraction:_openingDiscoveries,userMsg:intro,audioScope:_openingAudioScope,isOpening:true,progress:_openingProg,knowledge:_openDisc.knowledge,judged:_openDisc.judged,custody:_openingCustody,onMutated:function(){_openingCommitted=true;/* E82 latch for the opening (user ruling 2026-07-16) */}});
     if(typeof atlasDirectionsSettle==="function")await atlasDirectionsSettle(resp,"");/* #766: the opening's seen features too */
     if(typeof atlasGroundSettle==="function")await atlasGroundSettle(resp,"");/* #771: the opening place's ground too */
     if(typeof atlasRegionSettle==="function")atlasRegionSettle();/* #771 P3: the opening place is the region's first */
     if(typeof itemKindsSettle==="function")await itemKindsSettle();/* #776: the starting gear too */
     if(typeof moduleMapMarksSettle==="function")moduleMapMarksSettle();/* #806: the author's marks here are filed, once; no model; never throws */
+    if(typeof knowledgeSettle==="function")await knowledgeSettle(resp,_openDisc.judged);/* #869: the opening scene too */
     if(typeof showFirstTurnOverlay==="function")showFirstTurnOverlay();/* #307: four sentences, once per device, after the first scene is on screen */
     syncUI();
     _promptCampaignFolder();

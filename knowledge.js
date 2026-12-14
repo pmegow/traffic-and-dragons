@@ -1,9 +1,15 @@
 /* #869. A fact is campaign canon. An observer's assessment is a separate
    record. The GM receives short references, never durable IDs or raw saves. */
 var KNOWLEDGE_CAP=256;
-function knowledgeRefuse(){
+var KNOWLEDGE_OPS=["create","link","observe","suspect","confirm","disprove"];
+var KNOWLEDGE_JUDGE_STATES=["observed","suspected","confirmed"];
+/* why: a short private reason for the console. It never holds story text and is never shown to the player. */
+function knowledgeError(why){
   var e=new Error("The proposed discovery could not be verified. Retry the scene.");
-  e.disclosure=true;e.storyReview=true;console.warn("[knowledge] "+e.message);throw e;
+  e.disclosure=true;e.storyReview=true;e.why=why||"";return e;
+}
+function knowledgeRefuse(why){
+  var e=knowledgeError(why);console.warn("[knowledge] "+e.message);throw e;
 }
 function knowledgeKey(text){
   return disclosureWords(text).trim().replace(/^(?:a|an|the) /,"");
@@ -68,7 +74,7 @@ function knowledgeProof(f,s){
 function knowledgeLearn(f,observer,state,quote,turn){
   var prev=ownValue(f.observers,observer);
   if(prev&&(prev.state==="confirmed"||prev.state===state||state==="observed"||prev.state==="disproved"&&state==="suspected"))return;
-  if(!prev&&observer!=="hero"&&Object.keys(f.observers).length>=16)knowledgeRefuse();
+  if(!prev&&observer!=="hero"&&Object.keys(f.observers).length>=16)throw knowledgeError("too many observers");
   f.observers[observer]={state:state,turn:turn,quote:quote.trim().slice(0,360)};
 }
 function knowledgeAdd(reg,fact,shows,source,gate,links){
@@ -186,21 +192,26 @@ function knowledgeNarration(text){
     });
   });
 }
-function knowledgePublicEvidence(ws,text,readOnly){
-  var reg=ws&&ws.knowledge,allowed=[],risk=false;
-  if(!reg)return {risk:false,words:""};
+/* ask: the facts at risk that a judged confirmation could settle. Empty when any fact at risk is locked, the roll
+   failed or the text is a read-only surface: no answer could permit those. */
+function knowledgePublicEvidence(ws,text,readOnly,judged){
+  var reg=ws&&ws.knowledge,allowed=[],risk=false,ask=[],locked=false;
+  if(!reg)return {risk:false,words:"",ask:[]};
   var prose=cleanTxt(text),sentences=knowledgeLines(prose);
   reg.facts.forEach(function(f){
     var known=knowledgeKnown(f);
     if(!known&&!knowledgeMatch(f,text))return;
-    if(known||!readOnly&&!knowledgeFailedRoll(text)&&knowledgeOpen(ws,f)&&sentences.some(function(s){return knowledgeProof(f,s);})){
+    if(known||!readOnly&&!knowledgeFailedRoll(text)&&knowledgeOpen(ws,f)&&(sentences.some(function(s){return knowledgeProof(f,s);})||knowledgeJudged(judged,f,prose))){
       allowed.push(f.fact);return;
     }
     var labels=text.match(/\[[^\]]*\]/g)||[];
     if(labels.some(function(tag){return knowledgeMatch(f,tag);})||
-       sentences.some(function(s){return knowledgeMatch(f,s)&&(!knowledgeOpen(ws,f)||!knowledgeUncertain(s));}))risk=true;
+       sentences.some(function(s){return knowledgeMatch(f,s)&&(!knowledgeOpen(ws,f)||!knowledgeUncertain(s));})){
+      risk=true;
+      if(readOnly||knowledgeFailedRoll(text)||!knowledgeOpen(ws,f))locked=true;else ask.push(f.ref);
+    }
   });
-  return {risk:risk,words:disclosureWords(allowed.join(" "))};
+  return {risk:risk,words:disclosureWords(allowed.join(" ")),ask:locked?[]:ask};
 }
 function knowledgeObserver(ws,name){
   if(name==="hero")return true;
@@ -219,39 +230,99 @@ function knowledgeLink(ws,reg,f,type,id){
     if(type==="place"&&memory.map&&memory.map.nodes&&ownValue(memory.map.nodes,id))target=id;
     if(type==="quest"&&memory.quests&&ownValue(memory.quests,id))target=id;
   }
-  if(!target)knowledgeRefuse();
+  if(!target)throw knowledgeError("link target not found");
   if(f.links.some(function(l){return l.type===type&&l.id===target;}))return;
-  if(f.links.length>=12)knowledgeRefuse();
+  if(f.links.length>=12)throw knowledgeError("too many links");
   f.links.push({type:type,id:target});
 }
 function knowledgeSubject(fact){
   return knowledgeKey(fact).replace(/\b(?:does not |did not |never |not )/g,"").split(/\s+/).slice(0,2).join(" ").replace(/(?:ies|y|s)$/,"");
 }
-function knowledgePlan(ws,text,ops,turn){
-  if(!ws||!ws.knowledge){if(ops.length)knowledgeRefuse();return null;}
-  var reg=JSON.parse(JSON.stringify(ws.knowledge)),prose=cleanTxt(text),lines=knowledgeLines(prose),fresh=null;
+/* #869 step 1. The model judges what a scene established; these are the mechanical checks on its answer. A quote
+   counts when the scene holds it (quote marks, emphasis marks and spacing aside). */
+function knowledgeQuoteKey(s){
+  return String(s||"").replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"').replace(/[*_]/g,"").replace(/\s+/g," ").trim();
+}
+/* "" when the row stands, else the private reason it is set aside. reg: the registry the row would be filed in. */
+function knowledgeJudgeRow(ws,reg,text,prose,row){
+  if(!row||typeof row!=="object"||typeof row.ref!=="string"||typeof row.who!=="string"||typeof row.state!=="string"||typeof row.quote!=="string")return "malformed row";
+  var f=reg.facts.filter(function(x){return x.ref===row.ref;})[0];
+  if(!f)return "unknown fact";
+  if(KNOWLEDGE_JUDGE_STATES.indexOf(row.state)<0)return "unknown state";
+  if(!knowledgeObserver(ws,row.who))return "observer not present";
+  if(!knowledgeOpen(ws,f))return "fact not yet eligible";
+  var quote=knowledgeQuoteKey(row.quote);
+  if(quote.length<8||row.quote.length>360||/[\[\]|\r\n]/.test(row.quote))return "quote out of bounds";
+  if(knowledgeQuoteKey(prose).indexOf(quote)<0)return "quote not in the scene";
+  if(row.who!=="hero"&&quote.indexOf(row.who)<0)return "quote does not name the observer";
+  if(row.state==="confirmed"&&(knowledgeFailedRoll(text)||quote.indexOf("?")>=0))return "a failed roll or a question cannot confirm";
+  return "";
+}
+/* Whether the judged rows hold the hero's confirmation of this fact, quoted from this prose. */
+function knowledgeJudged(judged,f,prose){
+  if(!Array.isArray(judged))return false;
+  var scene=knowledgeQuoteKey(prose);
+  return judged.some(function(r){
+    return r&&r.ref===f.ref&&r.who==="hero"&&r.state==="confirmed"&&typeof r.quote==="string"&&knowledgeQuoteKey(r.quote).length>=8&&scene.indexOf(knowledgeQuoteKey(r.quote))>=0;
+  });
+}
+/* One private directive, applied to reg or refused with a reason. Returns the fact a later "new" refers to. */
+function knowledgeOp(ws,reg,a,fresh,text,lines,turn){
   var states={observe:"observed",suspect:"suspected",confirm:"confirmed",disprove:"disproved"};
+  var op=a[0],ref=a[1],who=a[2],quote=a[3],state=ownValue(states,op);
+  if(op==="create"){
+    if(a.length!==3||!ref||!who||ref.length>320||who.length>240||knowledgeUncertain(ref)||knowledgeKey(ref).length<8)throw knowledgeError("unusable new fact");
+    if(reg.facts.some(function(f){return knowledgeSubject(f.fact)===knowledgeSubject(ref)||knowledgeMatch(f,ref)||!knowledgeKnown(f)&&knowledgeMatch(f,who);}))throw knowledgeError("repeats or contradicts a recorded fact");
+    fresh=knowledgeAdd(reg,ref,who,{kind:"improvised",turn:turn});
+    if(!fresh)throw knowledgeError("registry full or unusable text");
+    if(knowledgeMatch(fresh,text)||knowledgeMatch(fresh,who))throw knowledgeError("the new fact is stated in the scene or its clue");
+    return fresh;
+  }
+  var f=ref==="new"?fresh:reg.facts.filter(function(x){return x.ref===ref;})[0];
+  if(a.length!==4||!f||!quote||!who)throw knowledgeError("unknown fact or missing field");
+  if(op==="link"){
+    try{knowledgeLink(ws,reg,f,who,quote);}catch(e){if(!e.disclosure)throw e;throw knowledgeError("link target not found");}
+    return fresh;
+  }
+  if(!state||!knowledgeObserver(ws,who)||quote.length<8||quote.length>360||!lines.some(function(line){
+    return line.indexOf(quote)>=0&&(!knowledgeUncertain(line)||op==="suspect")&&(who==="hero"||line.indexOf(who)>=0);
+  }))throw knowledgeError("observer absent or quote not in the scene");
+  var subject=f.claim?f.claim.slice(f.claim.indexOf(" ")+1):knowledgeKey(f.fact).split(" ")[0];
+  var related=disclosureWords(quote).indexOf(" "+subject+" ")>=0||f.shows&&factInWords(disclosureWords(quote),f.shows);
+  if(!related||op==="confirm"&&(knowledgeFailedRoll(text)||!knowledgeOpen(ws,f)||!knowledgeProof(f,quote))||
+     op==="disprove"&&(!ownValue(f.observers,who)||f.observers[who].state!=="suspected"||!/\b(?:disprov\w*|refut\w*|ruled out)\b/i.test(quote)))throw knowledgeError("quote does not support the claim");
+  try{
+    knowledgeLearn(f,who,state,quote,turn);
+  }catch(e){if(!e.disclosure)throw e;throw knowledgeError("too many observers");}
+  return fresh;
+}
+/* A draft of the registry after this scene. Nothing is written. #869 step 6: a directive that cannot be verified is
+   set aside ALONE, with its reason on the console and no story text; the scene and its other directives stand.
+   judged: rows the discovery judge answered for this text. out: {kept:[],skipped:[]} is filled when given. */
+function knowledgePlan(ws,text,ops,turn,judged,out){
+  ops=ops||[];
+  if(!ws||!ws.knowledge){
+    if(out)ops.forEach(function(a){out.skipped.push(a[0]);});
+    if(ops.length)console.warn("[knowledge] #869 "+ops.length+" private directive(s) set aside: this campaign has no registry. The scene is unaffected.");
+    return null;
+  }
+  var reg=JSON.parse(JSON.stringify(ws.knowledge)),prose=cleanTxt(text),lines=knowledgeLines(prose),fresh=null;
   if(turn==null)turn=ws.turn;
   ops.forEach(function(a){
-    var op=a[0],ref=a[1],who=a[2],quote=a[3],state=ownValue(states,op);
-    if(op==="create"){
-      if(a.length!==3||!ref||!who||ref.length>320||who.length>240||knowledgeUncertain(ref)||knowledgeKey(ref).length<8||
-          reg.facts.some(function(f){return knowledgeSubject(f.fact)===knowledgeSubject(ref)||knowledgeMatch(f,ref)||!knowledgeKnown(f)&&knowledgeMatch(f,who);}))knowledgeRefuse();
-      fresh=knowledgeAdd(reg,ref,who,{kind:"improvised",turn:turn});
-      if(!fresh||knowledgeMatch(fresh,text)||knowledgeMatch(fresh,who))knowledgeRefuse();
+    var trial=JSON.parse(JSON.stringify(reg)),mine=fresh?trial.facts.filter(function(x){return x.ref===fresh.ref;})[0]:null;
+    try{mine=knowledgeOp(ws,trial,a,mine,text,lines,turn);}
+    catch(e){
+      if(!e.disclosure)throw e;
+      if(out)out.skipped.push(a[0]);
+      console.warn("[knowledge] #869 a private "+(KNOWLEDGE_OPS.indexOf(a[0])>=0?a[0]:"unknown")+" directive was set aside ("+(e.why||"unverified")+"). The scene is unaffected.");
       return;
     }
-    var f=ref==="new"?fresh:reg.facts.filter(function(x){return x.ref===ref;})[0];
-    if(a.length!==4||!f||!quote||!who)knowledgeRefuse();
-    if(op==="link"){knowledgeLink(ws,reg,f,who,quote);return;}
-    if(!state||!knowledgeObserver(ws,who)||quote.length<8||quote.length>360||!lines.some(function(line){
-      return line.indexOf(quote)>=0&&(!knowledgeUncertain(line)||op==="suspect")&&(who==="hero"||line.indexOf(who)>=0);
-    }))knowledgeRefuse();
-    var subject=f.claim?f.claim.slice(f.claim.indexOf(" ")+1):knowledgeKey(f.fact).split(" ")[0];
-    var related=disclosureWords(quote).indexOf(" "+subject+" ")>=0||f.shows&&factInWords(disclosureWords(quote),f.shows);
-    if(!related||op==="confirm"&&(knowledgeFailedRoll(text)||!knowledgeOpen(ws,f)||!knowledgeProof(f,quote))||
-       op==="disprove"&&(!ownValue(f.observers,who)||f.observers[who].state!=="suspected"||!/\b(?:disprov\w*|refut\w*|ruled out)\b/i.test(quote)))knowledgeRefuse();
-    knowledgeLearn(f,who,state,quote,turn);
+    reg=trial;fresh=mine;if(out)out.kept.push(a);
+  });
+  (judged||[]).forEach(function(row){
+    if(knowledgeJudgeRow(ws,reg,text,prose,row))return;
+    var found=reg.facts.filter(function(x){return x.ref===row.ref;})[0];
+    try{knowledgeLearn(found,row.who,row.state,knowledgeQuoteKey(row.quote),turn);}catch(e){if(!e.disclosure)throw e;}
   });
   reg.facts.forEach(function(f){
     if(knowledgeKnown(f))return;

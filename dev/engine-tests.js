@@ -34173,11 +34173,11 @@ t("genderLabel: F→Female, NB→Non-binary, else Male (incl. unset)",function()
   });
   t("#869 wiring: sendAction, beginAdventure and rerollLastScene call prepareStoryDisclosure before reviewDisclosure",function(){
     var g=__fsForTests.readFileSync(__rootForTests+"/game.js","utf8");
-    var s1=g.indexOf("if(!isTT){var _disc=prepareStoryDisclosure(resp);resp=_disc.text;}"),r1=g.indexOf("reviewDisclosure(resp);",s1);
-    var s2=g.indexOf("var _openDisc=prepareStoryDisclosure(resp);resp=_openDisc.text;"),r2=g.indexOf("reviewDisclosure(resp);",s2);
+    var s1=g.indexOf("if(!isTT){var _disc=prepareStoryDisclosure(resp);resp=_disc.text;}"),r1=g.indexOf("reviewDisclosure(resp,false,_disc&&_disc.judged);",s1);/* #869 step 1: the judged rows ride to the review */
+    var s2=g.indexOf("var _openDisc=prepareStoryDisclosure(resp);resp=_openDisc.text;"),r2=g.indexOf("reviewDisclosure(resp,false,_openDisc.judged);",s2);
     var s3=g.indexOf("var _rrDisc=prepareStoryDisclosure(resp);resp=_rrDisc.text;"),r3=g.indexOf("reviewDisclosure(resp);",s3);
-    if(s1<0||r1<0||r1-s1>120)return "sendAction missing prepareStoryDisclosure before reviewDisclosure";
-    if(s2<0||r2<0||r2-s2>120)return "beginAdventure missing prepareStoryDisclosure before reviewDisclosure";
+    if(s1<0||r1<0||r1-s1>280)return "sendAction missing prepareStoryDisclosure before reviewDisclosure";
+    if(s2<0||r2<0||r2-s2>280)return "beginAdventure missing prepareStoryDisclosure before reviewDisclosure";
     if(s3<0||r3<0||r3-s3>120)return "rerollLastScene missing prepareStoryDisclosure before reviewDisclosure";
     return true;
   });
@@ -34196,6 +34196,13 @@ t("genderLabel: F→Female, NB→Non-binary, else Male (incl. unset)",function()
     var before=JSON.stringify([worldState,memory,sessionLog]);
     try{fn();return false;}catch(e){if(!e.disclosure||/trail|Mira|smith|invoice|cloth/i.test(e.message))return false;}
     return before===JSON.stringify([worldState,memory,sessionLog]);
+  }
+  /* #869 step 6 (owner 2026-12-13): a private directive that cannot be verified is set aside ALONE. The scene is
+     neither refused nor changed, nothing is written, and no private text is left in it. */
+  function aside869(raw,kept){
+    var before=JSON.stringify([worldState,memory,sessionLog]),p;
+    try{p=prepareStoryDisclosure(raw);}catch(e){return false;}
+    return p.dropped>=1&&p.knowledge.length===(kept||0)&&!/KNOW/.test(p.text)&&p.text.trim()===raw.replace(/\[KNOW:[^\]]*\]/g,"").trim()&&before===JSON.stringify([worldState,memory,sessionLog]);
   }
   t("#869 questions, negative evidence, guesses and labels cannot certify their own conclusion",function(){
     w503();
@@ -34243,7 +34250,7 @@ t("genderLabel: F→Female, NB→Non-binary, else Male (incl. unset)",function()
     if(next.facts.length!==2||JSON.stringify(worldState)!==start)return "preview wrote";
     worldState.knowledge=next;
     if(!disclosureRisk("The smith supplies the enemy.")||!disclosureRisk("[ITEM_GAINED:The smith supplies the enemy]"))return "unheld";
-    if(!rejected869(function(){prepareStoryDisclosure("Wait. [KNOW:create|The smith does not supply the enemy|Rumours]");}))return "contradiction";
+    if(!aside869("Wait. [KNOW:create|The smith does not supply the enemy|Rumours]"))return "contradiction";
     return rejected869(function(){prepareStoryDisclosure("Wait. [KNOW:create|Mira is the spy");});
   });
   t("#869 beliefs are separate per observer and forged proof is rejected before publication",function(){
@@ -34252,8 +34259,9 @@ t("genderLabel: F→Female, NB→Non-binary, else Male (incl. unset)",function()
     worldState.knowledge=knowledgePlan(worldState,p.text,p.knowledge);
     var f=worldState.knowledge.facts[0];
     if(!f.observers.Mira||f.observers.Mira.state!=="observed"||f.observers.hero&&f.observers.hero.state==="confirmed")return "observers fused";
-    if(!rejected869(function(){prepareStoryDisclosure("Mira waits. [KNOW:confirm|F1|hero|The runner admits the trail was fabricated]");}))return "invented proof";
-    if(!rejected869(function(){prepareStoryDisclosure("Mira asks whether the trail was fabricated. [KNOW:confirm|F1|hero|Mira asks whether the trail was fabricated]");}))return "question became proof";
+    if(!aside869("Mira waits. [KNOW:confirm|F1|hero|The runner admits the trail was fabricated]"))return "invented proof";
+    if(!aside869("Mira asks whether the trail was fabricated. [KNOW:confirm|F1|hero|Mira asks whether the trail was fabricated]"))return "question became proof";
+    if(worldState.knowledge.facts[0].observers.hero&&worldState.knowledge.facts[0].observers.hero.state==="confirmed")return "a set-aside directive taught the hero";
     return disclosureRisk("[QUEST_STEP:Search|Pursue the fabricated trail|false]");
   });
   t("#869 private instructions never enter stable context or authorize labels via recap",function(){
@@ -34297,7 +34305,9 @@ t("genderLabel: F→Female, NB→Non-binary, else Male (incl. unset)",function()
   t("#869 a failed roll or hedged claim cannot grant confirmation even with a matching quote",function(){
     var arcs=k869();arcs[1].status="active";
     if(!disclosureRisk("[DICE:Insight|4|failure]The runner admits the trail was fabricated."))return "failed roll authorized discovery";
-    if(!rejected869(function(){prepareStoryDisclosure("Mira thinks the runner admits the trail was fabricated. [KNOW:confirm|F1|hero|the runner admits the trail was fabricated]");}))return "unwarranted confirmation";
+    if(!aside869("Mira thinks the runner admits the trail was fabricated. [KNOW:confirm|F1|hero|the runner admits the trail was fabricated]"))return "unwarranted confirmation";
+    var hedged=knowledgePlan(worldState,"Mira thinks the runner admits the trail was fabricated.",[["confirm","F1","hero","the runner admits the trail was fabricated"]]);
+    if(knowledgeKnown(hedged.facts[0]))return "a hedged claim confirmed";
     return !!disclosureRisk("[ITEM_DEF:Coin|0|The trail was fabricated.]");
   });
   t("#869 R5 publish the same masked seal owner as preview, allow a spoken introduction",function(){
@@ -34323,11 +34333,14 @@ t("genderLabel: F→Female, NB→Non-binary, else Male (incl. unset)",function()
     var p=prepareStoryDisclosure("Mira disproves the trail theory. [KNOW:disprove|F1|Mira|Mira disproves the trail theory]");
     worldState.knowledge=knowledgePlan(worldState,p.text,p.knowledge);
     if(worldState.knowledge.facts[0].observers.Mira.state!=="disproved"||knowledgeKnown(worldState.knowledge.facts[0]))return "belief rewrote truth";
-    return rejected869(function(){prepareStoryDisclosure("You pause. [KNOW:link|F1|item|I999]");});
+    return aside869("You pause. [KNOW:link|F1|item|I999]")&&worldState.knowledge.facts[0].links.length===0;
   });
   t("#869 a private proposal cannot use a later link to leak an existing fact or repeat the answer as a clue",function(){
     k869();
-    return rejected869(function(){prepareStoryDisclosure("You look up. [KNOW:create|A drum signals the attack|The trail is fabricated.]");});
+    if(!aside869("You look up. [KNOW:create|A drum signals the attack|The trail is fabricated.]"))return "not set aside";
+    if(knowledgePlan(worldState,"You look up.",[["create","A drum signals the attack","The trail is fabricated."]]).facts.length!==1)return "kept";
+    /* refused only after it was added (the scene itself states it): the trial copy is discarded with it */
+    return knowledgePlan(worldState,"The smith supplies the enemy.",[["create","The smith supplies the enemy","Iron deliveries"]]).facts.length===1;
   });
   t("#869 a private NPC secret stays out of the GM brief until the NPC act gate opens",function(){
     w503();worldState.skeleton={acts:[{status:"active",arcs:[]},{status:"pending",arcs:[]}]};
@@ -34354,8 +34367,18 @@ t("genderLabel: F→Female, NB→Non-binary, else Male (incl. unset)",function()
     return snap===JSON.stringify(worldState.knowledge);
   });
   t("#869 private batch failure leaves IDs, evidence, observers and every other turn surface untouched",function(){
-    k869();
-    return rejected869(function(){commitGmTurn("You listen. [KNOW:create|The smith supplies the enemy|Iron deliveries][KNOW:link|new|npc|Nobody][GOLD:+10]",{playerTxt:"Listen",userMsg:"Listen",logPlayer:true});});
+    k869()[1].status="active";
+    var before=JSON.stringify([worldState,memory,sessionLog]);
+    var draft=knowledgePlan(worldState,"The runner admits the trail was fabricated.",[]);
+    if(!knowledgeKnown(draft.facts[0])||before!==JSON.stringify([worldState,memory,sessionLog]))return "a draft wrote the live registry";
+    var raw="You listen. [KNOW:create|The smith supplies the enemy|Iron deliveries][KNOW:link|new|npc|Nobody][KNOW:link|new|npc|Mira]";
+    if(!aside869(raw,2))return "the preview wrote, or set aside the wrong directive";
+    if(!rejected869(function(){prepareStoryDisclosure("You listen. [KNOW:create|The smith supplies the enemy");}))return "a malformed directive did not refuse the reply";
+    /* step 6: the scene, its other directives and its tags commit; the unverifiable link alone is set aside */
+    commitGmTurn(raw,{playerTxt:"Listen",userMsg:"Listen",logPlayer:true});
+    var f=worldState.knowledge.facts[1],tr=worldState.transcript;
+    if(!f||f.fact.indexOf("smith")<0||f.links.length!==1||f.links[0].id!=="Mira")return "the valid directives did not commit alone";
+    return tr[tr.length-1].r==="gm"&&tr[tr.length-1].x==="You listen."&&JSON.stringify([sessionLog,tr,worldState.tagLog]).indexOf("Nobody")<0;
   });
   t("#869 historical mentions preserve partial knowledge until independently supported",function(){
     w503();worldState.skeleton={premise:"The cloth was staged. Orris is already dead. The annex is false.",acts:[]};
@@ -38417,7 +38440,7 @@ t("#527(15) own speaker stays exempt and current memories remain available",func
   t("#671 the hook: sendAction asks synopsisDue after the commit and fires refreshSynopsis without awaiting it, Table Talk excluded; the call is a side call (noHistory, kind synopsis, its own system line, the button's wait ticking) and nothing in the prompt reads the record",function(){
     var g=__fsForTests.readFileSync(__rootForTests+"/game.js","utf8");
     var at=g.indexOf("commitGmTurn(resp,{mapExtraction:_mapDiscoveries,userMsg:apiTxt");if(at<0)return "the commit site moved";
-    var tail=g.slice(at,at+1800);/* #776/#839: widened as post-commit lines and commitGmTurn opts grew (was 1200/1600) */
+    var tail=g.slice(at,at+2100);/* #776/#839/#869: widened as post-commit lines and commitGmTurn opts grew (was 1200/1600/1800) */
     if(!/syncUI\(\);if\(!isTT\)maybeRefreshSynopsis\(\);/.test(tail))return "maybeRefreshSynopsis() must follow the post-commit syncUI(), Table Talk excluded";
     if(/await\s+maybeRefreshSynopsis|await\s+refreshSynopsis\("spine"/.test(g))return "the turn must never wait on the recap";
     var fs=g.indexOf("async function refreshSynopsis(");if(fs<0)return "refreshSynopsis lives in game.js";
