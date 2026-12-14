@@ -31,7 +31,7 @@ function knowledgeJudgeOwed(ws,first){
   var reg=ws&&ws.knowledge,out=[],used=0,lead=first||[];
   if(!reg||!Array.isArray(reg.facts))return out;
   function take(f){
-    if(out.length>=KNOWLEDGE_JUDGE_FACTS||out.indexOf(f)>=0||knowledgeKnown(f)||!knowledgeOpen(ws,f)||!knowledgeJudgeReach(ws,f))return;
+    if(out.length>=KNOWLEDGE_JUDGE_FACTS||out.indexOf(f)>=0||knowledgeKnown(f)||!knowledgeOpen(ws,f))return;
     var size=f.fact.length+(f.shows?f.shows.length:0);
     if(used+size>KNOWLEDGE_JUDGE_FACT_CHARS)return;
     used+=size;out.push(f);

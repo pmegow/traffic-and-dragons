@@ -53,20 +53,22 @@ function knowledgeMatch(f,s){
   if(f.claim&&knowledgeClaims(s).some(function(c){return c.key===f.claim;}))return true;
   return false;
 }
+/* THE ONE test of eligibility: the GM's brief, the local checks, a directive and the judge all read it.
+   A fact the engine read out of the campaign's own private text carries no stored gate (the extraction has no
+   authority to choose one), so one read out of an act's text is locked until the story reaches that act (owner
+   2026-12-14, "lock everywhere"; before, a last-act twist was eligible on turn 1). Derived from where the text
+   stands, never stored: a save made before this rule is covered, and an act the skeleton no longer holds opens
+   nothing. */
 function knowledgeOpen(ws,f){
-  if(!f.gate)return true;
-  var a=ws.skeleton&&ws.skeleton.acts[f.gate.act],r=a&&a.arcs&&a.arcs[f.gate.arc];
+  var acts=ws.skeleton&&ws.skeleton.acts,a;
+  if(!f.gate){
+    var m=f.source&&f.source.kind==="extracted"&&/^acts\.(\d+)\./.exec(String(f.source.path||""));
+    if(!m)return true;
+    a=acts&&acts[+m[1]];
+    return !!a&&(a.status==="active"||a.status==="completed");
+  }
+  a=acts&&acts[f.gate.act];var r=a&&a.arcs&&a.arcs[f.gate.arc];
   return !!a&&(a.status==="completed"||(f.gate.arc==null?a.status==="active":!!r&&(r.status==="active"||r.status==="completed")));
-}
-/* Whether the judge may confirm this fact yet. A fact the engine read out of the campaign's own private text carries
-   no gate (the extraction has no authority to choose one), so the judge leaves one read out of an act the story has
-   not reached to the local checks, exactly as before the judge existed. Whether such a fact should carry its act's
-   gate everywhere is the intake's question (#869 step 3). */
-function knowledgeJudgeReach(ws,f){
-  var m=f&&f.source&&f.source.kind==="extracted"&&/^acts\.(\d+)\./.exec(String(f.source.path||""));
-  if(!m)return true;
-  var a=ws.skeleton&&ws.skeleton.acts&&ws.skeleton.acts[+m[1]];
-  return !!a&&(a.status==="active"||a.status==="completed");
 }
 function knowledgeFailedRoll(text){
   return /\[DICE:[^\]]*\b(?:failure|fail|failed|miss)\b[^\]]*\]/i.test(text);
@@ -211,14 +213,14 @@ function knowledgePublicEvidence(ws,text,readOnly,judged){
   reg.facts.forEach(function(f){
     var known=knowledgeKnown(f);
     if(!known&&!knowledgeMatch(f,text))return;
-    if(known||!readOnly&&!knowledgeFailedRoll(text)&&knowledgeOpen(ws,f)&&(sentences.some(function(s){return knowledgeProof(f,s);})||knowledgeJudgeReach(ws,f)&&knowledgeJudged(judged,f,prose))){
+    if(known||!readOnly&&!knowledgeFailedRoll(text)&&knowledgeOpen(ws,f)&&(sentences.some(function(s){return knowledgeProof(f,s);})||knowledgeJudged(judged,f,prose))){
       allowed.push(f.fact);return;
     }
     var labels=text.match(/\[[^\]]*\]/g)||[];
     if(labels.some(function(tag){return knowledgeMatch(f,tag);})||
        sentences.some(function(s){return knowledgeMatch(f,s)&&(!knowledgeOpen(ws,f)||!knowledgeUncertain(s));})){
       risk=true;
-      if(readOnly||knowledgeFailedRoll(text)||!knowledgeOpen(ws,f)||!knowledgeJudgeReach(ws,f))locked=true;else ask.push(f.ref);
+      if(readOnly||knowledgeFailedRoll(text)||!knowledgeOpen(ws,f))locked=true;else ask.push(f.ref);
     }
   });
   return {risk:risk,words:disclosureWords(allowed.join(" ")),ask:locked?[]:ask};
@@ -280,7 +282,7 @@ function knowledgeJudgeRow(ws,reg,text,prose,row){
   if(!f)return "unknown fact";
   if(KNOWLEDGE_JUDGE_STATES.indexOf(row.state)<0)return "unknown state";
   if(!knowledgeObserver(ws,row.who))return "observer not present";
-  if(!knowledgeOpen(ws,f)||!knowledgeJudgeReach(ws,f))return "fact not yet eligible";
+  if(!knowledgeOpen(ws,f))return "fact not yet eligible";
   if(knowledgeQuoteKey(row.quote).length<8||row.quote.length>360||/[\[\]|\r\n]/.test(row.quote))return "quote out of bounds";
   var span=knowledgeQuoteSpan(prose,row.quote);
   if(!span)return "quote is not a whole sentence of the scene";

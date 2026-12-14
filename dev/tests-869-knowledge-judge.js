@@ -93,22 +93,37 @@ test('a quote is whole sentences of the scene: a clause lifted out of a denial, 
   assert.equal(disclosureRisk(claim, false, [row(DEAD, 'confirmed', 'Orris is dead')]), true, 'a lifted clause permits nothing');
 });
 
-test('a fact read out of an act the story has not reached is out of the judge\'s reach: never sent, never permitted, never filed', () => {
-  /* independent review of 402a4f4b: such a fact carries no gate, so the judge could publish a last-act twist on turn 1 */
-  setup(); worldState.skeleton.acts.push({ title: 'End', status: 'pending', turningPoint: 'The seal is forged.' });
-  delete worldState.knowledge; knowledgeAdmit(worldState, memory); delete worldState.knowledge.pending;
-  const seal = worldState.knowledge.facts.filter(f => /seal/.test(f.fact))[0], said = 'The clerk turns the wax to the light. The seal is forged.';
-  assert.ok(seal && !seal.gate && knowledgeOpen(worldState, seal), 'the fixture: read out of a pending act, and no gate holds it');
-  assert.equal(knowledgeJudgeReach(worldState, seal), false);
-  assert.ok(knowledgeJudgeOwed(worldState).indexOf(seal) < 0, 'never sent');
+test('a fact read out of an act the story has not reached is locked everywhere: the GM\'s brief, the local checks, a directive and the judge', () => {
+  /* independent review of 402a4f4b: such a fact carries no stored gate, so a last-act twist was eligible on turn 1.
+     Owner 2026-12-14: "lock everywhere". */
+  const later = () => { worldState.skeleton.acts.push({ title: 'End', status: 'pending', turningPoint: 'The seal is forged.' }); delete worldState.knowledge; knowledgeAdmit(worldState, memory); delete worldState.knowledge.pending; return worldState.knowledge.facts.filter(f => /seal/.test(f.fact))[0]; };
+  setup(); const seal = later(), said = 'The clerk turns the wax to the light. The seal is forged.', proof = 'The ledger proves the seal is forged.';
+  assert.ok(seal && !seal.gate && seal.source.kind === 'extracted' && seal.source.path === 'acts.1.turningPoint', 'the fixture: read out of a pending act, with no stored gate');
+  assert.equal(knowledgeOpen(worldState, seal), false, 'locked');
+  assert.equal(knowledgeOpen(worldState, fact(worldState.knowledge, DEAD)), true, 'the premise is open from the start');
+  assert.ok(knowledgeBrief(worldState).indexOf(seal.ref + ' LOCKED | ' + seal.fact) >= 0, 'the GM is told it is locked');
+  assert.ok(knowledgeJudgeOwed(worldState).indexOf(seal) < 0, 'never sent to the judge');
   const mine = [row(seal.ref, 'confirmed', 'The seal is forged.')];
   assert.deepEqual(knowledgePublicEvidence(worldState, said, false).ask, [], 'nothing a confirmation could settle');
-  assert.equal(disclosureRisk(said, false, mine), true, 'never permitted');
-  assert.equal(fact(knowledgePlan(worldState, said, [], null, mine), seal.ref).observers.hero, undefined, 'never filed');
+  assert.equal(disclosureRisk(said, false, mine), true, 'a judged row permits nothing');
+  assert.equal(fact(knowledgePlan(worldState, said, [], null, mine), seal.ref).observers.hero, undefined, 'and files nothing');
+  assert.equal(disclosureRisk(proof), true, 'the word lists permit nothing');
+  assert.equal(fact(knowledgePlan(worldState, proof, []), seal.ref).observers.hero, undefined, 'and record nothing');
+  assert.equal(disclosureRisk('Perhaps the seal is forged.'), true, 'a guess at a locked fact is a risk, as for any locked fact');
+  assert.throws(() => knowledgePlan(worldState, proof, [['confirm', seal.ref, 'hero', proof]]), e => e.disclosure === true && e.whole === true, 'the GM\'s own confirmation of it refuses the reply');
   worldState.skeleton.acts[1].status = 'active';
-  assert.equal(knowledgeJudgeReach(worldState, seal), true, 'reached once its act is under way');
+  assert.equal(knowledgeOpen(worldState, seal), true, 'open once its act is under way');
+  assert.ok(knowledgeBrief(worldState).indexOf(seal.ref + ' ELIGIBLE, unknown | ' + seal.fact) >= 0);
   assert.ok(knowledgeJudgeOwed(worldState).indexOf(seal) >= 0); assert.equal(disclosureRisk(said, false, mine), false);
-  assert.equal(knowledgeJudgeReach(worldState, fact(worldState.knowledge, DEAD)), true, 'the premise is in reach from the start');
+  assert.equal(disclosureRisk('Perhaps the seal is forged.'), false);
+  assert.equal(knowledgeKnown(fact(knowledgePlan(worldState, proof, []), seal.ref)), true);
+  worldState.skeleton.acts[1].status = 'completed'; assert.equal(knowledgeOpen(worldState, seal), true, 'and after it');
+  worldState.skeleton.acts.length = 1; assert.equal(knowledgeOpen(worldState, seal), false, 'an act the skeleton no longer holds opens nothing');
+  setup(); worldState.transcript = [{ r: 'gm', t: 5, x: proof }];
+  assert.equal(later().observers.hero, undefined, 'history read at the load confirms nothing of a locked fact');
+  setup(); worldState.transcript = [{ r: 'gm', t: 5, x: proof }]; worldState.skeleton.acts.push({ title: 'End', status: 'active', turningPoint: 'The seal is forged.' });
+  delete worldState.knowledge; knowledgeAdmit(worldState, memory);
+  assert.equal(worldState.knowledge.facts.filter(f => /seal/.test(f.fact))[0].observers.hero.turn, 5, 'and reads it once the act is under way');
 });
 
 test('a companion learns apart from the hero only when the quoted sentence names that companion', () => {
