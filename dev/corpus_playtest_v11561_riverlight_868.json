@@ -1,0 +1,1249 @@
+{
+  "start": "2026-12-13T15:55:59-08:00",
+  "epilogue": "2026-12-13T16:06:44-08:00",
+  "blueprint": "The Riverlight Masquerade v1.04",
+  "observed": [
+    "R1 and R5 accepted previews for slip and annex respectively",
+    "R2 recipient sheet had one slip",
+    "R5 preview used the stranger, committed text Ossvane",
+    "R6 first reply blocked for undiscovered detail, retried, split 2+1 confirmed",
+    "R10 first reply exchange left unapplied, hero held 2 rations, warning and annex. Rephrased to inspection, took draft R11",
+    "R13 retained warning and draft on sheet",
+    "R15 suggestion offered already credited fee",
+    "R19 held warning and 2 rations. Returned duplicate 10 gp."
+  ],
+  "closedCost": 0.6784,
+  "totalCalls": 81,
+  "version": "v1.1561",
+  "name": "Riverlight - Mara Quill - 1561 custody",
+  "lastTurn": "2026-12-14T00:05:46.006Z",
+  "turns": 19,
+  "stats": {
+    "hp": 8,
+    "maxHp": 8,
+    "coinCp": 3500,
+    "xp": 800,
+    "level": 1
+  },
+  "questHistory": {
+    "The Riverlight Warning": {
+      "title": "The Riverlight Warning",
+      "desc": "Inspect Petrell's coat in the Glass Conservatory before the midnight toast.",
+      "objectives": [
+        {
+          "text": "Examine Petrell's blue coat in the Glass Conservatory",
+          "done": true
+        },
+        {
+          "text": "Deliver an honest report on the annex before the midnight toast",
+          "done": true
+        }
+      ],
+      "status": "completed",
+      "turn": 7,
+      "paid": {
+        "xp": 0,
+        "coin": 1000
+      }
+    },
+    "The Empty Owl Mask": {
+      "title": "The Empty Owl Mask",
+      "desc": "",
+      "objectives": [
+        {
+          "text": "Investigate the death of Orris Vale and secure the evidence",
+          "done": true
+        }
+      ],
+      "status": "completed",
+      "turn": 10
+    },
+    "Behind the Masks": {
+      "title": "Behind the Masks",
+      "desc": "Expose Devrin Sallowmere's plot to frame Petrell before the midnight toast.",
+      "objectives": [
+        {
+          "text": "Expose Devrin Sallowmere's plot to frame Petrell before the midnight toast",
+          "done": true
+        }
+      ],
+      "status": "completed",
+      "turn": 14
+    },
+    "The Midnight Alliance": {
+      "title": "The Midnight Alliance",
+      "desc": "",
+      "objectives": [
+        {
+          "text": "Secure the assent of all five river-holds to the true treaty",
+          "done": true
+        }
+      ],
+      "status": "completed",
+      "turn": 16
+    }
+  },
+  "quests": [],
+  "pack": [
+    [
+      "short blades",
+      2,
+      "I1",
+      "stack",
+      2,
+      null
+    ],
+    [
+      "leather armor",
+      1,
+      "I2",
+      "object",
+      null,
+      null
+    ],
+    [
+      "lockpicks",
+      1,
+      "I3",
+      "object",
+      null,
+      null
+    ],
+    [
+      "smoke powder",
+      1,
+      "I4",
+      "object",
+      null,
+      null
+    ],
+    [
+      "travel rations",
+      2,
+      "I5",
+      "stack",
+      2,
+      null
+    ],
+    [
+      "first aid pack",
+      1,
+      "I6",
+      "object",
+      null,
+      null
+    ],
+    [
+      "Folded Warning Slip",
+      1,
+      "I12",
+      "object",
+      null,
+      null
+    ]
+  ],
+  "companions": [
+    {
+      "name": "Sable Pallwick",
+      "party": true,
+      "pack": [
+        [
+          "silk robes dyed indigo and silver",
+          1,
+          "I7",
+          "object",
+          null,
+          null
+        ],
+        [
+          "a key made of bone and bound in wire (purpose unknown)",
+          1,
+          "I8",
+          "object",
+          null,
+          null
+        ],
+        [
+          "dried herbs from the shrine garden",
+          1,
+          "I9",
+          "object",
+          null,
+          null
+        ],
+        [
+          "3 candles infused with threshold-markers",
+          1,
+          "I10",
+          "object",
+          null,
+          null
+        ],
+        [
+          "Victor's hand-written note containing the location of the binding pillar",
+          1,
+          "I11",
+          "object",
+          null,
+          null
+        ],
+        [
+          "travel rations",
+          1,
+          "I14",
+          "stack",
+          1,
+          null
+        ]
+      ]
+    }
+  ],
+  "idCheck": {
+    "equippedAndCarried": 13,
+    "unique": 13,
+    "missing": 0,
+    "allocator": 16
+  },
+  "chapters": 6,
+  "health": [
+    {
+      "t": 0,
+      "input": 23178,
+      "cr": 17019,
+      "rag": 0
+    },
+    {
+      "t": 0,
+      "input": 24734,
+      "cr": 17019,
+      "rag": 0
+    },
+    {
+      "t": 1,
+      "input": 25944,
+      "cr": 17019,
+      "rag": 0
+    },
+    {
+      "t": 2,
+      "input": 25744,
+      "cr": 17019,
+      "rag": 0
+    },
+    {
+      "t": 3,
+      "input": 27048,
+      "cr": 17019,
+      "rag": 1
+    },
+    {
+      "t": 4,
+      "input": 28018,
+      "cr": 17019,
+      "rag": 1
+    },
+    {
+      "t": 5,
+      "input": 26587,
+      "cr": 17019,
+      "rag": 1
+    },
+    {
+      "t": 5,
+      "input": 26587,
+      "cr": 17019,
+      "rag": 1
+    },
+    {
+      "t": 6,
+      "input": 27674,
+      "cr": 17019,
+      "rag": 1
+    },
+    {
+      "t": 7,
+      "input": 29159,
+      "cr": 17019,
+      "rag": 1
+    },
+    {
+      "t": 8,
+      "input": 27497,
+      "cr": 17019,
+      "rag": 1
+    },
+    {
+      "t": 9,
+      "input": 28001,
+      "cr": 17019,
+      "rag": 1
+    },
+    {
+      "t": 9,
+      "input": 28172,
+      "cr": 17019,
+      "rag": 1
+    },
+    {
+      "t": 10,
+      "input": 29946,
+      "cr": 17019,
+      "rag": 1
+    },
+    {
+      "t": 11,
+      "input": 29492,
+      "cr": 17019,
+      "rag": 1
+    },
+    {
+      "t": 12,
+      "input": 30943,
+      "cr": 17019,
+      "rag": 1
+    },
+    {
+      "t": 13,
+      "input": 31496,
+      "cr": 17019,
+      "rag": 1
+    },
+    {
+      "t": 14,
+      "input": 30019,
+      "cr": 17019,
+      "rag": 1
+    },
+    {
+      "t": 15,
+      "input": 30971,
+      "cr": 17019,
+      "rag": 1
+    },
+    {
+      "t": 16,
+      "input": 32137,
+      "cr": 17019,
+      "rag": 1
+    },
+    {
+      "t": 17,
+      "input": 29717,
+      "cr": 17019,
+      "rag": 1
+    },
+    {
+      "t": 18,
+      "input": 31057,
+      "cr": 17019,
+      "rag": 1
+    }
+  ],
+  "calls": {
+    "turn": {
+      "in": 624121,
+      "out": 10291,
+      "cacheRead": 374418,
+      "cacheWrite": 0,
+      "calls": 22,
+      "costUSD": 0.5066820000000001
+    },
+    "atlas": {
+      "in": 22535,
+      "out": 4464,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "calls": 20,
+      "costUSD": 0.033641250000000004
+    },
+    "map-ground": {
+      "in": 1121,
+      "out": 311,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "calls": 2,
+      "costUSD": 0.002007
+    },
+    "item-kind": {
+      "in": 1254,
+      "out": 37,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "calls": 4,
+      "costUSD": 0.00107925
+    },
+    "map-directions": {
+      "in": 10661,
+      "out": 1345,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "calls": 16,
+      "costUSD": 0.013039499999999999
+    },
+    "summarize": {
+      "in": 17898,
+      "out": 3444,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "calls": 6,
+      "costUSD": 0.0263385
+    },
+    "actions": {
+      "in": 81839,
+      "out": 201,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "calls": 3,
+      "costUSD": 0.062132999999999994
+    },
+    "synopsis": {
+      "in": 26407,
+      "out": 2765,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "calls": 7,
+      "costUSD": 0.030174
+    }
+  },
+  "log": [
+    {
+      "r": "gm",
+      "t": 0,
+      "x": "Cold wind off the Marrowfen River carries the scent of wet silt and woodsmoke across the stone flags. Paper lanterns sway above the black water, casting pale amber rings that dissolve as quickly as the river takes them. Beside you, Sable Pallwick stands motionless in her indigo robes, her calm gaze fixed upon the dark surface where current and shadow meet. A woman wearing a mask of dried river reeds steps close to you both, pressing a folded slip of parchment into your fingers alongside a promise of ten gold pieces.\n\n\"Petrell's coat will condemn them at the toast,\" she whispers, gesturing toward the western glasshouse where servants store the guests' wraps. \"A false clause planted there will shatter the alliance before midnight, and upstream tariffs will starve us both. Look into the coat in the conservatory, or find the steward Brix, but bring me an honest answer before the glasses rise.\"",
+      "ck": 905,
+      "l": "The Lantern Terrace",
+      "p": [
+        "Sable Pallwick"
+      ]
+    },
+    {
+      "r": "player",
+      "t": 0,
+      "x": "I accept the Riverlight Warning for the promised ten, payable when we know the truth. I read the slip aloud to Sable in a quiet corner. “Who had access to the coat, and who stands to collect these tariffs?” I ask the reed mask before she leaves."
+    },
+    {
+      "r": "gm",
+      "t": 1,
+      "x": "The woman in the woven reed mask lowers her chin, the dry stalks rustling against her collar like river grass in the shallows.\n\n\"The coat hangs among fifty others in the glasshouse, where any hand might slip into a sleeve while the servants tend the wine,\" she says, her fingers curling tight over the stone balustrade. \"As for the tariffs, they bleed every hold along the water. Outside lords downstream take the silver, but here among us, Master Devrin of the silver heron bid to carry the whole river's grain, while Guest-Lord Petrell of the blue fish holds the barges that could refuse him. If Petrell falls under suspicion of treason tonight, Devrin takes the water without a rival.\"\n\nShe steps back toward the warm glow of the hall doors, blending into the swirl of arrival.\n\n\"Brix keeps the household peace inside. Find the coat, or find him, but remember that the river forgets nothing once the ice forms.\"\n\nSable looks down at the folded parchment in your hand, her pale eyes reflecting the yellow lamp flame like still water over slate.\n\n\"A planted word is a false threshold, Mara. It forces a person into a room they never chose to enter.\"",
+      "ck": 915,
+      "l": "The Lantern Terrace",
+      "p": [
+        "Sable Pallwick"
+      ]
+    },
+    {
+      "r": "player",
+      "t": 1,
+      "x": "“Sable, please hold this folded warning slip for me until we meet Brix. I need my hands free.” I hand her the slip and ask her to accompany me to the steward in the hall. I want the household to witness whatever we find."
+    },
+    {
+      "r": "gm",
+      "t": 2,
+      "x": "Sable takes the paper and folds her sleeve over it without a word, her movements patient and measured. You turn from the terrace and step through the tall glass doors into the Grand Hall. Warm candlelight washes over timber pillars carved to resemble river reeds, drowning out the cold scent of the mud outside. A tall man in the gray linen of house authority stands near the dais, inspecting a silver seal beside a locked chest. \n\n\"The terrace draft follows you inside, travelers,\" he says, his voice dry and steady as cured wood. \"I am Brix. If you seek an audience before the toast, name your hold and keep your blades sheathed.\"\n\nSable remains a pace behind your shoulder, her dark eyes noting the wax droplets cooling along the tables like frozen water.",
+      "ck": 925,
+      "sl": "Grand Hall",
+      "l": "The Lantern Terrace",
+      "p": [
+        "Sable Pallwick"
+      ]
+    },
+    {
+      "r": "player",
+      "t": 2,
+      "x": "“Mara Quill, toll clerk. No hold owns my pen. Sable, may I have my folded warning slip back now?” I take it back from her and show Brix the warning in my hand. “Would you witness a search of Petrell’s coat in the conservatory?”"
+    },
+    {
+      "r": "gm",
+      "t": 3,
+      "x": "Sable returns the folded paper into your palm, her hand steady and cool. You hold the warning out toward the steward, letting the hall's candlelight fall across its crease. Brix does not touch the slip, but his dark eyes drop to read the ink before rising back to yours.\n\n\"The house does not rummage through a delegate's pockets on the word of a scrap,\" Brix says softly. \"Lord Petrell's coat hangs in the glasshouse with the other wraps, unmolested. If you mean to touch it, you do so under your own authority, not mine. But if a false hand has reached into our hospitality, bring what you find directly to the dais chest before the silver seal is broken.\"\n\nHe gestures toward the eastern arch where the sound of muffled voices drifts, then nods toward the western gallery that leads toward the glasshouse.",
+      "ck": 930,
+      "sl": "Grand Hall",
+      "l": "The Lantern Terrace",
+      "p": [
+        "Sable Pallwick"
+      ]
+    },
+    {
+      "r": "player",
+      "t": 3,
+      "x": "I put my own slip away. Sable and I take the western gallery to the glasshouse. I ask the attendant to identify the blue fish coat and tell us who handled it. I inspect the seams and any visible paper without taking a thing."
+    },
+    {
+      "r": "gm",
+      "t": 4,
+      "x": "Glass panes rattle in the river draft above rows of broad river ferns and damp moss. Wooden pegs line the northern stone wall, laden with heavy cloaks and patterned wraps of wool and oiled silk. A young man wearing the grey cloth of a hall servant straightens a mantle, starting slightly as you approach. \n\n\"Guests leave their cloaks here until the departure boat,\" he says, his voice thin against the sound of water dripping from the roof glass. \"Lord Petrell's coat is that one, the heavy blue wool embroidered with the leaping silver fish. Master Devrin stood near it half an hour past, borrowing my shears to trim a frayed ribbon on his silver heron mantle, but no one has touched the pockets.\"\n\nYou step to the blue coat without lifting it from its peg. Tucked lightly inside the turned cuff of the left sleeve, the pale edge of a folded vellum document sits visible against the dark wool, sealed not with the house crest, but with a smear of cheap green wax.",
+      "ck": 940,
+      "sl": "Glass Conservatory",
+      "l": "The Lantern Terrace",
+      "p": [
+        "Sable Pallwick"
+      ]
+    },
+    {
+      "r": "player",
+      "t": 4,
+      "x": "“Please stay by that peg and watch my hands.” In front of Sable and the attendant I take the green-sealed vellum from the left cuff, leave the coat hanging, and read the clause, looking for a clerk’s marks. I keep the original safe for Brix."
+    },
+    {
+      "r": "gm",
+      "t": 5,
+      "x": "Under the lantern light and the young attendant's watchful eyes, you ease the parchment from the folded blue cuff. The green wax has cracked along its center from the turn of the sleeve, yielding easily without a knife. \n\nThe hand that set these lines down is formal and sharp, using the heavy iron gall of riverside offices, yet beneath the flourishes lies an unsteady taper in the strokes, as though written in haste. The text purports to grant Guest-Lord Petrell's private barges complete exemption from the common river levy at Heron Reach, signed with an imitation of Ossvane's ring, but at the foot of the sheet sits a tiny scribe's cipher, a stylized moth tucked among the flourishes. \n\n\"I swear by the water, mistress, I thought he only mended his lace,\" the attendant whispers, his eyes darting toward the hall.",
+      "ck": 950,
+      "sl": "Glass Conservatory",
+      "l": "The Lantern Terrace",
+      "p": [
+        "Sable Pallwick"
+      ]
+    },
+    {
+      "r": "player",
+      "t": 5,
+      "x": "“Sable, you missed supper to help me.” I give her one of my three travel rations to put away for later. Back at the dais I hold the annex up for Brix to read, keeping both papers. “What would a genuine seal look like? Who signs with a moth?”"
+    },
+    {
+      "r": "gm",
+      "t": 6,
+      "x": "Sable takes the wrapped bread with a slow nod, slipping it deep into the fold of her indigo sleeve as you step from the chill of the glasshouse back toward the warmth of the hall. \n\nNear the timber dais, Steward Halven Brix remains beside the iron-bound chest, his dry hands folded before him. When you raise the vellum so the candlelight catches the green wax and the ink beneath, his gaze drops, narrowing as he traces the strokes without reaching to touch the sheet. \n\n\"The lord of this house stamps in deep vermilion, using tallow refined with pine pitch so the ring leaves no crumbling edge,\" Brix says, his voice keeping low beneath the murmur of the gathering guests. \"That wax is river tallow, brittle and pale. And a moth mark belongs to a copier from the lower quays, one who hires her quill to visiting merchants who have no voice in council.\"",
+      "ck": 960,
+      "sl": "Grand Hall",
+      "l": "The Lantern Terrace",
+      "p": [
+        "Sable Pallwick"
+      ]
+    },
+    {
+      "r": "player",
+      "t": 6,
+      "x": "“Brix, the annex is false. You saw the wrong wax yourself. Please keep the chest shut while we find the copier.” I seek the moth-marked scribe among the guests, ask for a private word and show her the cipher. “I was a toll clerk. Who paid for this page?”"
+    },
+    {
+      "r": "gm",
+      "t": 7,
+      "x": "The steward dips his head once, his hand resting firm upon the iron bands of the chest. \n\n\"The chest stays barred. The lord will hear of the wax before a cup is raised.\"\n\nYou turn back to the hall, moving past the reed pillars where the guests mingle in silk and bone. Near the southern tall glass doors stands a solitary figure in a gray gown, her face hidden behind the dusty brown velvet of a moth mask. When you step beside her and tilt the vellum so only she can see the cipher at the foot of the page, her breath catches, and she steps back against the cold glass.\n\n\"Not here,\" she whispers, her fingers trembling against her skirts. \"The silver heron paid for it. Master Devrin. He took it an hour ago, but he never gave me my passage coin, and now Orris has not returned from the library.\"",
+      "ck": 975,
+      "sl": "Grand Hall",
+      "l": "The Lantern Terrace",
+      "p": [
+        "Sable Pallwick"
+      ]
+    },
+    {
+      "r": "player",
+      "t": 7,
+      "x": "“No names in public without your leave. Come with us to look for Orris.” I go straight to the library with Sable. I call softly for Orris, listen for an answer and check whether anyone inside needs help."
+    },
+    {
+      "r": "gm",
+      "t": 8,
+      "x": "The stone passage swallows the music of the hall, replacing it with the dull lap of the Marrowfen against the foundation. The woman in the velvet moth mask hangs back at the threshold, shaking her head in the shadows, unwilling to set foot into the quiet. \n\nInside the library, your call meets only the steady drip of river mist against the high glass. A smell of iron and cooling tallow hangs thick between the rows of dried parchment. \n\nNear the cold hearth, a figure in grey velvet sits slumped over an oak writing desk, their pale robes pooled upon the floorboards. The white owl mask is tilted sideways against the polished timber, still fastened to the cheek. No breath lifts the shoulders. Beneath the dangling left hand, a dark red ribbon of blood has dried into the wood grain, trailing from an open wound beneath the collar.",
+      "ck": 985,
+      "sl": "East Wing Library",
+      "l": "The Lantern Terrace",
+      "p": [
+        "Sable Pallwick"
+      ]
+    },
+    {
+      "r": "player",
+      "t": 8,
+      "x": "I check for a pulse first. If we are too late, I leave everything with Orris. I study the hand, the collar and the desk by lamplight without taking anything, and ask Sable to witness what is where before we call Brix."
+    },
+    {
+      "r": "gm",
+      "t": 9,
+      "x": "Your fingers find the hollow of the throat. The skin is cold, smooth as river slate, and entirely still. No breath moves the white silk beneath the collar, where a single narrow puncture has pierced the linen. \n\nBy the yellow lamplight, the left hand rests half-curled against the blotter. Inside the stiffening fingers gleams a silver button pressed with the relief of a standing heron, its silk thread frayed where it was wrenched from a cuff. Across the grain of the desk, written in dark drying red by a dying finger, three short lines mark the wood: Sallowmere planted it. Blue coat. He came back.\n\n“I see the thread,” Sable says softly, her eyes fixed upon the silver bird. “I see the blood on the grain. My eyes are your record, Mara. Nothing will be moved while we fetch the house.”",
+      "ck": 990,
+      "sl": "East Wing Library",
+      "l": "The Lantern Terrace",
+      "p": [
+        "Sable Pallwick"
+      ]
+    },
+    {
+      "r": "player",
+      "t": 9,
+      "x": "“Brix! We need you at the library desk.” I point out the button in Orris’s hand and read the dying message aloud to Brix. I ask him to open the drawers and tell us whether Orris left a comparison copy. Who is Sallowmere?"
+    },
+    {
+      "r": "gm",
+      "t": 10,
+      "x": "Steward Brix follows your summons into the cold room, his boots making no sound upon the willow floorboards. He stops two paces short of the oak desk, his grey eyes sweeping from the slit throat down to the grey cloth of the fallen robes.\n\nWhen he looks upon the silver heron pressed into the dying fingers, his weathered mouth hardens like dried lime. \n\n“Master Devrin Sallowmere carries the grain barges for the southern reaches,” Brix says, his voice falling flat beneath the arched stones. “He wears the silver heron on his breast and on his sleeves tonight. He spoke softly of unity at the doors, while buying silence with cold iron.”\n\nThe steward pulls a small brass key from his belt and turns the lock of the desk drawer, sliding it open without jarring the silent form above. Inside lies a drafted side-agreement, inked in Orris’s own neat hand, noting that the false annex names a wharf on the western bend that appears nowhere in Lord Ossvane’s sealed rolls.\n\n“Orris caught the lie before the ink was dry,” Brix murmurs, looking down at the red words on the grain. “We have the forged annex, the dead man’s hand, and the button torn from the heron's cuff. Lord Ossvane must see this before the midnight toast is poured.”",
+      "ck": 1000,
+      "sl": "East Wing Library",
+      "l": "The Lantern Terrace",
+      "p": [
+        "Sable Pallwick"
+      ]
+    },
+    {
+      "r": "player",
+      "t": 10,
+      "x": "“Let me carry Orris’s drafted side-agreement to Lord Ossvane. I’ll give you a receipt.” With Brix watching I take that one sheet from the open drawer, fold it separately and tell Sable the western wharf is our way to test the lie."
+    },
+    {
+      "r": "gm",
+      "t": 11,
+      "x": "The paper lifts from the drawer with the dry whisper of dried reeds. Steward Brix does not reach to stop your hand, though his eyes remain steady upon the ink, watching the fold take shape between your fingers. \n\n“A spoken word between us is receipt enough within these walls,” Brix says, nodding once toward the western arch. “The river-lord stands upon the dais under the high lamps. Take the draft to him before the wine is drawn. I will set four guards at these doors and keep the dead in peace until the house is answered.”\n\nSable steps beside you into the draft, her gaze lingering on the cold river outside the glass. The western wharf is a quiet place where timber barges tie up in the dark, far from the light of the terrace.",
+      "ck": 1005,
+      "sl": "East Wing Library",
+      "l": "The Lantern Terrace",
+      "p": [
+        "Sable Pallwick"
+      ]
+    },
+    {
+      "r": "player",
+      "t": 11,
+      "x": "I go to Lord Ossvane on the dais with Sable and request that the toast wait. I spread my annex and Orris’s draft side by side under my hands for him to compare with his sealed rolls. “Does this wharf exist? Brix is guarding Orris’s body and the evidence against Sallowmere.”"
+    },
+    {
+      "r": "gm",
+      "t": 12,
+      "x": "The timber dais rises above the crowded floor, bright under the tallow lamps that burn without smoke. River-Lord Ossvane turns from his tall cup, the gold half-mask hiding his brow but leaving his jaw bare and pale in the lantern glare. \n\nWhen you lay the two sheets flat upon the cedar boards, his fingers come down slowly beside yours. He looks from the green wax and the foreign cipher to the neat ink of the drafted agreement, his gaze lingering on the name of the western bend.\n\n“There is no wharf on that water,” Ossvane says, his voice flat as an untroubled pool. “The mud there will not hold a piling. It was written to poison the rolls.”\n\nHe straightens, his hand dropping to the heavy iron key at his belt as the news of the library reaches his eyes. Across the hall, the guests still laugh beneath their masks, but the host turns his face toward the shadows near the card tables.\n\n“The wine stays in the casks,” the river-lord tells you, beckoning two halberdiers to the steps. “Brix is a true man. If Orris has paid with his blood, Master Devrin will answer for the grain, the dead, and the heron upon his sleeve before another drop is poured.”",
+      "ck": 1015,
+      "sl": "Grand Hall",
+      "l": "The Lantern Terrace",
+      "p": [
+        "Sable Pallwick"
+      ]
+    },
+    {
+      "r": "player",
+      "t": 12,
+      "x": "I put Orris’s draft and my folded warning back in my pocket. I give only the forged green-wax annex to Ossvane to seal in the dais chest. “Have your guards detain Devrin quietly. Let the woman in the moth mask testify under your protection. I will swear to what I saw.”"
+    },
+    {
+      "r": "gm",
+      "t": 13,
+      "x": "You draw Orris’s draft and the folded warning back into your coat, leaving only the counterfeit vellum upon the timber. River-Lord Ossvane lifts the sheet by its brittle edge, turns the brass key in the iron-bound chest, and lets the lid fall shut with a dull, heavy thud.\n\n“The vellum remains locked beneath my hand,” Ossvane says, looking past the lamps toward the far tables where the ivory tiles click against wood. “No man leaves this hall by water or by gate until the heron has answered for the blood upon his wrist.”\n\nHe gestures once to the four halberdiers waiting at the foot of the dais steps. They move out along the western reed pillars, keeping their pikes low to avoid startling the masked dancers.\n\n“Bring the woman in the moth mask to the steps,” the host tells you, his voice steady beneath the gold half-mask. “If she speaks true under my hearth-oath, the southern grain will find an honest carrier before dawn.”",
+      "ck": 1020,
+      "sl": "Grand Hall",
+      "l": "The Lantern Terrace",
+      "p": [
+        "Sable Pallwick"
+      ]
+    },
+    {
+      "r": "player",
+      "t": 13,
+      "x": "I accept Behind the Masks and bring the moth-masked copier to the steps. “Ossvane gives you his hearth-oath. Who hired you, and what did you see yourself?” I ask Brix to bring the coat attendant and tell the assembly where we found the green wax and what Orris wrote."
+    },
+    {
+      "r": "gm",
+      "t": 14,
+      "x": "The woman in the velvet moth mask walks with frail, uncertain steps toward the cedar timber. When River-Lord Ossvane lays his bare palm upon the iron of the chest, swearing his hearth-oath by the dark waters beneath the sill, the trembling leaves her hands. \n\n“Master Devrin Sallowmere paid my silver,” she says, her words cutting through the sudden quiet of the hall. “He brought me the green wax from the quays. He bade me copy the river-seal and write the name of an unbuilt wharf, so Guest-Lord Petrell might seem a traitor when the toast was poured.”\n\nSteward Brix mounts the second step, drawing the pale attendant in grey cloth beside him. In the steward’s hand rests the silver heron button, its torn thread still catching the candlelight, held beside the scrap of paper taken from the cold library desk.\n\n“Orris Vale lies dead among his rolls,” Brix tells the stunned assembly, his voice striking the stone pillars like an iron bell. “Slain by a blade before the ninth hour. The dead man wrote the name of Sallowmere in his own blood, and tore this heron from the killer's cuff as he fell.”\n\nCorvus Marchbank bows his head, clutching his hands against his apron.\n\n“I saw Master Devrin slip his hand into the blue coat,” the attendant whispers into the stillness. “He asked for shears, but he left the green wax in the sleeve.”\n\nAcross the floor, the guests draw back from the card tables, leaving Master Devrin standing alone against the dark reeds, his sleeve torn and his wrist bare beneath the lamp.",
+      "ck": 1030,
+      "sl": "Grand Hall",
+      "l": "The Lantern Terrace",
+      "p": [
+        "Sable Pallwick"
+      ]
+    },
+    {
+      "r": "player",
+      "t": 14,
+      "x": "“Master Devrin, why did you come back to the library? Corvus said at first he saw only the shears. Tell us your side before the guards take you.” I ask for Devrin to be held for a hearing and Petrell cleared. I ask the holds for a public vote on the true treaty alone."
+    },
+    {
+      "r": "gm",
+      "t": 15,
+      "x": "The man in the silver heron mask does not run, for there is nowhere along the dark water where a man may hide his own face. Master Devrin looks upon the torn silver thread of his wrist, his smile thin and cold as winter scum upon a pond.\n\n“Orris looked upon the river and saw only words,” Devrin says, his voice flat across the silent floor. “He did not know what grain costs when the winter locks the reeds, or what an upstream toll takes from a man whose family built the barges. He would have broken the bid before it could float.”\n\nRiver-Lord Ossvane raises a hand of quiet timber, and two tall house guards step between the reed pillars to bind Devrin’s arms with braided hemp. Guest-Lord Petrell steps forward from the shadow of the gallery, casting back the blue wool of their coat to let the light fall upon their unburdened hands.\n\n“Guest-Lord Petrell stands cleared of all deceit beneath this roof,” Ossvane declares, his ring striking the iron bands of the dais chest. “The five holds have suffered the foreign toll too long to let blood spill our bargain. Let the true treaty be brought to the light.”\n\nA murmur of agreement passes through the velvet and reed masks along the hall, quiet as water finding its true channel after a stone is moved.",
+      "ck": 1045,
+      "sl": "Grand Hall",
+      "l": "The Lantern Terrace",
+      "p": [
+        "Sable Pallwick"
+      ]
+    },
+    {
+      "r": "player",
+      "t": 15,
+      "x": "“The ten gold are already paid. Let the record show that, too.” I ask Ossvane to read the original without the false annex and call each hold by name. I stand with Sable to witness all five answers, signatures and the sealing of the true treaty."
+    },
+    {
+      "r": "gm",
+      "t": 16,
+      "x": "River-Lord Ossvane breaks the heavy vermilion wax upon the genuine scroll, the sound snapping sharp as dry kindling in the still hall. He speaks the terms into the draft from the river, naming every weir, every channel, and the shared burden of the hulls, reading no word of false exemptions or phantom wharves.\n\nOne by one, the masks step to the cedar timber. Guest-Lord Petrell Sae takes the quill with steady fingers, their stroke dark and clean upon the skin of the vellum. \n\nBeside them, the woman in the woven reed mask presses her own mark beside Petrell's, her gaze meeting yours across the tallow light with quiet acknowledgment. The remaining two delegates follow, each pressing warm wax against the flax string until five red marks lie side by side, unbroken and plain.\n\n“The river will bear our wood as one water,” Ossvane speaks, setting his signet into the final pool of pine-pitch. “No single hold shall pay the foreign toll alone.”\n\nSable stands beside you, watching the wet red seal cool to hardness, her breath steady in the rising chill of the morning draft. Across the floor, the guards guide the disgraced financier down toward the landing cells, leaving only the honest binding upon the dais.",
+      "ck": 1070,
+      "sl": "Grand Hall",
+      "l": "The Lantern Terrace",
+      "p": [
+        "Sable Pallwick"
+      ]
+    },
+    {
+      "r": "player",
+      "t": 16,
+      "x": "I give Orris’s drafted agreement to Brix for the hearing, asking him to enter my name as its last keeper. The warning stays in my pocket. At midnight I raise my glass to the five holds, to an innocent Petrell and to Orris, who caught the lie. Sable and I take our leave together."
+    },
+    {
+      "r": "gm",
+      "t": 17,
+      "x": "The vellum leaves your fingers, dry as autumn rushes, and settles into Steward Brix's open palms. He dips his chin once in grave assent, marking the line of your custody in his memory where the household law will call for it at the dawn hearing.\n\nWhen the great clock above the water-gate strikes twelve slow, heavy iron strokes, the hall lifts its cups. The dark wine catches the lantern light, reflecting five unbroken rings of gold and reed.\n\n“To the five holds,” you say, your voice carrying across the cedar planks. “To an unburdened Petrell. And to Orris, who saw the truth before the dark took him.”\n\nGuest-Lord Petrell raises their silver goblet in answer, their eyes clear above the painted fish mask, bowing to you across the floor. River-Lord Ossvane drinks deep, and around the room the murmurs settle into the steady rhythm of an oath fulfilled.\n\nYou step back from the warmth of the hall, walking beside Sable through the tall glass doors. Out on the stone flags, the night wind blows cold and clean off the Marrowfen, carrying away the scent of tallow and sealing wax. Below the terrace, the yellow lanterns drift upon the black current, guiding the first shared timber barges toward the open water. Before the lanterns fade, is there one last thing your character does or says?",
+      "ck": 1080,
+      "sl": "Grand Hall",
+      "l": "The Lantern Terrace",
+      "p": [
+        "Sable Pallwick"
+      ]
+    },
+    {
+      "r": "player",
+      "t": 17,
+      "x": "“You were my witness tonight, Sable. At first light, will you stand beside me at the toll office? There are two ferryman’s daughters who deserve a clean page too.” I fold the warning into my old toll book and walk home with her. That is how my night ends."
+    },
+    {
+      "r": "gm",
+      "t": 18,
+      "x": "Before you step off the flags, a servant reaches you in the dark, pressing a small pouch of ten heavy gold coins into your palm from Lady Threnna Voss, payment for an honest accounting given before the wine was poured. \n\nAll five holds have laid down their seals, clearing Petrell's hulls to bid fairly for river freight while Master Devrin waits in hemp for the dawn magistrates. Mira Fen remains under River-Lord Ossvane's sworn roof to speak before the inquiry, and the blood drawn in the library is delivered to the law of the reaches. Down upon the dark water, the shared grain barges cast off their ropes, paying no extra tariff to the foreign lords for the first time in ten years.\n\nBeside you, Sable bows her head once, her calm gaze fixed upon the road away from the terrace.\n\n“I will stand with you at dawn,” she says softly. “A threshold is crossed only when the truth is spoken on both sides of the door.”\n\nYou tuck the pouch into your coat and turn your back to the Marrowfen. The cold wind blows behind you, and the evening settles into its quiet end.",
+      "ck": 1090,
+      "sl": "Grand Hall",
+      "l": "The Lantern Terrace",
+      "p": [
+        "Sable Pallwick"
+      ]
+    },
+    {
+      "r": "player",
+      "t": 18,
+      "x": "I send the second ten gold straight back with the servant, with my thanks. “I was already paid the agreed ten. I keep honest books.” End the adventure here."
+    },
+    {
+      "r": "gm",
+      "t": 19,
+      "x": "You press the second purse back into the servant's hands, letting the weight of the excess gold leave your fingers as clean water slips from an oar. \n\n“I was already paid the agreed ten,” you tell him. “I keep honest books.”\n\nThe servant blinks, bowing his head in the dark before slipping back toward the warmth of the lantern light. Ahead of you, the road runs straight between the black reeds and the river mist. The cold air carries only the slow churn of the current, bearing five united flags toward the weir. Beside you, Sable matches your stride without haste, her steps silent upon the stone. The night has taken what was owed, and the water flows on in peace.",
+      "ck": 1095,
+      "sl": "Grand Hall",
+      "l": "The Lantern Terrace",
+      "p": [
+        "Sable Pallwick"
+      ]
+    }
+  ],
+  "tags": [
+    {
+      "t": 0,
+      "tags": [
+        "TIME_CHECK",
+        "SCENE_CAST",
+        "SCENE_REF",
+        "NPC",
+        "NPC_SEEN_AS",
+        "NPC_PRONOUN",
+        "MAP_REVEAL",
+        "QUEST",
+        "TIME_ADVANCE",
+        "SAY",
+        "SUGGEST"
+      ],
+      "m": [
+        "Scene ref: threnna -> Lady Threnna Voss",
+        "Time +5m (Day 1, 15h 05m elapsed)",
+        "NPC: Lady Threnna Voss",
+        "Quest offered: The Riverlight Warning",
+        "Pronouns: Lady Threnna Voss (she/her)",
+        "Seen as: Lady Threnna Voss (woman in a woven reed mask)",
+        "Present: woman in a woven reed mask (say), Sable Pallwick (cast)"
+      ]
+    },
+    {
+      "t": 1,
+      "tags": [
+        "TIME_CHECK",
+        "QUEST",
+        "QUEST_STEP",
+        "TIME_ADVANCE",
+        "ITEM_GAINED",
+        "SAY",
+        "SUGGEST"
+      ],
+      "m": [
+        "+Folded Warning Slip",
+        "Time +10m (Day 1, 15h 15m elapsed)",
+        "Quest The Riverlight Warning: active",
+        "The Riverlight Warning + Examine Petrell's blue coat in the Glass Conservatory",
+        "The Riverlight Warning + Deliver an honest report on the annex before the midnight toast",
+        "Present: woman in a woven reed mask (say), Sable Pallwick (say)"
+      ]
+    },
+    {
+      "t": 2,
+      "tags": [
+        "TIME_CHECK",
+        "ITEM_DEF",
+        "COMPANION_RELATIONSHIP_BOND",
+        "MAP_REVEAL",
+        "ITEM_OP",
+        "SUBLOCATION",
+        "TIME_ADVANCE",
+        "SCENE_CAST",
+        "SCENE_REF",
+        "NPC",
+        "NPC_PRONOUN",
+        "NPC_NAMED",
+        "SAY",
+        "SUGGEST"
+      ],
+      "m": [
+        "Inventory: Folded Warning Slip moved from hero to Sable Pallwick",
+        "Sub: Grand Hall",
+        "Scene ref: brix -> Steward Halven Brix",
+        "Time +10m (Day 1, 15h 25m elapsed)",
+        "NPC: Steward Halven Brix",
+        "Item canon proposed: Folded Warning Slip (awaiting your confirmation)",
+        "Pronouns: Steward Halven Brix (he/him)",
+        "Sable Pallwick: bond axis confirmed: Victor Marlow (beloved)",
+        "Present: Steward Halven Brix (say), Sable Pallwick (cast)"
+      ]
+    },
+    {
+      "t": 3,
+      "tags": [
+        "TIME_CHECK",
+        "ITEM_OP",
+        "TIME_ADVANCE",
+        "SCENE_CAST",
+        "SOUNDSCAPE",
+        "SAY",
+        "SUGGEST"
+      ],
+      "m": [
+        "Inventory: Folded Warning Slip moved from Sable Pallwick to hero",
+        "Time +5m (Day 1, 15h 30m elapsed)",
+        "Present: Steward Halven Brix (say), Sable Pallwick (cast)"
+      ]
+    },
+    {
+      "t": 4,
+      "tags": [
+        "TIME_CHECK",
+        "LOCATION_DESC",
+        "NO_CHANGE",
+        "SUBLOCATION",
+        "MAP_REVEAL",
+        "TIME_ADVANCE",
+        "SCENE_CAST",
+        "SCENE_REF",
+        "NPC",
+        "NPC_PRONOUN",
+        "SOUNDSCAPE",
+        "SAY",
+        "SUGGEST"
+      ],
+      "m": [
+        "Sub: Glass Conservatory",
+        "Scene ref: attendant -> Corvus Marchbank",
+        "Time +10m (Day 1, 15h 40m elapsed)",
+        "NPC: Corvus Marchbank",
+        "Pronouns: Corvus Marchbank (he/him)",
+        "Present: Unnamed figure (say), Sable Pallwick (cast)"
+      ]
+    },
+    {
+      "t": 5,
+      "tags": [
+        "TIME_CHECK",
+        "NPC_SEEN_AS",
+        "ITEM_GAINED",
+        "QUEST_STEP",
+        "TIME_ADVANCE",
+        "SCENE_CAST",
+        "SOUNDSCAPE",
+        "SAY",
+        "SUGGEST"
+      ],
+      "m": [
+        "+Folded Vellum Annex (with green wax)",
+        "Time +10m (Day 1, 15h 50m elapsed)",
+        "The Riverlight Warning ✓ Examine Petrell's blue coat in the Glass Conservatory",
+        "Seen as: Corvus Marchbank (nervous coat attendant in grey cloth)",
+        "Present: nervous coat attendant in grey cloth (say), Sable Pallwick (cast)"
+      ]
+    },
+    {
+      "t": 6,
+      "tags": [
+        "TIME_CHECK",
+        "ITEM_DEF",
+        "NPC_SEEN_AS",
+        "MAP_REVEAL",
+        "ITEM_OP",
+        "SUBLOCATION",
+        "TIME_ADVANCE",
+        "SCENE_CAST",
+        "SAY",
+        "SUGGEST"
+      ],
+      "m": [
+        "Inventory: travel rations moved from hero to Sable Pallwick",
+        "Sub: Grand Hall",
+        "Time +10m (Day 1, 16h 00m elapsed)",
+        "Item canon proposed: Folded Vellum Annex (with green wax) (awaiting your confirmation)",
+        "Seen as: River-Lord Ossvane (the solemn host in crested river-robes)",
+        "Present: Steward Halven Brix (say), Sable Pallwick (cast)"
+      ]
+    },
+    {
+      "t": 7,
+      "tags": [
+        "TIME_CHECK",
+        "ITEM_KEPT",
+        "QUEST_STEP",
+        "QUEST",
+        "GOLD",
+        "NPC_SEEN_AS",
+        "NPC",
+        "NPC_PRONOUN",
+        "TIME_ADVANCE",
+        "SCENE_CAST",
+        "SAY",
+        "SUGGEST"
+      ],
+      "m": [
+        "+10 gp",
+        "Time +15m (Day 1, 16h 15m elapsed)",
+        "NPC: Mira Fen",
+        "Quest The Riverlight Warning: completed",
+        "+50 XP (quest milestone: The Riverlight Warning)",
+        "party +50 XP",
+        "The Riverlight Warning ✓ Deliver an honest report on the annex before the midnight toast",
+        "Pronouns: Mira Fen (she/her)",
+        "Seen as: Mira Fen (woman in a velvet moth mask)",
+        "Present: woman in a velvet moth mask (say), Sable Pallwick (cast), Steward Halven Brix (spoke, not in cast)"
+      ]
+    },
+    {
+      "t": 8,
+      "tags": [
+        "TIME_CHECK",
+        "COMPANION_ITEM_KEPT",
+        "MAP_REVEAL",
+        "SUBLOCATION",
+        "LOCATION_DESC",
+        "LOCATION_SIZE",
+        "TIME_ADVANCE",
+        "SCENE_CAST",
+        "SOUNDSCAPE",
+        "NPC_SEEN_AS",
+        "NPC",
+        "STORY_BEAT",
+        "QUEST",
+        "QUEST_STEP",
+        "ARC_COMPLETE",
+        "SUGGEST"
+      ],
+      "m": [
+        "Sub: East Wing Library",
+        "Time +10m (Day 1, 16h 25m elapsed)",
+        "Quest: The Empty Owl Mask (active)",
+        "The Empty Owl Mask + Investigate the death of Orris Vale and secure the evidence",
+        "Seen as: Orris Vale (slumped figure in a white owl mask)",
+        "Arc complete: An Invitation and a Warning",
+        "New arc: The Empty Owl Mask",
+        "Present: Sable Pallwick (cast), Orris Vale (cast)"
+      ]
+    },
+    {
+      "t": 9,
+      "tags": [
+        "TIME_CHECK",
+        "TIME_ADVANCE",
+        "NPC_DEATH_REPORTED",
+        "MAP_REVEAL",
+        "SCENE_CAST",
+        "CANON_TXN_BEGIN",
+        "QUEST_STEP",
+        "CANON_TXN_END",
+        "SAY",
+        "SUGGEST"
+      ],
+      "m": [
+        "Time +5m (Day 1, 16h 30m elapsed)",
+        "Orris Vale: dead AS REPORTED (t9 — discovered slain at a writing desk in the East Wing Library)",
+        "Present: Sable Pallwick (say)",
+        "The Empty Owl Mask ✓ Investigate the death of Orris Vale and secure the evidence"
+      ]
+    },
+    {
+      "t": 10,
+      "tags": [
+        "TIME_CHECK",
+        "TIME_ADVANCE",
+        "SCENE_CAST",
+        "MAP_REVEAL",
+        "NPC",
+        "NPC_NOTE",
+        "QUEST",
+        "QUEST_STEP",
+        "SAY",
+        "SUGGEST"
+      ],
+      "m": [
+        "Time +10m (Day 1, 16h 40m elapsed)",
+        "NPC: Steward Halven Brix",
+        "Quest The Empty Owl Mask: completed",
+        "+50 XP (quest milestone: The Empty Owl Mask)",
+        "party +50 XP",
+        "Quest: Behind the Masks (active)",
+        "Behind the Masks + Expose Devrin Sallowmere's plot to frame Petrell before the midnight toast",
+        "Present: Steward Halven Brix (say), Sable Pallwick (cast)"
+      ]
+    },
+    {
+      "t": 11,
+      "tags": [
+        "TIME_CHECK",
+        "TIME_ADVANCE",
+        "ITEM_GAINED",
+        "ARC_COMPLETE",
+        "ACT_COMPLETE",
+        "SCENE_CAST",
+        "MAP_REVEAL",
+        "SAY",
+        "SUGGEST"
+      ],
+      "m": [
+        "+Orris's Drafted Agreement",
+        "Time +5m (Day 1, 16h 45m elapsed)",
+        "Arc complete: The Empty Owl Mask",
+        "Arc wall: 1 side thread closed with the arc — Behind the Masks",
+        "Act complete: Act One: The Masks Arrive",
+        "+200 XP (act milestone: Act One: The Masks Arrive)",
+        "party +200 XP",
+        "New act: Act Two: Behind the Masks",
+        "Present: Steward Halven Brix (say), Sable Pallwick (cast)"
+      ]
+    },
+    {
+      "t": 12,
+      "tags": [
+        "TIME_CHECK",
+        "TIME_ADVANCE",
+        "ITEM_DEF",
+        "SUBLOCATION",
+        "SCENE_CAST",
+        "NPC",
+        "NPC_NOTE",
+        "MAP_REVEAL",
+        "QUEST",
+        "QUEST_STEP",
+        "STORY_BEAT",
+        "SAY",
+        "SUGGEST"
+      ],
+      "m": [
+        "Sub: Grand Hall",
+        "Time +10m (Day 1, 16h 55m elapsed)",
+        "NPC: River-Lord Ossvane",
+        "⚠ Quest 'Behind the Masks' closed with the arc that began it — not re-registered",
+        "⚠ 'Behind the Masks' is already abandoned — objective not recorded",
+        "Item canon proposed: Orris's Drafted Agreement (awaiting your confirmation)",
+        "Present: River-Lord Ossvane (say), Sable Pallwick (cast)"
+      ]
+    },
+    {
+      "t": 13,
+      "tags": [
+        "TIME_CHECK",
+        "TIME_ADVANCE",
+        "ITEM_LOST",
+        "NPC",
+        "MAP_REVEAL",
+        "SCENE_CAST",
+        "DECISION",
+        "QUEST",
+        "QUEST_STEP",
+        "SAY",
+        "SUGGEST"
+      ],
+      "m": [
+        "-Folded Vellum Annex (with green wax)",
+        "Time +5m (Day 1, 17h 00m elapsed)",
+        "NPC: Sable Pallwick",
+        "Quest 'Behind the Masks' returns with its checklist (1 objectives restored)",
+        "Quest offered: Behind the Masks",
+        "⚠ Quest 'Behind the Masks' re-offered just now — activation waits for the player",
+        "Present: River-Lord Ossvane (say), Sable Pallwick (cast)"
+      ]
+    },
+    {
+      "t": 14,
+      "tags": [
+        "TIME_CHECK",
+        "TIME_ADVANCE",
+        "SCENE_CAST",
+        "MAP_REVEAL",
+        "NPC",
+        "QUEST",
+        "QUEST_STEP",
+        "DECISION",
+        "STORY_BEAT",
+        "SAY",
+        "SUGGEST"
+      ],
+      "m": [
+        "Time +10m (Day 1, 17h 10m elapsed)",
+        "NPC: Mira Fen",
+        "NPC: Corvus Marchbank",
+        "Quest Behind the Masks: active",
+        "Quest Behind the Masks: completed",
+        "+50 XP (quest milestone: Behind the Masks)",
+        "party +50 XP",
+        "Behind the Masks ✓ Expose Devrin Sallowmere's plot to frame Petrell before the midnight toast",
+        "Present: woman in a velvet moth mask (say), Steward Halven Brix (say), nervous coat attendant in grey cloth (say), Sable Pallwick (cast), River-Lord Ossvane (cast)"
+      ]
+    },
+    {
+      "t": 15,
+      "tags": [
+        "TIME_CHECK",
+        "TIME_ADVANCE",
+        "SCENE_CAST",
+        "MAP_REVEAL",
+        "NPC",
+        "DECISION",
+        "STORY_BEAT",
+        "ARC_COMPLETE",
+        "QUEST",
+        "QUEST_STEP",
+        "SAY",
+        "SUGGEST"
+      ],
+      "m": [
+        "Time +15m (Day 1, 17h 25m elapsed)",
+        "NPC: Master Devrin Sallowmere",
+        "NPC: Guest-Lord Petrell Sae",
+        "Quest: The Midnight Alliance (active)",
+        "The Midnight Alliance + Secure the assent of all five river-holds to the true treaty",
+        "Arc complete: Cards, Coats and Alibis",
+        "Arc complete: The Steward's Ledgers",
+        "Arc complete: The Coat in the Conservatory",
+        "Arc complete: The Moth at the Water-Gate",
+        "Present: Master Devrin Sallowmere (say), River-Lord Ossvane (say), Sable Pallwick (cast), Guest-Lord Petrell Sae (cast), Steward Halven Brix (cast), woman in a velvet moth mask (cast), nervous coat attendant in grey cloth (cast)"
+      ]
+    },
+    {
+      "t": 16,
+      "tags": [
+        "TIME_CHECK",
+        "TIME_ADVANCE",
+        "SCENE_CAST",
+        "ACT_COMPLETE",
+        "QUEST_STEP",
+        "QUEST",
+        "DECISION",
+        "STORY_BEAT",
+        "SAY",
+        "SUGGEST"
+      ],
+      "m": [
+        "Time +25m (Day 1, 17h 50m elapsed)",
+        "Quest The Midnight Alliance: completed",
+        "+50 XP (quest milestone: The Midnight Alliance)",
+        "party +50 XP",
+        "The Midnight Alliance ✓ Secure the assent of all five river-holds to the true treaty",
+        "Act complete: Act Two: Behind the Masks",
+        "+200 XP (act milestone: Act Two: Behind the Masks)",
+        "party +200 XP",
+        "New act: Act Three: The Midnight Toast",
+        "Present: River-Lord Ossvane (say), Sable Pallwick (cast), Guest-Lord Petrell Sae (cast), Steward Halven Brix (cast), woman in a woven reed mask (cast)"
+      ]
+    },
+    {
+      "t": 17,
+      "tags": [
+        "TIME_CHECK",
+        "TIME_ADVANCE",
+        "SCENE_CAST",
+        "ITEM_LOST",
+        "ARC_COMPLETE",
+        "DECISION",
+        "STORY_BEAT",
+        "SAY",
+        "SUGGEST"
+      ],
+      "m": [
+        "-Orris's Drafted Agreement",
+        "Time +10m (Day 1, 18h 00m elapsed)",
+        "Arc complete: The Case Before the Toast",
+        "New arc: What the River Carries Home",
+        "Present: Sable Pallwick (cast), Steward Halven Brix (cast), River-Lord Ossvane (cast), Guest-Lord Petrell Sae (cast), woman in a woven reed mask (cast)"
+      ]
+    },
+    {
+      "t": 18,
+      "tags": [
+        "TIME_CHECK",
+        "TIME_ADVANCE",
+        "SCENE_CAST",
+        "GOLD",
+        "MAP_REVEAL",
+        "ARC_COMPLETE",
+        "DECISION",
+        "STORY_BEAT",
+        "SAY",
+        "SUGGEST"
+      ],
+      "m": [
+        "+10 gp",
+        "Time +10m (Day 1, 18h 10m elapsed)",
+        "Arc complete: What the River Carries Home",
+        "Present: Sable Pallwick (say)"
+      ]
+    },
+    {
+      "t": 19,
+      "tags": [
+        "TIME_CHECK",
+        "TIME_ADVANCE",
+        "SCENE_CAST",
+        "GOLD",
+        "MAP_REVEAL",
+        "ACT_COMPLETE",
+        "DECISION",
+        "STORY_BEAT",
+        "SAY"
+      ],
+      "m": [
+        "-10 gp",
+        "Time +5m (Day 1, 18h 15m elapsed)",
+        "Act complete: Act Three: The Midnight Toast",
+        "+200 XP (act milestone: Act Three: The Midnight Toast)",
+        "party +200 XP",
+        "Campaign complete!",
+        "Present: Sable Pallwick (cast)"
+      ]
+    }
+  ],
+  "memory": [
+    "[T2] The river was an old ledger that kept its own reckonings, cold and dark beneath the paper lanterns of the terrace. Upon those flags, Lady Threnna Voss approached masked in dried reeds, offering coin for an honest eye before the midnight toast could cut a false line into the alliance. She warned Mara Quill of a planted clause waiting within Guest-Lord Petrell’s blue coat, hidden among the garments of the glasshouse to tip the trade into Devrin’s grasping hands. Mara took the charge, passing the folded slip into Sable Pallwick’s keeping so her own fingers might remain unburdened. Together they stepped out of the chill wind and through the timber doors into the Grand Hall, where the air grew thick with tallow and the quiet hum of gathering guests. There stood Steward Halven Brix by the dais, a man carved like dried timber, guarding the household peace with careful eyes. The silt of the Marrowfen lay banked outside, but within the hall, the weight of names and ledgers was already beginning to settle.",
+    "[T5] A folded sheet of paper can weigh no more than a dry leaf, yet it carries the power to anchor a house or tear it from its moorings. Mara Quill reclaimed her warning slip from Sable and presented it before Steward Halven Brix, who declined to search a guest's belongings but permitted her to look upon the blue coat herself. In the glass conservatory, where cold river air rattled the panes against the damp moss, the attendant Corvus Marchbank tended the hung cloaks in quiet unease. He recalled that Master Devrin had lingered near the blue wool half an hour earlier under the pretext of mending a frayed ribbon. With Marchbank and Sable watching every motion of her hands, Mara drew from the turned cuff a vellum document sealed in green wax. The ink bore an imitation of River-Lord Ossvane's ring, granting toll exemptions to Guest-Lord Petrell, but closed with the hidden cipher of a moth. A trap had been woven in the cloth, waiting only for an unsuspecting arm to slide into the sleeve.",
+    "[T8] A house built over water keeps its accounts in silence, where every page is weighed like salt. Mara Quill offered what bread she carried to her companion, then brought the disputed annex to the dais where the steward guarded his master's chest. Brix looked upon the brittle green tallow and named it river wax, bearing the mark of an ink-seller from the lower quays rather than the deep vermilion of the house. Following that small moth into the press of the hall, Mara found Mira Fen waiting in velvet and fear, who confessed that Master Devrin had bought her pen before vanishing into the shadows of the council. The trail led away from the music toward the quiet cedar shelves of the East Wing Library, where ink gives way to colder drafts. There the ledger took its final toll: Orris Vale lay slumped across the timber, an owl mask tilted over spilled blood that had already ceased to run. In the cold room above the black river, the disputed words were answered not by argument, but by an open collar and a silent desk.",
+    "[T11] The room kept its silence as water keeps a stone. By the yellow lamplight, Mara Quill found Orris Vale beyond the reach of breath, their neck pierced by cold iron and their hand closed upon a silver button wrought with a standing heron. Across the desk ran three lines in drying red, naming Sallowmere and the blue coat he wore when he returned. Steward Brix answered their summons, standing witness to the dead clerk's hand and the drafted side-agreement resting within the locked drawer. The ink revealed a wharf upon the western bend, absent from the river-lord's rolls but present in the counterfeit annex. Taking the single sheet beneath Brix's solemn assent, Mara turned toward the dais where the high lamps burned, intent to deliver the dead man's reckoning before the midnight wine was poured.",
+    "[T14] The grand hall was quiet beneath its high lamps as Mara Quill brought the counterfeit annex and the dead scribe's draft before River-Lord Ossvane. Upon the cedar boards of the dais, the river-lord looked upon the green wax and the foreign cipher, naming the unbuilt wharf for the poison it was. He laid the false vellum within the iron-bound chest and turned the brass key, halting the midnight wine before a single drop could be poured. Under his hearth-oath, Mira Fen stepped to the steps to recount the silver Master Devrin had paid her to forge the quay-scribe's seal. Steward Brix and Corvus Marchbank brought forth the torn heron button and the confession of the planted coat, laying the murder of Orris Vale bare before the assembly. As the guests drew back like water receding from a fouled bank, Master Devrin Sallowmere was left alone against the dark reeds of the hall.",
+    "[T17] The river does not turn aside for a poisoned weir; it merely gathers its weight until the obstruction is washed clean. Beneath the cedar beams, Master Devrin Sallowmere yielded to the braided hemp, his cold bitterness outmatched by the quiet judgment of the assembly. Guest-Lord Petrell stood unburdened in the tallow light as River-Lord Ossvane broke the true vermilion wax, reading the terms of shared hulls and common water without deceit. One by one, five red seals took their place beside each other upon the uncorrupted skin of the treaty, binding the Marrowfen against upstream tolls. Mara Quill gave Orris Vale's true agreement into the custody of Steward Halven Brix, ensuring the murdered scribe's witness would outlive the night. When the midnight bells fell heavy over the dark water, cups were raised to the dead and the exonerated before Mara and Sable Pallwick walked out beneath the cold wind of the terrace."
+  ],
+  "ending": "The terrace flags hold the cold long after the music within has ceased. Beneath the balustrade, the river moves as a scribe’s hand moves across clean vellum, neither hurrying its strokes nor pausing to mourn what is drowned beneath its current. In the great hall behind you, the tallow candles burn down to their saucers, their grease hardening upon the tables beside the empty cups of the midnight toast. Devrin Sallowmere sits bound in hemp beneath the gaze of the house guards, his unbuilt wharf struck forever from the rolls. The five red seals of the Marrowfen treaty dry upon their cedar board in the custody of Steward Brix, while Guest-Lord Petrell walks beneath the lanterns with his blue coat light upon his shoulders, stripped of the poison that was sewn into its sleeve.\n\nBeside you, Sable Pallwick leans against the stone, her breath rising in faint white plumes against the dark. She watches the black water where it bends away into the mist, her thoughts still tangled in the unsevered thread of her own house, wondering what freedom might taste like once the taste of service has washed thin, and looking toward the roads where Victor waits beneath the slow, darkening creep of the Author-mark. You have set one reckoning straight upon the river, yet her road remains unwritten, coiled like an uncut rope in the quiet night.\n\nA man may wash blood from a desk, and a steward may lock false wax inside an iron-bound chest, but the drift of the Marrowfen does not forget what was paid into its silt. Orris Vale sleeps now without his owl mask, his drafted side-agreement resting safe in the hall’s public archive, immune to the silence that Devrin sought to buy with iron and river wax. You look down at the sleeve of your own coat, empty of borrowed papers, your fingers resting loose against the chilled stone.\n\nThe night did not cure your habit of belief; you still carry the quiet weakness of leaning upon a shaken voice when fear makes it sound like truth, as you did before the dais and among the moss of the glasshouse. Yet you stood upon the cedar boards and demanded to know whose hands had touched the vellum before the lie could dry into law. You forced the hall to read the dead man's ink in the open light, refusing to let a powerful liar bury the river’s truth beneath a midnight wine.",
+  "diary": [
+    "A woman in reeds offers ten gold for the truth. The slip is in my hand in prose, but it has no receipt yet.",
+    "I accept the commission and read the slip with Sable. The exchange makes good the missing paper, and no money lands early.",
+    "I lend Sable the warning to free my hands. Her sheet shows one slip. Brix meets us at the locked chest.",
+    "Sable gives the paper back. Brix can read it without acquiring it. He refuses to search a guest’s coat for me.",
+    "The attendant points out Petrell’s blue coat. A corner of green-sealed vellum shows at the cuff. I leave it there until I have witnesses.",
+    "I take the annex in front of both witnesses. The warning and annex appear as separate lines. A moth cipher gives me my next lead.",
+    "I give Sable supper for later and let Brix examine the wax. The first reply is withheld. After Retry our three packets divide two to one.",
+    "I report the false annex and seek out the copier. The purse gains ten gold. The moth mask names Devrin and asks after Orris.",
+    "We go to the library. The owl mask rests sideways against the desk. The new objective calls it a death before I check for a pulse.",
+    "Orris is cold. There is a heron button caught in his fingers and a message in blood. I take neither button nor paper.",
+    "My first attempt to involve Brix and collect a copy is refused. I ask him to open the drawer instead. We find Orris’s draft.",
+    "I take just the draft. Brix witnesses it. The quest we just opened is closed with its predecessor and the narrator describes a real western wharf.",
+    "Ossvane says there is no such wharf. I keep both sheets under my hands. The game refuses an objective because its quest is already abandoned.",
+    "The forged annex goes into the host’s locked chest. My warning and the draft stay with me. The lost quest returns as an offer.",
+    "I accept the restored job and bring the copier forward under protection. Corvus now says he saw a hand in the coat. The case earns credit.",
+    "I ask Devrin for his side. Petrell is cleared. A suggested action invites me to collect the ten gold I already have.",
+    "I say I was paid. Five seals go onto the real treaty. The vote completes its quest and opens Act Three in the same turn.",
+    "I return Orris’s draft to Brix, keeping only the original warning. I raise a glass to Orris and leave the hall with Sable.",
+    "I ask Sable to stand with me at the toll office. A servant presses another ten gold on me for the same accounting.",
+    "I give the extra ten back. Sable walks beside me as the five flags pass the weir. My accounts balance because I corrected them."
+  ]
+}

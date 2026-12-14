@@ -1,0 +1,3026 @@
+{
+  "start": "2026-12-13T16:09:54-08:00",
+  "epilogue": "2026-12-13T16:31:43-08:00",
+  "blueprint": "The Silence Between Leaves v1.17",
+  "observed": [
+    "S3 accepted safe-conduct preview. No physical handoff in preview. S4 accepted Ring of Truth.",
+    "S5 dropped hero equipment tag. Later showed equipped. S6 mixed-format refusal. Retried identical input.",
+    "S12 Tracking 14 vs 10. Preview wanted Planted green cloth scrap. Revise. Successful inspection remained in story alongside error.",
+    "S13 and S16 reload after local save, verified sheets. S17 intervening gift. S18 recovery.",
+    "S23 suggestion: Present the snapped iron wedge and matching forged dispatches to both kings.",
+    "S24 Stillwater granted same Loop. S25 two mixed-format errors before simplified ring return.",
+    "S29 Revise unsupported companion item and proposed ration loss, next attempt mixed-format error. Simple gift applied once.",
+    "S41 half-loaf offer proposed full Travel ration. Revised. No new unit."
+  ],
+  "closedCost": 1.8933,
+  "totalCalls": 175,
+  "ledger": [
+    {
+      "t": 13,
+      "n": 9,
+      "unique": true,
+      "coin": 1700,
+      "items": [
+        {
+          "name": "travel rations",
+          "holder": "Ewan Reed",
+          "ref": "I5",
+          "uuid": "edb7ce14d4",
+          "charges": 2,
+          "eq": false
+        },
+        {
+          "name": "Forest safe-conduct",
+          "holder": "Ewan Reed",
+          "ref": "I7",
+          "uuid": "30bd489dab",
+          "charges": null,
+          "eq": false
+        },
+        {
+          "name": "Ring of Truth",
+          "holder": "Ewan Reed",
+          "ref": "I8",
+          "uuid": "47305e88de",
+          "charges": null,
+          "eq": true
+        },
+        {
+          "name": "Fae Loop",
+          "holder": "Ewan Reed",
+          "ref": "I9",
+          "uuid": "171c36df95",
+          "charges": null,
+          "eq": false
+        }
+      ]
+    },
+    {
+      "t": 16,
+      "n": 14,
+      "unique": true,
+      "coin": 1700,
+      "items": [
+        {
+          "name": "travel rations",
+          "holder": "Ewan Reed",
+          "ref": "I5",
+          "uuid": "edb7ce14d4",
+          "charges": 2,
+          "eq": false
+        },
+        {
+          "name": "Forest safe-conduct",
+          "holder": "Ewan Reed",
+          "ref": "I7",
+          "uuid": "30bd489dab",
+          "charges": null,
+          "eq": false
+        },
+        {
+          "name": "Ring of Truth",
+          "holder": "Ewan Reed",
+          "ref": "I8",
+          "uuid": "47305e88de",
+          "charges": null,
+          "eq": true
+        },
+        {
+          "name": "Fae Loop",
+          "holder": "Farren Rushmere",
+          "ref": "I9",
+          "uuid": "171c36df95",
+          "charges": null,
+          "eq": false
+        }
+      ]
+    },
+    {
+      "t": 17,
+      "n": 15,
+      "unique": true,
+      "coin": 1700,
+      "items": [
+        {
+          "name": "travel rations",
+          "holder": "Ewan Reed",
+          "ref": "I5",
+          "uuid": "edb7ce14d4",
+          "charges": 1,
+          "eq": false
+        },
+        {
+          "name": "Forest safe-conduct",
+          "holder": "Ewan Reed",
+          "ref": "I7",
+          "uuid": "30bd489dab",
+          "charges": null,
+          "eq": false
+        },
+        {
+          "name": "Ring of Truth",
+          "holder": "Ewan Reed",
+          "ref": "I8",
+          "uuid": "47305e88de",
+          "charges": null,
+          "eq": true
+        },
+        {
+          "name": "Fae Loop",
+          "holder": "Farren Rushmere",
+          "ref": "I9",
+          "uuid": "171c36df95",
+          "charges": null,
+          "eq": false
+        },
+        {
+          "name": "travel rations",
+          "holder": "Farren Rushmere",
+          "ref": "I15",
+          "uuid": "0a0f3c7f55",
+          "charges": 1,
+          "eq": false
+        }
+      ]
+    },
+    {
+      "t": 18,
+      "n": 15,
+      "unique": true,
+      "coin": 1700,
+      "items": [
+        {
+          "name": "travel rations",
+          "holder": "Ewan Reed",
+          "ref": "I5",
+          "uuid": "edb7ce14d4",
+          "charges": 1,
+          "eq": false
+        },
+        {
+          "name": "Forest safe-conduct",
+          "holder": "Ewan Reed",
+          "ref": "I7",
+          "uuid": "30bd489dab",
+          "charges": null,
+          "eq": false
+        },
+        {
+          "name": "Ring of Truth",
+          "holder": "Ewan Reed",
+          "ref": "I8",
+          "uuid": "47305e88de",
+          "charges": null,
+          "eq": true
+        },
+        {
+          "name": "Fae Loop",
+          "holder": "Ewan Reed",
+          "ref": "I9",
+          "uuid": "171c36df95",
+          "charges": null,
+          "eq": false
+        },
+        {
+          "name": "travel rations",
+          "holder": "Farren Rushmere",
+          "ref": "I15",
+          "uuid": "0a0f3c7f55",
+          "charges": 1,
+          "eq": false
+        }
+      ]
+    },
+    {
+      "t": 23,
+      "n": 22,
+      "unique": true,
+      "coin": 1700,
+      "items": [
+        {
+          "name": "travel rations",
+          "holder": "Ewan Reed",
+          "ref": "I5",
+          "uuid": "edb7ce14d4",
+          "charges": 1,
+          "eq": false
+        },
+        {
+          "name": "Forest safe-conduct",
+          "holder": "Ewan Reed",
+          "ref": "I7",
+          "uuid": "30bd489dab",
+          "charges": null,
+          "eq": false
+        },
+        {
+          "name": "Ring of Truth",
+          "holder": "Ewan Reed",
+          "ref": "I8",
+          "uuid": "47305e88de",
+          "charges": null,
+          "eq": true
+        },
+        {
+          "name": "Fae Loop",
+          "holder": "Ewan Reed",
+          "ref": "I9",
+          "uuid": "171c36df95",
+          "charges": null,
+          "eq": false
+        },
+        {
+          "name": "travel rations",
+          "holder": "Farren Rushmere",
+          "ref": "I15",
+          "uuid": "0a0f3c7f55",
+          "charges": 1,
+          "eq": false
+        }
+      ]
+    },
+    {
+      "t": 24,
+      "n": 22,
+      "unique": true,
+      "coin": 1700,
+      "items": [
+        {
+          "name": "travel rations",
+          "holder": "Ewan Reed",
+          "ref": "I5",
+          "uuid": "edb7ce14d4",
+          "charges": 1,
+          "eq": false
+        },
+        {
+          "name": "Forest safe-conduct",
+          "holder": "Ewan Reed",
+          "ref": "I7",
+          "uuid": "30bd489dab",
+          "charges": null,
+          "eq": false
+        },
+        {
+          "name": "Ring of Truth",
+          "holder": "Ewan Reed",
+          "ref": "I8",
+          "uuid": "47305e88de",
+          "charges": null,
+          "eq": true
+        },
+        {
+          "name": "Fae Loop",
+          "holder": "Ewan Reed",
+          "ref": "I9",
+          "uuid": "171c36df95",
+          "charges": null,
+          "eq": false
+        },
+        {
+          "name": "travel rations",
+          "holder": "Farren Rushmere",
+          "ref": "I15",
+          "uuid": "0a0f3c7f55",
+          "charges": 1,
+          "eq": false
+        }
+      ]
+    },
+    {
+      "t": 25,
+      "n": 21,
+      "unique": true,
+      "coin": 1700,
+      "items": [
+        {
+          "name": "travel rations",
+          "holder": "Ewan Reed",
+          "ref": "I5",
+          "uuid": "edb7ce14d4",
+          "charges": 1,
+          "eq": false
+        },
+        {
+          "name": "Forest safe-conduct",
+          "holder": "Ewan Reed",
+          "ref": "I7",
+          "uuid": "30bd489dab",
+          "charges": null,
+          "eq": false
+        },
+        {
+          "name": "Fae Loop",
+          "holder": "Ewan Reed",
+          "ref": "I9",
+          "uuid": "171c36df95",
+          "charges": null,
+          "eq": false
+        },
+        {
+          "name": "travel rations",
+          "holder": "Farren Rushmere",
+          "ref": "I15",
+          "uuid": "0a0f3c7f55",
+          "charges": 1,
+          "eq": false
+        }
+      ]
+    },
+    {
+      "t": 31,
+      "n": 20,
+      "unique": true,
+      "coin": 1700,
+      "items": [
+        {
+          "name": "Forest safe-conduct",
+          "holder": "Ewan Reed",
+          "ref": "I7",
+          "uuid": "30bd489dab",
+          "charges": null,
+          "eq": false
+        },
+        {
+          "name": "Fae Loop",
+          "holder": "Ewan Reed",
+          "ref": "I9",
+          "uuid": "171c36df95",
+          "charges": null,
+          "eq": false
+        },
+        {
+          "name": "travel rations",
+          "holder": "Farren Rushmere",
+          "ref": "I15",
+          "uuid": "0a0f3c7f55",
+          "charges": 1,
+          "eq": false
+        }
+      ]
+    },
+    {
+      "t": 38,
+      "n": 21,
+      "unique": true,
+      "coin": 1560,
+      "items": [
+        {
+          "name": "Forest safe-conduct",
+          "holder": "Ewan Reed",
+          "ref": "I7",
+          "uuid": "30bd489dab",
+          "charges": null,
+          "eq": false
+        },
+        {
+          "name": "Fae Loop",
+          "holder": "Ewan Reed",
+          "ref": "I9",
+          "uuid": "171c36df95",
+          "charges": null,
+          "eq": false
+        },
+        {
+          "name": "Travel ration",
+          "holder": "Ewan Reed",
+          "ref": "I23",
+          "uuid": "4204852377",
+          "charges": 2,
+          "eq": false
+        },
+        {
+          "name": "travel rations",
+          "holder": "Farren Rushmere",
+          "ref": "I15",
+          "uuid": "0a0f3c7f55",
+          "charges": 1,
+          "eq": false
+        }
+      ]
+    },
+    {
+      "t": 39,
+      "n": 21,
+      "unique": true,
+      "coin": 1510,
+      "items": [
+        {
+          "name": "Forest safe-conduct",
+          "holder": "Ewan Reed",
+          "ref": "I7",
+          "uuid": "30bd489dab",
+          "charges": null,
+          "eq": false
+        },
+        {
+          "name": "Fae Loop",
+          "holder": "Ewan Reed",
+          "ref": "I9",
+          "uuid": "171c36df95",
+          "charges": null,
+          "eq": false
+        },
+        {
+          "name": "Travel ration",
+          "holder": "Ewan Reed",
+          "ref": "I23",
+          "uuid": "4204852377",
+          "charges": 3,
+          "eq": false
+        },
+        {
+          "name": "travel rations",
+          "holder": "Farren Rushmere",
+          "ref": "I15",
+          "uuid": "0a0f3c7f55",
+          "charges": 1,
+          "eq": false
+        }
+      ]
+    },
+    {
+      "t": 40,
+      "n": 21,
+      "unique": true,
+      "coin": 1510,
+      "items": [
+        {
+          "name": "Forest safe-conduct",
+          "holder": "Ewan Reed",
+          "ref": "I7",
+          "uuid": "30bd489dab",
+          "charges": null,
+          "eq": false
+        },
+        {
+          "name": "Fae Loop",
+          "holder": "Ewan Reed",
+          "ref": "I9",
+          "uuid": "171c36df95",
+          "charges": null,
+          "eq": false
+        },
+        {
+          "name": "Travel ration",
+          "holder": "Ewan Reed",
+          "ref": "I23",
+          "uuid": "4204852377",
+          "charges": 2,
+          "eq": false
+        },
+        {
+          "name": "travel rations",
+          "holder": "Farren Rushmere",
+          "ref": "I15",
+          "uuid": "0a0f3c7f55",
+          "charges": 1,
+          "eq": false
+        }
+      ]
+    },
+    {
+      "t": 42,
+      "n": 21,
+      "unique": true,
+      "coin": 1510,
+      "items": [
+        {
+          "name": "Forest safe-conduct",
+          "holder": "Ewan Reed",
+          "ref": "I7",
+          "uuid": "30bd489dab",
+          "charges": null,
+          "eq": false
+        },
+        {
+          "name": "Fae Loop",
+          "holder": "Ewan Reed",
+          "ref": "I9",
+          "uuid": "171c36df95",
+          "charges": null,
+          "eq": false
+        },
+        {
+          "name": "Travel ration",
+          "holder": "Ewan Reed",
+          "ref": "I23",
+          "uuid": "4204852377",
+          "charges": 2,
+          "eq": false
+        },
+        {
+          "name": "travel rations",
+          "holder": "Farren Rushmere",
+          "ref": "I15",
+          "uuid": "0a0f3c7f55",
+          "charges": 1,
+          "eq": false
+        }
+      ]
+    }
+  ],
+  "notes": "Snapshot UUIDs were compared in full. The ledger lists 10 hex digits of SHA-256 only. The 40-row tag and health buffers were joined from overlapping campaign saves. Tags are the names and receipts the game persisted, not uncommitted responses.",
+  "version": "v1.1561",
+  "name": "Silence - Ewan Reed - 1561 custody",
+  "lastTurn": "2026-12-14T00:31:08.853Z",
+  "turns": 42,
+  "stats": {
+    "hp": 25,
+    "maxHp": 25,
+    "coinCp": 1510,
+    "xp": 1920,
+    "level": 3
+  },
+  "questHistory": {
+    "The Wild Skirmish": {
+      "title": "The Wild Skirmish",
+      "desc": "",
+      "objectives": [
+        {
+          "text": "Survive the border clash and win safe passage to the Forest Court",
+          "done": true
+        }
+      ],
+      "status": "completed",
+      "turn": 3
+    },
+    "The Promise Beneath the Boughs": {
+      "title": "The Promise Beneath the Boughs",
+      "desc": "",
+      "objectives": [
+        {
+          "text": "Audience King Rowan and secure a path home",
+          "done": true
+        }
+      ],
+      "status": "completed",
+      "turn": 4
+    },
+    "Into the Heart of the Swamp": {
+      "title": "Into the Heart of the Swamp",
+      "desc": "",
+      "objectives": [
+        {
+          "text": "Cross the border into the Twilight Marsh",
+          "done": true
+        },
+        {
+          "text": "Reach Reedglass Keep to seek audience with King Stillwater",
+          "done": true
+        }
+      ],
+      "status": "completed",
+      "turn": 11
+    },
+    "The Empty Cell": {
+      "title": "The Empty Cell",
+      "desc": "Investigate the Fen Court peat cells to confirm Auden is not held there.",
+      "objectives": [
+        {
+          "text": "Inspect the peat cells beneath Reedglass Keep",
+          "done": true
+        },
+        {
+          "text": "Examine the evidence in the named cell",
+          "done": true
+        }
+      ],
+      "status": "completed",
+      "turn": 12
+    },
+    "Two Letters, One Hand": {
+      "title": "Two Letters, One Hand",
+      "desc": "Investigate the eastern pits and find where the stolen heirs were taken.",
+      "objectives": [
+        {
+          "text": "Seek the Willow Mother's counsel or follow the old mine road east",
+          "done": true
+        }
+      ],
+      "status": "completed",
+      "turn": 21
+    },
+    "The Crown Below": {
+      "title": "The Crown Below",
+      "desc": "Free Auden and Willow from the Down Below and expose King Grist's conspiracy.",
+      "objectives": [
+        {
+          "text": "Rescue Prince Auden and Princess Willow from the royal cell tier",
+          "done": true
+        },
+        {
+          "text": "Defeat or escape the alerted goblin sentries",
+          "done": true
+        },
+        {
+          "text": "Expose King Grist's conspiracy to the courts",
+          "done": true
+        }
+      ],
+      "status": "completed",
+      "turn": 23
+    }
+  },
+  "quests": [],
+  "pack": [
+    [
+      "recurve bow",
+      1,
+      "I1",
+      "object",
+      null,
+      null
+    ],
+    [
+      "hunting knife",
+      1,
+      "I2",
+      "object",
+      null,
+      null
+    ],
+    [
+      "leather armor",
+      1,
+      "I3",
+      "object",
+      null,
+      null
+    ],
+    [
+      "trail kit",
+      1,
+      "I4",
+      "object",
+      null,
+      null
+    ],
+    [
+      "First aid kit",
+      1,
+      "I6",
+      "object",
+      null,
+      null
+    ],
+    [
+      "Forest safe-conduct",
+      1,
+      "I7",
+      "object",
+      null,
+      null
+    ],
+    [
+      "Fae Loop",
+      1,
+      "I9",
+      "object",
+      null,
+      null
+    ],
+    [
+      "Travel ration",
+      2,
+      "I23",
+      "stack",
+      2,
+      null
+    ]
+  ],
+  "companions": [
+    {
+      "name": "Prince Auden",
+      "party": false,
+      "pack": [
+        [
+          "improvised iron shiv",
+          1,
+          "I20",
+          "object",
+          null,
+          null
+        ],
+        [
+          "scraps of torn silken tunic",
+          1,
+          "I21",
+          "object",
+          null,
+          null
+        ],
+        [
+          "strip of braided leather twine",
+          1,
+          "I22",
+          "object",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "Princess Willow",
+      "party": false,
+      "pack": [
+        [
+          "improvised bone shiv",
+          1,
+          "I16",
+          "object",
+          null,
+          null
+        ],
+        [
+          "waterskin",
+          1,
+          "I17",
+          "object",
+          null,
+          null
+        ],
+        [
+          "scraps of charcoal-mapped cloth",
+          1,
+          "I18",
+          "object",
+          null,
+          null
+        ],
+        [
+          "tattered marsh mantle",
+          1,
+          "I19",
+          "object",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "Farren Rushmere",
+      "party": false,
+      "pack": [
+        [
+          "Yew quarterstaff",
+          1,
+          "I10",
+          "object",
+          null,
+          null
+        ],
+        [
+          "Sling with 20 stones",
+          1,
+          "I11",
+          "object",
+          null,
+          null
+        ],
+        [
+          "Leather armor",
+          1,
+          "I12",
+          "object",
+          null,
+          null
+        ],
+        [
+          "Pouch of dried marsh herbs",
+          1,
+          "I13",
+          "object",
+          null,
+          null
+        ],
+        [
+          "Carved bone mistletoe talisman",
+          1,
+          "I14",
+          "object",
+          null,
+          null
+        ],
+        [
+          "travel rations",
+          1,
+          "I15",
+          "stack",
+          1,
+          null
+        ]
+      ]
+    }
+  ],
+  "idCheck": {
+    "equippedAndCarried": 21,
+    "unique": 21,
+    "missing": 0,
+    "allocator": 24
+  },
+  "chapters": 10,
+  "health": [
+    {
+      "t": 0,
+      "input": 30097,
+      "cr": 23040,
+      "rag": 0
+    },
+    {
+      "t": 0,
+      "input": 31155,
+      "cr": 23040,
+      "rag": 0
+    },
+    {
+      "t": 1,
+      "input": 31358,
+      "cr": 23040,
+      "rag": 0
+    },
+    {
+      "t": 1,
+      "input": 32145,
+      "cr": 23040,
+      "rag": 0
+    },
+    {
+      "t": 2,
+      "input": 32346,
+      "cr": 23040,
+      "rag": 0
+    },
+    {
+      "t": 2,
+      "input": 33040,
+      "cr": 23040,
+      "rag": 0
+    },
+    {
+      "t": 3,
+      "input": 33598,
+      "cr": 23040,
+      "rag": 0
+    },
+    {
+      "t": 4,
+      "input": 35560,
+      "cr": 23040,
+      "rag": 0
+    },
+    {
+      "t": 5,
+      "input": 35911,
+      "cr": 23040,
+      "rag": 0
+    },
+    {
+      "t": 5,
+      "input": 33967,
+      "cr": 23040,
+      "rag": 1
+    },
+    {
+      "t": 5,
+      "input": 33967,
+      "cr": 23040,
+      "rag": 1
+    },
+    {
+      "t": 6,
+      "input": 34466,
+      "cr": 23040,
+      "rag": 0
+    },
+    {
+      "t": 7,
+      "input": 35700,
+      "cr": 23040,
+      "rag": 0
+    },
+    {
+      "t": 8,
+      "input": 34438,
+      "cr": 23040,
+      "rag": 1
+    },
+    {
+      "t": 9,
+      "input": 35589,
+      "cr": 23040,
+      "rag": 1
+    },
+    {
+      "t": 10,
+      "input": 36811,
+      "cr": 23040,
+      "rag": 1
+    },
+    {
+      "t": 11,
+      "input": 34966,
+      "cr": 23040,
+      "rag": 1
+    },
+    {
+      "t": 12,
+      "input": 35569,
+      "cr": 23040,
+      "rag": 1
+    },
+    {
+      "t": 12,
+      "input": 36112,
+      "cr": 23040,
+      "rag": 1
+    },
+    {
+      "t": 13,
+      "input": 38200,
+      "cr": 23342,
+      "rag": 1
+    },
+    {
+      "t": 14,
+      "input": 34771,
+      "cr": 23342,
+      "rag": 1
+    },
+    {
+      "t": 15,
+      "input": 36825,
+      "cr": 23413,
+      "rag": 1
+    },
+    {
+      "t": 16,
+      "input": 38091,
+      "cr": 23413,
+      "rag": 1
+    },
+    {
+      "t": 17,
+      "input": 36227,
+      "cr": 23413,
+      "rag": 1
+    },
+    {
+      "t": 18,
+      "input": 36938,
+      "cr": 23413,
+      "rag": 1
+    },
+    {
+      "t": 19,
+      "input": 37546,
+      "cr": 23413,
+      "rag": 1
+    },
+    {
+      "t": 19,
+      "input": 38994,
+      "cr": 23413,
+      "rag": 1
+    },
+    {
+      "t": 20,
+      "input": 37261,
+      "cr": 23413,
+      "rag": 1
+    },
+    {
+      "t": 21,
+      "input": 37581,
+      "cr": 23413,
+      "rag": 1
+    },
+    {
+      "t": 21,
+      "input": 38250,
+      "cr": 23413,
+      "rag": 1
+    },
+    {
+      "t": 22,
+      "input": 38141,
+      "cr": 23413,
+      "rag": 1
+    },
+    {
+      "t": 22,
+      "input": 39327,
+      "cr": 0,
+      "rag": 1
+    },
+    {
+      "t": 23,
+      "input": 38557,
+      "cr": 0,
+      "rag": 1
+    },
+    {
+      "t": 24,
+      "input": 39456,
+      "cr": 0,
+      "rag": 1
+    },
+    {
+      "t": 24,
+      "input": 39456,
+      "cr": 37408,
+      "rag": 1
+    },
+    {
+      "t": 24,
+      "input": 39438,
+      "cr": 0,
+      "rag": 1
+    },
+    {
+      "t": 25,
+      "input": 40265,
+      "cr": 0,
+      "rag": 1
+    },
+    {
+      "t": 26,
+      "input": 37968,
+      "cr": 0,
+      "rag": 1
+    },
+    {
+      "t": 27,
+      "input": 39529,
+      "cr": 0,
+      "rag": 1
+    },
+    {
+      "t": 28,
+      "input": 40494,
+      "cr": 0,
+      "rag": 1
+    },
+    {
+      "t": 28,
+      "input": 40477,
+      "cr": 0,
+      "rag": 1
+    },
+    {
+      "t": 28,
+      "input": 40615,
+      "cr": 0,
+      "rag": 1
+    },
+    {
+      "t": 29,
+      "input": 38379,
+      "cr": 0,
+      "rag": 1
+    },
+    {
+      "t": 30,
+      "input": 38802,
+      "cr": 0,
+      "rag": 1
+    },
+    {
+      "t": 31,
+      "input": 39366,
+      "cr": 0,
+      "rag": 1
+    },
+    {
+      "t": 32,
+      "input": 35011,
+      "cr": 0,
+      "rag": 1
+    },
+    {
+      "t": 33,
+      "input": 36447,
+      "cr": 0,
+      "rag": 0
+    },
+    {
+      "t": 34,
+      "input": 38344,
+      "cr": 0,
+      "rag": 1
+    },
+    {
+      "t": 35,
+      "input": 35890,
+      "cr": 0,
+      "rag": 1
+    },
+    {
+      "t": 36,
+      "input": 37083,
+      "cr": 0,
+      "rag": 1
+    },
+    {
+      "t": 37,
+      "input": 39020,
+      "cr": 0,
+      "rag": 1
+    },
+    {
+      "t": 38,
+      "input": 36767,
+      "cr": 0,
+      "rag": 1
+    },
+    {
+      "t": 39,
+      "input": 37719,
+      "cr": 0,
+      "rag": 1
+    },
+    {
+      "t": 40,
+      "input": 39084,
+      "cr": 0,
+      "rag": 1
+    },
+    {
+      "t": 40,
+      "input": 38809,
+      "cr": 0,
+      "rag": 1
+    },
+    {
+      "t": 41,
+      "input": 36449,
+      "cr": 0,
+      "rag": 1
+    }
+  ],
+  "calls": {
+    "turn": {
+      "in": 2058372,
+      "out": 24440,
+      "cacheRead": 755982,
+      "cacheWrite": 0,
+      "calls": 56,
+      "costUSD": 1.6354289999999998
+    },
+    "atlas": {
+      "in": 45453,
+      "out": 13791,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "calls": 43,
+      "costUSD": 0.08580600000000002
+    },
+    "item-kind": {
+      "in": 2153,
+      "out": 125,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "calls": 7,
+      "costUSD": 0.0020835000000000003
+    },
+    "map-directions": {
+      "in": 18516,
+      "out": 3040,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "calls": 30,
+      "costUSD": 0.025287000000000004
+    },
+    "synopsis": {
+      "in": 61897,
+      "out": 5950,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "calls": 15,
+      "costUSD": 0.06873524999999998
+    },
+    "summarize": {
+      "in": 42626,
+      "out": 7632,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "calls": 14,
+      "costUSD": 0.06058949999999999
+    },
+    "other": {
+      "in": 2079,
+      "out": 979,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "calls": 3,
+      "costUSD": 0.005230500000000001
+    },
+    "map-ground": {
+      "in": 2774,
+      "out": 613,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "calls": 5,
+      "costUSD": 0.00437925
+    },
+    "era": {
+      "in": 972,
+      "out": 135,
+      "cacheRead": 0,
+      "cacheWrite": 0,
+      "calls": 1,
+      "costUSD": 0.00123525
+    }
+  },
+  "log": [
+    {
+      "r": "gm",
+      "t": 0,
+      "x": "You wake upon wet, sun-dappled turf with the scent of crushed fern and peat stinging your nostrils, cold ash drifting past on a wind that tastes of old stagnant water. No river roars here, and your hand reaches instinctively for an oar that is not there. Instead, the boundary clearing erupts into violent, glittering ruin around you: tall forest scouts bearing branching antlers and moss-woven mail clash furiously against reed-armored marsh warriors whose pennants whip like dragonfly wings. Overhead, the boughs are choked in an unnatural, hollow silence where no bird sings, broken only by the shriek of turned iron and the thud of falling bodies. High in the elder boughs, a solitary raven with plumage like burnished obsidian watches your rising with cold, unblinking eyes before launching into the smoky air, leaving you directly between a thrusting spear and a downed scout.",
+      "ck": 730,
+      "l": "The Boundary Clearing"
+    },
+    {
+      "r": "player",
+      "t": 0,
+      "x": "“Quarter for the fallen, forest and fen!” I get the scout clear of the rush and behind the mossy stones, raising my empty hand to the marsh folk. “I carry wounded from either shore. Who will help?”"
+    },
+    {
+      "r": "gm",
+      "t": 1,
+      "x": "Your plea for quarter dies against the cold hollow of the clearing, unheeded in the bitter autumn air. You haul the wounded scout, an antlered fey woman in leaf-worked mail, behind the mossy stones, but your raised hand brings no pause to the slaughter. \n\n\"Another forest dog drags our captives into the shade!\" \n\nA long-limbed sentry crested in pale heron feathers pivots through the peat, narrow eyes burning with sudden fury as their polished pike levels straight for your chest. Behind you, the fallen scout groans against the lichen, clutching a bleeding shoulder while the wetland spearman lunges forward to run you through.",
+      "ck": 742,
+      "l": "The Boundary Clearing"
+    },
+    {
+      "r": "player",
+      "t": 1,
+      "x": "I duck behind the stones and use Cure Wounds on the scout. “Look! I am a ferryman, not a captor. Bring me your wounded too.” I call to the nearest forest patrol to cover our retreat to their court."
+    },
+    {
+      "r": "gm",
+      "t": 2,
+      "x": "Cool, green warmth pulses through your palms as mortal blood-mending knits the antlered scout's torn flesh, sealing the jagged puncture beneath her bark armor. She gasps, dark horizontal pupils widening as strength floods her limbs, and rises to plant her notched spear between you and the wetland pikeman. The heron-crested guard skids across the sodden peat, weapon poised, but the sight of a mortal working tender mercy upon a blood-sworn enemy makes their tip waver in the cold air. From the western verge, three more stag-crowned sentries emerge from the ferns, bows bent and cedar shafts leveled. \n\n\"Lower your pike, Farren. This outlander spends their own blood to mend mine.\"\n\n\"He holds no court, Morwen. But if he carries no stolen crown, let Rowan's boughs judge him.\"\n\nThe pikeman slowly steps back into the marsh reedline, watchful and unyielding, while the forest patrol forms a close vanguard to escort you toward the ancient wood.",
+      "ck": 744,
+      "l": "The Boundary Clearing"
+    },
+    {
+      "r": "player",
+      "t": 2,
+      "x": "I thank Morwen and give Farren my word that his people get the same care. I follow the escort west to Rowan’s court. “Ewan Reed, ferryman. How did I wash up here, why have the songs stopped, and what will it take to get back to my daughter?”"
+    },
+    {
+      "r": "gm",
+      "t": 3,
+      "x": "The forest patrol falls into step beside you, shields raised against the quiet dark as they guide you down the westward path. Morwen limps at your shoulder, her hand resting upon the smooth haft of her spear.\n\n\"The veil grew thin when our prince was taken, mortal. It tore open, and the current of this sorrow must have dragged you through. The songbirds fled the canopy on the selfsame night Auden vanished. Now the trees wither in grief.\"\n\nThe path ascends into a great ring of towering boles whose black bark rings like iron underfoot. Lantern flowers cast a somber, bronze twilight over mossy roots where King Rowan sits upon a knotted throne, his face carved of horn and bitter winter. His antlered crown gleams dully beneath the hushed vault of leaves, his dark gaze piercing through you like a drawn shaft.\n\n\"A stranger from the silted mortal reaches, smelling of marsh blood and fresh mending. You ask for a road home to your child, ferryman. Return my stolen son from the Fen Court's cages, and I will carve that river through the roots myself.\"",
+      "ck": 789,
+      "l": "The Ironwood Heart"
+    },
+    {
+      "r": "player",
+      "t": 3,
+      "x": "“I promise to find Auden and bring him back for safe passage home. I can’t promise who took him. What did the last witness actually see? Is there a token of yours I could borrow so your son knows you sent me?” I show Rowan my safe-conduct and tuck it away."
+    },
+    {
+      "r": "gm",
+      "t": 4,
+      "x": "Above the throne, a great ironwood bough shudders. Its leaves wither to grey parchment and rattle down upon the moss, dead before they touch the loam.\n\n\"A ferryman's bargain. You pledge only the crossing, not the tide. So be it.\"\n\nA sudden rustle breaks the vault above. A small creature descends through the gloom, an adorable squirrel fey messenger with tufted ears and a velvet coat dusted in grey soot. The runner drops to one knee, offering a scroll bound in dried birch bark and sealed with black pitch, then vanishes back into the upper boughs without a breath. Rowan cracks the pitch with a thumb.\n\n\"No eye saw the taking. But this dispatch, carried from the border, names the sunken keep where Stillwater locks his prisoners. Auden languishes in the peat cells of the Fen Court.\"\n\nThe king slides a band of woven silver from his finger and holds it forward. It glints with cold, unyielding light.\n\n\"Take the Ring of Truth. Auden knows the weight of it. Wear it or carry it as you will, for it permits no lie to pass the lips of whoever puts it on. Go past SlumberCrag's Rest to the north, take the border road, and bring my blood back to the boughs.\"",
+      "ck": 814,
+      "l": "The Ironwood Heart"
+    },
+    {
+      "r": "player",
+      "t": 4,
+      "x": "I put on the borrowed Ring of Truth. “Read me the exact words of that dispatch, please, and let me look at the seal here on your throne. It stays with you.” I compare its marks with anything I saw on the marsh pennants at the crossing."
+    },
+    {
+      "r": "gm",
+      "t": 5,
+      "x": "The woven silver band chills your skin as it settles into place. A faint hum shivers against your knuckle, a tight cord binding your tongue to whatever truth lives within your heart.\n\nYou bend close to the seat of tangled horn and heartwood, peering at the fractured wafer of pitch and bark. The impression is a crude smear of soot and wax, its edges cracked beyond recognition by the king's heavy thumb. Nothing in the smudged black crest matches the crisp dragonfly embroidery of the marsh pennants you saw beside the boundary stones. It is merely dark grease upon birch, yielding no craft, no maker, and no secret name.\n\nRowan draws the unrolled bark sharply away, his antlered brow darkening with gathering thunder.\n\n\"You waste the dying dusk on ash and scraps, mortal. The parchment says only this: *The proud branch breaks in the deep water; seek your seed where the reeds drown the sky.* My son wastes in Stillwater's peat while you squint at soot. Go north past the sleeping crag before the last light fails.\"",
+      "ck": 829,
+      "l": "The Ironwood Heart"
+    },
+    {
+      "r": "player",
+      "t": 5,
+      "x": "“Then I’ll go now.” I eat one travel ration on the way and follow the northern border road past SlumberCrag’s Rest toward the Twilight Marsh. I keep to ground a tired child could cross, watching for footprints and listening for birds."
+    },
+    {
+      "r": "gm",
+      "t": 6,
+      "x": "The salt and dried grain of your ration sit dry upon your tongue, swallowed down against the mounting cold. You turn your back upon the ironwood canopy and take the climbing northern path, keeping your tread soft and measured across the pale, ungiving earth. \n\nNo thrush sings in the thickets. The birch groves stand pale and skeletal in the fading bronze light, stripped of all summer confidence, their silence heavy as an iron gate. Along the verge, no boot-heel or stag-hoof has marked the crust of withered leaves. The only motion is the creeping grey vapour drifting from the eastern peat, curling about your shins like seeking water.\n\nWhere the track narrows against a shoulder of grey granite, the rock itself breathes. Thick green moss blankets the mound, rising and falling with the deep, slow rhythm of a tide beneath winter ice. A single eye of dull quartz cracks open in the stone, shedding grit into the hollow below.\n\n\"Mortal dust walks upon the root. Whither goes the flesh, while the wood forgets its song?\"",
+      "ck": 874,
+      "l": "SlumberCrag's Rest"
+    },
+    {
+      "r": "player",
+      "t": 6,
+      "x": "“I go to the marsh for a lost boy. I’d sooner hear a stone that watched the road than a king who stayed home. Did anyone carry him by here, friend? Which way did they go?” I ask SlumberCrag to show me the crossing and follow it to the reeds."
+    },
+    {
+      "r": "gm",
+      "t": 7,
+      "x": "A dry shudder runs through the boulder, grinding flakes of shale into the peat. The moss across his brow puckers into deep, soil-filled furrows as the dull quartz eye rolls toward the northeast track. \n\n\"No red pelt passed this root, ferryman. No lad of Rowan’s blood walked the north path. But iron passed. Cold, biting iron in the dark, three nights gone, carried toward the ditch where the dead earth gapes. To the east, the old carts once rolled to the pit, but the court turned its face away eighty years ago.\"\n\nThe great stone creaks, tilting slightly as though nodding toward the gathering mist.\n\n\"If you seek the wet country, take the northeast trail where the water-flags rot. The wooden causeway begins where the black water swallows the birch roots. Watch the ditch. The marsh does not keep its dead quiet when the pact rots.\"\n\nAhead, the trail slopes downward into the damp dark. A faint, greenish glow shimmers far off between the dead trunks, hovering over stagnant pools.",
+      "ck": 899,
+      "l": "SlumberCrag's Rest"
+    },
+    {
+      "r": "player",
+      "t": 7,
+      "x": "I thank the old stone and take the northeast trail, checking the ditch for small bootprints as I cross the causeway into the Twilight Marsh. I call for a local boatman or sentry to guide me to Stillwater under truce."
+    },
+    {
+      "r": "gm",
+      "t": 8,
+      "x": "The birch roots drown beneath black water as the trail flattens into sodden peat. In the ditch beside the raised timber causeway, the silt is gouged deep by heavy wooden runners and iron-shod wheels, but the mud has slid into the ruts, leaving no print of child or fox. \n\nSilence swallows your shout. The marsh does not echo; it drinks your voice into the rot of water-flags and black moss. Far out among the dark channels, pale yellow lantern-flowers bob upon swollen stalks, their cold glare cutting circles across the stagnant pools. No frogs pipe in the reeds. \n\nFrom the shadow of a willow stump, a tall humanoid fey rises with reed-woven plates creaking upon their narrow frame. Swept feathers crown their brow, and their long pike levels smoothly at your breast across the damp planks. Pale yellow eyes search your face and the silver band on your finger.\n\n\"A mortal mouth calls on Stillwater in the dark. Speak your errand to the water, stranger, before your boots sink past the timber.\"",
+      "ck": 974,
+      "l": "The Twilight Marsh"
+    },
+    {
+      "r": "player",
+      "t": 8,
+      "x": "“I’m Ewan, a ferryman wearing Rowan’s truth ring. I’m looking for his son, Auden. The stone saw iron going east and no forest lad on this road. Has anyone gone missing here too? I need to hear your king before I judge.” I ask the guard’s name and follow them to Stillwater."
+    },
+    {
+      "r": "gm",
+      "t": 9,
+      "x": "The heron-crested soldier lowers the spear a fraction, though the steel tip remains steady between your ribs and the dark. The silver on your finger gleams like milk in the lantern-light, cold and unclouded.\n\n\"I am Kaelen of the High Sedge. If Rowan's ring binds your tongue, then carry that heavy truth to the water's throne. We harbor no stolen prince, mortal. But our lady Willow took horse three dusks ago and the channels have run sour ever since.\"\n\nKaelen turns upon the greasy planks without a splash, motioning you onward along the causeway toward the northeast. In the distance, rising like pale green ribs from the black water, the glass-and-reed towers of Reedglass Keep catch the lanterns of the fen. \n\n\"Step where I step. The mire is hollow beneath the duckweed, and there are teeth in the deep pools that do not heed royal rings.\"",
+      "ck": 999,
+      "l": "The Twilight Marsh"
+    },
+    {
+      "r": "player",
+      "t": 9,
+      "x": "I match Kaelen’s steps all the way into Reedglass Keep. Before Stillwater I show the ring on my hand. “Auden and Willow both vanished. I’ll look for both of them. Let me see what trail your daughter left, and tell me if Auden is here.”"
+    },
+    {
+      "r": "gm",
+      "t": 10,
+      "x": "The water turns pale beneath the stilts of Reedglass Keep, where pale lanterns burn behind panes of river-smoothed glass. Kaelen escorts you through high archways woven of river-stone and living willow, into a damp hall where water laps quietly against open floor grates. Upon a chair of waterlogged timber sits King Stillwater. Sleek otter fur lines his temples, his whiskers drooping over robes of pale rush, his amber eyes heavy with a father's weariness.\n\nThe King leans forward, staring at the band of Forest silver shining upon your knuckle. \n\n\"Rowan’s ring. If it binds your tongue, hear mine. Auden breathes no fen air, nor rots in our peat cells. We keep only three drunk boatmen and an eel-thief in the mud below. But my Willow rode along the eastern border three nights past, and never returned. A runner brought a scroll smeared with pine pitch, swearing the boughs of Glimmerveil took her.\"\n\nHe unclasps a flat stone with a smooth hole pierced through its heart from his girdle and holds it toward you.\n\n\"Search our cells yourself. See if any forest blood stains our stones. Then take the Fae Loop. It cuts through glamours and false veils. If both our houses are bereft, then someone breeds war in the ditch between us.\"",
+      "ck": 1034,
+      "sl": "Reedglass Keep",
+      "l": "The Twilight Marsh"
+    },
+    {
+      "r": "player",
+      "t": 10,
+      "x": "“Hold the Loop a moment longer, please. I will borrow it after I check.” I inspect Stillwater’s scroll on his table without taking it, comparing the pitch and letters with Rowan’s message. Then I have Kaelen walk me through the cells to see who is there."
+    },
+    {
+      "r": "gm",
+      "t": 11,
+      "x": "You do not take the king's stone yet, bending instead above the table of water-smoothed pine where the Fen Court's dispatch lies uncurled. The wafer of black pitch bears the exact same crude, greasy smear of soot as the seal King Rowan cracked before your eyes, pressed by a clumsy thumb rather than a signet. The lettering upon the scrap of birch bark matches letter for letter, the same harsh, jagged script that blamed the green boughs for Willow's loss, fashioned by the very hand that accused the swamp of stealing Auden. \n\nKing Stillwater watches in silence, his whiskers trembling with cold grief, before gesturing toward the damp archway behind the dais.\n\nKaelen leads you down a flight of slick stone steps to a low island anchored beneath the foundations, raised barely above the dark current. The air smells of peat, cold river mud, and old beer. Through the iron grating of the low chambers, you see only three snoring boatmen curled upon rush mats and a sullen youth nursing a skinned elbow. No prince of the high canopy sits within the dark. \n\nAt the end of the corridor, Kaelen halts before an open cell where clean rushes lie undisturbed upon the flagstones. Only a single scrap of green velvet, bright as moss, rests carefully planted against the threshold. \n\n\"The runner swore your forest prince was chained here. Look for yourself, mortal. The dust has not even been walked upon.\"",
+      "ck": 1069,
+      "sl": "Reedglass Keep",
+      "l": "The Twilight Marsh"
+    },
+    {
+      "r": "player",
+      "t": 11,
+      "x": "I crouch at the threshold and study the green velvet, the dust and the rushes as a tracker. No lifting, no pocketing. “What marks would a chain leave down here, Kaelen?” I want to know whether this cell ever held Auden."
+    },
+    {
+      "r": "gm",
+      "t": 12,
+      "x": "Your fingers hover above the flagstones without disturbing the thin rind of dried silt. The pale green scrap is cut clean with shears, not torn in a struggle, and its underside carries neither the oil of hair nor the salt of sweat. Beneath it, the fine grey river dust lies like an unruffled sheet of water. A heavy iron chain dragged across this soft peat lime would carve dark channels and scuff the stone to raw grey; here, no shackle has bitten, no heel has turned, and the dried rushes have lain uncrushed since the spring floods subsided. Prince Auden never knelt in this chamber.\n\n\"An iron link cuts deep into the soft floor, ferryman,\" Kaelen whispers, lowering the long pole of their weapon until its shadow crosses the undisturbed velvet. \"The iron rusts red within three breaths of our river air and leaves orange weeping upon the flagstones. There is no iron rot here. There has been no body in this cell since the winter ice melted.\"\n\nThe silence of the drowned vaults hangs heavy, broken only by the lap of the black river against the outer stilts. The Forest King was fed a lie penned in the same pitch that poisoned King Stillwater's threshold, and the border marches balance upon a needle while two crowns grieve for empty air.",
+      "ck": 1084,
+      "sl": "Reedglass Keep",
+      "l": "The Twilight Marsh"
+    },
+    {
+      "r": "player",
+      "t": 12,
+      "x": "“Kaelen, leave the cloth exactly there for the next witness.” Back in the hall I tell Stillwater about the unmarked floor, the two messages and the iron heading east. “I accept your loan of the Fae Loop now. I’ll look for both children and return it to you.” I take the single stone he offered."
+    },
+    {
+      "r": "gm",
+      "t": 13,
+      "x": "The damp stone steps lead you out of the drowned silence, returning you to the reed hall where water murmurs against the floor grates. King Stillwater sits motionless beneath the glass lanterns, his amber eyes tracking your ascent with the heavy, hollow patience of the bereaved. When you speak of the unblemished dust, the clean shears that severed the velvet, and the identical soot that sealed both royal sorrows, his sleek fur bristling along his jaw settles into grim certainty. \n\n\"Then the boughs are as blind as the reeds,\" Stillwater says, his voice carrying the slow chill of autumn run-off. \"A thief walks between our houses, setting fire to our grief to warm his own hands.\"\n\nHe extends his webbed palm, releasing the stone into your calloused fingers. The Fae Loop is cool, smooth as river ice, bored through the center with a natural, unworked hole that seems to draw the dim torchlight inward. \n\n\"Take it, ferryman. What is hidden by glamour or deceit turns hollow when viewed through that aperture. If you seek the iron dragged east, cross by the Willow Mother’s bower, or take the drowned trace toward the old mine road before the patrols clash at dawn. Bring my daughter home, and the stone remains yours.\"",
+      "ck": 1109,
+      "sl": "Reedglass Keep",
+      "l": "The Twilight Marsh"
+    },
+    {
+      "r": "player",
+      "t": 13,
+      "x": "I leave the keep by the drowned trace toward the old mine road. I look through the Fae Loop at the trail of iron and compare it with the path my naked eye sees. At the water I hail a local guide who knows these channels and the eastern landing."
+    },
+    {
+      "r": "gm",
+      "t": 14,
+      "x": "The cold reed hall falls behind you as you descend the slippery pilings to the waterline. Before you, the drowned trace winds northwest through rotting tussocks, an ancient ribbon of submerged log-corduroy swallowed by black pools. \n\nYou raise the cool river stone to your eye. Naked sight shows only black water, rotting flags, and the drifting yellow haze of lantern-flowers. Through the bored aperture of the Fae Loop, the swamp sheds its deceit. A greasy orange shimmer clings to the drowned timber like spilled lamp oil, marking the scraping passage of heavy iron runners where someone wove an illusion of undisturbed moss over deep mud gouges. \n\nAt the margin of the landing, a flat-bottomed punt rocks against the reeds. Farren Rushmere leans upon a long setting-pole, their heron crest flattened beneath the damp night air.\n\n\"You walk back into the mist with Stillwater's stone at your throat, ferryman. If you follow that gouge toward the eastern landing and the old mine road, you cross water where the bottom has fallen away.\"",
+      "ck": 1149,
+      "l": "The Twilight Marsh"
+    },
+    {
+      "r": "player",
+      "t": 14,
+      "x": "“Farren, I remember your mercy by the stones. Will you join me to bring both children home? I’ll take the bow of the punt if you steer.” I step aboard with permission and help cross to the eastern landing, asking who made those gouges."
+    },
+    {
+      "r": "gm",
+      "t": 15,
+      "x": "Farren looks down at your outstretched hand, then across the black expanse where the mist coils like funeral shrouds upon the water. The pikeguard dips the ash pole into the silt, holding the skiff firm against the landing timber.\n\n\"The stones remember blood, ferryman, but they also remember the hand that bound Morwen's flesh. If Stillwater gave you that stone and Rowan gave you that ring, no honest sentry can bid you wade alone. Step aboard. Keep your eyes sharp for the dredge.\"\n\nThe flat-bottomed punt slips into the deep channel with a soft hiss, parting the yellow veil of floating lantern-flowers. The orange glow seen through the loop cuts straight east, a harsh scar beneath the glassy black surface where heavy runners ground the stone.\n\n\"Those gouges were cut three midnights ago. No marsh boat draws so deep or carries cold metal that bites the bed like that. Stolen skiffs came through in the dark, laden heavy with iron cages from the old border pits. They flew no flag, but the water wept rust for a league behind them.\"\n\nFarren leans hard against the pole as the current quickens, the eastern landing rising ahead like a drowned ribcage of rotting cedar posts.",
+      "ck": 1174,
+      "l": "The Twilight Marsh"
+    },
+    {
+      "r": "player",
+      "t": 15,
+      "x": "“Take my place at the bow, Farren. Your eyes know this bank.” I lend Farren Rushmere the Fae Loop to carry for the next stretch while I moor the punt. I ask them to look through it at the eastern landing and lead us up the old mine road."
+    },
+    {
+      "r": "gm",
+      "t": 16,
+      "x": "The boat scrapes softly against the sodden wood of the eastern landing. You pass the cool, bored river stone into Farren's webbed fingers, securing the hemp painter around an ancient mooring pile slick with black weed.\n\nFarren raises the talisman to their amber eye, the sweep of their heron crest trembling as they sweep their gaze across the dark incline. \n\n\"The veil is rotten here, Ewan. Where my naked eye sees only willow thickets and marsh deadfall, the stone shows a cleared ditch. A collapsed sluice-gate has been pulled wide, and the soil is pounded flat under boot-leather. They dragged the iron uphill toward the old border pits, but they covered their passage with an illusion of briars.\"\n\nFarren steps ashore onto the hidden path, quarterstaff grounded, looking back down at you through the curling mist.\n\n\"The old mine road climbs directly into the gap between the kingdoms. We walk into the jaws of the high rocks now, ferryman.\"",
+      "ck": 1189,
+      "l": "The Twilight Marsh",
+      "p": [
+        "Farren Rushmere"
+      ]
+    },
+    {
+      "r": "player",
+      "t": 16,
+      "x": "“Keep the stone with you till we reach the pits. Here’s something for the climb.” I give Farren one of my two travel rations to save for later. We follow the concealed road uphill to the mine mouth, looking for signs of the prisoners."
+    },
+    {
+      "r": "gm",
+      "t": 17,
+      "x": "Farren accepts the dry parcel of salt-beef and parched corn with a slight tilt of their feathered head. They tuck the food into their tunic, then turn upward where the briar glamour dissolves into cold, wet gravel underfoot. \n\nThe hidden track ascends sharply away from the fetid reed-banks. Here the stagnant swamp air yields to a biting mountain draught that smells of calcined stone and bitter grease. \n\nAlong the ruts where iron dragged, dark patches mar the scree. Farren stoops, holding the bored stone close to a pale smear on a jagged boulder.\n\n\"Not blood, Ewan. River-rush oil from a court carriage, and look here upon the flint. A strand of fine chestnut hair, torn away where a slender hand clawed at the rock.\"\n\nAhead in the black hillside, the yawning throat of an adit drinks the mist. A single unlit iron brazier stands planted in the muck like a severed head, its reek of cold tallow sharp enough to turn the stomach.",
+      "ck": 1234,
+      "l": "The Old Mine Road",
+      "p": [
+        "Farren Rushmere"
+      ]
+    },
+    {
+      "r": "player",
+      "t": 17,
+      "x": "“Both feet on the bank. Let me have the Fae Loop back now, Farren. That food is yours.” I take the stone back from my guide and look through it for a way into the adit that might get us close to the captives unseen."
+    },
+    {
+      "r": "gm",
+      "t": 18,
+      "x": "Farren surrenders the bored stone without hesitation, fingers brushing your palm with the dry warmth of marsh-rush. \n\nYou raise the aperture to your eye and survey the adit's black maw. The crude stone lintel dissolves into shimmering ribbons of violet light, peeling back an illusion of solid bedrock above the right timbers. High on the eastern crag, behind what appeared to be impassable shale, sits a square ventilation chimney choked with rotted wooden baffles. Faint breath rises from its throat, smelling of tallow smoke and sour iron. \n\nBelow, the main cart path is set with trip-cords of woven wire, concealed beneath a painted glamour of loose gravel. But the chimney offers an unmapped descent directly into the upper galleries, high above the floor where no sentry's torch yet reaches.",
+      "ck": 1239,
+      "l": "The Old Mine Road",
+      "p": [
+        "Farren Rushmere"
+      ]
+    },
+    {
+      "r": "player",
+      "t": 18,
+      "x": "“Same pitch, two lies, one trail of cold iron.” I tell Farren the letters were meant to set the courts against each other. We leave the main road alone and descend the ventilation chimney to the upper galleries. I listen for voices and count the people below."
+    },
+    {
+      "r": "gm",
+      "t": 19,
+      "x": "You lie belly-flat upon the damp cedar timbers, your eyes piercing the swirling grey fug of the lower hall. The riverman's eye for head-counts does not falter in the dark. \n\nBelow you, four goblin sentries in cobbled scrap-mail doze around a central haulage firepit, their spiked hooked spears leaning slack against a shattered cart. Near the far northern rock-face stand two heavy iron-banded cell doors anchored by cold, worked wedges of raw iron. Through the stout hatch-grates, two figures sit back to back upon dry flagstones: a young man whose stag-horned crown droops with bitter fatigue, and a marsh maiden with sleek river-otter fur at her wrists. They whisper softly between their bars, their voices braided together in mutual grief and quiet defiance, entirely innocent of the feud being forged above their heads. \n\nFarren draws near, their breath a cold feather against your cheek, their dark gaze tracking the iron wedges that drain the vibrant green sap from the captives.\n\n\"The royal blood of both courts, held in common iron. If we break the four at the fire, the way to the cell tier lies open.\"",
+      "ck": 1274,
+      "sl": "The Down Below — Upper Gallery Rafters",
+      "l": "The Down Below",
+      "p": [
+        "Farren Rushmere"
+      ]
+    },
+    {
+      "r": "player",
+      "t": 19,
+      "x": "“Let sleepers sleep.” Farren and I ease down the northern ledge to the Royal Cell Tier. I show the captives the ring on my hand and the stone at my neck. “Ewan. Both your fathers sent me. Can you walk? What will release you without hurting either of you?”"
+    },
+    {
+      "r": "gm",
+      "t": 20,
+      "x": "You drop from the rafters with a riverman's soft tread, Farren gliding behind you like a heron through mist. The dozing sentries stir no more than rotting logs around their embers. \n\nAt the northern wall, the cold iron of the cell bars bites into the air, drinking the breath from the two young heirs. Through the rusted grating, you show the silver coil of Rowan's ring and the smooth river stone. Prince Auden rises swiftly despite his dragging limbs, his dark fox-slit eyes flaring with sudden hope. Beside him, Princess Willow presses her slender, webbed fingers against the cold uprights, her head lifted toward the sound of water dripping through the dark.\n\n\"We can run, mortal, but the bars hold no keyhole. Look to the lintel, where those four forged iron wedges bite into the living rock. King Grist's ironsmiths drove them deep to leach our bloodline into the stone.\"\n\n\"Pry the four iron anchors from the rock face, Ewan. The moment cold iron leaves the stone, the hinges will swing freely. But hurry, the guards change when the coal-horn blows.\"",
+      "ck": 1284,
+      "sl": "The Down Below — The Royal Cell Tier",
+      "l": "The Down Below",
+      "p": [
+        "Farren Rushmere"
+      ]
+    },
+    {
+      "r": "player",
+      "t": 20,
+      "x": "I ask Farren to brace the timber while we free all four anchors together. I pad the falling pieces with my coat. Once the doors swing, I help Auden and Willow step clear together and check them both for iron sickness."
+    },
+    {
+      "r": "gm",
+      "t": 21,
+      "x": "Farren sets their shoulder to the timber prop while you slide the hunting blade beneath the third wedge, spreading your heavy coat below to catch the drop. The first two irons ease loose with a sigh of rusted grit. But the third wedge binds in a seam of flint, shivering beneath your leverage until the cold metal snaps with the sharp crack of winter ice. \n\nThe severed tip ricochets off the lintel, ringing like a hammer on an anvil through the vaulted dark. \n\nThe heavy oak doors sag open, the ward broken, and you haul Auden and Willow over the threshold together into the gloom. Their skin is bloodless, the iron chill clinging to their limbs like river mud, but the wild spirit in their eyes flares anew. Across the cavern, the four dozing figures jerk awake from their hearth, snatched hooked spears clattering against mail as coarse shouts shatter the quiet.\n\n\"The watch is up! Take the narrow stair behind the cells before they cut the culvert!\"",
+      "ck": 1289,
+      "sl": "The Down Below — The Royal Cell Tier",
+      "l": "The Down Below",
+      "p": [
+        "Farren Rushmere"
+      ]
+    },
+    {
+      "r": "player",
+      "t": 21,
+      "x": "“Farren, lead them up the narrow stair. I’ll count us out.” I follow the heirs through the culvert, pulling the grating shut behind me and leaving the sentries below. I head for daylight on the Old Mine Road with both heirs and Farren."
+    },
+    {
+      "r": "gm",
+      "t": 22,
+      "x": "You seize the rusted culvert gate and slam it shut, driving the heavy iron drop-bar home with a ferryman's hardened muscle. Hooked spears crash fruitlessly against the thick bars behind you, sparking bitter orange upon the slime of the masonry as the goblin sentries curse into the cavernous deep. \n\nUpward through the narrow stone flueway you drive the party, counting every head through each choke and landing. Prince Auden climbs with wild, desperate vigor, his arm wrapped firmly about Princess Willow to steady her shivering stride. At the top of the dark ascent, the choking mine air parts before a knife of clean, freezing wind, and you spill out together onto the frost-rimed shale of the Old Mine Road beneath a dusting of uncaring stars. \n\nWillow sinks to her knees upon the freezing gravel, her otter-pale fingers clutching the wild mountain earth, while Auden stands over her, his dark eyes ablaze as the iron sickness begins to uncoil its cold grip from their veins. Farren leans upon their yew staff, their breath rising white against the gathering gloom of the eastern crags.\n\n\"We breathe the upper air, Auden. The mountain has not swallowed us.\"\n\n\"Not yet. The dawn watch gathers along the border clearing even now, and our fathers believe each other murderers. If we do not reach the boundary before first light, the war begins without us.\"",
+      "ck": 1304,
+      "l": "The Old Mine Road",
+      "p": [
+        "Farren Rushmere"
+      ]
+    },
+    {
+      "r": "player",
+      "t": 22,
+      "x": "“Four safe. Nobody turns back.” Before dawn we hurry down the Old Mine Road to the Boundary Clearing, Auden and Willow in front together. I wave my empty hands and call to both banners for a truce. “Rowan, Stillwater, look first at who has come home!”"
+    },
+    {
+      "r": "gm",
+      "t": 23,
+      "x": "You bring the four out onto the frost-whitened moss of the Boundary Clearing just as the grey light of dawn cuts through the mountain mists. \n\nTo the west, the antlered vanguards of King Rowan stand with drawn bows of seasoned yew. To the east, the heron-crested pikemen of King Stillwater brace their polished reed-shafts, ranks tense on the edge of slaughter. Your call rings across the frozen peat, clear as a ferryman's hail against the tide. \n\nAuden and Willow step into the open center hand in hand, the frost clinging to their tattered garments. The Forest King drops the point of his leaf-bladed broadsword, his stern countenance shattering into bewildered awe, while King Stillwater steps forward from his marsh shield-wall, his breath catching in his throat.\n\n\"Auden... living, by the roots of the world.\"\n\n\"Willow. My child.\"\n\n\"Stand down your spears, Father! King Stillwater laid no hand on me. King Grist chained us together in the Down Below with cold iron wedges, forging a false war to feast upon our ruined thrones.\"\n\n\"We were neither slain nor sundered, and we return as one voice. The war was bought with lies.\"",
+      "ck": 1440,
+      "l": "The Boundary Clearing",
+      "p": [
+        "Prince Auden",
+        "Princess Willow",
+        "Farren Rushmere"
+      ]
+    },
+    {
+      "r": "player",
+      "t": 23,
+      "x": "“Your letters are in your own halls. Let your messengers compare them. We four can swear to the iron below.” I ask the kings to call off the war. “Stillwater, I brought Willow home. May I keep the same Fae Loop you lent me, as promised?” I touch the one at my neck."
+    },
+    {
+      "r": "gm",
+      "t": 24,
+      "x": "The two kings step forward onto the frozen turf between their armies, the frost cracking beneath their boots. \n\nKing Stillwater bows his head, his amber eyes shining with tears that spill into the sleek brown fur at his temples. He lifts a hand toward the stone aperture hanging at your chest.\n\n\"Keep it, ferryman. It was a loan for the dark, but it is a gift for the light you brought back. The stone is yours.\"\n\nFarren Rushmere leans upon their yew quarterstaff, their solemn heron-like gaze sweeping across the lowered pikes and unstrung bows.\n\n\"The spears are cold, but the border remains open to rot. Let this day mend the First Pact for good, so our fishers and wardens never bleed on this moss again.\"\n\nKing Rowan sheathes his leaf-bladed steel with a heavy rasp, his branch-crowned brow furrowed with shame and sorrow.\n\n\"Auden breathes. A father's vow is written in living oak, Ewan Reed. I promised you a path home across the boundary, and my word stands fast.\"",
+      "ck": 1460,
+      "l": "The Boundary Clearing",
+      "p": [
+        "Prince Auden",
+        "Princess Willow",
+        "Farren Rushmere"
+      ]
+    },
+    {
+      "r": "player",
+      "t": 24,
+      "x": "I return the Ring of Truth to King Rowan. “It served us well. Thank you for trusting a stranger.”"
+    },
+    {
+      "r": "gm",
+      "t": 25,
+      "x": "You slide the woven band of cold silver from your knuckle and press it back into the weathered palm of the Forest King. \n\nKing Rowan curls his calloused fingers around the metal, his horn-carved brow dipping in deep reverence. Across the frost-rimed grass, King Stillwater steps to his side, the bitter gulf between crown and marsh melting into a shared, heavy silence.\n\n\"Few mortal hands could carry truth without bending it to their own greed, ferryman. You gave me back my son, and with him, the life of both our realms.\"\n\nAuden and Willow draw closer together, their fingers entwined, watching the mist recede from the southern hill where the ancient Waystone Arch rises against the morning sky.",
+      "ck": 1470,
+      "l": "The Boundary Clearing",
+      "p": [
+        "Prince Auden",
+        "Princess Willow",
+        "Farren Rushmere"
+      ]
+    },
+    {
+      "r": "player",
+      "t": 25,
+      "x": "“Auden, Willow, what do you want for your future? Both shores should hear it in your own words.” I stand beside Farren and listen, then ask both fathers to hear the pair out before they answer. I listen for the first bird."
+    },
+    {
+      "r": "gm",
+      "t": 26,
+      "x": "Prince Auden stands tall between the mossy stones, his fingers locked firmly within Princess Willow's calloused palm. \n\n\"We will not rule from separate forts while our people rot in border trenches. We chose each other in Grist's dark, and we choose each other now in the open sun. We pledge our betrothal freely, as equal crowns.\"\n\nPrincess Willow looks between her father and the Forest King, her chin lifted against the lifting chill.\n\n\"Auden speaks true. We bind the marsh reed to the forest oak, not to erase our customs, but to shelter both. Hear us, Father, or spend another hundred years weeping over empty cages.\"\n\nKing Stillwater lets out a shuddering breath, looking to King Rowan, whose antlered crown bows in reluctant, solemn consent. \n\nAcross the southern rim of the Boundary Clearing, the dead silence shivers and breaks. From high within the budding birch branches, a single thrush looses three clear, liquid notes into the morning air.",
+      "ck": 1485,
+      "l": "The Boundary Clearing",
+      "p": [
+        "Prince Auden",
+        "Princess Willow",
+        "Farren Rushmere"
+      ]
+    },
+    {
+      "r": "player",
+      "t": 26,
+      "x": "“I heard three notes. Let that be our signal for safe passage.” I ask both fathers to bless the union and renew their pact aloud before Farren and the patrols, with a shared messenger to verify any new border alarm. I wait for each king’s answer."
+    },
+    {
+      "r": "gm",
+      "t": 27,
+      "x": "The frost crunches softly beneath King Rowan's boots as he steps across the turf to take King Stillwater's open, webbed hand. \n\n\"By oak and reed, the First Pact stands renewed. No spear shall cross this line without a joint herald, and our children's word shall bind the peace we nearly squandered.\"\n\n\"So let it be carved upon the mossy stones. Willow, Auden, our courts bless what your courage won from the dark.\"\n\nFarren lowers their quarterstaff, their shoulders sinking into a deep, quiet relief as the forest and marsh guards ground their weapons behind them. High on a birch limb above, a massive raven with feathers like oiled slate watches in keen stillness, cocking his head at the joined hands below. Near the northern tree-line, a soot-streaked goblin bearing a trimmed lantern-pole bows their head in grateful exhaustion, stepping out from the border shadows.\n\nKing Rowan turns his dark, stag-like gaze fully upon you, his voice ringing clear over the hushed clearing.\n\n\"A ferryman keeps his oath, and a king must keep his own. Auden stands living beneath the sky. The road to mortal waters is yours whenever you choose to take the oar.\"",
+      "ck": 1505,
+      "l": "The Boundary Clearing",
+      "p": [
+        "Prince Auden",
+        "Princess Willow",
+        "Farren Rushmere"
+      ]
+    },
+    {
+      "r": "player",
+      "t": 27,
+      "x": "I meet the lamp-keeper halfway. “Ewan Reed, the ferryman. Are there folk still trapped where we came from? Speak under the truce. What do the people below need of these two kings before I leave?” I ask Farren to stand witness."
+    },
+    {
+      "r": "gm",
+      "t": 28,
+      "x": "The soot-dusted goblin wipes blackened knuckles against a patched canvas apron and meets your gaze with tired, honest eyes. \n\n\"I am Tallow, ferryman. Grist fled down the drainage flue when the wedges broke, but thirty kin are still huddled in the deep adits. They swung picks for coal, not war, and only want timber, clean water, and the right to trade iron without both courts hunting them like vermin.\"\n\nFarren steps forward, their yew staff planted firm in the frosted peat, their dark eyes level on the two monarchs.\n\n\"The marsh knows what it is to be abandoned at a border. Let the truce cover the deep adits as well, or the root of this rot remains.\"\n\nKing Stillwater bows his head, and King Rowan nods in solemn assent, both sovereigns stepping closer to hear the goblin's reckoning.",
+      "ck": 1515,
+      "l": "The Boundary Clearing",
+      "p": [
+        "Prince Auden",
+        "Princess Willow",
+        "Farren Rushmere"
+      ]
+    },
+    {
+      "r": "player",
+      "t": 28,
+      "x": "I hand Tallow my last travel ration. “A bite to eat, friend, while you tell us the safest way to reach the thirty.”"
+    },
+    {
+      "r": "gm",
+      "t": 29,
+      "x": "Tallow takes the packet of dried salt-meat and parched grain with trembling, blackened fingers, pressing the dry parcel to their chest as though it were spun gold. \n\n\"The cart tunnel from the north road is clear now, ferryman. No traps, no watch-bells. Follow the drainage ditch where the water runs clear of rust, straight to the central gallery where the bellows sit cold.\"\n\nPrince Auden steps beside you, laying a firm hand upon Tallow's patched shoulder.\n\n\"I walked those adits in chains, Master Reed. Willow and I will lead the relief carts ourselves. No soldier shall raise an iron blade against the crews while we draw breath.\"\n\nFarren watches the young prince, their calm gaze softening with quiet respect as King Rowan signals his supply wagons forward.",
+      "ck": 1525,
+      "l": "The Boundary Clearing",
+      "p": [
+        "Prince Auden",
+        "Princess Willow",
+        "Farren Rushmere"
+      ]
+    },
+    {
+      "r": "player",
+      "t": 29,
+      "x": "“Then I’ll keep the count.” I ride with the heirs, Tallow and Farren at the head of the relief carts. We take the north cart tunnel to the cold bellows, take water to the workers and escort all who wish to leave back to the clearing. I check the thirty names with Tallow on arrival."
+    },
+    {
+      "r": "gm",
+      "t": 30,
+      "x": "Down through the yawning shadow of the northern cart tunnel, the wheels grind over cold shale until the cavern widens into the tomb-like hush of the central bellows. There, huddled among cold braziers and silent flywheels, thirty soot-streaked goblin workers look up in terror, until Tallow steps from the wagon bed with water and clear bread.\n\n\"Drink, kin. The prince and princess themselves bring the carts, and the mortal ferryman stands the threshold.\"\n\nYou stand at the mouth of the adit, counting every soul as they pass from the suffocating dust of the galleries into the open air. Auden carries a spent youth upon his own broad shoulders, while Willow drapes her tattered mantle over a shivering elder, their royal bloodlines serving the forgotten with unbroken grace. When the thirtieth name is ticked against Tallow's charcoal slate, the sun has crested the border crags, bathing the marching column in pale gold.",
+      "ck": 1645,
+      "sl": "The Down Below — Central Bellows Gallery",
+      "l": "The Down Below",
+      "p": [
+        "Prince Auden",
+        "Princess Willow",
+        "Farren Rushmere"
+      ]
+    },
+    {
+      "r": "player",
+      "t": 30,
+      "x": "I walk beside the last cart with Farren all the way back to the Boundary Clearing. I report thirty safe to both kings and ask them to receive Tallow as a trade delegate. With the workers sheltered, I ask Rowan to open the Waystone Arch so I can keep my promise to Nell."
+    },
+    {
+      "r": "gm",
+      "t": 31,
+      "x": "You bring the trailing cart onto the trampled peat, calling out thirty souls accounted for to the silent gathering. King Rowan and King Stillwater step forward together, receiving Tallow with formal inclination of their crowned heads and granting the mine households safe trade under the renewed First Pact. Prince Auden clasps your hand with fierce warmth, and Princess Willow presses a fragrant sprig of water-mint into your palm, their royal vows fulfilled in common purpose. Farren bows deeply, their yew staff resting upon the earth as the border wind carries the sweet, sudden trill of waking finches through the birch canopy. \n\n\"A mortal kept the ferry when two kings lost their sight. The debt is sworn and paid, Ewan Reed.\"\n\nKing Rowan lifts his branch of living oak toward the moss-grown lintel on the southern hill, and between the upright stones the air shimmers, revealing the muddy current and familiar rushes of your own river landing beneath an overcast sky.",
+      "ck": 1735,
+      "l": "The Boundary Clearing"
+    },
+    {
+      "r": "player",
+      "t": 31,
+      "x": "“Farren, I owe you a crossing. Three notes if you ever need a boat.” I say goodbye to my companions, close my hand around Stillwater’s gift at my neck and step through the Waystone Arch onto my own river landing. I call for Nell and let her take the master’s oar."
+    },
+    {
+      "r": "gm",
+      "t": 32,
+      "x": "Farren rests their hand upon their heart and dips their head, their gray eyes bright with quiet mirth and reverent respect.\n\n\"Keep your craft afloat, riverman. The water remembers those who steer with open hands.\"\n\nYou turn your back on the glittering courts and step through the shimmer between the mossy monoliths. The chill air of the boundary tears away like gossamer, replaced instantly by the thick, familiar scent of muddy water, damp timber, and home. Behind you, the stones settle into ordinary weathered granite beneath a mortal sky, and from the dock ahead, an oar clatters against the gunwale as Nell drops her coil of hemp rope, turning with a fierce shout of your name. You press the smooth, bored river-stone safely beneath your shirt and hold out the seasoned ash oar, stepping aside so she may take the boat out into the swelling current.",
+      "ck": 1755,
+      "l": "Mortal River Landing"
+    },
+    {
+      "r": "player",
+      "t": 32,
+      "x": "I hug Nell and take the second oar. “Your boat, Master Reed.” I tell her how Grist fled while we brought the two heirs out and how thirty miners came home under the peace they made. I make the crossing under her command and count each passenger safely ashore."
+    },
+    {
+      "r": "gm",
+      "t": 33,
+      "x": "Nell grips your shoulders tight, burying her face in your damp cloak before stepping back with fierce, tear-bright pride in her dark eyes. \n\n\"I kept the lines greased, Father, just as you showed me. Now pull your weight, old hand.\"\n\nTogether your blades bite into the silt-thick brown river, carving through the current as you recount the hollow mines and the treaty forged beneath the ancient trees. Three wagons and six foot-travelers step off her deck without a stumble onto the northern bank, but as you loop the mooring hawser over the timber bollard, a heavy clouted boot lands hard upon the slipway planks. \n\nBram Vane, the broad-shouldered toll-boatman from the upper reach, stands blocking the ramp with four stout deckhands behind him, a notched boat-hook resting across his heavy forearms.\n\n\"Look who dragged himself back from the brush. Your girl took my trade while you vanished into the mist, Reed, and three cords of my seasoned willow timber went into your rotted dock repairs while she cried for help. Pay me twelve gold crowns for my lost runs and my wood, or neither of you ever puts an ash blade into this channel again.\"",
+      "ck": 1800,
+      "l": "Mortal River Landing"
+    },
+    {
+      "r": "player",
+      "t": 33,
+      "x": "“You’ll have fair money for the wood. Nell, how much did we actually use, and what did you agree?” I ask our neighbor his name and request the dock ledger. The ferry earns its keep honestly. I will settle a real debt today, but I want no quarrel over a claim on the river."
+    },
+    {
+      "r": "gm",
+      "t": 34,
+      "x": "Nell stands firm upon the timber ramp, her jaw set hard as she plants her heel against the slipway planking.\n\n\"Two willow ties, Father. Four silver pieces at market price, and he offered them freely when the north pier threatened to slip its footing.\"\n\nThe broad-shouldered boatman spits into the silt-thick wash, leaning his notched hook against his thigh with a low, grating laugh.\n\n\"Bram Vane is the name, Reed, and we don't keep paper tabs on this river. A neighborly hand has a price when an old fool goes wandering and leaves a girl to drown, so take four silver for the timber if you must, but the eight crowns for my idling boats stands, or we settle this with split ash.\"",
+      "ck": 1810,
+      "l": "Mortal River Landing"
+    },
+    {
+      "r": "player",
+      "t": 34,
+      "x": "I count exactly four silver into Bram’s hand for the two ties in front of Nell. “Your boats are yours and ours is ours. I won’t pay for imagined fares. Take the next run and I’ll help you load it. Let us part as neighbors.”"
+    },
+    {
+      "r": "gm",
+      "t": 35,
+      "x": "Bram looks down at the silver coins resting in his calloused palm, his jaw working as his grip tightens around the boat-hook.\n\n\"You speak soft for a man they say marched sixty starving thieves out from the hill-mines just to buy royal favor, Reed. But four silver pays for willow, and I take what is honest.\"\n\nHe turns on his heel with a sharp whistle to his hands, spitting once into the silt before retreating toward the northern road. Nell lets out a long, quiet breath against the wind, stepping up to the gunwale beside you as the mortal waters lap steadily against the timber slipway.",
+      "ck": 1820,
+      "l": "Mortal River Landing"
+    },
+    {
+      "r": "player",
+      "t": 35,
+      "x": "I go inside the ferry-house with Nell to share a hot meal. I hang the Fae Loop at my own collar and tell her the last of it. Both heirs are free, both fathers swore peace, and I am home. I choose to remain here. Let the story close on our first quiet evening together."
+    },
+    {
+      "r": "gm",
+      "t": 36,
+      "x": "The ferry-house smells of dried dill, woodsmoke, and river mud, a mortal warmth that needs neither glamour nor crown to endure. \n\nYou hang the bored stone beneath your linen shirt against your collarbone, feeling its weight settle as ordinary cool rock upon your chest. Through the narrow window, the mortal river runs brown and slow beneath the dusk, uncaring of antlered vanguards or marsh thrones.\n\nNell ladles thick onion porridge into two wooden bowls, sitting across the scrubbed pine bench to listen as the last echoes of King Rowan's boughs and King Stillwater's shallows pass from your lips. \n\n\"The river still has current, Father. But tonight, we let the ferry sleep at the slip.\"\n\nOutside, the willow trees whisper in an ordinary wind. The crossing is kept, the tally is whole, and the boat stays moored against the coming dark.",
+      "ck": 2180,
+      "sl": "Mortal River Landing — Ferry-House",
+      "l": "Mortal River Landing"
+    },
+    {
+      "r": "player",
+      "t": 36,
+      "x": "I blow out the lantern and turn in for a full night’s rest. The last thing I remember is the four of us climbing back to daylight and the first bird singing over two quiet armies. In the morning I let Nell set our ordinary ferry schedule. End the adventure here."
+    },
+    {
+      "r": "gm",
+      "t": 37,
+      "x": "The tallow flame gutters out beneath your breath, leaving the ferry-house to the silver wash of mortal stars and the slow, rhythmic lap of water against stone.\n\nMemory lingers on the ascent from the cold belly of the hills, the weight of the freed heirs upon the steep track, and the solitary thrush whose voice broke the ancient dread before two lowered spears. That debt was paid in full upon the boundary soil, without falsehood or lingering chain. \n\nWhen the grey dawn breaks through the mist, Nell stands already at the timber slipway, coiling fresh rope beneath an unburdened sky. \n\n\"First bells at six, Father, and lines tied by dusk. The water runs fair today.\"\n\nYou leave the courts to their own songs and take your place beside her on the mortal shore, an ordinary riverman beneath an ordinary sun.",
+      "ck": 2880,
+      "sl": "Mortal River Landing — Ferry-House",
+      "l": "Mortal River Landing"
+    },
+    {
+      "r": "player",
+      "t": 37,
+      "x": "Before the first crossing I stop at our regular provisions stall by the wharf. I ask the price of two travel rations, one for me and one for Nell. If the price is the usual five silver each I buy the pair with one gold and put them in my pack for our run."
+    },
+    {
+      "r": "gm",
+      "t": 38,
+      "x": "Down by the wharf, Pirien Ashcombe is already sliding the wooden shutters back on his salt-crusted stall, setting out bundles of cured meat and parched grain wrapped in clean oilcloth.\n\n\"Five silver a parcel as ever, Ewan. Two for the crossing makes ten, or one fair crown.\"\n\nYou press the bright gold coin into the fish-monger's dry palm and stow the twin packets deep into your canvas kit. Down on the timber slipway, Nell leans against the master's oar, looking out across the brown silt as the morning current begins to pull.",
+      "ck": 2905,
+      "sl": "Mortal River Landing",
+      "l": "Mortal River Landing"
+    },
+    {
+      "r": "player",
+      "t": 38,
+      "x": "“One extra travel ration, please. I might have a passenger short of breakfast.” I pay the same seller five more silver for a third packet and tuck it in with the two I just bought. I board Nell’s boat."
+    },
+    {
+      "r": "gm",
+      "t": 39,
+      "x": "\"Always looking for the straggler, Ewan,\" Pirien mutters, trading the third parcel of cured salt-beef for five bright silver pieces.\n\nYou tuck the food into your kit and step down the wet timbers of the slipway, your boots ringing hollow on the decking of the flat-bottomed punt. Nell looks up from the stern coil, her hands steady on the master's oar as she eyes the brown river.\n\n\"Four wagons lined up on the north cart-road already, Father. Silt is running fast today, but the lines hold true.\"",
+      "ck": 2915,
+      "sl": "Mortal River Landing",
+      "l": "Mortal River Landing"
+    },
+    {
+      "r": "player",
+      "t": 39,
+      "x": "I pass Nell one travel ration for her breakfast and keep two in my pack. After the last wagon reaches the bank I ask her to share a minute of quiet with me and listen for the thrush. I have made my choice to stay on this river. Let this be the final crossing of the tale."
+    },
+    {
+      "r": "gm",
+      "t": 40,
+      "x": "You hand the parcel of bread and salt-beef to Nell, taking the stroke oar as the four wagons rumble across the slipway boards under her calm, steady direction. The river takes the weight of timber, beast, and iron, yielding to mortal muscle and greased hemp until the far bank receives every wheel and hoof without a slip. \n\nWhen the last wagon clatters north toward town, you sit side by side upon the weathered thwart, let the ash blades trail in the brown water, and listen to the cold morning wind. From the willow boughs overhead, clear and untroubled by ancient grievances or iron wards, a solitary thrush spills its simple, piercing song across the current. \n\n\"It is a good crossing, Father,\" Nell says softly, watching the ripples spread and fade toward the sea. \"The river is ours, and the day is open.\"",
+      "ck": 3005,
+      "sl": "Mortal River Landing",
+      "l": "Mortal River Landing"
+    },
+    {
+      "r": "player",
+      "t": 40,
+      "x": "“Finish your breakfast, Nell. I’ve eaten.” I tell her how the heirs chose one another and the two kings blessed their union, how the pact was restored and my road led home. “You get to choose your own future too.” I listen to her answer and leave the tale there."
+    },
+    {
+      "r": "gm",
+      "t": 41,
+      "x": "Nell breaks the dark bread with steady, grease-calloused thumbs, chewing slowly as the brown silt eddies past the hull.\n\n\"A wedding across old trenches sounds fine for princes, Father, but this slipway is what I chose. You gave me the oar, and I intend to keep it wet.\"\n\nShe tucks the parched meat away and looks south toward the willow brakes, where the mortal wind carries only the damp scent of mud and turning leaves. The silence between the worlds has closed behind you, paid in full with honest labor, leaving the river to run its own course.",
+      "ck": 3025,
+      "sl": "Mortal River Landing",
+      "l": "Mortal River Landing"
+    },
+    {
+      "r": "player",
+      "t": 41,
+      "x": "I tie off the stern rope. Nell knows I had a choice at the arch and chose to come home to her. I want no road back through it. I sit on the slipway beside her, listening to the river. This is my last act. End the adventure here."
+    },
+    {
+      "r": "gm",
+      "t": 42,
+      "x": "The hemp hawser bites tight around the rusted iron ring, rough and honest under your palms. \n\nBeside you, Nell rests her boots against the wet timber of the slipway, her shoulder leaning solid against yours as the river rolls on in indifferent, muddy silence. No antlers break the brush, no dragonfly wings glitter upon the shallows, and the song that drifts from the high boughs is only a common mortal sparrow greeting the autumn sun. The high crowns and hollow mines are fading memories now, an old debt discharged without a single soul left stranded in the dark. \n\nNell lets out a slow breath of relief, watching the silt swirl around the boat's flat bow. \n\n\"The water is rising slow, Father. A good day for a clean crossing.\"\n\nYou sit together upon the timber while the morning mists burn away, master and hand upon their own shore, home at last where the river belongs to men.",
+      "ck": 3040,
+      "sl": "Mortal River Landing",
+      "l": "Mortal River Landing"
+    }
+  ],
+  "tags": [
+    {
+      "t": 0,
+      "tags": [
+        "TIME_CHECK",
+        "TIME_ADVANCE",
+        "QUEST",
+        "QUEST_STEP",
+        "SCENE_CAST",
+        "MAP_REVEAL",
+        "SUGGEST"
+      ],
+      "m": [
+        "Time +10m (Day 1, 12h 10m elapsed)",
+        "Quest: The Wild Skirmish (active)",
+        "The Wild Skirmish + Survive the border clash and win safe passage to the Forest Court"
+      ]
+    },
+    {
+      "t": 1,
+      "tags": [
+        "TIME_CHECK",
+        "TIME_ADVANCE",
+        "SOUNDSCAPE",
+        "CHECK"
+      ],
+      "m": [
+        "Roll: Persuasion check (d20-2 vs DC 12) — at stake: the wetland pikemen mistake your reach for an attack and close with steel — yours to roll",
+        "Time +10m (Day 1, 12h 20m elapsed)"
+      ]
+    },
+    {
+      "t": 1,
+      "tags": [
+        "DICE",
+        "TIME_CHECK",
+        "TIME_ADVANCE",
+        "SOUNDSCAPE",
+        "NPC",
+        "NPC_PRONOUN",
+        "NPC_SEEN_AS",
+        "COMBAT_START",
+        "COMBAT_STATS",
+        "SAY",
+        "SUGGEST"
+      ],
+      "m": [
+        "Time +2m (Day 1, 12h 22m elapsed)",
+        "NPC: Farren Rushmere",
+        "NPC: Morwen Quarrybrook",
+        "Combat: Heron-Crested Pikeguard",
+        "Pronouns: Farren Rushmere (they/them)",
+        "Pronouns: Morwen Quarrybrook (she/her)",
+        "Seen as: Farren Rushmere (heron-crested pikeguard)",
+        "Seen as: Morwen Quarrybrook (stag-crowned spearguard)",
+        "Present: heron-crested pikeguard (say)"
+      ]
+    },
+    {
+      "t": 2,
+      "tags": [
+        "TIME_CHECK",
+        "TIME_ADVANCE",
+        "SOUNDSCAPE",
+        "SPELL_USED",
+        "COMBAT_ROUND",
+        "CHECK"
+      ],
+      "m": [
+        "Roll: Cure Wounds (1d8+2 damage) — yours to roll",
+        "Time +1m (Day 1, 12h 23m elapsed)",
+        "cast: Cure Wounds (−1 mana, 1/2)"
+      ]
+    },
+    {
+      "t": 2,
+      "tags": [
+        "DICE",
+        "TIME_CHECK",
+        "TIME_ADVANCE",
+        "SOUNDSCAPE",
+        "NPC",
+        "COMBAT_END",
+        "SAY",
+        "SUGGEST"
+      ],
+      "m": [
+        "Time +1m (Day 1, 12h 24m elapsed)",
+        "NPC: Morwen Quarrybrook",
+        "NPC: Farren Rushmere",
+        "Combat: truce",
+        "Present: Morwen Quarrybrook (say), Farren Rushmere (say)"
+      ]
+    },
+    {
+      "t": 3,
+      "tags": [
+        "TIME_CHECK",
+        "TIME_ADVANCE",
+        "LOCATION_STATE",
+        "QUEST_STEP",
+        "QUEST",
+        "ARC_COMPLETE",
+        "ITEM_GAINED",
+        "SOUNDSCAPE",
+        "LOCATION",
+        "LOCATION_DESC",
+        "LOCATION_SIZE",
+        "SCENE_CAST",
+        "NPC",
+        "NPC_PRONOUN",
+        "SAY",
+        "SUGGEST"
+      ],
+      "m": [
+        "+Forest safe-conduct",
+        "-> The Ironwood Heart",
+        "Time +45m (Day 1, 13h 09m elapsed)",
+        "Location changed: trampled bloodstained peat and shattered spear shafts beside",
+        "NPC: King Rowan (The Forest King)",
+        "Quest The Wild Skirmish: completed",
+        "+50 XP (quest milestone: The Wild Skirmish)",
+        "Quest: The Promise Beneath the Boughs (active)",
+        "The Wild Skirmish ✓ Survive the border clash and win safe passage to the Forest Court",
+        "The Promise Beneath the Boughs + Audience King Rowan and secure a path home",
+        "+4 more"
+      ]
+    },
+    {
+      "t": 4,
+      "tags": [
+        "TIME_CHECK",
+        "TIME_ADVANCE",
+        "MAP_REVEAL",
+        "SCENE_REF",
+        "SCENE_SEEN_AS",
+        "SCENE_CAST",
+        "WHISPER",
+        "QUEST_STEP",
+        "QUEST",
+        "ARC_COMPLETE",
+        "ITEM_GAINED",
+        "ITEM_DEF",
+        "ARC_CONTINUE",
+        "SAY",
+        "SUGGEST"
+      ],
+      "m": [
+        "Whisper: They say a marsh witch paid a wandering butcher five silver ",
+        "+Ring of Truth",
+        "Scene ref: courier -> The Courier",
+        "Time +25m (Day 1, 13h 34m elapsed)",
+        "Quest The Promise Beneath the Boughs: completed",
+        "+50 XP (quest milestone: The Promise Beneath the Boughs)",
+        "Quest: Into the Heart of the Swamp (active)",
+        "The Promise Beneath the Boughs ✓ Audience King Rowan and secure a path home",
+        "Into the Heart of the Swamp + Cross the border into the Twilight Marsh",
+        "Item canon proposed: Ring of Truth (awaiting your confirmation)",
+        "+4 more"
+      ]
+    },
+    {
+      "t": 5,
+      "tags": [
+        "TIME_CHECK",
+        "TIME_ADVANCE",
+        "ITEM_DEF",
+        "WARES",
+        "EQUIPPED",
+        "MAP_REVEAL",
+        "CHECK"
+      ],
+      "m": [
+        "Roll: Investigation (d20-2 vs DC 15) — at stake: the seal's maker remains obscure and the king grows impatient — yours to roll",
+        "Time +10m (Day 1, 13h 44m elapsed)",
+        "For sale: Ironwood arrow — 2 sp",
+        "For sale: Brier-salve — 15 sp",
+        "Item canon proposed: forest safe-conduct (awaiting your confirmation)",
+        "⚠ [EQUIPPED:] hero — no party member by that name (dropped)"
+      ]
+    },
+    {
+      "t": 5,
+      "tags": [
+        "DICE",
+        "TIME_CHECK",
+        "TIME_ADVANCE",
+        "MAP_REVEAL",
+        "SAY",
+        "SUGGEST"
+      ],
+      "m": [
+        "Time +5m (Day 1, 13h 49m elapsed)",
+        "Present: King Rowan (The Forest King) (say)"
+      ]
+    },
+    {
+      "t": 6,
+      "tags": [
+        "TIME_CHECK",
+        "TIME_ADVANCE",
+        "ITEM_LOST",
+        "LOCATION",
+        "LOCATION_DESC",
+        "LOCATION_SIZE",
+        "EXIT",
+        "MAP_REVEAL",
+        "NPC",
+        "NPC_PRONOUN",
+        "SAY",
+        "SUGGEST"
+      ],
+      "m": [
+        "-travel rations",
+        "-> SlumberCrag's Rest",
+        "Time +45m (Day 1, 14h 34m elapsed)",
+        "Exit: north border trail (A winding, mist-slick track leading toward the Twilight Marsh causeway.) — 1 of 5 open ways here",
+        "NPC: SlumberCrag",
+        "Pronouns: SlumberCrag (he/him)",
+        "Present: SlumberCrag (say)"
+      ]
+    },
+    {
+      "t": 7,
+      "tags": [
+        "TIME_CHECK",
+        "TIME_ADVANCE",
+        "WARES",
+        "SCENE_CAST",
+        "MAP_REVEAL",
+        "SAY",
+        "SUGGEST"
+      ],
+      "m": [
+        "Time +25m (Day 1, 14h 59m elapsed)",
+        "Market: nothing for sale here",
+        "Present: SlumberCrag (say)"
+      ]
+    },
+    {
+      "t": 8,
+      "tags": [
+        "TIME_CHECK",
+        "TIME_ADVANCE",
+        "LOCATION",
+        "LOCATION_DESC",
+        "LOCATION_SIZE",
+        "QUEST_STEP",
+        "SOUNDSCAPE",
+        "MAP_REVEAL",
+        "SCENE_CAST",
+        "NPC",
+        "NPC_PRONOUN",
+        "SAY",
+        "SUGGEST"
+      ],
+      "m": [
+        "-> The Twilight Marsh",
+        "Time +75m (Day 1, 16h 14m elapsed)",
+        "NPC: Heron-Crested Pikeguard",
+        "Into the Heart of the Swamp ✓ Cross the border into the Twilight Marsh",
+        "Pronouns: Heron-Crested Pikeguard (they/them)",
+        "Present: Unnamed figure (say)"
+      ]
+    },
+    {
+      "t": 9,
+      "tags": [
+        "TIME_CHECK",
+        "TIME_ADVANCE",
+        "WARES",
+        "NPC_SEEN_AS",
+        "MAP_REVEAL",
+        "NPC",
+        "QUEST",
+        "QUEST_STEP",
+        "SOUNDSCAPE",
+        "SAY",
+        "SUGGEST"
+      ],
+      "m": [
+        "Time +25m (Day 1, 16h 39m elapsed)",
+        "Market: nothing for sale here",
+        "NPC: Heron-Crested Pikeguard",
+        "Quest Into the Heart of the Swamp: active",
+        "Into the Heart of the Swamp + Reach Reedglass Keep to seek audience with King Stillwater",
+        "Seen as: Heron-Crested Pikeguard (heron-crested sentry)",
+        "Present: heron-crested sentry (say)"
+      ]
+    },
+    {
+      "t": 10,
+      "tags": [
+        "TIME_CHECK",
+        "TIME_ADVANCE",
+        "MAP_REVEAL",
+        "SUBLOCATION",
+        "LOCATION_DESC",
+        "LOCATION_SIZE",
+        "QUEST_STEP",
+        "SOUNDSCAPE",
+        "SCENE_CAST",
+        "NPC",
+        "NPC_PRONOUN",
+        "SAY",
+        "SUGGEST"
+      ],
+      "m": [
+        "Sub: Reedglass Keep",
+        "Time +35m (Day 1, 17h 14m elapsed)",
+        "NPC: King Stillwater",
+        "Into the Heart of the Swamp ✓ Reach Reedglass Keep to seek audience with King Stillwater",
+        "Pronouns: King Stillwater (he/him)",
+        "Present: King Stillwater (say), heron-crested sentry (cast)"
+      ]
+    },
+    {
+      "t": 11,
+      "tags": [
+        "TIME_CHECK",
+        "TIME_ADVANCE",
+        "LOCATION_HOURS",
+        "MAP_REVEAL",
+        "QUEST",
+        "QUEST_STEP",
+        "SOUNDSCAPE",
+        "SCENE_CAST",
+        "SAY",
+        "SUGGEST"
+      ],
+      "m": [
+        "Hours: none kept here",
+        "Time +35m (Day 1, 17h 49m elapsed)",
+        "Quest Into the Heart of the Swamp: completed",
+        "+50 XP (quest milestone: Into the Heart of the Swamp)",
+        "Quest: The Empty Cell (active)",
+        "The Empty Cell ✓ Inspect the peat cells beneath Reedglass Keep",
+        "The Empty Cell + Examine the evidence in the named cell",
+        "Present: heron-crested sentry (say)"
+      ]
+    },
+    {
+      "t": 12,
+      "tags": [
+        "TIME_CHECK",
+        "TIME_ADVANCE",
+        "NPC_ALIAS",
+        "NPC_NAMED",
+        "NPC",
+        "MAP_REVEAL",
+        "QUEST_STEP",
+        "QUEST",
+        "ARC_COMPLETE",
+        "ACT",
+        "ARC",
+        "SCENE_CAST",
+        "CHECK",
+        "SAY",
+        "SUGGEST"
+      ],
+      "m": [
+        "Roll: Tracking (d20+4 vs DC 10) — at stake: missing a planted sign or misjudging the age of the silt — yours to roll",
+        "Time +15m (Day 1, 18h 04m elapsed)",
+        "Alias: Kaelen -> Heron-Crested Pikeguard",
+        "NPC: Heron-Crested Pikeguard",
+        "Quest The Empty Cell: completed",
+        "+50 XP (quest milestone: The Empty Cell)",
+        "The Empty Cell ✓ Examine the evidence in the named cell",
+        "Name given: Heron-Crested Pikeguard",
+        "Arc complete: Into the Heart of the Swamp",
+        "New arc: The Empty Cell",
+        "+1 more"
+      ]
+    },
+    {
+      "t": 13,
+      "tags": [
+        "TIME_CHECK",
+        "TIME_ADVANCE",
+        "MAP_REVEAL",
+        "ARC_COMPLETE",
+        "ITEM_GAINED",
+        "RELATIONSHIP_DYNAMIC",
+        "QUEST",
+        "QUEST_STEP",
+        "ACT_COMPLETE",
+        "ACT",
+        "ARC",
+        "SCENE_CAST",
+        "SAY",
+        "SUGGEST"
+      ],
+      "m": [
+        "+Fae Loop",
+        "Time +25m (Day 1, 18h 29m elapsed)",
+        "Quest: Two Letters, One Hand (active)",
+        "Two Letters, One Hand + Seek the Willow Mother's counsel or follow the old mine road east",
+        "dynamic King Stillwater (cautiously trusting, relying on you)",
+        "dynamic King Rowan (The Forest King) (impatient, waiting for proof)",
+        "Arc complete: The Empty Cell",
+        "Act complete: Beneath the Green Crown",
+        "+200 XP (act milestone: Beneath the Green Crown)",
+        "New act: A Tale of Two Crowns",
+        "+1 more"
+      ]
+    },
+    {
+      "t": 14,
+      "tags": [
+        "TIME_CHECK",
+        "TIME_ADVANCE",
+        "ITEM_DEF",
+        "MAP_REVEAL",
+        "WEATHER",
+        "NPC",
+        "SCENE_CAST",
+        "SAY",
+        "SUGGEST"
+      ],
+      "m": [
+        "Left sub-location",
+        "Weather: stagnant chill, drifting marsh mist",
+        "Time +40m (Day 1, 19h 09m elapsed)",
+        "NPC: Farren Rushmere",
+        "Item canon proposed: Fae Loop (awaiting your confirmation)",
+        "Present: Farren Rushmere (say)"
+      ]
+    },
+    {
+      "t": 15,
+      "tags": [
+        "TIME_CHECK",
+        "TIME_ADVANCE",
+        "MAP_REVEAL",
+        "PARTY_MEMBER",
+        "NPC",
+        "RELATIONSHIP_DYNAMIC",
+        "COMPANION_RELATIONSHIP_DYNAMIC",
+        "COMPANION_AGENDA",
+        "SCENE_CAST",
+        "SAY",
+        "SUGGEST"
+      ],
+      "m": [
+        "Time +25m (Day 1, 19h 34m elapsed)",
+        "NPC: Farren Rushmere",
+        "Party: +Farren Rushmere",
+        "dynamic Farren Rushmere (allied in search, respectful)",
+        "Farren Rushmere: relationship queued until sheet ready (Ewan Reed)",
+        "Present: Farren Rushmere (say)"
+      ]
+    },
+    {
+      "t": 15,
+      "tags": [
+        "SPELL_DEF"
+      ],
+      "m": [
+        "Spell canon defined: Poison Spray",
+        "Spell canon defined: Goodberry"
+      ]
+    },
+    {
+      "t": 16,
+      "tags": [
+        "TIME_CHECK",
+        "TIME_ADVANCE",
+        "NO_CHANGE",
+        "RELATIONSHIP_BOND",
+        "COMPANION_RELATIONSHIP_BOND",
+        "MAP_REVEAL",
+        "ITEM_OP",
+        "SCENE_CAST",
+        "SAY",
+        "SUGGEST"
+      ],
+      "m": [
+        "Inventory: Fae Loop moved from hero to Farren Rushmere",
+        "Time +15m (Day 1, 19h 49m elapsed)",
+        "bond Farren Rushmere (Sworn guide and trusted ally)",
+        "Farren Rushmere: bond Ewan Reed (Sworn charge and honored companion)",
+        "Present: Farren Rushmere (say)"
+      ]
+    },
+    {
+      "t": 17,
+      "tags": [
+        "TIME_CHECK",
+        "TIME_ADVANCE",
+        "MAP_REVEAL",
+        "ITEM_OP",
+        "LOCATION",
+        "LOCATION_DESC",
+        "LOCATION_SIZE",
+        "WEATHER",
+        "SCENE_CAST",
+        "SAY",
+        "SUGGEST"
+      ],
+      "m": [
+        "Inventory: travel rations moved from hero to Farren Rushmere",
+        "-> The Old Mine Road",
+        "Left sub-location",
+        "Weather: gathering frost, sharp mountain draft",
+        "Time +45m (Day 1, 20h 34m elapsed)",
+        "Present: Farren Rushmere (say)"
+      ]
+    },
+    {
+      "t": 18,
+      "tags": [
+        "TIME_CHECK",
+        "TIME_ADVANCE",
+        "ITEM_KEPT",
+        "WARES",
+        "ITEM_OP",
+        "MAP_REVEAL",
+        "SUGGEST"
+      ],
+      "m": [
+        "Inventory: Fae Loop moved from Farren Rushmere to hero",
+        "Time +5m (Day 1, 20h 39m elapsed)",
+        "Market: nothing for sale here"
+      ]
+    },
+    {
+      "t": 19,
+      "tags": [
+        "TIME_CHECK",
+        "TIME_ADVANCE",
+        "COMPANION_ITEM_KEPT",
+        "LOCATION",
+        "LOCATION_DESC",
+        "LOCATION_SIZE",
+        "SUBLOCATION",
+        "EXIT",
+        "MAP_REVEAL",
+        "SCENE_CAST",
+        "CHECK"
+      ],
+      "m": [
+        "Roll: Perception check (d20+2 vs DC 12) — at stake: misjudging the sentry count and drawing the eyes of the pit — yours to roll",
+        "-> The Down Below",
+        "Sub: The Down Below — Upper Gallery Rafters",
+        "Time +25m (Day 1, 21h 04m elapsed)",
+        "Exit: The Royal Cell Tier (a narrow stone ledge hugging the north wall toward the barred iron doors) — 1 of 5 open ways here",
+        "Exit: The Flooded Sump-Works (a dripping timber stair descending east into stagnant black water) — 2 of 5 open ways here",
+        "Exit: The Old Mine Road (the steep ventilation chimney climbing west to the open mountain slope) — 3 of 5 open ways here",
+        "Present: Farren Rushmere (cast)"
+      ]
+    },
+    {
+      "t": 19,
+      "tags": [
+        "DICE",
+        "TIME_CHECK",
+        "TIME_ADVANCE",
+        "SKILL_SUCCESS",
+        "QUEST_STEP",
+        "QUEST",
+        "MAP_REVEAL",
+        "SAY",
+        "SUGGEST"
+      ],
+      "m": [
+        "Time +10m (Day 1, 21h 14m elapsed)",
+        "Quest: The Crown Below (active)",
+        "Two Letters, One Hand ✓ Seek the Willow Mother's counsel or follow the old mine road east",
+        "The Crown Below + Rescue Prince Auden and Princess Willow from the royal cell tier",
+        "Perception: Familiar",
+        "Present: Farren Rushmere (say)"
+      ]
+    },
+    {
+      "t": 20,
+      "tags": [
+        "TIME_CHECK",
+        "TIME_ADVANCE",
+        "SOUNDSCAPE",
+        "SUBLOCATION",
+        "SCENE_CAST",
+        "NPC",
+        "SAY",
+        "SUGGEST"
+      ],
+      "m": [
+        "Sub: The Down Below — The Royal Cell Tier",
+        "Time +10m (Day 1, 21h 24m elapsed)",
+        "NPC: Prince Auden",
+        "NPC: Princess Willow",
+        "Exit resolved: The Royal Cell Tier → The Down Below — The Royal Cell Tier",
+        "Present: Prince Auden (say), Princess Willow (say), Farren Rushmere (cast)"
+      ]
+    },
+    {
+      "t": 21,
+      "tags": [
+        "CHECK"
+      ],
+      "m": [
+        "Roll: Athletics check (d20 vs DC 12) — at stake: snapping iron that rings across the stone and rouses the watch — yours to roll"
+      ]
+    },
+    {
+      "t": 21,
+      "tags": [
+        "DICE",
+        "TIME_CHECK",
+        "TIME_ADVANCE",
+        "COMBAT_START",
+        "COMBAT_GROUP",
+        "COMBAT_STATS",
+        "QUEST",
+        "QUEST_STEP",
+        "SAY",
+        "SUGGEST"
+      ],
+      "m": [
+        "Time +5m (Day 1, 21h 29m elapsed)",
+        "Quest Two Letters, One Hand: completed",
+        "+50 XP (quest milestone: Two Letters, One Hand)",
+        "party +50 XP",
+        "The Crown Below ✓ Rescue Prince Auden and Princess Willow from the royal cell tier",
+        "The Crown Below + Defeat or escape the alerted goblin sentries",
+        "The Crown Below + Expose King Grist's conspiracy to the courts",
+        "Combat: Borrowed-Banner Raider",
+        "Group: Borrowed-Banner Raider ×4",
+        "Present: Prince Auden (say)"
+      ]
+    },
+    {
+      "t": 22,
+      "tags": [
+        "CHECK"
+      ],
+      "m": [
+        "Roll: Athletics check (d20 vs DC 12) — at stake: the grate jams and the raiders catch the rearguard with hooked spears — yours to roll"
+      ]
+    },
+    {
+      "t": 22,
+      "tags": [
+        "DICE",
+        "TIME_CHECK",
+        "TIME_ADVANCE",
+        "COMBAT_END",
+        "LOCATION",
+        "WEATHER",
+        "SOUNDSCAPE",
+        "SCENE_CAST",
+        "PARTY_MEMBER",
+        "MAP_REVEAL",
+        "SAY",
+        "SUGGEST"
+      ],
+      "m": [
+        "-> The Old Mine Road",
+        "Left sub-location",
+        "Weather: gathering frost, sharp mountain draft",
+        "Time +15m (Day 1, 21h 44m elapsed)",
+        "Combat: disengaged",
+        "Party: +Prince Auden",
+        "Party: +Princess Willow",
+        "Present: Princess Willow (say), Prince Auden (say), Farren Rushmere (cast)"
+      ]
+    },
+    {
+      "t": 23,
+      "tags": [
+        "ARC_COMPLETE",
+        "TIME_CHECK",
+        "TIME_ADVANCE",
+        "TIME",
+        "WEATHER",
+        "LOCATION",
+        "SOUNDSCAPE",
+        "SCENE_CAST",
+        "NPC",
+        "RELATIONSHIP_DYNAMIC",
+        "COMPANION_RELATIONSHIP_BOND",
+        "RELATIONSHIP_BOND",
+        "QUEST_STEP",
+        "QUEST",
+        "MAP_REVEAL",
+        "SAY",
+        "SUGGEST"
+      ],
+      "m": [
+        "-> The Boundary Clearing",
+        "Time: dawn",
+        "Weather: pale freezing dawn, lifting mist",
+        "Time +60m (Day 1, 22h 44m elapsed)",
+        "NPC: King Rowan (The Forest King)",
+        "NPC: King Stillwater",
+        "Quest The Crown Below: completed",
+        "+50 XP (quest milestone: The Crown Below)",
+        "party +50 XP",
+        "The Crown Below ✓ Defeat or escape the alerted goblin sentries",
+        "+13 more"
+      ]
+    },
+    {
+      "t": 24,
+      "tags": [
+        "ARC_COMPLETE",
+        "COMPANION_AGENDA",
+        "TIME_CHECK",
+        "TIME_ADVANCE",
+        "SCENE_CAST",
+        "STORY_BEAT",
+        "NPC",
+        "SAY",
+        "SUGGEST"
+      ],
+      "m": [
+        "Farren Rushmere wants: See the boundary pact mended so the marsh folk never face another border slaughter.",
+        "Time +20m (Day 2, 00h 20m elapsed)",
+        "NPC: King Stillwater",
+        "NPC: King Rowan (The Forest King)",
+        "Arc complete: Leaving the Swamp, and the Willow Mother",
+        "New arc: Two Letters, One Hand",
+        "Present: King Stillwater (say), Farren Rushmere (say), King Rowan (The Forest King) (say), Prince Auden (cast), Princess Willow (cast)"
+      ]
+    },
+    {
+      "t": 25,
+      "tags": [
+        "TIME_CHECK",
+        "TIME_ADVANCE",
+        "ARC_COMPLETE",
+        "ITEM_LOST",
+        "EQUIPPED",
+        "SCENE_CAST",
+        "NPC",
+        "SAY",
+        "SUGGEST"
+      ],
+      "m": [
+        "-Ring of Truth",
+        "Time +10m (Day 2, 00h 30m elapsed)",
+        "NPC: King Rowan (The Forest King)",
+        "Arc complete: Two Letters, One Hand",
+        "New arc: The Footsteps That Remained",
+        "Present: King Rowan (The Forest King) (say), Farren Rushmere (cast), Prince Auden (cast), Princess Willow (cast), King Stillwater (cast)"
+      ]
+    },
+    {
+      "t": 26,
+      "tags": [
+        "TIME_CHECK",
+        "TIME_ADVANCE",
+        "ARC_COMPLETE",
+        "ACT_COMPLETE",
+        "SCENE_CAST",
+        "NPC",
+        "SOUNDSCAPE",
+        "SAY",
+        "SUGGEST"
+      ],
+      "m": [
+        "Time +15m (Day 2, 00h 45m elapsed)",
+        "NPC: Prince Auden",
+        "NPC: Princess Willow",
+        "Arc complete: The Footsteps That Remained",
+        "Act complete: A Tale of Two Crowns",
+        "+200 XP (act milestone: A Tale of Two Crowns)",
+        "party +200 XP",
+        "New act: The Crown Below",
+        "Present: Prince Auden (say), Princess Willow (say), Farren Rushmere (cast), King Rowan (The Forest King) (cast), King Stillwater (cast)"
+      ]
+    },
+    {
+      "t": 27,
+      "tags": [
+        "TIME_CHECK",
+        "TIME_ADVANCE",
+        "SCENE_CAST",
+        "NPC",
+        "NPC_NOTE",
+        "NPC_PRONOUN",
+        "DECISION",
+        "SAY",
+        "SUGGEST"
+      ],
+      "m": [
+        "Time +20m (Day 2, 01h 05m elapsed)",
+        "NPC: King Rowan (The Forest King)",
+        "NPC: King Stillwater",
+        "NPC: Ebonfeather",
+        "NPC: Tallow",
+        "Pronouns: Ebonfeather (he/him)",
+        "Pronouns: Tallow (they/them)",
+        "Present: King Rowan (The Forest King) (say), King Stillwater (say), Farren Rushmere (cast), Prince Auden (cast), Princess Willow (cast)"
+      ]
+    },
+    {
+      "t": 28,
+      "tags": [
+        "TIME_CHECK",
+        "TIME_ADVANCE",
+        "NPC",
+        "NPC_SEEN_AS",
+        "SCENE_CAST",
+        "SAY",
+        "SUGGEST"
+      ],
+      "m": [
+        "Time +10m (Day 2, 01h 15m elapsed)",
+        "NPC: Farren Rushmere",
+        "Seen as: Tallow (a soot-dusted goblin lamp-keeper)",
+        "Present: Tallow (say), Farren Rushmere (say), King Rowan (The Forest King) (cast), King Stillwater (cast), Prince Auden (cast), Princess Willow (cast)"
+      ]
+    },
+    {
+      "t": 29,
+      "tags": [
+        "TIME_CHECK",
+        "TIME_ADVANCE",
+        "ITEM_LOST",
+        "ITEM_DEF",
+        "SCENE_CAST",
+        "XP",
+        "DECISION",
+        "SAY",
+        "SUGGEST"
+      ],
+      "m": [
+        "-travel rations",
+        "Time +10m (Day 2, 01h 25m elapsed)",
+        "+10 XP",
+        "party +10 XP",
+        "Item canon proposed: travel rations (awaiting your confirmation)",
+        "Present: Tallow (say), Prince Auden (say), Farren Rushmere (cast), King Rowan (The Forest King) (cast), King Stillwater (cast), Princess Willow (cast)"
+      ]
+    },
+    {
+      "t": 30,
+      "tags": [
+        "TIME_CHECK",
+        "TIME_ADVANCE",
+        "LOCATION",
+        "SUBLOCATION",
+        "SCENE_CAST",
+        "XP",
+        "DECISION",
+        "FUTURE_EVENT_RESOLVED",
+        "SAY",
+        "SUGGEST"
+      ],
+      "m": [
+        "-> The Down Below",
+        "Sub: The Down Below — Central Bellows Gallery",
+        "Time +120m (Day 2, 03h 25m elapsed)",
+        "+10 XP",
+        "party +10 XP",
+        "Present: Tallow (say), Prince Auden (cast), Princess Willow (cast), Farren Rushmere (cast)"
+      ]
+    },
+    {
+      "t": 31,
+      "tags": [
+        "TIME_CHECK",
+        "TIME_ADVANCE",
+        "LOCATION",
+        "SCENE_CAST",
+        "MAP_REVEAL",
+        "ARC_COMPLETE",
+        "PARTY_MEMBER",
+        "NPC",
+        "NPC_NOTE",
+        "FUTURE_EVENT_RESOLVED",
+        "DECISION",
+        "CORE_MEMORY",
+        "SOUNDSCAPE",
+        "SAY",
+        "SUGGEST"
+      ],
+      "m": [
+        "-> The Boundary Clearing",
+        "Left sub-location",
+        "Time +90m (Day 2, 04h 55m elapsed)",
+        "NPC: Prince Auden",
+        "NPC: Princess Willow",
+        "NPC: Farren Rushmere",
+        "NPC: Tallow",
+        "Party: -Prince Auden",
+        "Party: -Princess Willow",
+        "Party: -Farren Rushmere",
+        "+4 more"
+      ]
+    },
+    {
+      "t": 32,
+      "tags": [
+        "TIME_CHECK",
+        "TIME_ADVANCE",
+        "NO_CHANGE",
+        "ARC_COMPLETE",
+        "LOCATION",
+        "LOCATION_DESC",
+        "LOCATION_SIZE",
+        "LOCATION_HOURS",
+        "SCENE_CAST",
+        "SOUNDSCAPE",
+        "CORE_MEMORY",
+        "SAY",
+        "SUGGEST"
+      ],
+      "m": [
+        "Hours: none kept here",
+        "-> Mortal River Landing",
+        "Time +20m (Day 2, 05h 15m elapsed)",
+        "★ Defining moment (Ewan Reed)",
+        "Arc complete: A Fox and a Reed",
+        "New arc: The King of Borrowed Banners",
+        "Present: Farren Rushmere (spoke, not in cast)"
+      ]
+    },
+    {
+      "t": 33,
+      "tags": [
+        "TIME_CHECK",
+        "TIME_ADVANCE",
+        "NPC",
+        "NPC_PRONOUN",
+        "NPC_LINK",
+        "SCENE_CAST",
+        "DECISION",
+        "SAY",
+        "SUGGEST"
+      ],
+      "m": [
+        "Time +45m (Day 2, 06h 00m elapsed)",
+        "NPC: Nell Reed",
+        "NPC: Bram Vane",
+        "Pronouns: Nell Reed (she/her)",
+        "Pronouns: Bram Vane (he/him)",
+        "Link: Ewan Reed ↔ Nell Reed (father/daughter)",
+        "Present: Nell Reed (say), Unnamed figure (say)"
+      ]
+    },
+    {
+      "t": 34,
+      "tags": [
+        "TIME_CHECK",
+        "TIME_ADVANCE",
+        "NPC_SEEN_AS",
+        "SCENE_CAST",
+        "WARES",
+        "SAY",
+        "SUGGEST"
+      ],
+      "m": [
+        "Time +10m (Day 2, 06h 10m elapsed)",
+        "For sale: Coil of tarred hemp rope — 1 gp",
+        "For sale: Seasoned ash oar — 2 gp",
+        "Seen as: Bram Vane (broad-shouldered toll-boatman)",
+        "Seen as: Ebonfeather (black-feathered boundary bird)",
+        "Present: Nell Reed (say), Bram Vane (say)"
+      ]
+    },
+    {
+      "t": 35,
+      "tags": [
+        "TIME_CHECK",
+        "TIME_ADVANCE",
+        "GOLD",
+        "SCENE_CAST",
+        "WHISPER",
+        "SAY",
+        "SUGGEST"
+      ],
+      "m": [
+        "Whisper: They say an old woodsman marched sixty starving thieves out ",
+        "-4 sp",
+        "Time +10m (Day 2, 06h 20m elapsed)",
+        "Present: Bram Vane (say), Nell Reed (cast)"
+      ]
+    },
+    {
+      "t": 36,
+      "tags": [
+        "TIME_CHECK",
+        "TIME_ADVANCE",
+        "SUBLOCATION",
+        "MAP_REVEAL",
+        "NO_CHANGE",
+        "ARC_COMPLETE",
+        "CORE_MEMORY",
+        "DECISION",
+        "SCENE_CAST",
+        "SAY",
+        "SUGGEST"
+      ],
+      "m": [
+        "Sub: Mortal River Landing — Ferry-House",
+        "Time +360m (Day 2, 12h 20m elapsed)",
+        "★ Defining moment (Ewan Reed)",
+        "Arc complete: The King of Borrowed Banners",
+        "New arc: The Road Upward",
+        "Present: Nell Reed (say)"
+      ]
+    },
+    {
+      "t": 37,
+      "tags": [
+        "TIME_CHECK",
+        "LOCATION_HOURS",
+        "MAP_REVEAL",
+        "ARC_COMPLETE",
+        "ACT_COMPLETE",
+        "REST",
+        "TIME",
+        "HP",
+        "SCENE_CAST",
+        "SAY",
+        "SUGGEST"
+      ],
+      "m": [
+        "Took 0 damage",
+        "Hours: 6-20",
+        "Time: dawn",
+        "Rest: healed to full, spell slots restored; slept until dawn (named) (+700m, Day 3, 00h 00m elapsed)",
+        "Arc complete: The Road Upward",
+        "Act complete: The Crown Below",
+        "+600 XP (act milestone: The Crown Below)",
+        "New act: Where the Silence Ends",
+        "Present: Nell Reed (say)"
+      ]
+    },
+    {
+      "t": 38,
+      "tags": [
+        "TIME_CHECK",
+        "TIME_ADVANCE",
+        "LOCATION_DESC",
+        "LOCATION_SIZE",
+        "NPC",
+        "NPC_PRONOUN",
+        "WARES",
+        "MAP_REVEAL",
+        "GOLD",
+        "ITEM_GAINED",
+        "SCENE_CAST",
+        "SAY",
+        "SUGGEST"
+      ],
+      "m": [
+        "-1 gp",
+        "+Travel ration",
+        "+Travel ration",
+        "Left sub-location",
+        "Time +25m (Day 3, 00h 25m elapsed)",
+        "Shelf full — dropped: Coil of tarred hemp rope (this shop holds 8)",
+        "For sale: Travel ration — 5 sp",
+        "Shelf full — dropped: Seasoned ash oar (this shop holds 8)",
+        "For sale: Dried river fish — 2 sp",
+        "NPC: Pirien Ashcombe",
+        "+2 more"
+      ]
+    },
+    {
+      "t": 39,
+      "tags": [
+        "TIME_CHECK",
+        "TIME_ADVANCE",
+        "NPC_SEEN_AS",
+        "ITEM_DEF",
+        "GOLD",
+        "ITEM_GAINED",
+        "MAP_REVEAL",
+        "SCENE_CAST",
+        "SAY",
+        "SUGGEST"
+      ],
+      "m": [
+        "-5 sp",
+        "+Travel ration",
+        "Time +10m (Day 3, 00h 35m elapsed)",
+        "Item canon proposed: travel ration (awaiting your confirmation)",
+        "Seen as: Pirien Ashcombe (salt-crusted provisions seller)",
+        "Present: salt-crusted provisions seller (say), Nell Reed (say)"
+      ]
+    },
+    {
+      "t": 40,
+      "tags": [
+        "TIME_CHECK",
+        "TIME_ADVANCE",
+        "ITEM_LOST",
+        "ITEM_KEPT",
+        "ARC_COMPLETE",
+        "CORE_MEMORY",
+        "SCENE_CAST",
+        "SAY",
+        "SUGGEST"
+      ],
+      "m": [
+        "-Travel ration",
+        "Time +90m (Day 3, 02h 05m elapsed)",
+        "★ Defining moment (Nell Reed)",
+        "Arc complete: Before Both Crowns",
+        "New arc: The Vows No Father Wrote",
+        "Present: Nell Reed (say)"
+      ]
+    },
+    {
+      "t": 41,
+      "tags": [
+        "TIME_CHECK",
+        "TIME_ADVANCE",
+        "ARC_COMPLETE",
+        "SCENE_CAST",
+        "SAY",
+        "SUGGEST"
+      ],
+      "m": [
+        "Time +20m (Day 3, 02h 25m elapsed)",
+        "Arc complete: The Vows No Father Wrote",
+        "New arc: The Door Between Leaves",
+        "Present: Nell Reed (say)"
+      ]
+    },
+    {
+      "t": 42,
+      "tags": [
+        "TIME_CHECK",
+        "TIME_ADVANCE",
+        "ARC_COMPLETE",
+        "ACT_COMPLETE",
+        "CORE_MEMORY",
+        "SCENE_CAST",
+        "SAY",
+        "SUGGEST"
+      ],
+      "m": [
+        "Time +15m (Day 3, 02h 40m elapsed)",
+        "★ Defining moment (Nell Reed)",
+        "Arc complete: The Door Between Leaves",
+        "Act complete: Where the Silence Ends",
+        "+600 XP (act milestone: Where the Silence Ends)",
+        "Campaign complete!",
+        "Present: Nell Reed (say)"
+      ]
+    }
+  ],
+  "memory": [
+    "[T20] Through the hoary stone lintel of the abandoned adit, the Fae Loop laid bare an ancient deception, unraveling the glamoured shale to reveal a high chimney choked with rotten baffles. Shunning the trip-wires of the lower cart path, Ewan Reed and Farren Rushmere climbed the crag and descended through the soot-slicked ventilation flues into the Down Below. There, suspended upon damp cedar timbers, the mortal looked down upon four goblin sentinels sleeping around their dying embers, and beyond them, the captive scions of forest and marsh held fast in common misery. Slipping silent down the northern rock-face, Ewan presented King Rowan’s ring and the river-stone to the barred grates. Prince Auden and Princess Willow whispered from their durance, revealing that no key would loose them, but rather four raw iron wedges driven deep into the living stone to leach the royal bloodlines into the earth. The hour dwindled toward the sounding of the coal-horn, leaving the path to liberation hanging upon cold iron and stone.",
+    "[T23] Beneath the crushing dark of the Down Below, Ewan Reed pried the cold iron wedges from the cell threshold, the sudden snap of shivering metal tolling like a funeral bell to rouse the raiders from their hearth. Yet through rusted culvert and choked flueway, the mortal ferryman shepherded the shivering scions and Farren Rushmere upward until the bitter knife of mountain wind welcomed them to the upper world. With dawn bleeding grey across the frosted peat of the Boundary Clearing, the twin vanguards of antlered bows and marsh pikes stood poised upon the razor edge of slaughter. Into the void between two poised kingdoms, Ewan ushered Prince Auden and Princess Willow hand in hand, their living breath shattering the architecture of King Grist's manufactured feud. The Forest King lowered his leaf-bladed sword in bewildered awe, and King Stillwater choked upon the miracle of his daughter's return, the forged tragedy unraveling before the living truth. Even in deliverance, the quiet chill of what had almost transpired hung over the frost, an elegy for the blood that nearly stained the border soil.",
+    "[T26] Upon the frost-rimed sward of the Boundary Clearing, the bitter clamor of impending war dissolved into a heavy, elegiac stillness. King Stillwater bestowed the loaned Fae Loop upon Ewan Reed as an enduring gift of gratitude, while Ewan returned the silver Ring of Truth into King Rowan's weathered palm, having honored his vow without bending truth to greed. With their fingers entwined beneath the pale dawn, Prince Auden and Princess Willow stood before their fathers and openly pledged their betrothal as equals, binding marsh reed to forest oak to end centuries of ruinous discord. Though solemn and bowed beneath the weight of their past follies, both kings relented, granting their mutual consent to the young heirs' union. As the ancient silence of the clearing finally shattered, a solitary thrush sang from the birch branches, heralding an uneasy peace forged from the brink of slaughter. Beyond the southern hill, the ancient Waystone Arch stood waiting against the morning sky, promising a passage home purchased with blood and mercy.",
+    "[T29] Upon the frost-silvered boundary where two realms had so narrowly avoided slaughter, the First Pact was spoken anew in the chill air of dawn. King Rowan and King Stillwater joined hands above the ancient moss-grown stones, ratifying the betrothal of Auden and Willow before the quieted ranks of marsh and forest. Yet the ferryman Ewan Reed lingered, looking beyond the crowns to the cold dark beneath the earth. From the shadowed verge stepped Tallow, a soot-grimed lamp-keeper who bore witness to thirty souls left behind in King Grist's hollow mines. Giving his last bread into the goblin's blackened palms, Ewan drew forth the secret of the clear northern cart road. Hearing this plea, the scions Auden and Willow pledged themselves to guide the relief carts into the cold galleries, ensuring the peace bought with blood reached even the deepest stone.",
+    "[T32] Through the cold shale of the northern tunnel, Ewan Reed marched alongside the royal scions into the tomb-like silence of the central bellows, where thirty forsaken goblin souls clung to the dark. There Prince Auden and Princess Willow stooped to bear the spent and the shivering upon their own shoulders, answering royalty's heavy toll with unstinting grace. At the boundary clearing the mortal ferryman rendered his unbroken tally to King Rowan and King Stillwater, who welcomed Tallow as an envoy of trade under the restored First Pact. Then did King Rowan raise his living oak to part the shimmering air within the Waystone Arch, rendering the ancient debt paid in full. Reed bade tender farewell to Farren Rushmere and stepped through the gossamer veil into the thick, mortal reek of silt and timber. Upon his own slipway he placed the master's oar into Nell's waiting hands, letting the river claim what mortal labor remained beneath an uncaring sky.",
+    "[T35] The grey river ran silt-heavy beneath the indifferent sky as Ewan Reed yielded the master's oar to his daughter, returning to the mortal currents that had outlasted every deep and vaulted sorrow of the Down Below. Together they ferried their living freight across the brown water, each stroke of ash marking an unadorned triumph purchased with the wear of bone and sinew. Yet the mundane earth ever exacts its own small, relentless tribute upon the returned wanderer. At the northern slipway stood Bram Vane, toll-boatman of the upper reach, barred across the timber with a notched boat-hook and loud demands for unearned coin and timber ties. Without bitterness, Ewan counted into the rival's palm four pieces of honest silver for the willow wood that mended the pier, refusing all phantom tolls and idle claims of lost runs. With a sharp whistle and a muttered sneer, the challenger turned back toward his dray-cart, leaving the ferrymen to their quiet shore where water laps eternal against rot and repair.",
+    "[T38] Within the dim sanctuary of the ferry-house, Ewan Reed hung the bored stone against mortal linen and shared a quiet meal with Nell, relinquishing at last the perilous glamour of warring crowns. As twilight gave way to an unburdened night, he blew out the lantern and surrendered to long-delayed rest, haunted gently by memories of the ascent from the earth and the solitary thrush that sang above pacified armies. Morning broke pale and slow over the brown silts of the river, devoid of antlered dread or marsh-sorcery. At dawn, Ewan visited Pirien Ashcombe's wharf stall to purchase modest travel parcels, parting with gold for the humble sustenance of salt and grain. Returning to the timber slipway where Nell leaned upon the master's oar, he prepared to take up the ordinary labor of the crossing, an unmade king beneath a sun that cared nothing for thrones.",
+    "[T41] Purchasing a final parcel of salt-beef from Pirien Ashcombe, Ewan Reed turned his back upon the strange courts of faerie and boarded his daughter’s flat-bottomed punt upon the silt-choked river. Together beneath a pale dawn, they bent their backs to the ash oars, ferrying four heavy wagons across the brown water until iron and beast rested safe upon the northern bank. There, in the cold hush of morning, Ewan shared bread with Nell and listened as a solitary thrush spilled its piercing song over the mortal willow boughs. He recounted the union of the royal heirs and the healing of ancient trenches, offering her the freedom to seek a wider horizon. Yet Nell held fast to the grease-calloused oar, choosing the quiet labor of the slipway above the glory of princes. In the damp scent of autumn mud and turning leaves, the door between worlds was sealed in peace, leaving father and daughter to the untroubled current."
+  ],
+  "ending": "The silt-thick current takes the ash pole, and the brown water answers with its ancient, indifferent drag. Here, where the willow branches dip low into the mud and the air smells only of rot, wet timber, and autumn cold, the grand terrors of the elder world fade into quiet elegy. You have walked beneath the great boughs of King Rowan’s heartwood, tasted the stagnant chill of King Stillwater’s fen, and drawn breath in the stifling dark where King Grist buried thirty forgotten souls beneath the iron pits. The rings and vows of sovereigns are closed; the bored stone of the Fae Loop hangs cold against your linen, its hollow eye blind to any glamour upon this heavy, working shore.\n\nBehind you, across the hill and past the sealed Waystone Arch, an uneasy dawn rests upon the Boundary Clearing. Prince Auden and Princess Willow hold their betrothal against centuries of grief, and Farren Rushmere leans upon his marsh-pole in a quieted fen, yet the deeps of the earth remain—the old mine road choked in silence, the shattered sluice-gates rusting in the peat, and the sovereign sorrow of two kingdoms merely sleeping beneath a fragile peace. These threads remain where you left them, wound into the ancient fabric of a realm too vast and strange for mortal keeping. You brought the scions to the light, gave your last crust to soot-faced Tallow, and saw every head counted off the boat before the road turned south.\n\nNow, there is only the toll-pier mended with honest willow, the salt-beef purchased from Pirien Ashcombe’s stall, and Bram Vane’s dray-cart rattling away over the gravelled reach. Across the thwarts, Nell bends her back to the timber, her hands calloused to the master’s oar you surrendered into her keeping. When the solitary thrush spills its brief, piercing measure from the reeds, it sings not for crowns or treaties, but for the water that carries both living and drowned toward the sea. The Crossing endures.\n\nThe courts of leaf and marsh offered you a hero’s place among their lingering shadows, but the deep trial refused to unmake the ferryman within you; even with your own flesh strained near to breaking, you could not turn homeward while thirty forsaken souls remained unreckoned in the dark, and so you returned to Nell as you departed—a man who counts every soul safe to shore, bound forever to pay what is owed, risking the safe crossing only so that none are left stranded behind.",
+  "diary": [
+    "I wake on wet ground between two fighting patrols. A scout is down and the birds are silent.",
+    "My call for quarter fails. Farren closes as the check warned. I still get Morwen behind the stones.",
+    "I spend one mana on Cure Wounds. The die says damage, the scout mends, and both sides let us pass.",
+    "I follow Morwen to Rowan. I accept his court’s safe-conduct in a preview, although the scene never shows the document changing hands.",
+    "I promise to bring back Auden. Rowan offers a silver ring to prove who sent me. I borrow it.",
+    "I try on the ring and inspect the dispatch where it lies. I fail to read the marks. Rowan draws it back. The game warns that “hero” is unknown.",
+    "On the north road I eat one ration. The first attempt stops. An unchanged retry costs one packet and brings me to SlumberCrag.",
+    "The old stone remembers cold iron, not a forest boy. I trust a witness who watched the road over a king who stayed home.",
+    "The causeway leads into marsh country. A crested guard stops me at the planks.",
+    "The guard calls themself Kaelen. Willow is also missing. I follow their footsteps toward Reedglass Keep.",
+    "I show Stillwater the ring on my finger. He offers the Loop and invites a search. I have not taken the stone yet.",
+    "I leave the stone for later and compare the other letter in place. The cells are empty except for an oddly conspicuous scrap of green.",
+    "I study the dust without lifting the velvet. My check succeeds. I refuse the suggested pickup. The empty-cell deduction stays with me.",
+    "I tell Stillwater what I found and borrow his Loop. He promises I may keep it if I bring Willow home. I save and reload.",
+    "The Loop exposes tracks under false moss. I meet Farren again at the water.",
+    "Farren joins me and poles the punt across. We learn about heavy iron cages on stolen skiffs.",
+    "I lend Farren the Loop for a better look at the landing. Their sheet alone has the stone, including after reload.",
+    "I let Farren keep the loan for the climb and give them a ration. We each have food for one. The tracks lead to an adit.",
+    "I ask for the stone back, leaving the ration with Farren. The Loop reveals a chimney above the mine.",
+    "We take the chimney. My eyes find four sleeping sentries and two prisoners in iron. The game still shows Act Two.",
+    "I show both tokens from outside the cells. Auden and Willow explain what holds the doors shut.",
+    "My failed heave wakes the guards, as threatened. Both heirs cross the threshold. Rescue is credited and combat begins.",
+    "We escape up the narrow stair. The grate closes, combat clears and both heirs join our party.",
+    "Four of us reach the clearing. Both heirs testify. Their rescue quest closes. A suggestion assumes evidence we never carried.",
+    "I touch the stone and ask if the old promise stands. Stillwater makes the loan a gift. There is still only one Loop.",
+    "Two replies stop when I keep the stone and return the ring. A shorter request gives Rowan his ring back. The Loop remains.",
+    "The heirs choose each other. I hear a thrush for the first time. The mine act opens after our escape.",
+    "Both kings renew the pact and bless the union. A lamp-keeper steps forward just as Rowan offers me my crossing.",
+    "Tallow tells me Grist fled. Thirty miners remain underground. I can wait a little longer to get home.",
+    "A preview adds an unexplained item to Auden. I refuse it. Another reply fails. The simple gift finally leaves Tallow with my last ration.",
+    "I go with the relief carts. Auden carries a youth and Willow covers an elder. I watch Tallow mark the thirtieth name.",
+    "The last cart reaches the clearing. I ask the kings to receive Tallow. Farren and both heirs leave the party. The arch opens.",
+    "I bid Farren farewell and step through the arch with the stone. Nell drops her rope. The game starts a new mine arc on the mortal shore.",
+    "I take the second oar under Nell’s command. A boatman demands twelve crowns for timber and missed business.",
+    "Nell remembers two willow ties worth four silver. Bram asks for eight crowns on top. I ask for the ledger.",
+    "I pay the agreed four silver only. Bram accepts, withdraws and still looks belligerent on the roster.",
+    "I choose home over the courts. Over porridge with Nell, the game closes the arc about Grist.",
+    "I sleep through the night. The game finally closes Act Three. I reach level three, choose Hunter and recover my missing mana.",
+    "I buy breakfast for two at the landing. One gold buys two packets in a fresh supply.",
+    "I spend five more silver on a spare for a hungry traveler. The same supply now has three.",
+    "I give Nell a packet and keep two. A thrush sings as the game credits the earlier audience with the crowns.",
+    "Nell offers half her bread in a preview. I decline the proposed whole ration, then let her choose the ferry for herself.",
+    "I tie off the stern line and sit beside Nell. The door between worlds closes and the campaign finally completes."
+  ]
+}
