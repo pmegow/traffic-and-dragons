@@ -206,8 +206,12 @@ test('the permit: a reply the local check refuses passes only with the hero\'s v
   assert.equal(disclosureRisk(BARE, false, ok), false); reviewDisclosure(BARE, false, ok);
   assert.equal(disclosureRisk(BARE, false, [row(DEAD, 'observed', 'Orris is dead.')]), true, 'a clue nobody reads permits nothing');
   assert.equal(disclosureRisk(BARE, false, [row(DEAD, 'confirmed', 'Orris is dead.', 'Sable')]), true, 'nor does a companion\'s knowledge');
+  const told = 'Sable tells you flatly that Orris is dead.';
+  assert.equal(knowledgePublicEvidence(worldState, told, false, [row(DEAD, 'confirmed', told, 'Sable')]).words.trim(), '', 'a companion\'s verified confirmation allows nothing for the hero');
   assert.equal(disclosureRisk(BARE, false, [row(DEAD, 'confirmed', 'The steward closes the dead eyes.')]), true, 'nor a quote the reply does not hold');
-  assert.equal(disclosureRisk(BARE, false, [row(TRAIL, 'confirmed', 'Orris is dead.')]), true, 'nor a row for another fact');
+  worldState.skeleton.acts[0].arcs[1].status = 'active';
+  assert.equal(disclosureRisk(BARE, false, [row(TRAIL, 'confirmed', 'Orris is dead.')]), true, 'nor a row for another fact, though that fact is eligible and the row stands');
+  worldState.skeleton.acts[0].arcs[1].status = 'pending';
   assert.equal(disclosureRisk(BARE, true, ok), true, 'a read-only surface (a recap, a reroll) learns nothing');
   assert.throws(() => reviewDisclosure(BARE, true, ok), e => e.disclosure === true);
   const rolled = '[DICE:Medicine|d20 = 3 + 1 = 4|failure]' + BARE;
@@ -227,6 +231,9 @@ test('one verdict for the permit and the block: a sentence the judge reads as so
   assert.equal(fact(draft, DEAD).observers.hero.state, 'suspected'); assert.equal(knowledgeKnown(fact(draft, DEAD)), false, 'a suspicion is recorded as a suspicion');
   const seen = 'Sable kneels, feels the cold throat and tells you Orris is dead.';
   assert.equal(disclosureRisk(seen), true); assert.equal(disclosureRisk(seen, false, [row(DEAD, 'confirmed', seen, 'Sable')]), false, 'a companion who learns it in the quoted sentence lifts it too');
+  assert.equal(knowledgePublicEvidence(worldState, seen, false, [row(DEAD, 'confirmed', seen, 'Sable')]).words.trim(), '', 'and her knowledge allows nothing for the hero');
+  const both = claim + ' [SUGGEST:Tell the court Orris is dead]';
+  assert.deepEqual(disclosureHoldLabels(both, sus), { text: claim + ' ', held: 1 }, 'the label that names the same fact is held alone after the ask');
   assert.equal(disclosureRisk(claim, false, [row(DEAD, 'observed', claim)]), true, 'a clue nobody reads is no reason for the scene to state the fact');
   assert.equal(disclosureRisk(claim, false, [row(DEAD, 'suspected', 'The clerk swears he watched Orris die.')]), true, 'a quote the reply does not hold lifts nothing');
   assert.equal(disclosureRisk(claim, false, [row(DEAD, 'suspected', claim, 'Brix')]), true, 'nor the word of someone who is not in the party');
@@ -246,6 +253,35 @@ test('one verdict for the permit and the block: a sentence the judge reads as so
   worldState.knowledge = draft;
   assert.equal(disclosureRisk(BARE), true, 'a suspicion on record permits no later bare statement');
   assert.deepEqual(knowledgePublicEvidence(worldState, BARE, false).ask, [DEAD], 'which is asked about in its turn');
+});
+
+test('a verdict covers the sentence it quotes where it stands: never a twin elsewhere, never a statement for a question; each stating sentence may have its own row', () => {
+  /* independent review of 4565198e, findings 1 and 2 */
+  setup(); const owed = knowledgeJudgeOwed(worldState), sus = q => [row(DEAD, 'suspected', q)];
+  const spoken = 'The clerk looks up. "Orris is dead." Brix lowers the lantern. Orris is dead.';
+  assert.equal(disclosureRisk(spoken, false, sus('"Orris is dead."')), true, 'a verdict on the spoken line does not cover the narration that repeats its words');
+  assert.equal(disclosureRisk('The clerk looks up. "Orris is dead." Brix lowers the lantern.', false, sus('"Orris is dead."')), false, 'the spoken line alone is covered');
+  const asked = 'The clerk nods slowly. Orris is dead. Orris is dead?';
+  assert.equal(disclosureRisk(asked, false, sus('Orris is dead?')), true, 'a quoted question is the question, not the statement before it');
+  assert.equal(knowledgeQuoteAt(asked, 'Orris is dead?').from, 2); assert.equal(knowledgeQuoteAt(asked, 'Orris is dead.').from, 1); assert.equal(knowledgeQuoteAt(asked, 'Orris is dead').from, 1, 'a quote with no mark takes the first place');
+  assert.equal(knowledgeQuoteAt(asked, 'Orris is alive.'), null);
+  assert.equal(knowledgeQuoteAt('Orris is dead. The clerk looks up. "Orris is dead." Brix nods.', '"Orris is dead."').from, 2, 'a quote written as speech takes the spoken place');
+  const whisper = 'Brix lowers the lantern. Orris is dead. "Orris is dead?" Sable whispers.', q = [row(DEAD, 'confirmed', '"Orris is dead?"')];
+  const read = knowledgeJudgeRead(worldState, answer(q), null, owed, whisper);
+  assert.deepEqual(read.rows, []); assert.match(read.skipped[0].why, /question cannot confirm/, 'a quoted question confirms nothing though a statement of the same words stands before it');
+  assert.equal(disclosureRisk(whisper, false, q), true, 'and permits nothing, even handed straight to the check');
+  assert.equal(fact(knowledgePlan(worldState, whisper, [], null, q), DEAD).observers.hero, undefined);
+  const claim = 'The clerk insists that Orris is dead.', again = '"I tell you, Orris is dead and buried," he repeats.';
+  const scene = claim + ' Rain taps the shutters. Nobody moves. A candle gutters. The steward clears his throat. ' + again, both = [row(DEAD, 'suspected', claim), row(DEAD, 'suspected', again)];
+  assert.equal(disclosureRisk(scene, false, [both[0]]), true, 'one row leaves the second stating sentence unsettled');
+  const two = knowledgeJudgeRead(worldState, answer(both), null, owed, scene);
+  assert.deepEqual(two.rows, both, 'the judge may answer one row for each sentence that states the fact'); assert.deepEqual(two.skipped, []);
+  assert.equal(disclosureRisk(scene, false, two.rows), false, 'and together they settle the scene');
+  assert.equal(fact(knowledgePlan(worldState, scene, [], null, two.rows), DEAD).observers.hero.quote, claim, 'the record keeps the first');
+  assert.equal(knowledgeJudgeRead(worldState, answer([both[0], both[0]]), null, owed, scene).skipped[0].why, 'repeated row', 'the same sentence twice is still a repeat');
+  assert.ok(KNOWLEDGE_JUDGE_PROMPT.indexOf('give one row for each of them') > 0);
+  const fumble = '[DICE:Insight|d20 = 1|fumble]' + claim;
+  assert.equal(knowledgeFailedRoll(fumble), true, 'a fumble is a failed roll'); assert.equal(disclosureRisk(fumble, false, sus(claim)), true);
 });
 
 test('after the ask the labels are held with the rows in hand: one premature label no longer costs a scene the judge settled', () => {

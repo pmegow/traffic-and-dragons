@@ -72,7 +72,7 @@ function knowledgeOpen(ws,f){
   return !!a&&(a.status==="completed"||(g.arc==null?a.status==="active":!!r&&(r.status==="active"||r.status==="completed")));
 }
 function knowledgeFailedRoll(text){
-  return /\[DICE:[^\]]*\b(?:failure|fail|failed|miss)\b[^\]]*\]/i.test(text);
+  return /\[DICE:[^\]]*\b(?:failure|fail|failed|miss|fumble)\b[^\]]*\]/i.test(text);/* resolveCheck writes fumble for a natural 1 */
 }
 function knowledgeKnown(f){
   return !!(f.observers.hero&&f.observers.hero.state==="confirmed");
@@ -220,15 +220,16 @@ function knowledgePublicEvidence(ws,text,readOnly,judged){
   reg.facts.forEach(function(f){
     var known=knowledgeKnown(f);
     if(!known&&!knowledgeMatch(f,text))return;
-    if(known||!readOnly&&!knowledgeFailedRoll(text)&&knowledgeOpen(ws,f)&&(sentences.some(function(s){return knowledgeProof(f,s);})||knowledgeJudged(judged,f,prose))){
+    if(known||!readOnly&&!knowledgeFailedRoll(text)&&knowledgeOpen(ws,f)&&(sentences.some(function(s){return knowledgeProof(f,s);})||knowledgeJudged(ws,reg,text,prose,judged,f))){
       allowed.push(f.fact);return;
     }
     var labels=text.match(/\[[^\]]*\]/g)||[];
     var named=labels.some(function(tag){return knowledgeMatch(f,tag);});
-    var told=sentences.filter(function(s){return knowledgeMatch(f,s)&&(!knowledgeOpen(ws,f)||!knowledgeUncertain(s));});
+    var told=[];/* the places (indexes into sentences) that state the fact */
+    sentences.forEach(function(s,n){if(knowledgeMatch(f,s)&&(!knowledgeOpen(ws,f)||!knowledgeUncertain(s)))told.push(n);});
     if(named||told.length){
       var barred=readOnly||knowledgeFailedRoll(text)||!knowledgeOpen(ws,f);
-      if(!barred&&!named&&told.every(function(s){return knowledgeJudgedCovers(ws,reg,text,prose,judged,f,s);}))return;
+      if(!barred&&!named&&told.every(function(n){return knowledgeJudgedCovers(ws,reg,text,prose,judged,f,n);}))return;
       risk=true;
       if(barred)locked=true;else ask.push(f.ref);
     }
@@ -271,19 +272,33 @@ function knowledgeQuoteKey(s){
 var KNOWLEDGE_HEDGE_RE=/\b(?:perhaps|maybe|might|possibly|whether|supposedly|allegedly|rumou?rs?|rumou?red)\b/i;
 function knowledgeSentenceKey(s){return knowledgeQuoteKey(s).replace(/"/g,"").replace(/\s+/g," ").trim();}
 function knowledgeQuoteSpan(prose,quote){
+  var at=knowledgeQuoteAt(prose,quote);
+  return at?at.span:"";
+}
+/* WHERE in the scene a quote stands: {from, to, span}, the indexes of the sentences (knowledgeLines) it names, or
+   null. Review of 4565198e: the same words can stand twice in a scene, as speech and as narration, as a statement
+   and as a question, and a verdict belongs to the place it quotes. A quote that ends in a question mark is a
+   question of the scene and one that ends in a full stop is not; a quote written as speech takes the spoken place
+   first; otherwise the first place. */
+function knowledgeQuoteAt(prose,quote){
   function bare(s){return s.replace(/[.?!\s]+$/,"");}
-  var lines=knowledgeLines(prose).map(knowledgeSentenceKey).filter(function(l){return bare(l).length>0;});
-  var want=bare(knowledgeSentenceKey(quote)),i,j,span;
-  if(want.length<8)return "";
+  function asks(s){return /\?\s*$/.test(s);}
+  var raw=knowledgeLines(prose),lines=[],key=knowledgeSentenceKey(quote),want=bare(key),i,j,span,best=null;
+  var marked=/[.?!]\s*$/.test(key),spoken=/^\s*"/.test(knowledgeQuoteKey(quote));
+  raw.forEach(function(l,n){var k=knowledgeSentenceKey(l);if(bare(k).length>0)lines.push({n:n,key:k,spoken:/^\s*"/.test(knowledgeQuoteKey(l))});});
+  if(want.length<8)return null;
   for(i=0;i<lines.length;i++){
     span="";
     for(j=i;j<lines.length&&j<i+4;j++){
-      span=span?span+" "+lines[j]:lines[j];
-      if(bare(span)===want)return span;
+      span=span?span+" "+lines[j].key:lines[j].key;
+      if(bare(span)===want&&(!marked||asks(span)===asks(key))){
+        if(lines[i].spoken===spoken)return {from:lines[i].n,to:lines[j].n,span:span};
+        if(!best)best={from:lines[i].n,to:lines[j].n,span:span};
+      }
       if(span.length>want.length+8)break;
     }
   }
-  return "";
+  return best;
 }
 /* "" when the row stands, else the private reason it is set aside. reg: the registry the row would be filed in. */
 function knowledgeJudgeRow(ws,reg,text,prose,row){
@@ -300,23 +315,24 @@ function knowledgeJudgeRow(ws,reg,text,prose,row){
   if(row.state==="confirmed"&&(knowledgeFailedRoll(text)||span.indexOf("?")>=0||KNOWLEDGE_HEDGE_RE.test(span)))return "a failed roll, a hedge or a question cannot confirm";
   return "";
 }
-/* Whether the judged rows hold the hero's confirmation of this fact, quoted from this prose. */
-function knowledgeJudged(judged,f,prose){
+/* Whether the judged rows hold the hero's confirmation of this fact, quoted from this prose. The row is checked
+   again here (review of 4565198e): a caller's rows are never taken on trust. */
+function knowledgeJudged(ws,reg,text,prose,judged,f){
   if(!Array.isArray(judged))return false;
   return judged.some(function(r){
-    return r&&r.ref===f.ref&&r.who==="hero"&&r.state==="confirmed"&&typeof r.quote==="string"&&!!knowledgeQuoteSpan(prose,r.quote);
+    return r&&r.ref===f.ref&&r.who==="hero"&&r.state==="confirmed"&&!knowledgeJudgeRow(ws,reg,text,prose,r);
   });
 }
-/* Whether a judged row that stands quotes this very sentence of the scene as someone confirming or suspecting the
+/* Whether a judged row that stands quotes the sentence at place n of the scene as someone confirming or suspecting the
    fact (step 2). Every mechanical check on the row is run again here; a clue nobody reads ("observed") lifts
    nothing: it is no reason for the scene to state the fact. */
 var KNOWLEDGE_LIFT_STATES=["suspected","confirmed"];
-function knowledgeJudgedCovers(ws,reg,text,prose,judged,f,sentence){
-  var want=knowledgeSentenceKey(sentence);
-  if(!want||!Array.isArray(judged))return false;
+function knowledgeJudgedCovers(ws,reg,text,prose,judged,f,n){
+  if(!Array.isArray(judged))return false;
   return judged.some(function(r){
     if(!r||r.ref!==f.ref||KNOWLEDGE_LIFT_STATES.indexOf(r.state)<0||knowledgeJudgeRow(ws,reg,text,prose,r))return false;
-    return knowledgeLines(knowledgeQuoteSpan(prose,r.quote)).some(function(q){return knowledgeSentenceKey(q)===want;});
+    var at=knowledgeQuoteAt(prose,r.quote);
+    return !!at&&at.from<=n&&n<=at.to;/* the place the row quotes, never a twin of its words elsewhere */
   });
 }
 /* Files the judged rows that still stand in reg. The record keeps the scene's own sentence. */

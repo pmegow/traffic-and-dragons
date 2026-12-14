@@ -1,6 +1,7 @@
 {
-  "version": "v1.1571",
+  "version": "v1.1572",
   "actions": [
+    "A discovery check now reads a quoted line where it stands in the scene, so repeated words elsewhere are judged separately.",
     "A character voicing a suspicion no longer costs the scene, and one premature suggestion beside a real discovery is held alone.",
     "A secret from a later part of the current act also stays locked until the story reaches that part.",
     "A secret from a later act now stays locked until the story reaches that act, for the storyteller as well as the discovery check.",

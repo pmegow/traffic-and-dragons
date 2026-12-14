@@ -26,7 +26,7 @@ var KNOWLEDGE_JUDGE_PROMPT="You read one scene of a told story and decide which 
   "observed: the scene shows a clue tied to the fact and nobody draws the conclusion.\n"+
   "Leave a fact out when the scene only asks about it, guesses, hopes, denies it or fails to find out; when it happens out of the character's sight; when the narration states it as background the character has no way to know; or when the scene does not touch it. A sentence in which the narration simply states a fact as true, with no one in the scene perceiving, hearing or inferring it, is not evidence: never quote it. A weaker state is better than a wrong one, and an empty list is a good answer.\n"+
   "who is \"hero\" for the player's character: whatever the scene shows the party, it shows the hero. Name a listed companion only when that companion, named in the quoted sentence, learns something the hero does not.\n"+
-  "quote is the one sentence of the scene that carries the evidence, copied exactly, 8 to 360 characters, with no line break.\n"+
+  "quote is the one sentence of the scene that carries the evidence, copied exactly with its own last mark, 8 to 360 characters, with no line break. When more than one sentence of the scene states the same fact, give one row for each of them.\n"+
   "Reply with JSON only: {\"found\":[{\"ref\":\"F1\",\"who\":\"hero\",\"state\":\"confirmed\",\"quote\":\"...\"}]}";
 /* The facts a scene may be judged against: eligible, not confirmed by the hero. `first` (refs) lead, then the
    registry's order, within the caps. A read: nothing is written. */
@@ -71,9 +71,10 @@ function knowledgeJudgeRead(ws,reply,finish,owed,text){
     obj.found.forEach(function(row){
       var why=knowledgeJudgeRow(ws,ws.knowledge,text,scene,row);
       if(!why&&!sent[row.ref])why="fact was not asked";
-      if(!why&&seen[row.ref+"|"+row.who])why="repeated row";
+      var at=why?null:knowledgeQuoteAt(scene,row.quote),place=row.ref+"|"+row.who+"|"+(at?at.from:"");/* one row for each sentence that states the fact (review of 4565198e) */
+      if(!why&&seen[place])why="repeated row";
       if(why){skipped.push({ref:row&&typeof row.ref==="string"&&/^F[1-9]\d*$/.test(row.ref)?row.ref:"?",why:why});return;}
-      seen[row.ref+"|"+row.who]=true;
+      seen[place]=true;
       rows.push({ref:row.ref,who:row.who,state:row.state,quote:row.quote});
     });
     return {ok:true,rows:rows,skipped:skipped};
