@@ -204,7 +204,7 @@ test('the permit: a reply the local check refuses passes only with the hero\'s v
   assert.deepEqual(knowledgePublicEvidence(worldState, BARE, false).ask, [DEAD], 'and a confirmation could settle it');
   const ok = [row(DEAD, 'confirmed', 'Orris is dead.')];
   assert.equal(disclosureRisk(BARE, false, ok), false); reviewDisclosure(BARE, false, ok);
-  assert.equal(disclosureRisk(BARE, false, [row(DEAD, 'suspected', 'Orris is dead.')]), true, 'a suspicion permits nothing');
+  assert.equal(disclosureRisk(BARE, false, [row(DEAD, 'observed', 'Orris is dead.')]), true, 'a clue nobody reads permits nothing');
   assert.equal(disclosureRisk(BARE, false, [row(DEAD, 'confirmed', 'Orris is dead.', 'Sable')]), true, 'nor does a companion\'s knowledge');
   assert.equal(disclosureRisk(BARE, false, [row(DEAD, 'confirmed', 'The steward closes the dead eyes.')]), true, 'nor a quote the reply does not hold');
   assert.equal(disclosureRisk(BARE, false, [row(TRAIL, 'confirmed', 'Orris is dead.')]), true, 'nor a row for another fact');
@@ -213,6 +213,61 @@ test('the permit: a reply the local check refuses passes only with the hero\'s v
   const rolled = '[DICE:Medicine|d20 = 3 + 1 = 4|failure]' + BARE;
   assert.equal(disclosureRisk(rolled, false, ok), true, 'a failed roll publishes nothing');
   assert.deepEqual(knowledgePublicEvidence(worldState, rolled, false).ask, [], 'and is not worth asking about');
+});
+
+test('one verdict for the permit and the block: a sentence the judge reads as someone learning or suspecting the fact is not a spoiler, and the fact stays unconfirmed', () => {
+  /* step 2. The asymmetry the field review found: the looser word matcher refused a sentence the scene had every right
+     to hold, and only the hero's confirmation could save it. */
+  setup(); const claim = 'The clerk insists that Orris is dead.', sus = [row(DEAD, 'suspected', claim)];
+  assert.equal(disclosureRisk(claim), true, 'the word lists alone refuse a character\'s claim');
+  assert.deepEqual(knowledgePublicEvidence(worldState, claim, false).ask, [DEAD], 'and it is worth asking about');
+  assert.equal(disclosureRisk(claim, false, sus), false, 'read as grounds for suspicion, the sentence is no spoiler'); reviewDisclosure(claim, false, sus);
+  assert.equal(knowledgePublicEvidence(worldState, claim, false, sus).words.trim(), '', 'the fact itself is not allowed: nothing else may state it');
+  const draft = knowledgePlan(worldState, claim, [], null, sus);
+  assert.equal(fact(draft, DEAD).observers.hero.state, 'suspected'); assert.equal(knowledgeKnown(fact(draft, DEAD)), false, 'a suspicion is recorded as a suspicion');
+  const seen = 'Sable kneels, feels the cold throat and tells you Orris is dead.';
+  assert.equal(disclosureRisk(seen), true); assert.equal(disclosureRisk(seen, false, [row(DEAD, 'confirmed', seen, 'Sable')]), false, 'a companion who learns it in the quoted sentence lifts it too');
+  assert.equal(disclosureRisk(claim, false, [row(DEAD, 'observed', claim)]), true, 'a clue nobody reads is no reason for the scene to state the fact');
+  assert.equal(disclosureRisk(claim, false, [row(DEAD, 'suspected', 'The clerk swears he watched Orris die.')]), true, 'a quote the reply does not hold lifts nothing');
+  assert.equal(disclosureRisk(claim, false, [row(DEAD, 'suspected', claim, 'Brix')]), true, 'nor the word of someone who is not in the party');
+  assert.equal(disclosureRisk(claim, false, [row(DEAD, 'confirmed', claim, 'Sable')]), true, 'nor a companion the quoted sentence does not name');
+  worldState.skeleton.acts[0].arcs[1].status = 'active';
+  assert.equal(disclosureRisk(claim, false, [row(TRAIL, 'suspected', claim)]), true, 'nor a row for another fact, though that fact is eligible too');
+  worldState.skeleton.acts[0].arcs[1].status = 'pending';
+  const twice = claim + ' Orris is dead.';
+  assert.equal(disclosureRisk(twice, false, sus), true, 'every sentence that states the fact needs the verdict: one quoted, one bare, refused');
+  assert.equal(disclosureRisk(twice, false, [row(DEAD, 'suspected', twice)]), false, 'a quote that spans both covers both');
+  assert.equal(disclosureRisk(claim + ' [SUGGEST:Tell the court Orris is dead]', false, sus), true, 'a label is the game\'s own voice: a suspicion never permits it');
+  assert.equal(disclosureRisk(claim + ' [SUGGEST:Tell the court Orris is dead]', false, [row(DEAD, 'confirmed', claim)]), false, 'the hero\'s confirmation does, as before');
+  assert.equal(disclosureRisk('[DICE:Insight|d20 = 2 + 1 = 3|failure]' + claim, false, sus), true, 'a failed roll lifts nothing');
+  assert.equal(disclosureRisk(claim, true, sus), true, 'nor does a read-only surface');
+  const leak = 'The runner swears the trail is fabricated.';
+  assert.equal(disclosureRisk(leak, false, [row(TRAIL, 'suspected', leak)]), true, 'a locked fact is never lifted');
+  worldState.knowledge = draft;
+  assert.equal(disclosureRisk(BARE), true, 'a suspicion on record permits no later bare statement');
+  assert.deepEqual(knowledgePublicEvidence(worldState, BARE, false).ask, [DEAD], 'which is asked about in its turn');
+});
+
+test('after the ask the labels are held with the rows in hand: one premature label no longer costs a scene the judge settled', () => {
+  setup(true);
+  const reply = BARE + ' [SUGGEST:Close his eyes|Accuse the runner of the fabricated trail]', rows = [row(DEAD, 'confirmed', 'Orris is dead.')];
+  assert.deepEqual(prepareStoryDisclosure(reply), { text: reply, held: 0 }, 'before the ask the prose itself is at risk, so no label is touched');
+  assert.equal(disclosureRisk(reply, false, rows), true, 'the rows settle the prose, and the label for another fact still refuses the reply');
+  assert.deepEqual(disclosureHoldLabels(reply, null), { text: reply, held: 0 }, 'without rows nothing changes');
+  const kept = disclosureHoldLabels(reply, rows);
+  assert.deepEqual(kept, { text: BARE + ' [SUGGEST:Close his eyes]', held: 1 }, 'the premature suggestion is held alone');
+  assert.equal(disclosureRisk(kept.text, false, rows), false); reviewDisclosure(kept.text, false, rows);
+  const stake = BARE + ' [CHECK:Insight|+2|DC 12|You miss the fabricated trail]', cut = disclosureHoldLabels(stake, rows);
+  assert.deepEqual(cut, { text: BARE + ' [CHECK:Insight|+2|DC 12]', held: 1 }, 'a roll keeps its dice and loses the stake that told too much');
+  const spoiled = 'The trail is fabricated. ' + BARE + ' [SUGGEST:Close his eyes]';
+  assert.deepEqual(disclosureHoldLabels(spoiled, rows), { text: spoiled, held: 0 }, 'prose the rows do not settle is left whole for the review to refuse');
+  assert.throws(() => reviewDisclosure(spoiled, false, rows), e => e.disclosure === true);
+  const g = read('game.js');
+  const t = g.indexOf('    if(!isTT)_disc.judged=await knowledgeJudgeAtRisk(resp,opts&&opts.rollTag);'), th = g.indexOf('    if(!isTT&&_disc.judged&&_disc.judged.length)resp=disclosureHoldLabels(resp,_disc.judged).text;', t), tr = g.indexOf('    reviewDisclosure(resp,false,_disc&&_disc.judged);', t);
+  assert.ok(t > 0 && th > t && tr > th, 'the turn: asked, labels held with the rows, then reviewed');
+  const o = g.indexOf('    _openDisc.judged=await knowledgeJudgeAtRisk(resp);'), oh = g.indexOf('    if(_openDisc.judged&&_openDisc.judged.length)resp=disclosureHoldLabels(resp,_openDisc.judged).text;', o), or = g.indexOf('    reviewDisclosure(resp,false,_openDisc.judged);', o);
+  assert.ok(o > 0 && oh > o && or > oh, 'the opening too');
+  assert.ok(KNOWLEDGE_JUDGE_PROMPT.indexOf('is not evidence: never quote it') > 0, 'the judge is told a bare statement by the narration is not evidence');
 });
 
 test('a locked fact is never permitted and never asked about, alone or beside an eligible one', () => {
@@ -301,7 +356,7 @@ test('an answer that arrives in another campaign is dropped, said, and writes in
 test('wiring: both doors stand at the turn and the opening, the rows reach the review and the commit, and the file is loaded and shipped', () => {
   const g = read('game.js');
   const a = g.indexOf('    if(!isTT){var _disc=prepareStoryDisclosure(resp);resp=_disc.text;}\n    if(!isTT)_disc.judged=await knowledgeJudgeAtRisk(resp,opts&&opts.rollTag);'), b = g.indexOf('    reviewDisclosure(resp,false,_disc&&_disc.judged);', a);
-  assert.ok(a > 0 && b > a && b - a < 280, 'the turn: prepared, judged at risk, reviewed with the rows');
+  assert.ok(a > 0 && b > a && b - a < 420, 'the turn: prepared, judged at risk, reviewed with the rows');
   assert.ok(g.indexOf('knowledge:_disc.knowledge,judged:_disc.judged,custody:_custody,') > b, 'the rows ride to the commit');
   const c = g.indexOf('      commitGmTurn(resp,{mapExtraction:_mapDiscoveries'), s = g.indexOf('      if(typeof knowledgeSettle==="function")await knowledgeSettle(resp,_disc.judged);', c), ui = g.indexOf('    syncUI();if(!isTT)maybeRefreshSynopsis();', c);
   assert.ok(c > 0 && s > c && ui > s, 'the turn settles after its commit, before the panels are painted');

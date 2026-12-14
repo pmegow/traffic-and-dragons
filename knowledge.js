@@ -206,8 +206,13 @@ function knowledgeNarration(text){
     });
   });
 }
-/* ask: the facts at risk that a judged confirmation could settle. Empty when any fact at risk is locked, the roll
-   failed or the text is a read-only surface: no answer could permit those. */
+/* ask: the facts at risk that a judged answer could settle. Empty when any fact at risk is locked, the roll failed
+   or the text is a read-only surface: no answer could permit those.
+   #869 step 2, one verdict for the permit and the block. The hero's judged confirmation ALLOWS the fact (prose and
+   labels alike, as in step 1). Short of that, a sentence of the scene that states an eligible fact is no spoiler when
+   a verified judged row quotes that very sentence as someone confirming or suspecting it (knowledgeJudgedCovers):
+   the scene shows a character meeting the fact, the narration does not assume it. Every such sentence needs the
+   verdict; a label (the game's own voice) is never lifted this way, and the fact stays unconfirmed. */
 function knowledgePublicEvidence(ws,text,readOnly,judged){
   var reg=ws&&ws.knowledge,allowed=[],risk=false,ask=[],locked=false;
   if(!reg)return {risk:false,words:"",ask:[]};
@@ -219,10 +224,13 @@ function knowledgePublicEvidence(ws,text,readOnly,judged){
       allowed.push(f.fact);return;
     }
     var labels=text.match(/\[[^\]]*\]/g)||[];
-    if(labels.some(function(tag){return knowledgeMatch(f,tag);})||
-       sentences.some(function(s){return knowledgeMatch(f,s)&&(!knowledgeOpen(ws,f)||!knowledgeUncertain(s));})){
+    var named=labels.some(function(tag){return knowledgeMatch(f,tag);});
+    var told=sentences.filter(function(s){return knowledgeMatch(f,s)&&(!knowledgeOpen(ws,f)||!knowledgeUncertain(s));});
+    if(named||told.length){
+      var barred=readOnly||knowledgeFailedRoll(text)||!knowledgeOpen(ws,f);
+      if(!barred&&!named&&told.every(function(s){return knowledgeJudgedCovers(ws,reg,text,prose,judged,f,s);}))return;
       risk=true;
-      if(readOnly||knowledgeFailedRoll(text)||!knowledgeOpen(ws,f))locked=true;else ask.push(f.ref);
+      if(barred)locked=true;else ask.push(f.ref);
     }
   });
   return {risk:risk,words:disclosureWords(allowed.join(" ")),ask:locked?[]:ask};
@@ -297,6 +305,18 @@ function knowledgeJudged(judged,f,prose){
   if(!Array.isArray(judged))return false;
   return judged.some(function(r){
     return r&&r.ref===f.ref&&r.who==="hero"&&r.state==="confirmed"&&typeof r.quote==="string"&&!!knowledgeQuoteSpan(prose,r.quote);
+  });
+}
+/* Whether a judged row that stands quotes this very sentence of the scene as someone confirming or suspecting the
+   fact (step 2). Every mechanical check on the row is run again here; a clue nobody reads ("observed") lifts
+   nothing: it is no reason for the scene to state the fact. */
+var KNOWLEDGE_LIFT_STATES=["suspected","confirmed"];
+function knowledgeJudgedCovers(ws,reg,text,prose,judged,f,sentence){
+  var want=knowledgeSentenceKey(sentence);
+  if(!want||!Array.isArray(judged))return false;
+  return judged.some(function(r){
+    if(!r||r.ref!==f.ref||KNOWLEDGE_LIFT_STATES.indexOf(r.state)<0||knowledgeJudgeRow(ws,reg,text,prose,r))return false;
+    return knowledgeLines(knowledgeQuoteSpan(prose,r.quote)).some(function(q){return knowledgeSentenceKey(q)===want;});
   });
 }
 /* Files the judged rows that still stand in reg. The record keeps the scene's own sentence. */

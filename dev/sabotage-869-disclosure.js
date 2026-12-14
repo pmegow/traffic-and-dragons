@@ -29,8 +29,8 @@ process.exitCode = sabotage.prove({
     },
     {
       label: "prepareStoryDisclosure strips tags even when prose itself breaches an unopened heldFact",
-      find: "if(!disclosureRisk(s)||disclosureRisk(prose))return {text:s,held:0};",
-      replace: "if(!disclosureRisk(s))return {text:s,held:0};",
+      find: "if(!risky(s)||risky(prose))return {text:s,held:0};",
+      replace: "if(!risky(s))return {text:s,held:0};",
       mustFail: "#869 prose breaching an unopened heldFact"
     }
   ]

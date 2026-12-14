@@ -84,8 +84,15 @@ function prepareStoryDisclosure(raw){
     clean.knowledge=sorted.kept;clean.dropped=sorted.skipped.length;
     return clean;
   }
-  var s=knowledgeNarration(proposal.text),prose=typeof cleanTxt==="function"?cleanTxt(s):"";
-  if(!disclosureRisk(s)||disclosureRisk(prose))return {text:s,held:0};
+  return disclosureHoldLabels(knowledgeNarration(proposal.text));
+}
+/* The narrowing itself. judged: the rows the discovery judge verified for this reply. Step 2: it runs once more after
+   the ask, because prose the rows settle is no longer a breach, and a premature label beside it can then be held
+   alone instead of costing the scene. */
+function disclosureHoldLabels(s,judged){
+  var prose=typeof cleanTxt==="function"?cleanTxt(s):"";
+  function risky(t){return disclosureRisk(t,false,judged);}
+  if(!risky(s)||risky(prose))return {text:s,held:0};
   var held=0;
   var out=s.replace(/\[(SUGGEST|ACTIONS|CHECK|QUEST_STEP|QUEST):([^\]]*)\]/gi,function(tag,kind,body){
     var up=String(kind||"").toUpperCase();
@@ -94,7 +101,7 @@ function prepareStoryDisclosure(raw){
       for(i=0;i<items.length;i++){
         var it=items[i].trim();
         if(!it)continue;
-        if(disclosureRisk(prose+" [SUGGEST:"+it+"]"))dropped++;
+        if(risky(prose+" [SUGGEST:"+it+"]"))dropped++;
         else kept.push(it);
       }
       if(!dropped)return tag;
@@ -102,30 +109,30 @@ function prepareStoryDisclosure(raw){
       return kept.length?"["+kind+":"+kept.join("|")+"]":"";
     }
     if(up==="CHECK"){
-      if(!disclosureRisk(prose+" "+tag))return tag;
+      if(!risky(prose+" "+tag))return tag;
       var cparts=body.split("|");
       if(cparts.length>=4&&!/^\s*\d+d\d+/i.test(cparts[3])){
         var trimmed="["+kind+":"+cparts.slice(0,3).join("|")+"]";
-        if(!disclosureRisk(prose+" "+trimmed)){held++;return trimmed;}
+        if(!risky(prose+" "+trimmed)){held++;return trimmed;}
       }
       return tag;
     }
     if(up==="QUEST_STEP"){
-      if(!disclosureRisk(prose+" "+tag))return tag;
+      if(!risky(prose+" "+tag))return tag;
       var qparts=body.split("|");
       if(qparts.length>=2){
         var softStep=qparts[1].replace(DISCLOSURE_SOFTEN_RE,"").replace(/\s{2,}/g," ").trim();
         if(softStep&&softStep!==qparts[1].trim()){
           qparts[1]=softStep;
           var softened="["+kind+":"+qparts.join("|")+"]";
-          if(!disclosureRisk(prose+" "+softened)){held++;return softened;}
+          if(!risky(prose+" "+softened)){held++;return softened;}
         }
       }
       held++;
       return "";
     }
     if(up==="QUEST"){
-      if(!disclosureRisk(prose+" "+tag))return tag;
+      if(!risky(prose+" "+tag))return tag;
       held++;
       return "";
     }

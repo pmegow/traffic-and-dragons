@@ -3248,6 +3248,7 @@ async function sendAction(override,opts){
     }
     if(!isTT){var _disc=prepareStoryDisclosure(resp);resp=_disc.text;}
     if(!isTT)_disc.judged=await knowledgeJudgeAtRisk(resp,opts&&opts.rollTag);/* #869: asked only when the local check would refuse; never throws */
+    if(!isTT&&_disc.judged&&_disc.judged.length)resp=disclosureHoldLabels(resp,_disc.judged).text;/* step 2: a premature label beside prose the rows settle is held alone */
     reviewDisclosure(resp,false,_disc&&_disc.judged);
     if(!isTT)refuseCutReply(resp,_respFin);/* #785: before the roll's record rides in front and before anything commits */
     if(opts&&opts.rollTag&&!isTT){var _re=rollEchoDrop(resp,opts.rollTag);if(_re.dropped){resp=_re.text;if(typeof console!=="undefined")console.warn("[dice] #791 the GM repeated the roll's own [DICE:] record "+_re.dropped+" time"+(_re.dropped>1?"s":"")+" - taken out; the engine's record is the roll");}}/* #791: one card for one roll */
@@ -4179,6 +4180,7 @@ async function beginAdventure(){
     var resp=await callGM(intro);th.remove();
     var _openDisc=prepareStoryDisclosure(resp);resp=_openDisc.text;
     _openDisc.judged=await knowledgeJudgeAtRisk(resp);/* #869 */
+    if(_openDisc.judged&&_openDisc.judged.length)resp=disclosureHoldLabels(resp,_openDisc.judged).text;
     reviewDisclosure(resp,false,_openDisc.judged);
     refuseCutReply(resp,gmTurnFinish);/* #785: an opening cut before its prose is refused, never committed as a silent first scene */
     if(typeof atlasDiscoveryCheck==="function")atlasDiscoveryCheck(_openingMapContext);

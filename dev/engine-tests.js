@@ -34176,7 +34176,7 @@ t("genderLabel: F→Female, NB→Non-binary, else Male (incl. unset)",function()
     var s1=g.indexOf("if(!isTT){var _disc=prepareStoryDisclosure(resp);resp=_disc.text;}"),r1=g.indexOf("reviewDisclosure(resp,false,_disc&&_disc.judged);",s1);/* #869 step 1: the judged rows ride to the review */
     var s2=g.indexOf("var _openDisc=prepareStoryDisclosure(resp);resp=_openDisc.text;"),r2=g.indexOf("reviewDisclosure(resp,false,_openDisc.judged);",s2);
     var s3=g.indexOf("var _rrDisc=prepareStoryDisclosure(resp);resp=_rrDisc.text;"),r3=g.indexOf("reviewDisclosure(resp);",s3);
-    if(s1<0||r1<0||r1-s1>280)return "sendAction missing prepareStoryDisclosure before reviewDisclosure";
+    if(s1<0||r1<0||r1-s1>460)return "sendAction missing prepareStoryDisclosure before reviewDisclosure";/* step 2: the label hold with the rows stands between */
     if(s2<0||r2<0||r2-s2>280)return "beginAdventure missing prepareStoryDisclosure before reviewDisclosure";
     if(s3<0||r3<0||r3-s3>120)return "rerollLastScene missing prepareStoryDisclosure before reviewDisclosure";
     return true;

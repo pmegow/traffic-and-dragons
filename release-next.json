@@ -1,6 +1,7 @@
 {
-  "version": "v1.1570",
+  "version": "v1.1571",
   "actions": [
+    "A character voicing a suspicion no longer costs the scene, and one premature suggestion beside a real discovery is held alone.",
     "A secret from a later part of the current act also stays locked until the story reaches that part.",
     "A secret from a later act now stays locked until the story reaches that act, for the storyteller as well as the discovery check.",
     "The game now asks the story what a scene revealed, so real discoveries are recorded. An unverifiable private note no longer discards the scene.",
