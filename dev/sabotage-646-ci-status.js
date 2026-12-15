@@ -74,4 +74,20 @@ rc |= sabotage.prove({ file: "dev/session-check.js", command: SUITE, cases: [
     mustFail: "#873 INCOMPLETE exits 1 from the command line, and session-check relays it" }
 ] });
 
+// ── the review of 1bc46d3f ──
+rc |= sabotage.prove({ file: "dev/ci-status.js", command: SUITE, cases: [
+  { label: "a green after cut runs says nothing of them",
+    find: "    + (s.unswept ? \"; the \"",
+    replace: "    + (false ? \"; the \"",
+    mustFail: "#873 a green that follows cut runs says so" },
+  { label: "cut runs behind an older verdict are counted as unswept",
+    find: "until = done.length > 1 ? runs.indexOf(done[1]) : runs.length,",
+    replace: "until = runs.length,",
+    mustFail: "#873 a green that follows cut runs says so" },
+  { label: "a cut job lists every step it never reached",
+    find: "function some(names) { return names.length > 4 ?",
+    replace: "function some(names) { return false ?",
+    mustFail: "#873 a cut job with many unfinished steps" }
+] });
+
 process.exit(rc);

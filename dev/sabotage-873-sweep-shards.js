@@ -70,7 +70,7 @@ rc |= sabotage.prove({ file: "dev/check-enforcement.js", command: SUITE, only: P
     replace: "if (false) problems.push(",
     mustFail: P + "workflow: one last job is red unless every shard finished green" },
   { label: "the verdict job need not check the shards' result",
-    find: "if (!/test \"\\$\\{\\{\\s*needs\\.sweep\\.result\\s*\\}\\}\" = \"success\"/.test(verdict)) problems.push(",
+    find: "if (!/(?:^|\\n)[ \\t]*(?:-[ \\t]+)?(?:run:[ \\t]*)?test \"\\$\\{\\{\\s*needs\\.sweep\\.result\\s*\\}\\}\" = \"success\"[ \\t]*(?:\\n|$)/.test(verdict)) problems.push(",
     replace: "if (false) problems.push(",
     mustFail: P + "workflow: one last job is red unless every shard finished green" },
   { label: "the sweep pins are not part of the gate run-tests calls",
@@ -111,6 +111,80 @@ rc |= sabotage.prove({ file: ".github/workflows/sabotage-weekly.yml", command: S
     find: "shard: [1, 2, 3, 4, 5, 6, 7, 8]",
     replace: "shard: [1, 2, 3, 4, 5, 6, 7]",
     mustFail: P + "workflow: the weekly run of every battery is dealt across a matrix too" }
+] });
+
+// ── the review of 1bc46d3f: pins that had no proof, and shapes that could not go red ──
+rc |= sabotage.prove({ file: "dev/check-enforcement.js", command: SUITE, only: P, cases: [
+  { label: "the sweep job's pin on full history is dropped",
+    find: "\n    { label: \"fetch-depth: 0 (the range reaches back past HEAD~1)\", pattern: /fetch-depth:\\s*0(?:\\s|$)/ },\n",
+    replace: "\n",
+    mustFail: P + "workflow: the sweep job keeps every step" },
+  { label: "the sweep job's pin on the range step is dropped",
+    find: "\n    { label: \"node dev/ci-range.js --github-env (the shard sweeps the push's own range)\", pattern: /run:\\s*node dev\\/ci-range\\.js\\s+--github-env(?:\\s|$)/ },\n",
+    replace: "\n",
+    mustFail: P + "workflow: the sweep job keeps every step" },
+  { label: "the sweep job's pin on the Chrome check is dropped",
+    find: "\n    { label: \"node dev/cdp-browser.js --check (a missing Chrome fails by name)\", pattern: /run:\\s*node dev\\/cdp-browser\\.js\\s+--check(?:\\s|$)/ },\n",
+    replace: "\n",
+    mustFail: P + "workflow: the sweep job keeps every step" },
+  { label: "the sweep job's pin on the range argument is dropped",
+    find: "\n    { label: \"node dev/run-sabotage-diff.js \\\"$CI_RANGE\\\"\", pattern: /run:\\s*node dev\\/run-sabotage-diff\\.js\\s+\"\\$CI_RANGE\"(?:\\s|$)/ }\n",
+    replace: "\n",
+    mustFail: P + "workflow: the sweep job keeps every step" },
+  { label: "the sweep job may run with no time limit",
+    find: "if (!/\\n\\s*timeout-minutes:\\s*\\d+/.test(\"\\n\" + sweep)) problems.push(",
+    replace: "if (false) problems.push(",
+    mustFail: P + "workflow: the sweep job keeps every step" },
+  { label: "a shard whose exit is swallowed passes",
+    find: "if (flag && /\\|\\||;|&&/.test(flag[2])) problems.push(",
+    replace: "if (false) problems.push(",
+    mustFail: P + "workflow: a shard that cannot go red is refused" },
+  { label: "continue-on-error on a shard passes",
+    find: "if (/(?:^|\\n)\\s*continue-on-error:/.test(block)) problems.push(",
+    replace: "if (false) problems.push(",
+    mustFail: P + "workflow: a shard that cannot go red is refused" },
+  { label: "a matrix that excludes a shard passes",
+    find: "if (/(?:^|\\n)\\s*(?:exclude|include):/.test(block)) problems.push(",
+    replace: "if (false) problems.push(",
+    mustFail: P + "workflow: a shard that cannot go red is refused" },
+  { label: "continue-on-error on the verdict passes",
+    find: "if (/(?:^|\\n)\\s*continue-on-error:/.test(verdict)) problems.push(",
+    replace: "if (false) problems.push(",
+    mustFail: P + "workflow: a shard that cannot go red is refused" },
+  { label: "a verdict commented out or with a swallowed exit passes (the unanchored match)",
+    find: "if (!/(?:^|\\n)[ \\t]*(?:-[ \\t]+)?(?:run:[ \\t]*)?test \"\\$\\{\\{\\s*needs\\.sweep\\.result\\s*\\}\\}\" = \"success\"[ \\t]*(?:\\n|$)/.test(verdict)) problems.push(",
+    replace: "if (!/test \"\\$\\{\\{\\s*needs\\.sweep\\.result\\s*\\}\\}\" = \"success\"/.test(verdict)) problems.push(",
+    mustFail: P + "workflow: a shard that cannot go red is refused" },
+  { label: "a comment after a job's name hides the job",
+    find: ":[ \\\\t]*(?:#[^\\\\n]*)?\\\\n((?:(?:    [^\\\\n]*|[ \\\\t]*)\\\\n)*)\").exec(String(source || \"\").replace(/\\r\\n/g, \"\\n\").replace(/\\n*$/, \"\\n\"));",
+    replace: ":[ \\\\t]*\\\\n((?:(?:    [^\\\\n]*|[ \\\\t]*)\\\\n)*)\").exec(String(source || \"\").replace(/\\r\\n/g, \"\\n\").replace(/\\n*$/, \"\\n\"));",
+    mustFail: P + "workflow: a job is found whatever follows its name" },
+  { label: "a job on the file's last line with no newline is cut short",
+    find: ".replace(/\\r\\n/g, \"\\n\").replace(/\\n*$/, \"\\n\"));",
+    replace: ".replace(/\\r\\n/g, \"\\n\"));",
+    mustFail: P + "workflow: a job is found whatever follows its name" }
+] });
+
+rc |= sabotage.prove({ file: "dev/battery-pool.js", command: SUITE, only: P, cases: [
+  { label: "a second --shard wins silently",
+    find: "    if (shard) throw new Error(\"battery-pool: --shard was given twice (\"",
+    replace: "    if (false) throw new Error(\"battery-pool: --shard was given twice (\"",
+    mustFail: P + "shard refusal: a second --shard is refused" }
+] });
+
+rc |= sabotage.prove({ file: "dev/check-enforcement.js", command: SUITE, only: P, cases: [
+  { label: "the sweep job's pin on checkout is dropped",
+    find: "    { label: \"actions/checkout@v4 (each shard checks out for itself)\", pattern: /actions\\/checkout@v4/ },\n",
+    replace: "",
+    mustFail: P + "workflow: the sweep job keeps every step" },
+  { label: "the sweep job's pin on setup-node is dropped",
+    find: "    { label: \"actions/setup-node@v4 (each shard sets up Node for itself)\", pattern: /actions\\/setup-node@v4/ },\n",
+    replace: "",
+    mustFail: P + "workflow: the sweep job keeps every step" },
+  { label: "the sweep job's pin on Node 22 is dropped",
+    find: "    { label: \"Node 22 (the shards run the version the tests run)\", pattern: /node-version:\\s*[\"']?22[\"']?/ },\n",
+    replace: "",
+    mustFail: P + "workflow: the sweep job keeps every step" }
 ] });
 
 process.exit(rc);

@@ -75,14 +75,19 @@ function workflowProblems(source) {
 // shorter than the deal leaves a shard nobody runs (its batteries proven by no job, and every job green), and a job that waits
 // for the tests is hidden by a red test step again. jobBlock reads one job's own lines (indented four or more, or blank).
 function jobBlock(source, name) {
-  var m = new RegExp("(?:^|\\n)  " + name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ":[ \\t]*\\n((?:(?:    [^\\n]*|[ \\t]*)\\n)*)").exec(String(source || "").replace(/\r\n/g, "\n"));
+  /* the name may carry a comment, and the job may run to a last line with no newline (review of 1bc46d3f: either hid the job) */
+  var m = new RegExp("(?:^|\\n)  " + name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ":[ \\t]*(?:#[^\\n]*)?\\n((?:(?:    [^\\n]*|[ \\t]*)\\n)*)").exec(String(source || "").replace(/\r\n/g, "\n").replace(/\n*$/, "\n"));
   return m ? m[1] : null;
 }
 function shardProblems(block, runner, surface) {
-  var problems = [], list = /\n\s*shard:\s*\[([^\]]*)\]/.exec(block), flag = new RegExp("run:\\s*node dev\\/" + runner.replace(/\./g, "\\.") + "[^\\n|]*\\s--shard=\\$\\{\\{\\s*matrix\\.shard\\s*\\}\\}\\/(\\d+)(?:\\s|$)").exec(block);
+  var problems = [], list = /\n\s*shard:\s*\[([^\]]*)\]/.exec(block), flag = new RegExp("run:\\s*node dev\\/" + runner.replace(/\./g, "\\.") + "[^\\n|]*\\s--shard=\\$\\{\\{\\s*matrix\\.shard\\s*\\}\\}\\/(\\d+)(?!\\d)([^\\n]*)").exec(block);
   if (!/\n\s*fail-fast:\s*false(?:\s|$)/.test(block)) problems.push(surface + " missing fail-fast: false (one red shard would cancel the others, and their batteries would go unproven)");
   if (!flag) problems.push(surface + " does not run dev/" + runner + " with --shard=${{ matrix.shard }}/N (every job would run the whole set)");
   if (!list) problems.push(surface + " has no matrix of shards");
+  /* review of 1bc46d3f, finding 4: shapes that kept every pin and could not go red */
+  if (flag && /\|\||;|&&/.test(flag[2])) problems.push(surface + " swallows the exit of dev/" + runner + " (" + flag[2].trim() + "): a red battery would end green");
+  if (/(?:^|\n)\s*continue-on-error:/.test(block)) problems.push(surface + " sets continue-on-error: a red shard would read as success");
+  if (/(?:^|\n)\s*(?:exclude|include):/.test(block)) problems.push(surface + " edits its matrix with exclude: or include: — a shard no job takes is never run (list the shards 1 to N and nothing else)");
   if (flag && list) {
     var n = Number(flag[1]), got = list[1].split(",").map(function (s) { return s.trim(); }).join(","), want = [];
     for (var i = 1; i <= n; i++) want.push(i);
@@ -94,10 +99,10 @@ function sweepProblems(source) {
   var sweep = jobBlock(source, "sweep"), tests = jobBlock(source, "test"), verdict = jobBlock(source, "sweep-verdict"), surface = "engine-tests.yml sweep job";
   if (sweep === null) return ["engine-tests.yml has no sweep job (#873: the range sweep is dealt across parallel jobs)"];
   var problems = orderedProblems(sweep, [
-    { label: "actions/checkout@v4", pattern: /actions\/checkout@v4/ },
+    { label: "actions/checkout@v4 (each shard checks out for itself)", pattern: /actions\/checkout@v4/ },
     { label: "fetch-depth: 0 (the range reaches back past HEAD~1)", pattern: /fetch-depth:\s*0(?:\s|$)/ },
-    { label: "actions/setup-node@v4", pattern: /actions\/setup-node@v4/ },
-    { label: "Node 22", pattern: /node-version:\s*["']?22["']?/ },
+    { label: "actions/setup-node@v4 (each shard sets up Node for itself)", pattern: /actions\/setup-node@v4/ },
+    { label: "Node 22 (the shards run the version the tests run)", pattern: /node-version:\s*["']?22["']?/ },
     { label: "node dev/ci-range.js --github-env (the shard sweeps the push's own range)", pattern: /run:\s*node dev\/ci-range\.js\s+--github-env(?:\s|$)/ },
     { label: "node dev/cdp-browser.js --check (a missing Chrome fails by name)", pattern: /run:\s*node dev\/cdp-browser\.js\s+--check(?:\s|$)/ },
     { label: "node dev/run-sabotage-diff.js \"$CI_RANGE\"", pattern: /run:\s*node dev\/run-sabotage-diff\.js\s+"\$CI_RANGE"(?:\s|$)/ }
@@ -109,7 +114,8 @@ function sweepProblems(source) {
   else {
     if (!/(?:^|\n)    needs:\s*\[?\s*sweep\s*\]?[ \t]*(?:\n|$)/.test(verdict)) problems.push("engine-tests.yml sweep-verdict does not need the sweep job");
     if (!/(?:^|\n)    if:\s*\$\{\{\s*always\(\)\s*\}\}[ \t]*(?:\n|$)/.test(verdict)) problems.push("engine-tests.yml sweep-verdict is missing if: ${{ always() }} (a job whose needs failed is skipped, and a skipped check reads as nothing wrong)");
-    if (!/test "\$\{\{\s*needs\.sweep\.result\s*\}\}" = "success"/.test(verdict)) problems.push("engine-tests.yml sweep-verdict does not fail unless needs.sweep.result is success");
+    if (!/(?:^|\n)[ \t]*(?:-[ \t]+)?(?:run:[ \t]*)?test "\$\{\{\s*needs\.sweep\.result\s*\}\}" = "success"[ \t]*(?:\n|$)/.test(verdict)) problems.push("engine-tests.yml sweep-verdict does not fail unless needs.sweep.result is success (the test must be a command of its own: not commented out, nothing after it)");
+    if (/(?:^|\n)\s*continue-on-error:/.test(verdict)) problems.push("engine-tests.yml sweep-verdict sets continue-on-error: it could not go red");
   }
   return problems;
 }

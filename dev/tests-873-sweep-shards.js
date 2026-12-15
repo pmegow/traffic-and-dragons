@@ -25,6 +25,10 @@ test("shard flag: --shard=i/n is read and taken off the arguments; none means th
   assert.deepEqual(pool.shardFrom([]), { shard: null, rest: [] });
 });
 
+test("shard refusal: a second --shard is refused, never the last one silently", function () {
+  assert.throws(function () { pool.shardFrom(["a..b", "--shard=1/6", "--shard=2/6"]); }, /given twice/);
+});
+
 test("shard refusal: a malformed --shard throws by name and is never passed on as a range or a filter word", function () {
   ["--shard", "--shard=", "--shard=2", "--shard=0/6", "--shard=7/6", "--shard=a/b", "--shard=1/0", "--shard=1/6x", "--shard=-1/6", "--shards=1/6"].forEach(function (flag) {
     assert.throws(function () { pool.shardFrom(["a..b", flag]); }, /is not a shard/, flag + " was accepted");
@@ -158,7 +162,59 @@ test("workflow: the sweep is a job of its own, dealt across a matrix, beside the
   assert.ok(enf.sweepProblems(back).some(function (p) { return /test job/.test(p); }), "the whole range back in the test job must trip a pin");
 });
 
+test("workflow: the sweep job keeps every step a shard needs, and its time limit", function () {
+  /* review of 1bc46d3f, finding 1: these pins had no test, so deleting one from the list changed nothing */
+  assert.deepEqual(enf.sweepProblems(WF), [], "the live workflow must satisfy every pin");
+  var at = WF.indexOf("\n  sweep:\n"), head = WF.slice(0, at), body = WF.slice(at);
+  assert.ok(at > 0, "fixture: the sweep job");
+  [["      - uses: actions/checkout@v4\n", "", /checkout/],
+   ["          fetch-depth: 0 ", "          fetch-depth: 1 ", /fetch-depth/],
+   ["      - uses: actions/setup-node@v4\n", "", /setup-node/],
+   ["          node-version: 22\n", "          node-version: 20\n", /Node 22/],
+   ["        run: node dev/ci-range.js --github-env\n", "        run: echo no range\n", /ci-range/],
+   ["        run: node dev/cdp-browser.js --check\n", "        run: echo no chrome check\n", /cdp-browser/],
+   [" \"$CI_RANGE\" --shard", " HEAD~1..HEAD --shard", /CI_RANGE/],
+   ["    timeout-minutes: 150\n", "", /timeout-minutes/]
+  ].forEach(function (c) {
+    assert.ok(body.indexOf(c[0]) >= 0, "fixture: " + c[0]);
+    var problems = enf.sweepProblems(head + body.replace(c[0], c[1])).join(" | ");
+    assert.match(problems, c[2], "a sweep job without " + JSON.stringify(c[0].trim()) + " must trip its pin: " + problems);
+  });
+});
+
+test("workflow: a shard that cannot go red is refused (continue-on-error, a swallowed exit, a dropped shard)", function () {
+  /* review of 1bc46d3f, finding 4: each of these shapes passed every pin */
+  function trips(from, to, what, want) {
+    assert.ok(WF.indexOf(from) >= 0, "fixture: " + from);
+    var problems = enf.sweepProblems(WF.replace(from, to)).join(" | ");
+    assert.match(problems, want, what + " must trip a pin: " + problems);
+  }
+  trips("  sweep:\n    runs-on: ubuntu-latest\n", "  sweep:\n    continue-on-error: true\n    runs-on: ubuntu-latest\n", "a sweep job that cannot fail", /continue-on-error/);
+  trips("        if: ${{ !cancelled() }}\n        run: node dev/run-sabotage-diff.js", "        if: ${{ !cancelled() }}\n        continue-on-error: true\n        run: node dev/run-sabotage-diff.js", "a sweep step that cannot fail", /continue-on-error/);
+  trips("--shard=${{ matrix.shard }}/6\n", "--shard=${{ matrix.shard }}/6 || true\n", "a swallowed exit", /swallow/);
+  trips("--shard=${{ matrix.shard }}/6\n", "--shard=${{ matrix.shard }}/6; true\n", "a swallowed exit", /swallow/);
+  trips("        shard: [1, 2, 3, 4, 5, 6]\n", "        shard: [1, 2, 3, 4, 5, 6]\n        exclude:\n          - shard: 4\n", "a shard excluded from the matrix", /exclude/);
+  trips("          test \"${{ needs.sweep.result }}\" = \"success\"", "          # test \"${{ needs.sweep.result }}\" = \"success\"", "a verdict commented out", /sweep-verdict/);
+  trips("          test \"${{ needs.sweep.result }}\" = \"success\"", "          test \"${{ needs.sweep.result }}\" = \"success\" || true", "a verdict whose exit is swallowed", /sweep-verdict/);
+  trips("  sweep-verdict:\n    needs: sweep\n", "  sweep-verdict:\n    continue-on-error: true\n    needs: sweep\n", "a verdict that cannot fail", /continue-on-error/);
+  var oneLine = WF.replace(/        run: \|\n          echo [^\n]*\n          test "\$\{\{ needs\.sweep\.result \}\}" = "success"/, "        run: test \"${{ needs.sweep.result }}\" = \"success\"");
+  assert.notEqual(oneLine, WF, "fixture: the verdict step");
+  assert.deepEqual(enf.sweepProblems(oneLine), [], "the verdict written as a one-line run is the same check");
+});
+
+test("workflow: a job is found whatever follows its name, and to the last line of the file", function () {
+  /* review of 1bc46d3f, findings 4 and 5: a comment after `test:` hid the job (its pins then read the whole file) */
+  assert.equal(enf.jobBlock("jobs:\n  test: # the suites\n    runs-on: x\n  sweep:\n    runs-on: y\n", "test"), "    runs-on: x\n");
+  assert.equal(enf.jobBlock("jobs:\n  sweep:\n    runs-on: y", "sweep"), "    runs-on: y\n", "a file with no last newline");
+  assert.equal(enf.jobBlock("jobs:\n  sweep-verdict:\n    runs-on: y\n", "sweep"), null, "sweep is not sweep-verdict");
+  assert.deepEqual(enf.sweepProblems(WF.replace(/\n+$/, "")), [], "the live workflow without its last newline");
+  assert.deepEqual(enf.sweepProblems(WF.replace("\n  sweep:\n", "\n  sweep:   # six shards\n")), [], "a comment after the job name");
+  var back = WF.replace("\n  test:\n", "\n  test: # the suites\n").replace("      - name: Keep the browser suites' screenshots", "      - run: node dev/run-sabotage-diff.js \"$CI_RANGE\"\n      - name: Keep the browser suites' screenshots");
+  assert.ok(enf.sweepProblems(back).some(function (p) { return /test job/.test(p); }), "the whole range back in a test job whose name carries a comment must still trip the pin");
+});
+
 test("workflow: one last job is red unless every shard finished green, and runs whatever the shards did", function () {
+  assert.deepEqual(enf.sweepProblems(WF), [], "the live workflow must satisfy every pin");
   var verdict = enf.jobBlock(WF, "sweep-verdict");
   assert.ok(verdict, "no sweep-verdict job");
   function trips(from, to, what) {

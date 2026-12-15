@@ -54,6 +54,7 @@ function shardFrom(argv) {
     if (!/^--shard/.test(argv[k])) { rest.push(argv[k]); continue; }
     m = /^--shard=([1-9]\d*)\/([1-9]\d*)$/.exec(argv[k]);
     if (!m || Number(m[1]) > Number(m[2])) throw new Error("battery-pool: " + JSON.stringify(argv[k]) + " is not a shard — write --shard=i/n with i from 1 to n");
+    if (shard) throw new Error("battery-pool: --shard was given twice (" + JSON.stringify(argv[k]) + " after " + shard.i + "/" + shard.n + ") — one run takes one shard");
     shard = { i: Number(m[1]), n: Number(m[2]) };
   }
   return { shard: shard, rest: rest };

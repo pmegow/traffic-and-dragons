@@ -163,7 +163,9 @@ test("#873 INCOMPLETE: a cut run older than the newest verdict is history, and a
   var s = ci.summarize([GREEN, CUT2, CUT1]);
   assert.equal(s.status, "green");
   assert.equal(s.cut, null);
-  assert.equal(ci.describe(s), "CI GREEN — Engine tests passed on master at aaaaaaaa (2026-12-12 10:00 UTC)");
+  /* green, and it says the cut pushes behind it were not swept (review of 1bc46d3f, finding 3) */
+  assert.equal(ci.describe(s).indexOf("CI GREEN — Engine tests passed on master at aaaaaaaa (2026-12-12 10:00 UTC); the 2 pushes before it were cut"), 0);
+  assert.equal(ci.describe(ci.summarize([GREEN])), "CI GREEN — Engine tests passed on master at aaaaaaaa (2026-12-12 10:00 UTC)");
 });
 test("#873 INCOMPLETE: with no verdict at all a cut run is still INCOMPLETE, never unknown and never green", function () {
   var s = ci.summarize([CUT2, CUT1]);
@@ -196,6 +198,23 @@ test("#873 INCOMPLETE: the newest cut run's jobs are read and the step that was 
   var blind = ci.inspect({ force: true, run: function (args) { if (args[1] === "list") return [CUT1, GREEN]; throw new Error("gh run view failed: HTTP 502"); } });
   assert.equal(blind.status, "incomplete");
   assert.match(ci.describe(blind), /the step that was cut could not be read \(gh run view failed: HTTP 502\)/);
+});
+test("#873 a green that follows cut runs says so: those pushes were never swept", function () {
+  /* review of 1bc46d3f, finding 3: each push sweeps its own range, so a green after cut runs proves nothing of them */
+  var NEWGREEN = { conclusion: "success", headSha: "dddddddd0000", createdAt: "2026-12-15T18:00:00Z", displayTitle: "green again", databaseId: 9 };
+  var s = ci.summarize([NEWGREEN, CUT2, CUT1, GREEN]);
+  assert.equal(s.status, "green"); assert.equal(s.cut, null);
+  assert.deepEqual({ count: s.unswept.count, first: s.unswept.first.sha, latest: s.unswept.latest.sha }, { count: 2, first: "0383f7ef", latest: "2562a69e" });
+  assert.match(ci.describe(s), /^CI GREEN — .*; the 2 pushes before it were cut before a verdict \(0383f7ef to 2562a69e\) and this run did not sweep them: only the weekly run of every battery covers them/);
+  assert.equal(ci.summarize([NEWGREEN, GREEN, CUT1]).unswept, null, "a cut run behind an older verdict is history");
+  assert.equal(ci.summarize([NEWGREEN, RUNNING, GREEN]).unswept, null);
+  assert.doesNotMatch(ci.describe(ci.summarize([NEWGREEN, GREEN])), /cut before a verdict/);
+  assert.match(ci.describe(ci.summarize([NEWGREEN, CUT1, GREEN])), /the 1 push before it was cut before a verdict \(0383f7ef\)/);
+});
+test("#873 a cut job with many unfinished steps names the first three and counts the rest", function () {
+  var steps = ["a", "b", "c", "d", "e"].map(function (n) { return { name: "step " + n, conclusion: "cancelled" }; });
+  var s = ci.inspect({ force: true, run: function (args) { if (args[1] === "list") return [CUT1, GREEN]; return { jobs: [{ name: "sweep (2)", steps: steps }] }; } });
+  assert.match(ci.describe(s), /was cut at: step a \[sweep \(2\)\], step b \[sweep \(2\)\], step c \[sweep \(2\)\] and 2 more;/);
 });
 test("#873 a red run whose shard was cut names the cut step beside the failing one", function () {
   /* a sweep shard that hits its time limit ends cancelled, and the verdict job then FAILS: the run is red, and the line must say what was cut */

@@ -48,7 +48,11 @@ function summarize(runs) {
   var latest = brief(done[0]);
   if (done[0].conclusion === "success") {
     if (cut) return { status: "incomplete", cut: cut, latest: cut.latest, lastGreen: latest, listed: runs.length };
-    return { status: "green", latest: latest, streak: 0, firstRed: null, lastGreen: latest, exhausted: false, window: done.length, cut: null };
+    /* A green proves its own push. Each push sweeps only its own range, so the runs cut between this green and the verdict
+       before it were never swept (review of 1bc46d3f, finding 3): green still, and said. */
+    var at = runs.indexOf(done[0]), until = done.length > 1 ? runs.indexOf(done[1]) : runs.length, behind = runs.slice(at + 1, until).filter(isCut);
+    var unswept = behind.length ? { count: behind.length, first: brief(behind[behind.length - 1]), latest: brief(behind[0]) } : null;
+    return { status: "green", latest: latest, streak: 0, firstRed: null, lastGreen: latest, exhausted: false, window: done.length, cut: null, unswept: unswept };
   }
   var i = 0;
   while (i < done.length && isRed(done[i])) i++;
@@ -108,14 +112,18 @@ function when(iso) {
   return m ? m[1] + " " + m[2] + " UTC" : "(no date)";
 }
 
+// A cut job may report every step it never reached: the first three by name, the rest counted.
+function some(names) { return names.length > 4 ? names.slice(0, 3).join(", ") + " and " + (names.length - 3) + " more" : names.join(", "); }
+
 function describe(s) {
   if (!s || s.status === "off") return null;
   if (s.status === "unknown") return "CI UNKNOWN — " + WORKFLOW + " on " + BRANCH + " could not be read: " + s.reason;
-  if (s.status === "green") return "CI GREEN — " + WORKFLOW + " passed on " + BRANCH + " at " + s.latest.sha + " (" + when(s.latest.date) + ")";
+  if (s.status === "green") return "CI GREEN — " + WORKFLOW + " passed on " + BRANCH + " at " + s.latest.sha + " (" + when(s.latest.date) + ")"
+    + (s.unswept ? "; the " + s.unswept.count + (s.unswept.count === 1 ? " push before it was" : " pushes before it were") + " cut before a verdict (" + s.unswept.first.sha + (s.unswept.count === 1 ? "" : " to " + s.unswept.latest.sha) + ") and this run did not sweep them: only the weekly run of every battery covers them" : "");
   if (s.status === "incomplete") {
     var many = s.cut.count !== 1;
     var cutLine = "CI INCOMPLETE — " + WORKFLOW + " on " + BRANCH + ": " + s.cut.count + (many ? " runs were" : " run was") + " cut before a verdict, " + (many ? "the first at " : "at ") + s.cut.first.sha + " " + s.cut.first.title + " (" + when(s.cut.first.date) + ")";
-    if (s.steps && s.steps.length) cutLine += "; " + (many ? "the newest, " + s.cut.latest.sha + ", was" : "it was") + " cut at: " + s.steps.join(", ");
+    if (s.steps && s.steps.length) cutLine += "; " + (many ? "the newest, " + s.cut.latest.sha + ", was" : "it was") + " cut at: " + some(s.steps);
     else if (s.stepsError) cutLine += "; the step that was cut could not be read (" + s.stepsError + ")";
     cutLine += s.lastGreen ? "; last verdict: green at " + s.lastGreen.sha : "; no verdict among the " + s.listed + " listed runs";
     return cutLine + ". No check failed, but " + (many ? "these pushes are" : "this push is") + " unproven: a job hit its time limit or was cancelled by hand.";
@@ -124,7 +132,7 @@ function describe(s) {
   line += s.lastGreen ? "; last green " + s.lastGreen.sha : "; no green run among the " + s.window + " listed";
   if (s.steps && s.steps.length) line += "; newest red " + s.latest.sha + " failed at: " + s.steps.join(", ");
   else if (s.stepsError) line += "; the failing step could not be read (" + s.stepsError + ")";
-  if (s.cutSteps && s.cutSteps.length) line += "; cut before it finished: " + s.cutSteps.join(", ");
+  if (s.cutSteps && s.cutSteps.length) line += "; cut before it finished: " + some(s.cutSteps);
   if (s.cut) line += "; " + s.cut.count + " newer run" + (s.cut.count === 1 ? " was" : "s were") + " cut before a verdict (the first at " + s.cut.first.sha + ")";
   return line + ". Deploys do not wait on CI — the gate is blind until this is fixed.";
 }
