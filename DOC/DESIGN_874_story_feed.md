@@ -1,0 +1,115 @@
+# Design record 874: what the GM is told of the story it has not reached
+
+Row 874 of [TODO.md](../TODO.md). Owner question, 2026-12-14: "do we even give the GM the whole narrative, or just the parts the player is currently experiencing? It can't spoil act 3 if it only knows about act 1 and 2." And the second thought: "or is the worry that it would invent something that doesn't work with the next act?"
+
+No code was changed for this record. Every number below was measured on 2026-12-14 at v1.1579, on the 13 newest saves (one per campaign folder) and the 13 sample blueprints.
+
+## The answer in short
+
+1. **The GM is already fed nearly arc by arc.** Row 874's own summary ("the GM is sent the whole campaign skeleton every turn") is wrong. Of a later act the GM gets the title and one goal sentence, and nothing else.
+2. **The leaks in the field review did not come from later acts.** Of the eight leaks the review names, none needed text the engine withholds. Five trace to the premise, two to the text of the arc in play, one to the knowledge registry.
+3. **The premise is the carrier.** In three sample campaigns the premise holds the complete solution, sent whole from turn 1. The authors put it there on purpose, for the reason in the owner's second thought: a GM that does not know who did it will invent who did it.
+4. **The knowledge registry leaks what the skeleton block withholds.** The private brief prints a locked fact's text. In the one save that has locked facts, it hands the GM three verdicts whose source sentences are not in the prompt anywhere else.
+
+**Recommendation:** do not build an arc-by-arc feed, because it exists. Fix the registry's leak now (small). Keep the solution with the GM and guard it claim by claim. Treat an act-by-act synopsis inside a premise as an authoring fault. Test, before building, whether later acts' goals can go.
+
+## 1. What the GM is sent today
+
+From `buildSkeletonBlock` (api.js) and the blocks beside it, checked against the prompt each save produces.
+
+| Text of the campaign | Sent to the GM | Measured (present in the prompt / exist in the 13 saves) |
+|---|---|---|
+| Premise | whole, every turn | 11 / 11 campaigns that have a skeleton |
+| Current act: goal, turning point, reward | yes | turning point 4 / 4 |
+| Current act, arc in play: objective, how-to-run hint, reward | yes | |
+| Current act, arcs not yet opened: title and objective | yes | 2 / 2 |
+| Current act, arcs not yet opened: hint, reward | no | 0 / 2, 0 / 2 |
+| Later acts: title and goal | yes | 5 / 5 |
+| Later acts: turning point, reward | no | 0 / 5, 0 / 3 |
+| Later acts: every arc (objective, hint, reward) | no | 0 / 15, 0 / 15, 0 / 11 |
+| A character's secret of a later act | no (gated by its act) | 0 / 2 |
+| A creature of a later act (#722) | no | not measured here |
+| An authored held fact of an unopened arc (#829) | yes, as a "HELD until" line with what to show instead | none exist: no save and no sample uses the field |
+| A registry fact that is locked, read out of the text | **yes, by the private brief** | **3 / 3** |
+| A registry fact that is locked, a character's secret | no | 0 / 2 |
+
+Three more facts that bear on the design:
+
+- **The skeleton block rides the volatile half of the prompt.** On a real save the cached half holds no skeleton text. Changing what is sent of the story costs nothing in cache.
+- **A constraint without its reason already exists.** "LOAD-BEARING CHARACTERS: they cannot die before Act N opens" is derived by the engine from the whole skeleton, later acts included, and the engine refuses the death itself (`plotArmor`, identity.js). The GM is told who is protected and until when, never why.
+- **The engine reads ahead without the GM.** The arc wall note (`buildArcWallNudge`) names only the arc in play and the side quests born in it.
+
+## 2. Where the field review's leaks came from
+
+The review of 2026-12-13 names eight moments where the player was told something early. For each, the table shows where the leaked words stand in the campaign's own text and when that text is sent. This locates a possible carrier. It does not prove which sentence the model used.
+
+| Leak | Where the words stand | A later act's withheld text needed? |
+|---|---|---|
+| Riverlight, the journal opens "The Murder in the Library" before anyone checks the body | the premise ("stabbed Orris at 20:50; Orris is already dead at the opening"); the current act's second arc | no |
+| Riverlight, a choice offers the owl mask fifteen turns early | the objective of the arc in play | no |
+| Riverlight, a suggestion names "the commission" before the packet | the premise; the goal of act 2 | no |
+| Riverlight, the annex is called false before Mira speaks | the premise ("to counterfeit a treaty annex"); the goal of act 2 | no |
+| Riverlight, the alibi is called false before Devrin speaks | the word stands only in an act 3 objective, which was not sent; the premise states Devrin's guilt | no |
+| Silence, the trail is called fabricated before the Insight roll | the registry's brief ("The prison report is fabricated.", from a reward line the skeleton block withholds); the premise ("Forged messages") | no |
+| Silence, the narrator asserts "no monarch took the heirs" | the premise ("GM truth: Grist is the kidnapper; neither father ordered an abduction") | no |
+| Silence, a suggestion offers seals and anchors the hero never saw | the hint of an act 3 arc, sent only while that arc is in play; not checked turn by turn | no |
+
+**Count:** the premise can carry five of the eight, the arc in play two, the registry's brief one. Withholding every later act entirely would have stopped none of them.
+
+## 3. The premise
+
+The premise is the one text sent whole from the first turn, and it is where authors put what the GM must never get wrong.
+
+| | Premise length | Names later acts | Says "GM truth" |
+|---|---|---|---|
+| 7 generated campaigns (saves) | 511 to 916 characters | no | no |
+| 10 of the 13 samples | 475 to 1,484 characters | no | no |
+| The Riverlight Masquerade | 2,485 | no | yes: the culprit, the method, the time, the victim |
+| The Road to Cinderwing | 1,700 | no | yes |
+| The Silence Between Leaves | 2,117 | yes: a synopsis of acts I to IV | yes: the kidnapper |
+
+Riverlight's premise ends its truth with an instruction: "Fix these facts before play; never move guilt to match a player's accusation." That is the owner's second thought, written by the author. A mystery cannot be run by a GM that does not know the answer: asked who did it, the GM would invent a culprit, the player would believe it, and the next act would contradict it.
+
+So there are two different things in a premise, and they deserve different treatment:
+
+- **The solution** (who did it, what is real). The GM needs it from the start. It must be known and not told.
+- **The plan** (a synopsis of what happens in later acts). The GM does not need it in act 1. The acts already carry it, and the engine already withholds it there. Only The Silence Between Leaves has one in its premise, and it is what puts "Goblin King Grist has imprisoned both heirs" in front of the GM on turn 1.
+
+## 4. Why not a blind GM with a list of constraints
+
+This was the first answer given to the owner on 2026-12-14. The measurements change it.
+
+- **It is mostly built.** Later acts are already withheld except for a title and a goal. What remains to remove is small: five goal sentences, 516 characters, across 13 saves.
+- **The part that would matter cannot be removed.** The solution has to stay, for the reason above.
+- **The constraint form exists where it works.** Plot armor protects the characters a later act needs, and the engine enforces it. A constraint for a fact ("leave who killed Orris unanswered") is weaker than the truth: it stops the GM answering, and it cannot make a later clue consistent with the answer.
+- **Invention is the worse failure of the two for a mystery.** A leak is caught by a check. A wrong culprit that the player believes is not caught by anything.
+
+## 5. Recommendations
+
+Each is separate. None is built.
+
+| | Change | Size | Why | Risk |
+|---|---|---|---|---|
+| R1 | The private brief stops printing a locked fact's text, as it already does for a character's locked secret. | Small. One line of `knowledgeBrief`, in the volatile half. | It is the only place a later arc's withheld text reaches the GM. Measured: 3 facts in one save. | The GM no longer knows what to avoid. With the text unknown to it, only a chance invention can match, which spoils nothing. |
+| R2 | With R1, a locked fact read out of withheld text refuses flat statements only, not questions, hedges or denials. This is the ruling left open in the review of step 2. | Small. | Today "Is there a hidden path?" is refused in acts 1 and 2 of two sample campaigns. Once the GM is not told the fact, such a sentence cannot be a tell. | A hint the GM builds from the premise would pass. The premise is the next recommendation. |
+| R3 | A premise must not hold an act-by-act synopsis. The Designer warns when a premise names later acts, and The Silence Between Leaves moves its synopsis out. | Small. One Designer check, one sample edited. | The acts carry the plan and the engine withholds it there; a copy in the premise defeats that. | None for play. An author who wants the synopsis for themselves loses the place for it; the Designer could keep a notes field that is never sent. |
+| R4 | The solution stays with the GM, and at Begin each claim of it becomes a record in the knowledge registry (step 3's split, applied to the premise). The discovery check then guards "Devrin stabbed Orris" as its own claim. | Medium. Builds on step 3. | Today the premise's truth is guarded by three word families and whatever the one-time review picks. This is the actual remedy for "knows, must not tell". | More records, so more refusals until step 7 measures both directions. Not before step 7. |
+| R5 | Later acts: title only, no goal. | Small. | The goal of a later act can name the villain ("expose King Grist's scheme"). | The one place where the owner's second thought applies: the GM loses its sense of where the story is going. **Test first** (section 6). |
+
+Not recommended: a per-arc feed of the current act (hiding the titles and objectives of its unopened arcs). The GM stages the next arc from them, and the two leaks traced to arc text came from the arc in play, which would still be sent.
+
+## 6. The test R5 needs
+
+Run the standard model-test campaign twice on the same model, same hero, same scripted actions: once as today, once with later acts' goals withheld. Read both for two counts.
+
+- **Leaks:** a later act's content named in narration, a suggestion or a quest before that act opens.
+- **Collisions:** something established in play that the next act's text contradicts when it opens (a needed character removed, a question answered otherwise, a way shut).
+
+If the blind run shows no more collisions than the baseline, R5 is safe. I have not run it: it needs a model key, and I have not estimated its cost.
+
+## 7. What the owner is asked to rule
+
+1. R1 and R2 together: stop printing locked facts in the brief, and let questions and denials about them through.
+2. R3: the premise carries no act synopsis; fix the one sample.
+3. R4: after step 7, or not at all.
+4. R5: run the test, or leave later acts' goals as they are.
