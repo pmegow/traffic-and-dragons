@@ -32,9 +32,18 @@ header .tag{color:var(--t1);margin:6px 0 0;}
 #who{font-size:12.5px;color:var(--t2);margin-top:10px;}
 #who b{color:var(--t1);font-weight:bold;}
 main{max-width:1040px;margin:0 auto;padding:8px 32px 40px;}
-section{margin-top:30px;}
+section{margin-top:22px;}
 #play{margin-top:10px;}
 section h2{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--t2);margin:0 0 10px;border-bottom:1px solid var(--brd);padding-bottom:6px;}
+details.sec>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--brd);padding:8px 4px 8px 0;min-height:40px;user-select:none;}
+details.sec>summary::-webkit-details-marker{display:none;}
+details.sec>summary h2{margin:0;border-bottom:0;padding-bottom:0;}
+details.sec>summary::after{content:"";width:7px;height:7px;border-right:1.5px solid var(--t2);border-bottom:1.5px solid var(--t2);transform:rotate(-45deg);transition:transform .15s ease,border-color .15s ease;flex-shrink:0;}
+details.sec[open]>summary{margin-bottom:12px;}
+details.sec[open]>summary::after{transform:rotate(45deg) translate(-1px,-1px);}
+details.sec>summary:hover h2{color:var(--acc);}
+details.sec>summary:hover::after{border-color:var(--acc);}
+details.sec>summary:focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:2px;}
 .sub{color:var(--t1);font-size:13px;margin:0 0 12px;}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;}
 .card{background:var(--bg2);border:1px solid var(--brd);border-radius:4px;padding:20px 22px;display:flex;flex-direction:column;gap:6px;min-height:120px;}
@@ -73,25 +82,31 @@ a.link:hover{text-decoration:underline;}
     </div>
   </section>
   <section id="shelf">
-    <h2>Curated blueprints</h2>
-    <p class="sub">Original campaigns published by the team. Play one as written, or open it in the designer and make it yours.</p>
-    <div class="grid" id="shelf-grid"><div class="empty">Loading…</div></div>
+    <details class="sec">
+      <summary><h2>Curated blueprints</h2></summary>
+      <p class="sub">Original campaigns published by the team. Play one as written, or open it in the designer and make it yours.</p>
+      <div class="grid" id="shelf-grid"><div class="empty">Loading…</div></div>
+    </details>
   </section>
   <section id="mine">
-    <h2>My blueprint library</h2>
-    <p class="sub" id="mine-sub">Blueprints saved from the designer live on your account.</p>
-    <div class="grid" id="mine-grid"><div class="empty">Sign in from the game to see your library.</div></div>
+    <details class="sec">
+      <summary><h2>My blueprint library</h2></summary>
+      <p class="sub" id="mine-sub">Blueprints saved from the designer live on your account.</p>
+      <div class="grid" id="mine-grid"><div class="empty">Sign in from the game to see your library.</div></div>
+    </details>
   </section>
   <section id="extras">
-    <h2>Extras</h2>
-    <div class="grid">
-      <div class="card"><h3>Blueprint Designer</h3><p>Author a campaign of your own — premise, acts and arcs, seed NPCs and places. Saves to your account library; the AI can draft and review it for you.</p><div class="acts"><button class="b" id="go-designer">Open the designer</button></div></div>
-      <div class="card"><h3>Character Editor</h3><p>Build or revise a character outside any campaign — every field of the sheet, portrait included. Saves a .char file or straight to your account library.</p><div class="acts"><button class="b" id="go-editor">Open the editor</button></div></div>
-      <div class="card"><h3>Reference</h3><p>Every spell, ability, class ladder, skill and item the game knows, exactly as the game master reads them.</p><div class="acts"><a class="link" href="bible_study.html">Capability, class, skill &amp; item bibles →</a><a class="link" href="DOC/beta-guide.html">Beta guide — from zero to your first adventure →</a></div></div>
-      <div class="card"><h3>Mementos</h3><p>Read the stories you saved to your account. A keepsake stays with you even after its campaign is gone.</p><div class="acts"><a class="link" href="mementos.html">My saved stories →</a></div></div>
-      <div class="card"><h3>Map Maker</h3><p>Draw a whole campaign on one zoomable plane — regions, towns, floor plans, stacked levels and subterranean caves, with fog of war and player handouts.</p><div class="acts"><button class="b" id="go-maps">Open the map maker</button></div></div>
-      <div class="card"><h3>Dice Roller</h3><p>Physics-driven 3D tabletop dice — custom sets, finishes, trays and roll notation, right in your browser.</p><div class="acts"><button class="b" id="go-roller">Open the dice roller</button></div></div>
-    </div>
+    <details class="sec">
+      <summary><h2>Extras</h2></summary>
+      <div class="grid">
+        <div class="card"><h3>Blueprint Designer</h3><p>Author a campaign of your own — premise, acts and arcs, seed NPCs and places. Saves to your account library; the AI can draft and review it for you.</p><div class="acts"><button class="b" id="go-designer">Open the designer</button></div></div>
+        <div class="card"><h3>Character Editor</h3><p>Build or revise a character outside any campaign — every field of the sheet, portrait included. Saves a .char file or straight to your account library.</p><div class="acts"><button class="b" id="go-editor">Open the editor</button></div></div>
+        <div class="card"><h3>Reference</h3><p>Every spell, ability, class ladder, skill and item the game knows, exactly as the game master reads them.</p><div class="acts"><a class="link" href="bible_study.html">Capability, class, skill &amp; item bibles →</a><a class="link" href="DOC/beta-guide.html">Beta guide — from zero to your first adventure →</a></div></div>
+        <div class="card"><h3>Mementos</h3><p>Read the stories you saved to your account. A keepsake stays with you even after its campaign is gone.</p><div class="acts"><a class="link" href="mementos.html">My saved stories →</a></div></div>
+        <div class="card"><h3>Map Maker</h3><p>Draw a whole campaign on one zoomable plane — regions, towns, floor plans, stacked levels and subterranean caves, with fog of war and player handouts.</p><div class="acts"><button class="b" id="go-maps">Open the map maker</button></div></div>
+        <div class="card"><h3>Dice Roller</h3><p>Physics-driven 3D tabletop dice — custom sets, finishes, trays and roll notation, right in your browser.</p><div class="acts"><button class="b" id="go-roller">Open the dice roller</button></div></div>
+      </div>
+    </details>
   </section>
 </main>
 <div id="status"></div>

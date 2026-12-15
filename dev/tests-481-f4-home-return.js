@@ -24,8 +24,10 @@ async function test(name,fn){try{await fn();passed++;console.log('PASS #481 F4 '
  if(process.env.HOME_CAPTURE){for(const width of [1200,390]){await home.setViewportSize({width,height:950});await home.screenshot({path:process.env.HOME_CAPTURE+'-'+width+'.png',fullPage:true});}await home.setViewportSize({width:1200,height:950});}
  if(process.env.HOME_CAPTURE){const landing=await ctx.newPage();await landing.goto('http://landing.test/');for(const width of [1200,390]){await landing.setViewportSize({width,height:950});await landing.screenshot({path:process.env.HOME_CAPTURE+'-landing-'+width+'.png',fullPage:true});}}
  await test('home focuses on campaigns with the landing palette and Extras',async()=>{
-  const view=await home.evaluate(()=>({quick:!!document.querySelector('#quick'),title:document.querySelector('#play h3').textContent,continueLabel:document.querySelector('#go-play').textContent,newLabel:document.querySelector('#go-new')?.textContent,extras:[...document.querySelectorAll('#extras .card h3')].map(x=>x.textContent),ink:getComputedStyle(document.documentElement).getPropertyValue('--t0').trim(),paper:getComputedStyle(document.documentElement).getPropertyValue('--bg1').trim(),accent:getComputedStyle(document.documentElement).getPropertyValue('--acc').trim()}));
-  assert.equal(view.quick,false,'Quick Start pane removed');assert.equal(view.continueLabel,'Continue');assert.equal(view.newLabel,'New Campaign');assert.deepEqual(view.extras,['Blueprint Designer','Character Editor','Reference','Mementos','Map Maker','Dice Roller']);assert.equal(view.ink,'#302a20');assert.equal(view.paper,'#eaddb9');assert.equal(view.accent,'#883c2d');
+  const view=await home.evaluate(()=>({quick:!!document.querySelector('#quick'),title:document.querySelector('#play h3').textContent,continueLabel:document.querySelector('#go-play').textContent,newLabel:document.querySelector('#go-new')?.textContent,extras:[...document.querySelectorAll('#extras .card h3')].map(x=>x.textContent),playCollapsible:!!document.querySelector('#play details'),collapsed:['shelf','mine','extras'].map(id=>{var d=document.querySelector('#'+id+' details');return !!d&&!d.open;}),ink:getComputedStyle(document.documentElement).getPropertyValue('--t0').trim(),paper:getComputedStyle(document.documentElement).getPropertyValue('--bg1').trim(),accent:getComputedStyle(document.documentElement).getPropertyValue('--acc').trim()}));
+  assert.equal(view.quick,false,'Quick Start pane removed');assert.equal(view.continueLabel,'Continue');assert.equal(view.newLabel,'New Campaign');assert.deepEqual(view.extras,['Blueprint Designer','Character Editor','Reference','Mementos','Map Maker','Dice Roller']);assert.equal(view.playCollapsible,false,'Play stays always open');assert.deepEqual(view.collapsed,[true,true,true],'non-Play sections start collapsed by default');assert.equal(view.ink,'#302a20');assert.equal(view.paper,'#eaddb9');assert.equal(view.accent,'#883c2d');
+  await home.locator('#extras summary').click();assert.equal(await home.evaluate(()=>document.querySelector('#extras details').open),true,'clicking summary expands Extras');
+  await home.locator('#extras summary').click();assert.equal(await home.evaluate(()=>document.querySelector('#extras details').open),false,'clicking summary again collapses Extras');
  });
  await test('both deployments share named light and dark themes and one palette edit',async()=>{
   for(const changed of [false,true]){
@@ -42,8 +44,10 @@ async function test(name,fn){try{await fn();passed++;console.log('PASS #481 F4 '
  });
  await test('campaign panel is double wide and mobile has no overflow',async()=>{
   await home.setViewportSize({width:1200,height:950});
+  await home.locator('#extras summary').click();
   const widths=await home.evaluate(()=>({hero:document.querySelector('#play .card').getBoundingClientRect().width,extra:document.querySelector('#extras .card').getBoundingClientRect().width}));assert(Math.abs(widths.hero-(2*widths.extra+16))<2,'campaign panel spans two cards');
   for(const width of [390,320]){await home.setViewportSize({width,height:950});assert(await home.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'mobile overflow at '+width);}
+  await home.locator('#extras summary').click();
   await home.setViewportSize({width:1200,height:950});
  });
  await test('New Campaign intent uses the existing saved-campaign confirmation once',async()=>{
@@ -69,9 +73,11 @@ async function test(name,fn){try{await fn();passed++;console.log('PASS #481 F4 '
  await test('a failed re-read keeps the last good shelf and says so',async()=>{
   fail=true;await back();fail=false;
   assert.equal(await home.evaluate(()=>__homeTest.catalog().length),8,'the failed read emptied the catalog');
+  await home.locator('#shelf summary').click();
   const shelf=await home.locator('#shelf-grid').innerText();
   assert.ok(!/Catalog unavailable/.test(shelf)&&shelf.includes(iron.name),'the shelf was wiped: '+shelf.slice(0,120));
   assert.match(await home.evaluate(()=>document.getElementById('status').textContent),/refresh|last/i,'the failed refresh must be said');
+  await home.locator('#shelf summary').click();
  });
  await test('a FIRST load that fails still says the catalog is unavailable',async()=>{
   const p=await ctx.newPage();p.on('pageerror',e=>errors.push(e.message));fail=true;

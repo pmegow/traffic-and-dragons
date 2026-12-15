@@ -1397,6 +1397,11 @@ try {
   ["maps/index.html", "maps/RELEASE.json", "roller/index.html"].forEach(function (rel) {
     if (!_hpFs.existsSync(_hpPath.join(__dirname, "..", rel))) _hpFail("Extras target missing on disk: " + rel + " (#879).");
   });
+  ["shelf", "mine", "extras"].forEach(function (id) {
+    var m = new RegExp('<section id="' + id + '">\\s*<details class="sec">', "").test(_hp);
+    if (!m) _hpFail("home.html #" + id + " must be collapsible and collapsed by default (<details class=\"sec\"> without open; #880).");
+  });
+  if (/<section id="play">[\s\S]*?<\/section>/.exec(_hp)[0].indexOf("<details") >= 0) _hpFail("home.html #play must stay open and non-collapsible (#880).");
   var _hpCat = JSON.parse(_hpFs.readFileSync(_hpPath.join(__dirname, "..", "samples", "catalog.json"), "utf8"));
   if (!Array.isArray(_hpCat) || !_hpCat.length) _hpFail("samples/catalog.json is empty or not a list.");
   _hpCat.forEach(function (c) {

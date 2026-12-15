@@ -1,6 +1,7 @@
 {
-  "version": "v1.1582",
+  "version": "v1.1583",
   "actions": [
+    "On the Home page, Curated blueprints, My blueprint library, and Extras now start collapsed and expand on click.",
     "The Home page's Extras section now includes the standalone Map Maker and 3D Dice Roller.",
     "A new campaign's premise is now read for its secrets, so the storyteller is told each one is still undiscovered until you find it.",
     "A later act is kept from the storyteller except for its title, and a question about its secrets no longer costs the scene.",
