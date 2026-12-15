@@ -96,6 +96,7 @@ var SUITES = [
   "dev/tests-871-settled-payments.js",/* #871: what closed quests already paid, said to the GM */
   "dev/tests-877-companions-in-combat.js",/* #877: who fights beside the player, in the combat panel and the combat block */
   "dev/tests-878-lasting-appearance.js",/* #878: a model-written sheet keeps lasting features only; the mark is editable */
+  "dev/tests-879-maps-release.js",/* #879: the Map Maker's release copy is whole - every file maps/RELEASE.json names is tracked and on disk with its sha256 */
   "dev/tests-883-pretty-urls.js",/* #883: the service worker serves /home, /faq, /signup and /invitation network-first */
   "dev/tests-646-ci-status.js",/* #646: the CI verdict at session start — the real six-day red, unknown never green, session-check relays it */
   "dev/tests-651-qa-activity.js",/* #651: the QA Agent Activity section — the parser lifted out of bug_tracker.html by its markers, run over the real DOC/QA_ACTIVITY.md and hostile shapes */
