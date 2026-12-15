@@ -10315,6 +10315,13 @@ function runEngineTests(R){
     return JSON.stringify(m.body("appearance"))===JSON.stringify({prompt:"appearance",image_size:"landscape_4_3",num_images:1})?true:"Flare body changed";
   });
 
+  section("Owner notes 2026-12-14 — the story pane");
+  t("a tap on an action button: a finger or a pen leaves the story box unfocused; a mouse and the keyboard focus it",function(){
+    if(suggestTapFocusesBox("touch","")!==false||suggestTapFocusesBox("pen","")!==false)return "a finger or a pen focused the box: the keyboard would rise";
+    if(suggestTapFocusesBox("","touch")!==false)return "the click's own pointer type was not read when no press was seen";
+    if(suggestTapFocusesBox("mouse","")!==true||suggestTapFocusesBox("","")!==true||suggestTapFocusesBox(undefined,undefined)!==true)return "a mouse or a keyboard activation must focus the box";
+    return suggestTapFocusesBox("mouse","touch")===true?true:"the press decides when both are known";
+  });
   section("#210 render menu refresh — latest GPT / Grok / Nano / Seedream");
   t("#210: the menu roster is exactly the eight verified entries, Nano first (default family order)",function(){
     var ids=RENDER_MODELS.map(function(m){return m.id;}).join("|");

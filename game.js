@@ -2216,6 +2216,7 @@ function sbConfirm(){var picks=_sbPicks||[];var total=0,pi;for(pi=0;pi<picks.len
 // Ctrl/Cmd-click (desktop) or a long-press (mobile, handled in wireButtons) EXECUTES immediately.
 function sendSuggestedAction(btn,ev){
   var action=btn.getAttribute("data-action");if(!action)return;
+  var _press=_qaTapPointer;_qaTapPointer="";/* read once: a later keyboard activation is not this press */
   if(Date.now()<_qaSuppressUntil){_qaSuppressUntil=0;return;} // a long-press already executed this; swallow the trailing click
   if(ev&&(ev.ctrlKey||ev.metaKey)){if(!busy)sendAction(toFirstPerson(action));return;}
   var inp=document.getElementById("action-input");if(!inp)return;
@@ -2223,7 +2224,9 @@ function sendSuggestedAction(btn,ev){
   // before tapping a suggestion; replacing would eat it. The × button clears in one tap.
   var fp=toFirstPerson(action),cur=inp.value;
   if(cur&&!/\s$/.test(cur))cur+=" ";
-  inp.value=cur+fp;inp.focus();
+  inp.value=cur+fp;
+  if(!suggestTapFocusesBox(_press,ev&&ev.pointerType)){try{inp.scrollLeft=inp.scrollWidth;}catch(e){}return;}/* a finger: the words land, their end in view, and no keyboard rises; a box already focused stays so */
+  inp.focus();
   try{inp.setSelectionRange(inp.value.length,inp.value.length);}catch(e){}
 }
 // ── Core Memory (#40): permanent, always-injected defining moments ─────────────────────────

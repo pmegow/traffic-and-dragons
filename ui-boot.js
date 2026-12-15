@@ -339,6 +339,7 @@ function wireButtons(){if(typeof wireSummaryNpcLinks==="function")wireSummaryNpc
     function clear(){if(timer){clearTimeout(timer);timer=null;}if(armed){armed.classList.remove("qa-hold");armed=null;}}
     area.addEventListener("pointerdown",function(e){
       var btn=e.target&&e.target.closest?e.target.closest(".qa"):null;if(!btn)return;
+      _qaTapPointer=e.pointerType||"";
       sx=e.clientX;sy=e.clientY;armed=btn;btn.classList.add("qa-hold");
       timer=setTimeout(function(){
         timer=null;if(!armed)return;var b=armed;armed=null;b.classList.remove("qa-hold");

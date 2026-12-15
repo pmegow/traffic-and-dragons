@@ -2,6 +2,8 @@
 // with screenshots:
 //   the jump to the latest — hidden at the end of the story, shown once the reader scrolls back, one click returns to
 //   the end, it follows the pane on screen (the story or Table Talk) and sits in the middle of that pane.
+//   an action button — a finger's tap puts its words in the story box and leaves the box unfocused, so no keyboard
+//   rises; a mouse click and a button worked from the keyboard focus the box as before.
 // Separate headless context; no owner profile, remote services or model requests.
 //   node dev/tests-story-pane-notes-browser.js
 'use strict';
@@ -42,6 +44,14 @@ const jump = page => page.evaluate(() => {
   const b = document.getElementById('story-jump'), p = storyJumpPane(), r = b.getBoundingClientRect(), pr = p.getBoundingClientRect();
   return { shown: getComputedStyle(b).display !== 'none' && r.width > 0, pane: p.id, gap: p.scrollHeight - p.scrollTop - p.clientHeight, mid: Math.abs((r.left + r.width / 2) - (pr.left + p.clientLeft + p.clientWidth / 2)), inside: r.bottom <= pr.bottom + 1 && r.top >= pr.top, w: r.width, h: r.height };
 });
+const offer = (page, text) => page.evaluate(text => {
+  const old = document.getElementById('notes-offer'); if (old) old.remove();
+  const d = document.createElement('div'); d.id = 'notes-offer';
+  d.innerHTML = '<button class="qa" id="notes-qa" onclick="sendSuggestedAction(this,event)" data-action="' + text + '">' + text + '</button>';
+  const p = document.getElementById('story-narrative'); p.appendChild(d); p.scrollTop = p.scrollHeight;
+  const inp = document.getElementById('action-input'); inp.value = ''; inp.blur(); if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+}, text);
+const box = page => page.evaluate(() => { const inp = document.getElementById('action-input'); return { value: inp.value, focused: document.activeElement === inp, sent: sessionLog.length }; });
 const settle = page => page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
 
 (async () => {
@@ -84,6 +94,28 @@ const settle = page => page.evaluate(() => new Promise(done => requestAnimationF
         let j = await jump(page); assert.equal(j.pane, 'story-tabletalk'); assert.equal(j.shown, false, 'shown over an empty Table Talk');
         await page.evaluate(() => { switchTab('narrative'); }); await settle(page);
         j = await jump(page); assert.equal(j.pane, 'story-narrative'); assert.equal(j.shown, true, 'the story is still scrolled back');
+      });
+      await test(view.name + ': a mouse click on an action button fills the box and focuses it', async () => {
+        await offer(page, 'Search the camp.'); await settle(page);
+        await page.locator('#notes-qa').click(); await settle(page);
+        const b = await box(page); assert.equal(b.value, 'Search the camp.'); assert.equal(b.focused, true, 'a mouse click must focus the box'); assert.equal(b.sent, 0, 'a click never sends');
+      });
+      await test(view.name + ': a button worked from the keyboard focuses the box', async () => {
+        await offer(page, 'Search the camp.'); await settle(page);
+        await page.evaluate(() => { document.getElementById('notes-qa').click(); }); await settle(page);
+        const b = await box(page); assert.equal(b.value, 'Search the camp.'); assert.equal(b.focused, true);
+      });
+      await test(view.name + ': a finger tap fills the box and leaves it unfocused, so no keyboard rises', async () => {
+        await offer(page, 'Search the camp.'); await settle(page);
+        await page.locator('#notes-qa').tap(); await page.waitForFunction(() => document.getElementById('action-input').value !== ''); await settle(page);
+        const b = await box(page); assert.equal(b.value, 'Search the camp.'); assert.equal(b.focused, false, 'the box was focused: the keyboard would rise'); assert.equal(b.sent, 0, 'a tap never sends');
+        await page.screenshot({ path: path.join(shots, view.name + '-tap-no-focus.png') });
+      });
+      await test(view.name + ': a second tap appends, and a keyboard activation after a tap focuses again', async () => {
+        await page.locator('#notes-qa').tap(); await page.waitForFunction(() => document.getElementById('action-input').value.length > 20); await settle(page);
+        let b = await box(page); assert.equal(b.value, 'Search the camp. Search the camp.'); assert.equal(b.focused, false);
+        await page.evaluate(() => { document.getElementById('notes-qa').click(); }); await settle(page);
+        b = await box(page); assert.equal(b.focused, true, 'the finger of the earlier tap was remembered');
       });
       await test(view.name + ': no page error', async () => { assert.deepEqual(errors, []); });
       } finally { await browser.close(); }

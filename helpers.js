@@ -3690,6 +3690,12 @@ function carSceneBrief(ws){
   return (lead?lead+" ":"")+tail;
 }
 
+/* Owner 2026-12-14 (the starred note): a tap on an action button puts its words in the story box and must not raise
+   the on-screen keyboard; the player reads the line and taps Send, or taps the box to change it. Focus is what
+   raises the keyboard, so a finger or a pen leaves the box unfocused. A mouse, and a button worked from the
+   keyboard (no pointer pressed it), focus the box as before. Pure: the pointer type of the press, and the
+   click's own where the browser gives one. */
+function suggestTapFocusesBox(pressPointer,clickPointer){var p=pressPointer||clickPointer||"";return !(p==="touch"||p==="pen");}
 // #315 (review C5): clamp helpers for imported text. Pure; the caps live in IMPORT_CAPS (globals.js).
 function clampStr(v,max){if(typeof v!=="string")return v;var lim=(typeof max==="number"&&max>0)?max:800;return v.length>lim?v.slice(0,lim):v;}
 // Clamp a portable character sheet's prose in place. Returns {clamped:N} so the import surface can say so.
