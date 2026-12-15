@@ -175,6 +175,37 @@ const settle = page => page.evaluate(() => new Promise(done => requestAnimationF
         a = await appear(page, 'npc-modal'); assert.equal(a.text, 'Broad, clean-shaven now.');
         await page.evaluate(() => { document.getElementById('npc-modal').remove(); });
       });
+      await test(view.name + ': #878 the Distinguishing Mark is on a live sheet with an Edit, saves as one paragraph, and leaves the appearance alone', async () => {
+        await page.evaluate(() => { worldState.character.appear = 'Tall, grey-eyed.'; worldState.character.mark = 'A fresh gash across the left shoulder, still bleeding.'; showCharSheet(); openCharacter('cs-modal'); }); await settle(page);
+        const mark = () => page.evaluate(() => { const box = document.querySelector('#cs-modal .cs-mark'); if (!box) return null; const v = box.cloneNode(true), b = v.querySelector('.cs-mark-edit'); if (b) b.remove(); return { text: v.textContent.trim(), hasEdit: !!box.querySelector('.cs-mark-edit'), markup: box.querySelectorAll('b,i,img,script').length }; });
+        let m = await mark(); assert.ok(m, 'no Distinguishing Mark row on the live sheet'); assert.equal(m.text, 'A fresh gash across the left shoulder, still bleeding.'); assert.equal(m.hasEdit, true);
+        await page.locator('#cs-modal .cs-mark-edit').click(); await settle(page);
+        assert.equal(await page.locator('#cs-modal .cs-mark-box').inputValue(), 'A fresh gash across the left shoulder, still bleeding.');
+        assert.equal(await page.locator('#cs-modal .cs-appear-box').count(), 0, 'editing the mark opened the appearance box');
+        await page.locator('#cs-modal .cs-mark-box').fill('  An old <b>scar</b>\n\nacross the left brow.  '); await page.locator('#cs-modal .cs-mark-save').click(); await settle(page);
+        const got = await page.evaluate(() => ({ mark: worldState.character.mark, appear: worldState.character.appear }));
+        assert.deepEqual(got, { mark: 'An old <b>scar</b> across the left brow.', appear: 'Tall, grey-eyed.' });
+        m = await mark(); assert.equal(m.text, 'An old <b>scar</b> across the left brow.'); assert.equal(m.markup, 0, 'the text was read as markup');
+        await page.screenshot({ path: path.join(shots, view.name + '-mark-saved.png') });
+        await page.locator('#cs-modal .cs-mark-edit').click(); await settle(page);
+        await page.locator('#cs-modal .cs-mark-box').fill(''); await page.locator('#cs-modal .cs-mark-save').click(); await settle(page);
+        assert.equal(await page.evaluate(() => worldState.character.mark), ''); assert.equal((await mark()).text, 'Nothing written yet.');
+        await page.evaluate(() => { document.getElementById('cs-modal').remove(); });
+      });
+      await test(view.name + ': #878 Generate sheet sends the lasting-features rule with the request, and a wounded character is not asked for a snapshot', async () => {
+        const sent = await page.evaluate(async () => {
+          const keep = callGM, log = [];
+          worldState.npcs.push({ name: 'Sable Kestrelwick', status: 'wounded, bleeding from the shoulder', rel: 'ally' });
+          callGM = function (user) { log.push(String(user)); return Promise.reject(new Error('stopped by the test')); };
+          try { await generateNpcSheet('Sable Kestrelwick', function () {}); } catch (e) {}
+          callGM = keep; busy = false; const m = document.getElementById('npc-modal'); if (m) m.remove();
+          return { n: log.length, prompt: log[0] || '', rule: SHEET_LASTING_RULE };
+        });
+        assert.equal(sent.n, 1, 'Generate sheet made ' + sent.n + ' requests');
+        assert.ok(sent.prompt.indexOf('bleeding from the shoulder') >= 0, 'the request no longer carries what is known');
+        assert.ok(sent.prompt.indexOf(sent.rule) > sent.prompt.indexOf('bleeding from the shoulder'), 'the rule must follow the events it speaks of');
+        assert.ok(sent.prompt.indexOf('full physical description') < 0, 'the field still asks for a full description of the moment');
+      });
       await test(view.name + ': a rendered picture carries the engine list, the engine in use selected', async () => {
         await page.evaluate(() => {
           window.__falCalls = []; window.__writerCalls = 0; renderModel = RENDER_MODELS[0].id; store.set(RENDER_MDL_K, renderModel);

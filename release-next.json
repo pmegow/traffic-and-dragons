@@ -1,6 +1,7 @@
 {
-  "version": "v1.1590",
+  "version": "v1.1591",
   "actions": [
+    "A generated character sheet now records lasting features only, and you can edit the Distinguishing Mark by hand.",
     "The cache meter now shows the true share of each turn read from cache, and a dead cache says why.",
     "Map Maker's Render UI now accepts API keys for either Google Gemini or fal.ai.",
     "Map Maker's subterranean generator now adds a Revert button, a live Size preview rectangle, and filling any selected shape.",

@@ -1,0 +1,58 @@
+// dev/sabotage-878-lasting-appearance.js — proves the #878 guards guard: the lasting-features rule keeps its teeth, both
+// model-written sheet requests carry it, and the Distinguishing Mark stays editable on a live sheet. Each clause plants one
+// regression; the NAMED test of dev/tests-878-lasting-appearance.js must then fail (the group's `only:` runs that one test).
+//   node dev/sabotage-878-lasting-appearance.js
+var sabotage = require("./sabotage.js");
+var SUITE = ["node", ["dev/tests-878-lasting-appearance.js"]], P = "FAIL #878 ";
+var rc = 0;
+
+rc |= sabotage.prove({ file: "api.js", command: SUITE, only: P, cases: [
+  { label: "the rule no longer says a mark must be permanent",
+    find: "complexion, apparent age, and PERMANENT marks (an old scar,",
+    replace: "complexion, apparent age, and marks (a scar,",
+    mustFail: P + "the rule: lasting features only" },
+  { label: "the rule no longer names a fresh wound as a passing condition",
+    find: "no fresh wound, blood, bandage, bruise, burn, illness, exhaustion, dirt, mood, pose or expression,",
+    replace: "no dirt, pose or expression,",
+    mustFail: P + "the rule: lasting features only" },
+  { label: "a wound just taken may be written as the distinguishing mark",
+    find: " A wound this character has just taken is not a distinguishing mark;",
+    replace: " ",
+    mustFail: P + "the rule: lasting features only" },
+  { label: "with nothing permanent known the model is left to invent a mark",
+    find: " when nothing permanent is known, \\\"mark\\\" is an empty string.",
+    replace: "",
+    mustFail: P + "the rule: lasting features only" }
+] });
+
+rc |= sabotage.prove({ file: "game.js", command: SUITE, only: P, cases: [
+  { label: "the companion sheet request loses the rule",
+    find: "    +SHEET_LASTING_RULE+\"\\n\"/* #878 */\n",
+    replace: "    +\"\\n\"\n",
+    mustFail: P + "the companion sheet request carries the rule" }
+] });
+
+rc |= sabotage.prove({ file: "ui-sheets.js", command: SUITE, only: P, cases: [
+  { label: "the Generate sheet request loses the rule",
+    find: "    +SHEET_LASTING_RULE+\"\\n\"/* #878: the events above are the hour's; the two appearance fields are for good */\n",
+    replace: "",
+    mustFail: P + "the Generate sheet request carries the rule" },
+  { label: "the appearance field asks for a full description of the moment again",
+    find: "\"appear\":\"lasting physical description, 2-3 sentences\"",
+    replace: "\"appear\":\"full physical description\"",
+    mustFail: P + "the Generate sheet request carries the rule" },
+  { label: "the mark field asks for any distinguishing mark again",
+    find: "\"mark\":\"a PERMANENT distinguishing mark or empty string\"",
+    replace: "\"mark\":\"distinguishing mark or empty string\"",
+    mustFail: P + "the Generate sheet request carries the rule" },
+  { label: "the mark leaves the table of fields a live sheet edits",
+    find: "  appear:{label:\"Appearance\",cls:\"cs-appear\",noun:\"appearance\",rows:4},\n  mark:{label:\"Distinguishing Mark\",cls:\"cs-mark\",noun:\"distinguishing mark\",rows:2}\n",
+    replace: "  appear:{label:\"Appearance\",cls:\"cs-appear\",noun:\"appearance\",rows:4}\n",
+    mustFail: P + "the sheet edits its text fields through one table" },
+  { label: "a live sheet shows the mark as plain text again (no Edit)",
+    find: "+((invOwner!=null)?csKv(CS_TEXT_EDITS.mark.label,\"<span class='cs-mark'>\"+csTextViewHtml(c,\"mark\")+\"</span>\"):(c.mark?csKv(\"Distinguishing Mark\",escHtml(c.mark)):\"\"))",
+    replace: "+(c.mark?csKv(\"Distinguishing Mark\",escHtml(c.mark)):\"\")",
+    mustFail: P + "the sheet edits its text fields through one table" }
+] });
+
+process.exit(rc);

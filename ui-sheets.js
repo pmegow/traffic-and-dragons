@@ -104,22 +104,29 @@ function rejectEpithet(owner,idx,ev){
 /* #629 (owner 2026-10-13): the voice control is ONE module — ui-character-voice.js (CharacterVoice.html / .wire), shared with
    the wizard's Finishing Touches page. The sheet keeps its historical ids (prefix "cs-") and saves every write at once. */
 function csVoiceControlHtml(char){return CharacterVoice.html(char,{prefix:"cs-"});}
-/* The Appearance editor of a live sheet (owner 2026-12-14). Two small pieces of markup and one wiring function the
-   hero's sheet and a companion's sheet both call; the text kept is appearanceEditText's (helpers.js). */
-function csAppearViewHtml(c){return (c&&c.appear?escHtml(c.appear):"<span style='color:var(--t2);'>Nothing written yet.</span>")+" <button type='button' class='cs-appear-edit' title='Edit the appearance' style='background:none;border:none;color:var(--acc);cursor:pointer;font-size:12px;padding:0 4px;font-family:inherit;'>Edit</button>";}
-function csAppearEditHtml(c){var cap=(typeof IMPORT_CAPS!=="undefined"&&IMPORT_CAPS.field)||800;return "<textarea class='cs-appear-box' rows='4' maxlength='"+cap+"' aria-label='Appearance' style='display:block;width:100%;box-sizing:border-box;font:inherit;color:var(--t0);background:var(--bg2);border:1px solid var(--brd);border-radius:var(--r);padding:6px 8px;resize:vertical;'>"+escHtml((c&&c.appear)||"")+"</textarea><span style='display:flex;gap:8px;margin-top:6px;'><button type='button' class='qa cs-appear-save'>Save</button><button type='button' class='qa cs-appear-cancel'>Cancel</button></span>";}
-function csWireAppearance(root,c){
-  var box=(root&&root.querySelector)?root.querySelector(".cs-appear"):null;if(!box||!c)return;
-  function view(){box.innerHTML=csAppearViewHtml(c);var b=box.querySelector(".cs-appear-edit");if(b)b.addEventListener("click",edit);return b;}
+/* The text fields a live sheet edits in place (owner 2026-12-14: the Appearance; #878: the Distinguishing Mark, which a
+   generated sheet could get wrong with no way to correct it). ONE table, a row per field (the sheet's key, its label, the
+   class its markup hangs on); two small pieces of markup and one wiring function the hero's sheet and a companion's sheet
+   both call. The text kept is appearanceEditText's (helpers.js): one trimmed paragraph under the field cap. */
+var CS_TEXT_EDITS={
+  appear:{label:"Appearance",cls:"cs-appear",noun:"appearance",rows:4},
+  mark:{label:"Distinguishing Mark",cls:"cs-mark",noun:"distinguishing mark",rows:2}
+};
+function csTextViewHtml(c,field){var e=CS_TEXT_EDITS[field];return (c&&c[field]?escHtml(c[field]):"<span style='color:var(--t2);'>Nothing written yet.</span>")+" <button type='button' class='"+e.cls+"-edit' title='Edit the "+e.noun+"' style='background:none;border:none;color:var(--acc);cursor:pointer;font-size:12px;padding:0 4px;font-family:inherit;'>Edit</button>";}
+function csTextEditHtml(c,field){var e=CS_TEXT_EDITS[field],cap=(typeof IMPORT_CAPS!=="undefined"&&IMPORT_CAPS.field)||800;return "<textarea class='"+e.cls+"-box' rows='"+e.rows+"' maxlength='"+cap+"' aria-label='"+e.label+"' style='display:block;width:100%;box-sizing:border-box;font:inherit;color:var(--t0);background:var(--bg2);border:1px solid var(--brd);border-radius:var(--r);padding:6px 8px;resize:vertical;'>"+escHtml((c&&c[field])||"")+"</textarea><span style='display:flex;gap:8px;margin-top:6px;'><button type='button' class='qa "+e.cls+"-save'>Save</button><button type='button' class='qa "+e.cls+"-cancel'>Cancel</button></span>";}
+function csWireTextEdits(root,c){Object.keys(CS_TEXT_EDITS).forEach(function(field){csWireTextEdit(root,c,field);});}
+function csWireTextEdit(root,c,field){
+  var e=CS_TEXT_EDITS[field],box=(root&&root.querySelector)?root.querySelector("."+e.cls):null;if(!box||!c)return;
+  function view(){box.innerHTML=csTextViewHtml(c,field);var b=box.querySelector("."+e.cls+"-edit");if(b)b.addEventListener("click",edit);return b;}
   function edit(){
-    box.innerHTML=csAppearEditHtml(c);var ta=box.querySelector(".cs-appear-box");
-    box.querySelector(".cs-appear-cancel").addEventListener("click",function(){var b=view();if(b)b.focus();});
-    box.querySelector(".cs-appear-save").addEventListener("click",function(){
+    box.innerHTML=csTextEditHtml(c,field);var ta=box.querySelector("."+e.cls+"-box");
+    box.querySelector("."+e.cls+"-cancel").addEventListener("click",function(){var b=view();if(b)b.focus();});
+    box.querySelector("."+e.cls+"-save").addEventListener("click",function(){
       var next=appearanceEditText(ta.value);
-      if(next!==(c.appear||"")){c.appear=next;if(typeof saveAll==="function")saveAll();showToast("Appearance saved.");}
+      if(next!==(c[field]||"")){c[field]=next;if(typeof saveAll==="function")saveAll();showToast(e.label+" saved.");}
       var b=view();if(b)b.focus();
     });
-    ta.focus();try{ta.setSelectionRange(ta.value.length,ta.value.length);}catch(e){}
+    ta.focus();try{ta.setSelectionRange(ta.value.length,ta.value.length);}catch(e2){}
   }
   view();
 }
@@ -218,7 +225,7 @@ function csSheetSections(c,invOwner,portable){
       var _rejBtn=_canRej?'<button class="epi-x" data-own="'+escHtml(invOwner)+'" data-idx="'+aki+'" onclick="rejectEpithet(this.dataset.own,this.dataset.idx,event)" title="Reject this epithet" style="background:none;border:none;color:var(--t2);cursor:pointer;font-size:11px;padding:0 2px;line-height:1;" onmouseover="this.style.color=\'var(--dng)\'" onmouseout="this.style.color=\'var(--t2)\'">&#10005;</button>':"";
       _akaParts.push('<span style="white-space:nowrap">'+escHtml(c.aliases[aki])+_rejBtn+'</span>');}
     akaHtml=csKv("Also known as",_akaParts.join(", "));}
-  var charKv=akaHtml+((invOwner!=null)?csKv("Appearance","<span class='cs-appear'>"+csAppearViewHtml(c)+"</span>"):(c.appear?csKv("Appearance",escHtml(c.appear)):""))/* owner 2026-12-14: on a live sheet the row is always there and can be edited (csWireAppearance); a library sheet shows it as before */+(c.mark?csKv("Distinguishing Mark",escHtml(c.mark)):"")+(c.trait?csKv("Trait",escHtml(c.trait)):"")+(c.flaw?csKv("Flaw",escHtml(c.flaw)):"")+(c.motivation?csKv("Motivation",escHtml(c.motivation)):((typeof motivationSettledLine==="function"&&motivationSettledLine(c))?csKv("Motivation",escHtml("None standing — "+motivationSettledLine(c))):""))+(c.backstory?csKv("Backstory",escHtml(c.backstory)):"")+((typeof c.manner==="string"&&c.manner.trim())?csKv("Manner",escHtml(c.manner)):"")+((Array.isArray(c.voiceLines)&&c.voiceLines.length)?csKv("Says",c.voiceLines.filter(function(l){return l&&l.text;}).map(function(l){return "“"+escHtml(l.text)+"”"+(l.camp?" <span style=\"color:var(--t2);\">("+escHtml(l.camp)+(l.turn?" t"+l.turn:"")+")</span>":"");}).join("<br>")):"");/* user/model-authored prose (#22/UA18); #437 a settled purpose reads as closed; #552 the carried voice: manner + verbatim lines */
+  var charKv=akaHtml+((invOwner!=null)?csKv(CS_TEXT_EDITS.appear.label,"<span class='cs-appear'>"+csTextViewHtml(c,"appear")+"</span>"):(c.appear?csKv("Appearance",escHtml(c.appear)):""))/* owner 2026-12-14: on a live sheet the row is always there and can be edited (csWireTextEdits); a library sheet shows it as before */+((invOwner!=null)?csKv(CS_TEXT_EDITS.mark.label,"<span class='cs-mark'>"+csTextViewHtml(c,"mark")+"</span>"):(c.mark?csKv("Distinguishing Mark",escHtml(c.mark)):""))/* #878: the mark too */+(c.trait?csKv("Trait",escHtml(c.trait)):"")+(c.flaw?csKv("Flaw",escHtml(c.flaw)):"")+(c.motivation?csKv("Motivation",escHtml(c.motivation)):((typeof motivationSettledLine==="function"&&motivationSettledLine(c))?csKv("Motivation",escHtml("None standing — "+motivationSettledLine(c))):""))+(c.backstory?csKv("Backstory",escHtml(c.backstory)):"")+((typeof c.manner==="string"&&c.manner.trim())?csKv("Manner",escHtml(c.manner)):"")+((Array.isArray(c.voiceLines)&&c.voiceLines.length)?csKv("Says",c.voiceLines.filter(function(l){return l&&l.text;}).map(function(l){return "“"+escHtml(l.text)+"”"+(l.camp?" <span style=\"color:var(--t2);\">("+escHtml(l.camp)+(l.turn?" t"+l.turn:"")+")</span>":"");}).join("<br>")):"");/* user/model-authored prose (#22/UA18); #437 a settled purpose reads as closed; #552 the carried voice: manner + verbatim lines */
   var _agHtml=(typeof agendaSheetHtml==="function")?agendaSheetHtml(c):"";/* #330: readable, never editable */
   return csSec("Attributes",statHtml)+csSec("Character",charKv)+csSec("Conditions",condHtml)+csSec("Relationships",relHtml)+(_agHtml?csSec("Wants",_agHtml):"")+csSec("Languages",langHtml)+(c.saveModifiers&&c.saveModifiers.length?csSec("Save Modifiers",saveHtml):"")+csSec("Skills",skillHtml)+(cmHtml?csSec("Defining Moments",cmHtml):"")+(c.storyBeats&&c.storyBeats.length?csSec("Story Beats",beatsHtml):"")+csSec("Abilities",abilHtml)+(c.spells&&c.spells.length?csSec("Spells",spellHtml):"")+csSec("Inventory",invHtml);
 }
@@ -395,7 +402,7 @@ function showCharSheet(){
   document.getElementById("cs-sync-btn").addEventListener("click",function(){if(typeof syncCharSheet==="function")syncCharSheet();});
   csWireToggles(modal);
   csWireVoice(c);/* #9 */
-  csWireAppearance(modal,c);/* owner 2026-12-14 */
+  csWireTextEdits(modal,c);/* owner 2026-12-14; #878 */
 
   // ── PC/NPC toggle on the hero (TODO #1 P1, D1/D2) ─────────────────────────
   document.getElementById("cs-tog-pc").addEventListener("click",function(){
@@ -455,8 +462,9 @@ async function generateNpcSheet(name,doneCb){
   }
   var prompt="Generate a full D&D-style character sheet for an NPC of this world (they may be a townsperson, an official, a merchant — not necessarily an adventurer; choose class and stats that fit who they actually are). Use the game world, tone, and lore you already know. "
     +"Be creative but strictly consistent with all known facts listed below.\n\nKnown information:\n"+ctx+"\n"
+    +SHEET_LASTING_RULE+"\n"/* #878: the events above are the hour's; the two appearance fields are for good */
     +"Output ONLY a single valid JSON object — no markdown, no code fences, no commentary:\n"
-    +'{"gender":"M/F/NB","age":"age as string","appear":"full physical description","mark":"distinguishing mark or empty string","backstory":"2-3 sentence backstory consistent with known events",'
+    +'{"gender":"M/F/NB","age":"age as string","appear":"lasting physical description, 2-3 sentences","mark":"a PERMANENT distinguishing mark or empty string","backstory":"2-3 sentence backstory consistent with known events",'
     +'"ancestry":"Human/Elf/Dwarf/Gnome/Cambion/Hollow-Born/Half-Blood","subraceNm":"specific subrace name",'
     +'"cls":"Warrior/Rogue/Sorcerer/Ranger/Primal/Paladin/Cleric/Druid","archetypeNm":"archetype or empty string",'
     +'"stats":{"STR":10,"DEX":10,"CON":10,"INT":10,"WIS":10,"CHA":10},'
@@ -650,7 +658,7 @@ function showNpcSheet(name){
   if(document.getElementById("npc-librep-btn")){document.getElementById("npc-librep-btn").addEventListener("click",function(){showLibraryReplaceModal(sheet,function(){showNpcSheet(name);});});}
   csWireToggles(modal);
   if(wsNpc)csWireVoice(sheet||wsNpc);
-  if(sheet)csWireAppearance(modal,sheet);/* owner 2026-12-14: a companion with a sheet */
+  if(sheet)csWireTextEdits(modal,sheet);/* owner 2026-12-14: a companion with a sheet; #878 */
 
   // ── PC/NPC toggle (TODO #1 P1, D1/D8) ─────────────────────────────────────
   if(document.getElementById("npc-tog-pc")){
