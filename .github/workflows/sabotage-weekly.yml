@@ -2,6 +2,9 @@
 # group the commit gate runs. Each battery mutates a guarded branch and requires the NAMED test to
 # fail; the runner treats a non-zero exit, a misattributed red, or a no-byte mutation as a failure.
 # Slow by design (a full-suite run per mutation, across every battery) — hence weekly.
+# #873 (2026-12-15): eight jobs, each an eighth of the batteries (dev/battery-pool.js deal). The whole set needs about 770
+# battery-minutes, 6.4 hours at two wide: over GitHub's six-hour cap for one job, so the single job had not finished since
+# 2026-11-23. `fail-fast: false`: one red shard does not cancel the other seven.
 name: Sabotage (all batteries, weekly)
 on:
   schedule:
@@ -11,6 +14,10 @@ jobs:
   sabotage:
     runs-on: ubuntu-latest
     timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -23,4 +30,4 @@ jobs:
         run: node dev/cdp-browser.js --check
       - name: Run every sabotage battery
         shell: bash  # Explicit bash enables pipefail: tee must not hide a red battery.
-        run: node dev/run-sabotage-all.js | tee -a "$GITHUB_STEP_SUMMARY"
+        run: node dev/run-sabotage-all.js --shard=${{ matrix.shard }}/8 | tee -a "$GITHUB_STEP_SUMMARY"

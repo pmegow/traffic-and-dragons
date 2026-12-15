@@ -34,7 +34,10 @@ function orderedProblems(source, clauses, surface) {
   return problems;
 }
 function workflowProblems(source) {
-  return orderedProblems(String(source || ""), [
+  /* #873: the workflow has more than one job now, and the sweep jobs repeat the checkout, Node and range steps. Each list is read in ITS job
+     (a flat fixture with no job headers is read whole, as before), or a step removed from the test job would be "found" in the sweep job. */
+  var text = String(source || ""), tests = jobBlock(text, "test"), sweep = jobBlock(text, "sweep");
+  return orderedProblems(tests === null ? text : tests, [
     { label: "actions/checkout@v4", pattern: /actions\/checkout@v4/ },
     { label: "actions/setup-node@v4", pattern: /actions\/setup-node@v4/ },
     { label: "Node 22", pattern: /node-version:\s*["']?22["']?/ },
@@ -60,11 +63,55 @@ function workflowProblems(source) {
     { label: "node dev/cdp-browser.js --check (#481 G6)", pattern: /run:\s*node dev\/cdp-browser\.js\s+--check(?:\s|$)/ },
     { label: "node dev/tests-blueprint-catalog-browser.js (#481 G6)", pattern: /run:\s*node dev\/tests-blueprint-catalog-browser\.js(?:\s|$)/ },
     { label: "node dev/tests-blueprint-editions-browser.js (#481 G6)", pattern: /run:\s*node dev\/tests-blueprint-editions-browser\.js(?:\s|$)/ },
-    { label: "node dev/tests-blueprint-publish-browser.js (#481 G6)", pattern: /run:\s*node dev\/tests-blueprint-publish-browser\.js(?:\s|$)/ },
-    /* 2026-11-18: the range sweep runs ONLY in CI since the owner's "push first, prove in CI" ruling, so an earlier red step must not hide it */
+    { label: "node dev/tests-blueprint-publish-browser.js (#481 G6)", pattern: /run:\s*node dev\/tests-blueprint-publish-browser\.js(?:\s|$)/ }
+  ], "engine-tests.yml").concat(orderedProblems(sweep === null ? text : sweep, [
+    /* 2026-11-18: the range sweep runs ONLY in CI since the owner's "push first, prove in CI" ruling, so an earlier red step must not hide it.
+       #873: it is a job of its own now (sweepProblems below pins that shape); the step keeps its guard against the job's own earlier steps. */
     { label: "the sabotage sweep runs even when an earlier step is red (if: ${{ !cancelled() }} on its step)", pattern: /if:\s*\$\{\{\s*!cancelled\(\)\s*\}\}[ \t]*\r?\n\s*(?=run:\s*node dev\/run-sabotage-diff\.js)/ },
     { label: "node dev/run-sabotage-diff.js \"$CI_RANGE\" (#481 G2: the whole push, once)", pattern: /run:\s*node dev\/run-sabotage-diff\.js\s+"\$CI_RANGE"(?:\s|$)/ }
-  ], "engine-tests.yml");
+  ], "engine-tests.yml"));
+}
+// #873: the sweep is dealt across a matrix of jobs. The matrix and the deal are two hand-written numbers on two lines: a matrix
+// shorter than the deal leaves a shard nobody runs (its batteries proven by no job, and every job green), and a job that waits
+// for the tests is hidden by a red test step again. jobBlock reads one job's own lines (indented four or more, or blank).
+function jobBlock(source, name) {
+  var m = new RegExp("(?:^|\\n)  " + name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ":[ \\t]*\\n((?:(?:    [^\\n]*|[ \\t]*)\\n)*)").exec(String(source || "").replace(/\r\n/g, "\n"));
+  return m ? m[1] : null;
+}
+function shardProblems(block, runner, surface) {
+  var problems = [], list = /\n\s*shard:\s*\[([^\]]*)\]/.exec(block), flag = new RegExp("run:\\s*node dev\\/" + runner.replace(/\./g, "\\.") + "[^\\n|]*\\s--shard=\\$\\{\\{\\s*matrix\\.shard\\s*\\}\\}\\/(\\d+)(?:\\s|$)").exec(block);
+  if (!/\n\s*fail-fast:\s*false(?:\s|$)/.test(block)) problems.push(surface + " missing fail-fast: false (one red shard would cancel the others, and their batteries would go unproven)");
+  if (!flag) problems.push(surface + " does not run dev/" + runner + " with --shard=${{ matrix.shard }}/N (every job would run the whole set)");
+  if (!list) problems.push(surface + " has no matrix of shards");
+  if (flag && list) {
+    var n = Number(flag[1]), got = list[1].split(",").map(function (s) { return s.trim(); }).join(","), want = [];
+    for (var i = 1; i <= n; i++) want.push(i);
+    if (got !== want.join(",")) problems.push(surface + " deals " + n + " shards but its matrix is [" + got + "]: a shard no job takes is never run, and one listed twice runs twice (the matrix must be 1 to " + n + ", each once)");
+  }
+  return problems;
+}
+function sweepProblems(source) {
+  var sweep = jobBlock(source, "sweep"), tests = jobBlock(source, "test"), verdict = jobBlock(source, "sweep-verdict"), surface = "engine-tests.yml sweep job";
+  if (sweep === null) return ["engine-tests.yml has no sweep job (#873: the range sweep is dealt across parallel jobs)"];
+  var problems = orderedProblems(sweep, [
+    { label: "actions/checkout@v4", pattern: /actions\/checkout@v4/ },
+    { label: "fetch-depth: 0 (the range reaches back past HEAD~1)", pattern: /fetch-depth:\s*0(?:\s|$)/ },
+    { label: "actions/setup-node@v4", pattern: /actions\/setup-node@v4/ },
+    { label: "Node 22", pattern: /node-version:\s*["']?22["']?/ },
+    { label: "node dev/ci-range.js --github-env (the shard sweeps the push's own range)", pattern: /run:\s*node dev\/ci-range\.js\s+--github-env(?:\s|$)/ },
+    { label: "node dev/cdp-browser.js --check (a missing Chrome fails by name)", pattern: /run:\s*node dev\/cdp-browser\.js\s+--check(?:\s|$)/ },
+    { label: "node dev/run-sabotage-diff.js \"$CI_RANGE\"", pattern: /run:\s*node dev\/run-sabotage-diff\.js\s+"\$CI_RANGE"(?:\s|$)/ }
+  ], surface).concat(shardProblems(sweep, "run-sabotage-diff.js", surface));
+  if (!/\n\s*timeout-minutes:\s*\d+/.test("\n" + sweep)) problems.push(surface + " sets no timeout-minutes (a hung battery would run to GitHub's six-hour cap)");
+  if (/(?:^|\n)    needs:/.test(sweep)) problems.push(surface + " has a needs: line — it must start beside the tests, or a red test step hides the sweep again");
+  if (tests !== null && /run:\s*node dev\/run-sabotage-diff\.js/.test(tests)) problems.push("engine-tests.yml test job runs dev/run-sabotage-diff.js — the whole range in one job is the four-hour cut #873 removed");
+  if (verdict === null) problems.push("engine-tests.yml has no sweep-verdict job (#873: one check that is red unless every shard finished green)");
+  else {
+    if (!/(?:^|\n)    needs:\s*\[?\s*sweep\s*\]?[ \t]*(?:\n|$)/.test(verdict)) problems.push("engine-tests.yml sweep-verdict does not need the sweep job");
+    if (!/(?:^|\n)    if:\s*\$\{\{\s*always\(\)\s*\}\}[ \t]*(?:\n|$)/.test(verdict)) problems.push("engine-tests.yml sweep-verdict is missing if: ${{ always() }} (a job whose needs failed is skipped, and a skipped check reads as nothing wrong)");
+    if (!/test "\$\{\{\s*needs\.sweep\.result\s*\}\}" = "success"/.test(verdict)) problems.push("engine-tests.yml sweep-verdict does not fail unless needs.sweep.result is success");
+  }
+  return problems;
 }
 // #481 G6: the weekly job was unpinned — full history (the TODO hygiene fixture reads 93c182f^), Node 22, the Chrome check the
 // browser batteries need, and every battery under bash so tee cannot hide a red one.
@@ -77,7 +124,7 @@ function weeklyProblems(source) {
     { label: "node dev/cdp-browser.js --check", pattern: /run:\s*node dev\/cdp-browser\.js\s+--check(?:\s|$)/ },
     { label: "shell: bash (pipefail: tee must not hide a red battery)", pattern: /shell:\s*bash(?:\s|$)/ },
     { label: "node dev/run-sabotage-all.js", pattern: /run:\s*node dev\/run-sabotage-all\.js/ }
-  ], "sabotage-weekly.yml");
+  ], "sabotage-weekly.yml").concat(shardProblems(String(source || "").replace(/\r\n/g, "\n"), "run-sabotage-all.js", "sabotage-weekly.yml"));   /* #873: every battery no longer fits one job */
 }
 // hookGateNames — every dev/<tool>.js the pre-commit invokes, in the order it invokes them.
 function hookGateNames(source) {
@@ -131,8 +178,8 @@ function realProblems(root) {
   var hook = fs.readFileSync(path.join(root, "dev", "pre-commit"), "utf8");
   var weeklyFile = path.join(root, ".github", "workflows", "sabotage-weekly.yml");   /* #481 G6 */
   var weekly = fs.existsSync(weeklyFile) ? weeklyProblems(fs.readFileSync(weeklyFile, "utf8")) : ["sabotage-weekly.yml is missing (#481 G6: the weekly mutation proof)"];
-  var problems = workflowProblems(workflow).concat(preCommitProblems(hook)).concat(coverageProblems(workflow, hook)).concat(weekly);
+  var problems = workflowProblems(workflow).concat(sweepProblems(workflow)).concat(preCommitProblems(hook)).concat(coverageProblems(workflow, hook)).concat(weekly);
   return problems.concat(browserSuiteProblems(workflow, browserSuiteNames(root)));   /* #481 G6 class: derived from dev/ */
 }
 
-module.exports = { workflowProblems: workflowProblems, weeklyProblems: weeklyProblems, preCommitProblems: preCommitProblems, coverageProblems: coverageProblems, hookGateNames: hookGateNames, HOOK_ONLY: HOOK_ONLY, browserSuiteNames: browserSuiteNames, browserSuiteProblems: browserSuiteProblems, realProblems: realProblems };
+module.exports = { workflowProblems: workflowProblems, sweepProblems: sweepProblems, jobBlock: jobBlock, shardProblems: shardProblems, weeklyProblems: weeklyProblems, preCommitProblems: preCommitProblems, coverageProblems: coverageProblems, hookGateNames: hookGateNames, HOOK_ONLY: HOOK_ONLY, browserSuiteNames: browserSuiteNames, browserSuiteProblems: browserSuiteProblems, realProblems: realProblems };

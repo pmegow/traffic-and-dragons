@@ -8,7 +8,7 @@ var path = require("path");
 var cp = require("child_process");
 var hookParity = require("./check-hook-parity.js");
 var docSize = require("./doc-size.js");
-var ciStatus = require("./ci-status.js");   /* #646: the Engine tests verdict on master — a red or unreadable CI is a finding */
+var ciStatus = require("./ci-status.js");   /* #646: the Engine tests verdict on master — a red, cut (incomplete, #873) or unreadable CI is a finding */
 
 function parseArgs(argv) {
   var out = { root: path.join(__dirname, ".."), laneFiles: [] };
@@ -127,7 +127,7 @@ function main() {
     lanes.push({ file: slash(opts.root, file), body: body || "(empty declaration)" });
   });
 
-  var findings = trackers.length + artifacts.length + lanes.length + inspectionErrors.length + schedule.due.length + schedule.errors.length + docs.warnings.length + docs.errors.length + (parity && !parity.ok ? 1 : 0) + (ci.status === "red" || ci.status === "unknown" ? 1 : 0);
+  var findings = trackers.length + artifacts.length + lanes.length + inspectionErrors.length + schedule.due.length + schedule.errors.length + docs.warnings.length + docs.errors.length + (parity && !parity.ok ? 1 : 0) + (ci.status === "red" || ci.status === "incomplete" || ci.status === "unknown" ? 1 : 0);
   if (ci.status === "green") console.log("  " + ciStatus.describe(ci));
   if (!findings) {
     console.log("SESSION CHECK OK — no tracker edits, no untracked testRuns files, no lane declaration, no schedule due, and watched docs under budget (advisory; exit 0)");
@@ -135,7 +135,7 @@ function main() {
   }
 
   console.warn("SESSION CHECK ADVISORY — shared-tree state needs attention (warn-only; exit 0)");
-  if (ci.status === "red" || ci.status === "unknown") console.warn("  " + ciStatus.describe(ci));
+  if (ci.status === "red" || ci.status === "incomplete" || ci.status === "unknown") console.warn("  " + ciStatus.describe(ci));
   if (trackers.length) {
     console.warn("  Uncommitted tracker edits:");
     trackers.forEach(function (line) { console.warn("    " + line); });

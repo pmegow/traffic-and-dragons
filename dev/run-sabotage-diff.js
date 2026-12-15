@@ -3,12 +3,13 @@
 // change. Reads the files changed in the commit range (default HEAD~1..HEAD; pass a range as
 // argv[2]), finds every dev/sabotage-*.js whose `file:` targets include one of them (or which is
 // itself changed), and runs those batteries. Nothing matched → exits 0 and says so.
+// --shard=i/n (#873): this run takes the i-th of n deals of the due batteries; CI runs the n shards as parallel jobs.
 // Several at a time (dev/battery-pool.js): --jobs=N or SABOTAGE_JOBS=N, default half the cores up to 8 (16 was tried on 2026-10-09 and rolled back — see battery-pool.js); 1 = one by one.
 "use strict";
 var fs=require("fs"),os=require("os"),path=require("path"),cp=require("child_process"),pool=require("./battery-pool.js");
 var ROOT=path.join(__dirname,"..");
-var args;try{args=pool.jobsFrom(process.argv.slice(2),process.env,os.cpus().length);}catch(e){console.error("run-sabotage-diff: "+e.message);process.exit(2);}
-var range=args.rest[0]||"HEAD~1..HEAD";
+var args,part;try{args=pool.jobsFrom(process.argv.slice(2),process.env,os.cpus().length);part=pool.shardFrom(args.rest);}catch(e){console.error("run-sabotage-diff: "+e.message);process.exit(2);}
+var range=part.rest[0]||"HEAD~1..HEAD";
 var diff=cp.spawnSync("git",["diff","--name-only",range],{cwd:ROOT,encoding:"utf8"});
 /* audit 2026-11-19, G9: an unreadable range used to exit 0 ("nothing to run") — a green over nothing, on the only sweep a push gets */
 if(diff.status!==0){console.error("run-sabotage-diff: could not read the range "+range+" ("+String(diff.stderr||diff.error||"").trim().split(/\r?\n/)[0]+") — NOTHING was proven. Pass a range that exists.");process.exit(2);}
@@ -24,6 +25,9 @@ batteries.forEach(function(f){sources[f]=fs.readFileSync(path.join(ROOT,"dev",f)
 var due=T.due(changed,sources,more);
 if(!due.length){console.log("run-sabotage-diff: "+changed.length+" changed file(s), no battery targets them");process.exit(0);}
 console.log("run-sabotage-diff: "+due.length+" battery(ies) target changed files — "+due.join(", "));
+if(part.shard){var whole=due.length,tag=part.shard.i+"/"+part.shard.n;due=pool.shardOf(due,ROOT,part.shard);
+  console.log("run-sabotage-diff: shard "+tag+" takes "+due.length+" of the "+whole+" — "+(due.length?due.join(", "):"nothing to run here (the other shards hold them all)"));
+  if(!due.length)process.exit(0);}
 console.log("run-sabotage-diff: "+Math.min(args.jobs,due.length)+" at a time (--jobs=N or SABOTAGE_JOBS=N to change)");
 var failed=[],skipped=[],flaky=[];
 pool.run(due,{cwd:ROOT,jobs:args.jobs},function(v){

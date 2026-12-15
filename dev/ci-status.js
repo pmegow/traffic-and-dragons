@@ -4,7 +4,7 @@
 // Pages is deliberately independent), so a red gate is invisible unless something says it out loud:
 // 69 consecutive red runs went unseen between 2026-10-13 and 2026-10-19 — the origin of this file.
 //
-//   node dev/ci-status.js                 one line and an exit code: 0 green, 1 red, 2 unknown
+//   node dev/ci-status.js                 one line and an exit code: 0 green, 1 red or incomplete, 2 unknown
 //   node dev/ci-status.js --json          the summary object
 //   node dev/ci-status.js --fixture F     read {runs, steps} from a JSON file instead of gh (tests)
 //
@@ -26,29 +26,46 @@ function brief(r) {
 }
 
 // summarize — runs newest first, as `gh run list` prints them. Only a run that reached a verdict counts: success, or
-// one of the RED conclusions; in-progress, cancelled, skipped and neutral runs are not a verdict either way.
+// one of the RED conclusions; in-progress, skipped and neutral runs are not a verdict either way.
+// #873: a CANCELLED run is not a verdict either, but it is not nothing. A job's time limit ends its run `cancelled` (measured
+// 2026-12-14; not `timed_out`), and the workflow has no concurrency group, so a cancel is the limit or a hand: the push was not
+// proven. Every cancelled run NEWER than the newest verdict is counted (`cut`); over a green, or over no verdict at all, the
+// state is INCOMPLETE: not red, because no check failed, and never green. Behind a verdict a cut run is history.
 // Audit 2026-11-19, G8: RED was `failure` alone, so a newest run that timed out or never started was passed over and an
 // older green read as the verdict. A run that did not finish its checks has not passed them.
 var RED = { failure: 1, timed_out: 1, startup_failure: 1, action_required: 1 };
 function isRed(r) { return !!(r && RED.hasOwnProperty(r.conclusion)); }
+function isCut(r) { return !!(r && r.conclusion === "cancelled"); }
 function summarize(runs) {
   if (!(runs instanceof Array)) return { status: "unknown", reason: "the run list is not an array" };
   var done = runs.filter(function (r) { return r && (r.conclusion === "success" || isRed(r)); });
-  if (!done.length) return { status: "unknown", reason: runs.length ? "none of the " + runs.length + " listed runs has a verdict yet" : "no runs listed" };
+  var newer = (done.length ? runs.slice(0, runs.indexOf(done[0])) : runs).filter(isCut);
+  var cut = newer.length ? { count: newer.length, first: brief(newer[newer.length - 1]), latest: brief(newer[0]) } : null;
+  if (!done.length) {
+    if (cut) return { status: "incomplete", cut: cut, latest: cut.latest, lastGreen: null, listed: runs.length };
+    return { status: "unknown", reason: runs.length ? "none of the " + runs.length + " listed runs has a verdict yet" : "no runs listed" };
+  }
   var latest = brief(done[0]);
-  if (done[0].conclusion === "success") return { status: "green", latest: latest, streak: 0, firstRed: null, lastGreen: latest, exhausted: false, window: done.length };
+  if (done[0].conclusion === "success") {
+    if (cut) return { status: "incomplete", cut: cut, latest: cut.latest, lastGreen: latest, listed: runs.length };
+    return { status: "green", latest: latest, streak: 0, firstRed: null, lastGreen: latest, exhausted: false, window: done.length, cut: null };
+  }
   var i = 0;
   while (i < done.length && isRed(done[i])) i++;
-  return { status: "red", latest: latest, streak: i, firstRed: brief(done[i - 1]), lastGreen: i < done.length ? brief(done[i]) : null, exhausted: i >= done.length, window: done.length };
+  return { status: "red", latest: latest, streak: i, firstRed: brief(done[i - 1]), lastGreen: i < done.length ? brief(done[i]) : null, exhausted: i >= done.length, window: done.length, cut: cut };
 }
 
-function failingSteps(view) {
+// A step is named with its job when the job is not the test job (#873: six sweep jobs share one step name).
+function stepsThat(view, conclusion) {
   var out = [];
   (((view || {}).jobs) || []).forEach(function (job) {
-    (job.steps || []).forEach(function (step) { if (step.conclusion === "failure") out.push(step.name); });
+    var tag = job.name && job.name !== "test" ? " [" + job.name + "]" : "";
+    (job.steps || []).forEach(function (step) { if (step.conclusion === conclusion && out.indexOf(step.name + tag) < 0) out.push(step.name + tag); });
   });
   return out;
 }
+function failingSteps(view) { return stepsThat(view, "failure"); }
+function cutSteps(view) { return stepsThat(view, "cancelled"); }
 
 function gh(args) {
   var r = cp.spawnSync("gh", args, { encoding: "utf8", timeout: TIMEOUT_MS, windowsHide: true });
@@ -75,8 +92,12 @@ function inspect(opts) {
   } catch (e) { return { status: "unknown", reason: e.message, workflow: WORKFLOW, branch: BRANCH }; }
   s = summarize(runs);
   if (s.status === "red" && !fixture && s.latest.id != null) {
-    try { steps = failingSteps(run(["run", "view", String(s.latest.id), "--json", "jobs"])); }
+    try { var view = run(["run", "view", String(s.latest.id), "--json", "jobs"]); steps = failingSteps(view); s.cutSteps = cutSteps(view); }   /* #873: a shard cut by its limit fails the verdict job: red, and the cut is said */
     catch (e2) { s.stepsError = e2.message; }
+  }
+  if (s.status === "incomplete" && !fixture && s.cut.latest.id != null) {
+    try { steps = cutSteps(run(["run", "view", String(s.cut.latest.id), "--json", "jobs"])); }
+    catch (e3) { s.stepsError = e3.message; }
   }
   s.steps = steps; s.workflow = WORKFLOW; s.branch = BRANCH;
   return s;
@@ -91,10 +112,20 @@ function describe(s) {
   if (!s || s.status === "off") return null;
   if (s.status === "unknown") return "CI UNKNOWN — " + WORKFLOW + " on " + BRANCH + " could not be read: " + s.reason;
   if (s.status === "green") return "CI GREEN — " + WORKFLOW + " passed on " + BRANCH + " at " + s.latest.sha + " (" + when(s.latest.date) + ")";
+  if (s.status === "incomplete") {
+    var many = s.cut.count !== 1;
+    var cutLine = "CI INCOMPLETE — " + WORKFLOW + " on " + BRANCH + ": " + s.cut.count + (many ? " runs were" : " run was") + " cut before a verdict, " + (many ? "the first at " : "at ") + s.cut.first.sha + " " + s.cut.first.title + " (" + when(s.cut.first.date) + ")";
+    if (s.steps && s.steps.length) cutLine += "; " + (many ? "the newest, " + s.cut.latest.sha + ", was" : "it was") + " cut at: " + s.steps.join(", ");
+    else if (s.stepsError) cutLine += "; the step that was cut could not be read (" + s.stepsError + ")";
+    cutLine += s.lastGreen ? "; last verdict: green at " + s.lastGreen.sha : "; no verdict among the " + s.listed + " listed runs";
+    return cutLine + ". No check failed, but " + (many ? "these pushes are" : "this push is") + " unproven: a job hit its time limit or was cancelled by hand.";
+  }
   var line = "CI RED — " + WORKFLOW + " on " + BRANCH + " has failed " + s.streak + " run" + (s.streak === 1 ? "" : "s") + " in a row since " + when(s.firstRed.date) + " (" + s.firstRed.sha + " " + s.firstRed.title + ")";
   line += s.lastGreen ? "; last green " + s.lastGreen.sha : "; no green run among the " + s.window + " listed";
   if (s.steps && s.steps.length) line += "; newest red " + s.latest.sha + " failed at: " + s.steps.join(", ");
   else if (s.stepsError) line += "; the failing step could not be read (" + s.stepsError + ")";
+  if (s.cutSteps && s.cutSteps.length) line += "; cut before it finished: " + s.cutSteps.join(", ");
+  if (s.cut) line += "; " + s.cut.count + " newer run" + (s.cut.count === 1 ? " was" : "s were") + " cut before a verdict (the first at " + s.cut.first.sha + ")";
   return line + ". Deploys do not wait on CI — the gate is blind until this is fixed.";
 }
 
@@ -109,8 +140,8 @@ function main(argv) {
   opts.force = true;
   var s = inspect(opts);
   if (json) console.log(JSON.stringify(s, null, 2)); else console.log(describe(s));
-  process.exit(s.status === "green" ? 0 : s.status === "red" ? 1 : 2);
+  process.exit(s.status === "green" ? 0 : s.status === "red" || s.status === "incomplete" ? 1 : 2);
 }
 
 if (require.main === module) main(process.argv.slice(2));
-module.exports = { summarize: summarize, failingSteps: failingSteps, inspect: inspect, describe: describe, when: when, WORKFLOW: WORKFLOW, BRANCH: BRANCH };
+module.exports = { summarize: summarize, failingSteps: failingSteps, cutSteps: cutSteps, inspect: inspect, describe: describe, when: when, WORKFLOW: WORKFLOW, BRANCH: BRANCH };

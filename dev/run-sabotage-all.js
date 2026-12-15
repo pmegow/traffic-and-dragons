@@ -2,7 +2,8 @@
 // run-sabotage-all.js — run EVERY dev/sabotage-*.js battery (#312 ①). DEV TOOL, node-only.
 //   node dev/run-sabotage-all.js            every battery, in name order
 //   node dev/run-sabotage-all.js w2 phase   only batteries whose filename contains a given word
-//   --jobs=N (or SABOTAGE_JOBS=N)           how many at a time (dev/battery-pool.js; default half the cores up to 16)
+//   --jobs=N (or SABOTAGE_JOBS=N)           how many at a time (dev/battery-pool.js; default half the cores up to 8)
+//   --shard=i/n                             the i-th of n deals of the batteries (#873); the weekly job runs the n shards as parallel jobs
 // Each battery is its own process (they restore their target files on exit, crash and Ctrl-C);
 // a battery that exits non-zero, or whose output carries a FAIL / NOT on mustFail line, counts
 // as a failure. Slow by design (a full-suite run per mutation) — this is the weekly job, not the
@@ -10,11 +11,14 @@
 "use strict";
 var fs=require("fs"),os=require("os"),path=require("path"),pool=require("./battery-pool.js");
 var ROOT=path.join(__dirname,"..");
-var args;try{args=pool.jobsFrom(process.argv.slice(2),process.env,os.cpus().length);}catch(e){console.error("run-sabotage-all: "+e.message);process.exit(2);}
-var filters=args.rest;
+var args,part;try{args=pool.jobsFrom(process.argv.slice(2),process.env,os.cpus().length);part=pool.shardFrom(args.rest);}catch(e){console.error("run-sabotage-all: "+e.message);process.exit(2);}
+var filters=part.rest;
 var files=fs.readdirSync(path.join(ROOT,"dev")).filter(function(f){return /^sabotage-.*\.js$/.test(f);}).sort();
 if(filters.length)files=files.filter(function(f){return filters.some(function(w){return f.indexOf(w)>=0;});});
 if(!files.length){console.error("no batteries matched");process.exit(2);}
+if(part.shard){var whole=files.length,tag=part.shard.i+"/"+part.shard.n;files=pool.shardOf(files,ROOT,part.shard);
+  console.log("run-sabotage-all: shard "+tag+" takes "+files.length+" of the "+whole+" batteries"+(files.length?"":" — nothing to run here (the other shards hold them all)"));
+  if(!files.length)process.exit(0);}
 var t0=Date.now();
 console.log("run-sabotage-all: "+files.length+" batteries, "+Math.min(args.jobs,files.length)+" at a time");
 pool.run(files,{cwd:ROOT,jobs:args.jobs},function(v){

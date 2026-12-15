@@ -31,8 +31,8 @@ test("a green newest run is GREEN with no streak, whatever lies behind it", func
   assert.equal(s.firstRed, null);
 });
 
-test("a run without a verdict (in progress, cancelled, skipped) is not a verdict either way", function () {
-  var noise = [{ status: "in_progress", conclusion: "", headSha: "ffffffff", createdAt: "2026-10-19T18:00:00Z" }, { conclusion: "cancelled", headSha: "eeeeeeee" }, { conclusion: "skipped", headSha: "dddddddd" }];
+test("a run without a verdict (in progress, skipped) is not a verdict either way", function () {
+  var noise = [{ status: "in_progress", conclusion: "", headSha: "ffffffff", createdAt: "2026-10-19T18:00:00Z" }, { conclusion: "skipped", headSha: "dddddddd" }];
   var s = ci.summarize(noise.concat(fx.runs));
   assert.equal(s.status, "red");
   assert.equal(s.streak, 69);
@@ -125,8 +125,8 @@ test("G8: a newest run that timed out, failed to start or needs action is RED �
   });
   var mixed = ci.summarize([{ conclusion: "timed_out", headSha: "c1", createdAt: "2026-11-19T12:00:00Z" }, { conclusion: "failure", headSha: "c2", createdAt: "2026-11-19T11:00:00Z" }, { conclusion: "startup_failure", headSha: "c3", createdAt: "2026-11-19T10:00:00Z" }, green]);
   assert.equal(mixed.streak, 3, "a streak counts every kind of red");
-  // still not a verdict either way: a run cancelled (a newer push replaced it), skipped or neutral
-  ["cancelled", "skipped", "neutral", null].forEach(function (c) {
+  // still not a verdict either way: a run skipped or neutral. (A cancelled run is its own state since #873: INCOMPLETE, below.)
+  ["skipped", "neutral", null].forEach(function (c) {
     assert.equal(ci.summarize([{ conclusion: c, headSha: "dddddddd", createdAt: "2026-11-19T10:00:00Z" }, green]).status, "green", String(c) + " must not be a verdict");
   });
 });
@@ -135,6 +135,96 @@ test("G8: the Engine tests job has a timeout, so a hung step ends as a red run a
   var m = /\n  test:\n    runs-on: ubuntu-latest\n    timeout-minutes: (\d+)\n/.exec(wf.replace(/\r\n/g, "\n"));
   assert.ok(m, "the test job sets no timeout-minutes");
   assert.ok(Number(m[1]) >= 150 && Number(m[1]) <= 300, "the timeout must clear the longest honest run (137 minutes seen) and stay well under GitHub's six hours; it is " + m[1]);
+});
+
+// #873 (owner's go 2026-12-15): the job's time limit ends a run `cancelled`, not `timed_out` as G8 assumed, and a cancelled run was
+// passed over: twelve pushes whose sweep was cut read as whatever finished last. The workflow has no concurrency group, so a
+// cancel is the limit or a hand: either way the push is unproven. Not red (no check failed), not green, and never silent.
+var GREEN = { conclusion: "success", headSha: "aaaaaaaa0000", createdAt: "2026-12-12T10:00:00Z", displayTitle: "the last green", databaseId: 1 };
+var CUT1 = { conclusion: "cancelled", headSha: "0383f7ef0000", createdAt: "2026-12-13T10:00:00Z", displayTitle: "first cut", databaseId: 2 };
+var CUT2 = { conclusion: "cancelled", headSha: "2562a69e0000", createdAt: "2026-12-14T10:00:00Z", displayTitle: "newest cut", databaseId: 3 };
+var RUNNING = { status: "in_progress", conclusion: "", headSha: "ffffffff0000", createdAt: "2026-12-14T11:00:00Z", displayTitle: "running", databaseId: 4 };
+test("#873 INCOMPLETE: a run cut before a verdict, newer than the newest verdict, is counted with its first commit", function () {
+  var s = ci.summarize([RUNNING, CUT2, CUT1, GREEN]);
+  assert.equal(s.status, "incomplete");
+  assert.equal(s.cut.count, 2);
+  assert.equal(s.cut.first.sha, "0383f7ef", "the first cut is the oldest of them");
+  assert.equal(s.cut.latest.sha, "2562a69e");
+  assert.equal(s.lastGreen.sha, "aaaaaaaa");
+  var line = ci.describe(Object.assign({ steps: [] }, s));
+  assert.match(line, /^CI INCOMPLETE — Engine tests on master: 2 runs were cut before a verdict, the first at 0383f7ef first cut \(2026-12-13 10:00 UTC\)/);
+  assert.match(line, /last verdict: green at aaaaaaaa/);
+  assert.match(line, /No check failed/);
+  var one = ci.summarize([CUT1, GREEN]);
+  assert.equal(one.status, "incomplete");
+  assert.match(ci.describe(Object.assign({ steps: [] }, one)), /: 1 run was cut before a verdict, at 0383f7ef /);
+});
+test("#873 INCOMPLETE: a cut run older than the newest verdict is history, and a green after it is GREEN", function () {
+  var s = ci.summarize([GREEN, CUT2, CUT1]);
+  assert.equal(s.status, "green");
+  assert.equal(s.cut, null);
+  assert.equal(ci.describe(s), "CI GREEN — Engine tests passed on master at aaaaaaaa (2026-12-12 10:00 UTC)");
+});
+test("#873 INCOMPLETE: with no verdict at all a cut run is still INCOMPLETE, never unknown and never green", function () {
+  var s = ci.summarize([CUT2, CUT1]);
+  assert.equal(s.status, "incomplete");
+  assert.equal(s.lastGreen, null);
+  assert.match(ci.describe(Object.assign({ steps: [] }, s)), /no verdict among the 2 listed runs/);
+});
+test("#873 INCOMPLETE: a red verdict stays RED, and the line counts the newer runs that were cut", function () {
+  var red = { conclusion: "failure", headSha: "bbbbbbbb0000", createdAt: "2026-12-12T12:00:00Z", displayTitle: "a real failure", databaseId: 5 };
+  var s = ci.summarize([CUT2, CUT1, red, GREEN]);
+  assert.equal(s.status, "red");
+  assert.equal(s.streak, 1);
+  assert.equal(s.cut.count, 2);
+  assert.match(ci.describe(Object.assign({ steps: [] }, s)), /CI RED — [^\n]*; 2 newer runs were cut before a verdict \(the first at 0383f7ef\)/);
+  assert.equal(ci.summarize([red, CUT1, GREEN]).cut, null, "a cut run behind the red is history");
+});
+test("#873 INCOMPLETE: the newest cut run's jobs are read and the step that was cut is named, with its job", function () {
+  var calls = [];
+  var s = ci.inspect({ force: true, run: function (args) {
+    calls.push(args.slice(0, 2).join(" "));
+    if (args[1] === "list") return [CUT2, CUT1, GREEN];
+    assert.equal(args[2], "3", "the newest cut run is the one viewed");
+    return { jobs: [{ name: "test", steps: [{ name: "Run engine suite + source contracts", conclusion: "success" }] },
+      { name: "sweep (3)", steps: [{ name: "Chrome launches", conclusion: "success" }, { name: "Run the sabotage batteries whose targets this change touched", conclusion: "cancelled" }, { name: "Post", conclusion: "skipped" }] }] };
+  } });
+  assert.deepEqual(calls, ["run list", "run view"]);
+  assert.equal(s.status, "incomplete");
+  assert.deepEqual(s.steps, ["Run the sabotage batteries whose targets this change touched [sweep (3)]"]);
+  assert.match(ci.describe(s), /the newest, 2562a69e, was cut at: Run the sabotage batteries whose targets this change touched \[sweep \(3\)\]/);
+  var blind = ci.inspect({ force: true, run: function (args) { if (args[1] === "list") return [CUT1, GREEN]; throw new Error("gh run view failed: HTTP 502"); } });
+  assert.equal(blind.status, "incomplete");
+  assert.match(ci.describe(blind), /the step that was cut could not be read \(gh run view failed: HTTP 502\)/);
+});
+test("#873 a red run whose shard was cut names the cut step beside the failing one", function () {
+  /* a sweep shard that hits its time limit ends cancelled, and the verdict job then FAILS: the run is red, and the line must say what was cut */
+  var red = { conclusion: "failure", headSha: "cccccccc0000", createdAt: "2026-12-15T12:00:00Z", displayTitle: "a cut shard", databaseId: 7 };
+  var s = ci.inspect({ force: true, run: function (args) {
+    if (args[1] === "list") return [red, GREEN];
+    return { jobs: [{ name: "sweep (4)", steps: [{ name: "Run the batteries", conclusion: "cancelled" }] }, { name: "sweep-verdict", steps: [{ name: "Every shard green", conclusion: "failure" }] }] };
+  } });
+  assert.equal(s.status, "red");
+  assert.deepEqual(s.steps, ["Every shard green [sweep-verdict]"]);
+  assert.match(ci.describe(s), /failed at: Every shard green \[sweep-verdict\]; cut before it finished: Run the batteries \[sweep \(4\)\]/);
+});
+test("#873 a failing step names its job when the job is not the test job, once per job", function () {
+  var view = { jobs: [{ name: "test", steps: [{ name: "ES5 check", conclusion: "failure" }] }, { name: "sweep (2)", steps: [{ name: "Run the batteries", conclusion: "failure" }] }, { name: "sweep (5)", steps: [{ name: "Run the batteries", conclusion: "failure" }] }, { name: "sweep-verdict", steps: [{ name: "Every shard green", conclusion: "failure" }] }] };
+  assert.deepEqual(ci.failingSteps(view), ["ES5 check", "Run the batteries [sweep (2)]", "Run the batteries [sweep (5)]", "Every shard green [sweep-verdict]"]);
+});
+test("#873 INCOMPLETE exits 1 from the command line, and session-check relays it as a finding", function () {
+  var dir = fs.mkdtempSync(path.join(require("os").tmpdir(), "tnd-873-ci-")), file = path.join(dir, "runs.json");
+  try {
+    fs.writeFileSync(file, JSON.stringify({ runs: [CUT2, CUT1, GREEN], steps: ["Run the sabotage batteries whose targets this change touched [sweep (3)]"] }), "utf8");
+    var r = cp.spawnSync(process.execPath, [path.join(__dirname, "ci-status.js"), "--fixture", file], { cwd: ROOT, encoding: "utf8" });
+    assert.equal(r.status, 1, "incomplete exits 1: " + r.stdout + r.stderr);
+    assert.match(r.stdout, /^CI INCOMPLETE — Engine tests on master: 2 runs were cut before a verdict/);
+    var session = cp.spawnSync(process.execPath, [path.join(__dirname, "session-check.js"), "--root", ROOT], { cwd: ROOT, encoding: "utf8", env: Object.assign({}, process.env, { TND_CI_STATUS_FIXTURE: file, TND_CI_STATUS: "" }) });
+    assert.equal(session.status, 0, "warn-only: exit 0");
+    assert.match(session.stderr, /SESSION CHECK ADVISORY/);
+    assert.match(session.stderr, /CI INCOMPLETE — Engine tests on master: 2 runs were cut before a verdict/);
+    assert.match(session.stderr, /was cut at: Run the sabotage batteries/);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
 test("the fixture is the real history: 80 runs, newest first, the dates descend", function () {

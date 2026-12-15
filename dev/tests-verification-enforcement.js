@@ -182,10 +182,12 @@ try {
     fs.mkdirSync(path.join(fakeRoot, "dev"), { recursive: true });
     var yml = path.join(fakeRoot, ".github", "workflows", "engine-tests.yml");
     var hookFile = path.join(fakeRoot, "dev", "pre-commit");
-    fs.writeFileSync(yml, GOOD_WORKFLOW, "utf8");
+    /* #873: realProblems also reads the sweep jobs — the shipped shape carries the matrix and its verdict job */
+    var SWEEP_JOBS = "\n  sweep:\n    timeout-minutes: 150\n    strategy:\n      fail-fast: false\n      matrix:\n        shard: [1, 2]\n    steps:\n      - uses: actions/checkout@v4\n        with:\n          fetch-depth: 0\n      - uses: actions/setup-node@v4\n        with:\n          node-version: 22\n      - run: node dev/ci-range.js --github-env\n      - run: node dev/cdp-browser.js --check\n      - if: ${{ !cancelled() }}\n        run: node dev/run-sabotage-diff.js \"$CI_RANGE\" --shard=${{ matrix.shard }}/2\n  sweep-verdict:\n    needs: sweep\n    if: ${{ always() }}\n    steps:\n      - run: test \"${{ needs.sweep.result }}\" = \"success\"\n";
+    fs.writeFileSync(yml, GOOD_WORKFLOW + SWEEP_JOBS, "utf8");
     fs.writeFileSync(hookFile, GOOD_HOOK, "utf8");
     /* #481 G6: realProblems also reads the weekly job — the shipped shape carries one */
-    fs.writeFileSync(path.join(fakeRoot, ".github", "workflows", "sabotage-weekly.yml"), "- uses: actions/checkout@v4\n  with:\n    fetch-depth: 0\n- uses: actions/setup-node@v4\n  with:\n    node-version: 22\n- run: node dev/cdp-browser.js --check\n- shell: bash\n  run: node dev/run-sabotage-all.js\n", "utf8");
+    fs.writeFileSync(path.join(fakeRoot, ".github", "workflows", "sabotage-weekly.yml"), "- uses: actions/checkout@v4\n  with:\n    fetch-depth: 0\n- uses: actions/setup-node@v4\n  with:\n    node-version: 22\n- run: node dev/cdp-browser.js --check\n- strategy:\n    fail-fast: false\n    matrix:\n      shard: [1, 2]\n- shell: bash\n  run: node dev/run-sabotage-all.js --shard=${{ matrix.shard }}/2\n", "utf8");
     if (guard.realProblems(fakeRoot).length) return "the shipped-shape pair was rejected: " + guard.realProblems(fakeRoot).join("; ");
     fs.writeFileSync(hookFile, GOOD_HOOK + "node dev/check-brand-new-gate.js\n", "utf8");
     var problems = guard.realProblems(fakeRoot);

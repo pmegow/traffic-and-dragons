@@ -18,8 +18,9 @@ jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 240
-    # audit 2026-11-19, G8: with no timeout a hung browser suite ran to GitHub's six-hour cap. The longest honest run seen is 137 minutes (the range sweep);
-    # a run cut here ends `timed_out`, which dev/ci-status.js reads as red.
+    # audit 2026-11-19, G8: with no timeout a hung browser suite ran to GitHub's six-hour cap. The longest honest run seen was 137 minutes, while the range
+    # sweep still ran in this job (#873 moved it to the sweep jobs below; the steps left here take 32 to 41 minutes). A run cut by this limit ends `cancelled`
+    # (measured 2026-12-14, not `timed_out`), which dev/ci-status.js reports as INCOMPLETE.
     # #647: every browser suite writes its screenshots under one folder (/tmp: the runner context is not allowed in a job env), kept as an artifact when a step fails —
     # a flake that lands on the runner alone (the #615 signup and #501 chest clicks of 2026-10-19) then comes with a picture.
     env:
@@ -259,15 +260,6 @@ jobs:
           DRAFT_SCREENSHOTS: /tmp/tnd-shots/designer-drafts
       - name: Blueprint author AI assistant (#724)
         run: node dev/tests-724-designer-assistant-browser.js
-      # #312 ①: a battery whose target file changed in this push runs in this push (the weekly
-      # job proves every battery; this keeps a guard's own edit honest the day it lands). #481 G2: the
-      # WHOLE push's range, once — not just its last commit.
-      # 2026-11-18 (owner ruling, "push first, prove in CI"): this step is now the ONLY run of the range sweep — the
-      # desk runs dev/prove-before-push.js instead (the scan, the replays, the batteries the change itself added or
-      # edited). So it must run even when an earlier step is red: a red replay or browser step used to hide it.
-      - name: Run the sabotage batteries whose targets this change touched
-        if: ${{ !cancelled() }}
-        run: node dev/run-sabotage-diff.js "$CI_RANGE"
       # #647: the browser suites' screenshots survive a red step (see the job env above); nothing is uploaded on green.
       - name: Keep the browser suites' screenshots when a step failed
         if: failure()
@@ -276,3 +268,49 @@ jobs:
           name: browser-suite-screenshots
           path: /tmp/tnd-shots
           if-no-files-found: ignore
+
+  # #312 ①: a battery whose target file changed in this push runs in this push (the weekly job proves every battery; this
+  # keeps a guard's own edit honest the day it lands). #481 G2: the WHOLE push's range, once — not just its last commit.
+  # 2026-11-18 (owner ruling, "push first, prove in CI"): this is the ONLY run of the range sweep — the desk runs
+  # dev/prove-before-push.js instead (the scan, the replays, the batteries the change itself added or edited).
+  # #873 (2026-12-15): the sweep is six jobs BESIDE the tests, no longer the last step of the test job. One job at two
+  # batteries wide (a 4-core runner) holds about 400 battery-minutes in its four hours; a push that touches a hub file draws
+  # 390 to 550, so 12 pushes were cut unproven from 2026-12-13. Each job takes every sixth battery of the same slowest-first
+  # order (dev/battery-pool.js deal), so the ten heavy batteries are spread and a shard runs about 50 minutes. The jobs wait
+  # for nothing (no `needs`), so a red test step cannot hide them; `fail-fast: false`, so one red shard does not cancel the
+  # other five. dev/check-enforcement.js sweepProblems pins the shape: the matrix and the deal agree, or a shard never runs.
+  sweep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # the range reaches back past HEAD~1, and a battery proves in a clone cut from this checkout
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Compute the range this shard sweeps
+        run: node dev/ci-range.js --github-env
+      # the browser batteries only skip (loudly) without Chrome, which a runner must never be: fail here by name first
+      - name: Chrome launches for the browser sabotage batteries
+        run: node dev/cdp-browser.js --check
+      - name: Run the sabotage batteries whose targets this change touched
+        if: ${{ !cancelled() }}
+        run: node dev/run-sabotage-diff.js "$CI_RANGE" --shard=${{ matrix.shard }}/6
+
+  # One check to read: red unless every shard finished green. `always()` because a job whose `needs` failed is otherwise
+  # skipped, and a skipped check reads as nothing wrong.
+  sweep-verdict:
+    needs: sweep
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every shard of the sabotage sweep finished green
+        run: |
+          echo "the six sweep shards together: ${{ needs.sweep.result }}"
+          test "${{ needs.sweep.result }}" = "success"

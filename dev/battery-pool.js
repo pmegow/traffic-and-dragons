@@ -5,6 +5,10 @@
 //   jobsFrom(argv, env, cpus) → { jobs, rest }   --jobs=N on the command line, else SABOTAGE_JOBS, else half the cores
 //                                                (at most 8). rest is argv without the flag. A malformed count THROWS:
 //                                                it must never be read as a commit range or a filter word.
+//   shardFrom(argv) → { shard, rest }            --shard=i/n: this run takes the i-th of n deals (#873). shard is { i, n } or
+//                                                null (the whole set). A malformed shard THROWS, like a malformed job count.
+//   deal(ordered, i, n) / shardOf(files, cwd, shard)   the deal itself, pure: the slowest-first order handed out one at a
+//                                                time, so every battery is in exactly one shard and the heavy ones are spread.
 //   run(files, opts, onResult, onDone)           opts: { cwd, jobs, log }. Starts them slowest first (below).
 //                                                onResult(r) once per battery, when its FINAL
 //                                                verdict lands (completion order); onDone(results) in the input order.
@@ -41,6 +45,21 @@ function jobsFrom(argv, env, cpus) {
   return { jobs: jobs, rest: rest };
 }
 
+// #873: one CI job at two batteries wide no longer finished the batteries a push draws inside four hours, and the weekly run of
+// every battery cannot fit GitHub's six-hour cap at all. --shard=i/n lets n jobs of one run split the same list: each job
+// computes the same slowest-first order from the same commit and takes every n-th battery of it, starting at the i-th.
+function shardFrom(argv) {
+  var rest = [], shard = null, k, m;
+  for (k = 0; k < argv.length; k++) {
+    if (!/^--shard/.test(argv[k])) { rest.push(argv[k]); continue; }
+    m = /^--shard=([1-9]\d*)\/([1-9]\d*)$/.exec(argv[k]);
+    if (!m || Number(m[1]) > Number(m[2])) throw new Error("battery-pool: " + JSON.stringify(argv[k]) + " is not a shard — write --shard=i/n with i from 1 to n");
+    shard = { i: Number(m[1]), n: Number(m[2]) };
+  }
+  return { shard: shard, rest: rest };
+}
+function deal(ordered, i, n) { return ordered.filter(function (f, k) { return k % n === i - 1; }); }
+
 // One battery, its own process and temp dir. done(raw) exactly once: { file, status (null when killed or never
 // started), out (stdout and stderr in arrival order), secs, cleanup (a note when the temp dir would not go) }.
 function runOne(file, cwd, done) {
@@ -74,6 +93,8 @@ function slowestFirst(files, cwd) {
   return files.slice().sort(function (a, b) { return size[b] - size[a] || (a < b ? -1 : a > b ? 1 : 0); });
 }
 
+function shardOf(files, cwd, shard) { return shard ? deal(slowestFirst(files, cwd), shard.i, shard.n) : files; }
+
 function run(files, opts, onResult, onDone) {
   var jobs = Math.max(1, Math.min(opts.jobs || 1, files.length)), log = opts.log || console.log;
   var queue = slowestFirst(files, opts.cwd), running = 0, retry = [], results = {}, drained = false;
@@ -104,4 +125,4 @@ function run(files, opts, onResult, onDone) {
   pump();
 }
 
-module.exports = { jobsFrom: jobsFrom, run: run, clauseCount: clauseCount, slowestFirst: slowestFirst, MAX_DEFAULT_JOBS: MAX_DEFAULT_JOBS };
+module.exports = { jobsFrom: jobsFrom, shardFrom: shardFrom, deal: deal, shardOf: shardOf, run: run, clauseCount: clauseCount, slowestFirst: slowestFirst, MAX_DEFAULT_JOBS: MAX_DEFAULT_JOBS };
