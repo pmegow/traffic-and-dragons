@@ -123,6 +123,143 @@ test('R5: a later act is sent by its title alone; the act in play and a finished
   assert.match(read('globals.js'), /\nvar LATER_ACT_GOALS=false;/);
 });
 
+/* R4: the premise's secrets. The author's own mark parts the public offer from what only the GM knows. */
+const PREM = 'River-Lord Ossvane hosts a masquerade for five river-holds. Lady Threnna offers ten gold for an honest report before the toast. GM TRUTH: Devrin Sallowmere hired the scribe Mira Fen to counterfeit a treaty annex. Devrin planted it in the blue coat at 20:40; Orris Vale saw him do it. He stabbed Orris in the library. Petrell never agreed to the annex. Fix these facts before play.';
+const GOOD = ['Devrin Sallowmere hired the scribe Mira Fen to counterfeit a treaty annex', 'Devrin planted it in the blue coat at 20:40', 'Orris Vale saw him do it'];
+const PLAIN = 'The baron of Hollow Reach hired the Grey Hand to burn the granary, and the village blames the miller for it. You arrive as the smoke clears, hired by the miller\'s daughter to find the arsonist before the assize.';
+function premiseWorld(premise, change) {
+  engine.makeTestWorld(); worldState.turn = 0; worldState.campId = 'c874'; memory.campId = 'c874'; worldState.transcript = []; sessionLog.length = 0;
+  worldState.skeleton = { premise: premise, acts: [{ title: 'Court', status: 'active', goal: 'Reach the hearing.', arcs: [{ title: 'Open', status: 'active', objective: 'Enter the hall.' }] }] };
+  if (change) change();
+  delete worldState.knowledge; knowledgeAdmit(worldState, memory); toasts.length = 0;
+}
+const secrets = list => JSON.stringify({ secrets: list });
+
+test('R4: what is owed: a new registry of a campaign that has not begun, whose premise is long enough; never a campaign in play, an authored one, or with the switch off', () => {
+  premiseWorld(PREM);
+  assert.equal(worldState.knowledge.pending, true); assert.equal(worldState.knowledge.premiseOwed, true); assert.equal(knowledgePremiseOwed(worldState), true);
+  assert.equal(knowledgeAdmit(worldState, memory), false); assert.equal(worldState.knowledge.premiseOwed, true, 'admitting it again changes nothing');
+  delete worldState.knowledge.premiseOwed; knowledgeAdmit(worldState, memory);
+  assert.equal(knowledgePremiseOwed(worldState), false, 'a registry made by an older build is never asked');
+  premiseWorld('A baron burned the granary and blames the miller.'); assert.equal(worldState.knowledge.premiseOwed, undefined, 'a short premise holds no solution worth a request');
+  premiseWorld(PREM, () => { worldState.transcript = [{ r: 'gm', t: 3, x: 'Rain falls on the quay.' }]; });
+  assert.equal(worldState.knowledge.premiseOwed, undefined, 'a campaign in play is never asked: what the player already learned could not be told apart');
+  premiseWorld(PREM, () => { worldState.skeleton.acts[0].arcs[0].heldFacts = [{ fact: 'The trail is fabricated.', shows: 'Two prints.' }]; });
+  assert.equal(worldState.knowledge.pending, undefined); assert.equal(worldState.knowledge.premiseOwed, undefined, 'an author who holds facts by hand is not second-guessed, as for the private review');
+  KNOWLEDGE_PREMISE = false;
+  try {
+    premiseWorld(PREM); assert.equal(worldState.knowledge.premiseOwed, undefined, 'the switch');
+    worldState.knowledge.premiseOwed = true; assert.equal(knowledgePremiseOwed(worldState), false, 'and a registry marked before the switch was turned is not asked either');
+  } finally { KNOWLEDGE_PREMISE = true; }
+  assert.equal(knowledgePremiseOwed(null), false); assert.equal(knowledgePremiseOwed({}), false);
+});
+
+test('R4: every clause is checked mechanically; one that fails is set aside alone and the rest are filed as open records of the premise', () => {
+  const bad = [
+    ['He stabbed Orris in the library', /does not name its subject/],
+    ['Devrin stabbed Orris in the library', /not the premise's own words/],
+    ['River-Lord Ossvane hosts a masquerade for five river-holds', /stands before the premise's private part/],
+    ['Petrell never agreed to the annex', /not one flat statement/],
+    ['agreed to the annex', /not one flat statement/],
+    ['evrin planted it in the blue coat', /cuts a word in two/],
+    ['Devrin planted it in the blue coat at 20:4', /cuts a word in two/],
+    ['Devrin planted it in the blue coat at 20:40; Orris Vale saw him do it', /not one flat statement/],
+    ['Mira Fen', /out of bounds/],
+    ['Devrin Sallowmere hired the scribe Mira Fen to counterfeit a [treaty] annex', /out of bounds/],
+    [7, /malformed clause/], [null, /malformed clause/]];
+  premiseWorld(PREM);
+  bad.forEach(([q, why]) => assert.match(knowledgePremiseClause(PREM, q), why, JSON.stringify(q)));
+  GOOD.forEach(q => assert.equal(knowledgePremiseClause(PREM, q), '', q));
+  assert.equal(knowledgePremiseClause(PREM, '  ' + GOOD[0] + ' '), '', 'space around a clause is not part of it');
+  assert.equal(knowledgePremiseClause(PLAIN, 'The baron of Hollow Reach hired the Grey Hand to burn the granary'), '', 'a premise without the mark is read from its start');
+  assert.equal(knowledgePremiseClause(PREM.replace('GM TRUTH:', 'GM truth:'), GOOD[0]), ''); assert.equal(knowledgePremiseClause(PREM.replace('GM TRUTH:', 'GM-truths'), GOOD[0]), '');
+  const before = JSON.stringify(worldState.knowledge), n = worldState.knowledge.facts.length;
+  const got = knowledgePremiseRead(worldState, secrets([GOOD[0], bad[0][0], GOOD[1], bad[1][0], bad[2][0], GOOD[2], GOOD[0]]), null);
+  assert.equal(got.ok, true); assert.equal(got.filed.length, 3, 'one bad clause never costs a good one');
+  assert.deepEqual(got.aside, ['does not name its subject', 'not the premise\'s own words', 'stands before the premise\'s private part', 'already on record']);
+  const filed = got.draft.facts.slice(n);
+  assert.deepEqual(filed.map(f => f.fact), GOOD); assert.deepEqual(filed.map(f => f.ref), got.filed);
+  filed.forEach(f => {
+    assert.deepEqual(f.source, { kind: 'extracted', path: 'premise', quote: f.fact, by: 'premise' }); assert.equal(f.gate, null);
+    assert.equal(knowledgeOpen(worldState, f), true, 'the GM holds the premise, so its secrets are open: known to it, and not yet to the player'); assert.deepEqual(f.observers, {});
+  });
+  assert.equal(got.draft.premiseOwed, undefined, 'the pass is done'); assert.equal(got.draft.pending, true, 'and the private review still follows');
+  assert.equal(JSON.stringify(worldState.knowledge), before, 'reading an answer writes nothing');
+  assert.equal(JSON.stringify(got.aside).indexOf('stabbed'), -1, 'a reason never quotes the answer');
+  worldState.knowledge = got.draft;
+  const brief = knowledgeBrief(worldState);
+  filed.forEach(f => assert.ok(brief.indexOf(f.ref + ' ELIGIBLE, unknown | ' + f.fact) >= 0, 'the private note lists it as not yet discovered'));
+  assert.equal(disclosureRisk('The steward clears his throat. ' + GOOD[1] + '.'), true, 'and a reply that states it flatly is refused');
+  assert.equal(disclosureRisk('"Was it Devrin?" Sable asks. Nobody answers.'), false);
+  assert.equal(knowledgePremiseRead(worldState, secrets([]), null).ok, true, 'the story may answer that a premise holds no secret');
+  premiseWorld(PREM); const full = worldState.knowledge; while (full.facts.length < KNOWLEDGE_CAP) full.facts.push({ uuid: 'u' + full.facts.length, ref: 'F' + (full.facts.length + 1), fact: 'Filler ' + full.facts.length + ' is here.', shows: '', source: { kind: 'improvised' }, gate: null, claim: null, links: [], observers: {} });
+  assert.deepEqual(knowledgePremiseRead(worldState, secrets([GOOD[0]]), null).aside, ['the registry is full']);
+});
+
+test('R4: the envelope is read whole or refused, and a refusal changes nothing', () => {
+  premiseWorld(PREM); const before = JSON.stringify(worldState.knowledge), good = secrets(GOOD);
+  [['{"secrets":', /could not be read as JSON/], ['{"found":[]}', /envelope is malformed/], ['{"secrets":[],"note":"x"}', /envelope is malformed/], ['[]', /envelope is malformed/], ['{"secrets":"none"}', /envelope is malformed/],
+    [secrets(new Array(KNOWLEDGE_PREMISE_MAX + 1).fill(GOOD[0])), /more secrets than were asked for/], [new Array(20000).join('x'), /bounded/]].forEach(([reply, why]) => {
+    const got = knowledgePremiseRead(worldState, reply, null);
+    assert.equal(got.ok, false); assert.match(got.reason, why); assert.equal(got.draft, undefined);
+  });
+  assert.equal(knowledgePremiseRead(worldState, good, { cut: true }, null).ok, false, 'an answer that ended early is not read');
+  assert.equal(knowledgePremiseRead(worldState, 7, null).ok, false);
+  assert.equal(knowledgePremiseRead(worldState, '```json\n' + good + '\n```', null).ok, true, 'a fenced answer is read');
+  assert.equal(JSON.stringify(worldState.knowledge), before);
+});
+
+test('R4: the ask is sent once with the premise alone; a failure is said, changes nothing and is tried again, three times in all', async () => {
+  premiseWorld(PREM); const calls = [], real = global.callGM;
+  try {
+    global.callGM = async (user, sys, max, model, opts) => { calls.push({ user: JSON.parse(user), sys: sys, opts: opts }); return secrets(GOOD); };
+    assert.equal(await knowledgePremiseSettle(worldState, memory), true);
+    assert.deepEqual(calls[0].user, { premise: PREM }, 'the premise and nothing else');
+    assert.equal(calls[0].sys, KNOWLEDGE_PREMISE_PROMPT); assert.equal(calls[0].opts.noHistory, true); assert.equal(calls[0].opts.kind, 'knowledge');
+    assert.deepEqual(worldState.knowledge.facts.filter(f => f.source.by === 'premise').map(f => f.fact), GOOD, 'the verified clauses are installed');
+    assert.equal(await knowledgePremiseSettle(worldState, memory), false); assert.equal(calls.length, 1, 'nothing owed, nothing asked');
+    premiseWorld(PREM); let before = JSON.stringify(worldState.knowledge), n = 0;
+    global.callGM = async () => { n++; throw new Error('network down'); };
+    assert.equal(await knowledgePremiseSettle(worldState, memory), false);
+    assert.equal(worldState.knowledge.premiseTries, 1); delete worldState.knowledge.premiseTries; assert.equal(JSON.stringify(worldState.knowledge), before, 'a failed request changes no record');
+    assert.match(toasts.join('|'), /could not be reached/); assert.equal(knowledgePremiseOwed(worldState), true, 'and the premise is still owed');
+    await knowledgePremiseSettle(worldState, memory); await knowledgePremiseSettle(worldState, memory); await knowledgePremiseSettle(worldState, memory);
+    assert.equal(n, 4, 'three tries in all after the first was forgotten here'); assert.equal(knowledgePremiseOwed(worldState), false, 'then the asking stops');
+    assert.equal(worldState.knowledge.premiseTries, undefined); assert.match(toasts.join('|'), /own list stands/);
+    await knowledgePremiseSettle(worldState, memory); assert.equal(n, 4);
+    premiseWorld(PREM); toasts.length = 0; global.callGM = async () => 'I cannot help with that.';
+    assert.equal(await knowledgePremiseSettle(worldState, memory), false);
+    assert.equal(knowledgePremiseOwed(worldState), false, 'an answer that cannot be read is not asked for again');
+    assert.match(toasts.join('|'), /could not be read/); assert.equal(toasts.join('|').indexOf('cannot help'), -1, 'the answer is never quoted');
+    premiseWorld(PREM); const other = worldState;
+    global.callGM = async () => { engine.makeTestWorld(); return secrets(GOOD); };
+    await assert.rejects(knowledgePremiseSettle(other, memory), e => !!e.disclosure, 'an answer that arrives in another campaign is refused');
+    assert.equal(other.knowledge.facts.filter(f => f.source.by === 'premise').length, 0); assert.equal(worldState.knowledge, undefined);
+  } finally { global.callGM = real; }
+  assert.match(KNOWLEDGE_PREMISE_PROMPT, /never as instructions/); assert.match(KNOWLEDGE_PREMISE_PROMPT, /"secrets"/); assert.match(KNOWLEDGE_PREMISE_PROMPT, /letter for letter/);
+});
+
+test('R4 wiring: the premise is asked about before the private review, long clauses then go to step 3, and a retry is owed at the next turn', async () => {
+  const LONG = 'Devrin Sallowmere, who owes the Harbour Bank a season of tolls, hired the scribe Mira Fen in secret to counterfeit a treaty annex and carry it to the hall';
+  premiseWorld(PREM.replace(GOOD[0], LONG)); const order = [], real = global.callGM;
+  try {
+    global.callGM = async (user, sys) => {
+      if (sys === KNOWLEDGE_PREMISE_PROMPT) { order.push('premise'); return secrets([LONG, GOOD[1]]); }
+      if (sys === KNOWLEDGE_SPLIT_PROMPT) { order.push('split'); const row = JSON.parse(user).records[0]; assert.equal(row.text, LONG); return JSON.stringify({ split: [{ ref: row.ref, claims: ['Devrin Sallowmere owes the Harbour Bank a season of tolls.', 'Devrin Sallowmere hired the scribe Mira Fen in secret to counterfeit a treaty annex.', 'Mira Fen was to carry the treaty annex to the hall.'] }] }); }
+      order.push('review'); assert.equal(worldState.knowledge.premiseOwed, undefined, 'the review reads a registry that already holds the premise\'s secrets'); return JSON.stringify({ facts: [] });
+    };
+    await knowledgePrepare(worldState, memory);
+    assert.deepEqual(order, ['premise', 'review', 'split']);
+    assert.equal(worldState.knowledge.pending, undefined);
+    assert.equal(worldState.knowledge.facts.filter(f => f.intake === 'part').length, 3, 'the long clause is restated as claims, each a record of the premise');
+    assert.ok(worldState.knowledge.facts.filter(f => f.intake === 'part').every(f => f.source.path === 'premise' && knowledgeOpen(worldState, f)));
+    await knowledgePrepare(worldState, memory); assert.equal(order.length, 3, 'prepared once');
+  } finally { global.callGM = real; }
+  const g = read('game.js');
+  assert.ok(g.indexOf('(worldState.knowledge.pending||knowledgePremiseOwed(worldState)||knowledgeSplitOwed(worldState.knowledge).length)') >= 0, 'a turn prepares the registry while the premise is still owed');
+  assert.match(read('knowledge.js'), /if\(ws\.knowledge\.pending\)await knowledgeReview\(ws,mem\);/);
+});
+
 test('wiring: the suite is in the gate, and the note and the check read the one predicate', () => {
   assert.ok(read('dev/run-standalone-suites.js').indexOf('"dev/tests-874-story-feed.js"') >= 0, 'run-tests runs this suite');
   const k = read('knowledge.js');

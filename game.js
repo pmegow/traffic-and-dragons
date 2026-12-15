@@ -3204,7 +3204,7 @@ async function sendAction(override,opts){
     // out-of-character instruction (#74 ②: GM narrated, was corrected, complied, then narrated
     // again next question). Its context now comes from buildTableTalkPrompt instead, including
     // a TT-only history. kind:"tabletalk" gives it its own Usage-modal bucket.
-    if(!isTT&&worldState.knowledge&&(worldState.knowledge.pending||knowledgeSplitOwed(worldState.knowledge).length))await knowledgePrepare(worldState,memory);
+    if(!isTT&&worldState.knowledge&&(worldState.knowledge.pending||knowledgePremiseOwed(worldState)||knowledgeSplitOwed(worldState.knowledge).length))await knowledgePrepare(worldState,memory);
     var _mapTurnContext=(!isTT&&typeof atlasDiscoveryContext==="function"&&atlasKnowledgeActive())?atlasDiscoveryContext():null;
     var _wantPlayerDice=(typeof playerRollsDice!=="undefined"&&!!playerRollsDice);/* #839: snapshot at send time so toggling playerRollsDice OFF mid-flight cannot drop the GM's [CHECK:] */
     var _refusalRetried=false;/* #323/#335: ONE narrate-the-beat retry per turn, whichever refusal shape arrives first */

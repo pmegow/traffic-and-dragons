@@ -59,7 +59,7 @@ var registry = [
   { label: "preparing the registry does not ask for the split", find: "  await knowledgeSplitSettle(ws,mem);\n}", replace: "}", mustFail: TW }
 ];
 var game = [
-  { label: "a campaign whose long secrets are owed a split is not prepared at its next turn", find: "(worldState.knowledge.pending||knowledgeSplitOwed(worldState.knowledge).length)", replace: "(worldState.knowledge.pending)", mustFail: TW }
+  { label: "a campaign whose long secrets are owed a split is not prepared at its next turn", find: "(worldState.knowledge.pending||knowledgePremiseOwed(worldState)||knowledgeSplitOwed(worldState.knowledge).length)", replace: "(worldState.knowledge.pending||knowledgePremiseOwed(worldState))", mustFail: TW }
 ];
 var gate = [
   { label: "the suite is not in the gate", find: '  "dev/tests-869-knowledge-intake.js",/*', replace: "  /*", mustFail: TW }

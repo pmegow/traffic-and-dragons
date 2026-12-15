@@ -192,7 +192,7 @@ test('wiring: the registry is prepared before play, the split follows the privat
   const k = read('knowledge.js'), g = read('game.js');
   const p = k.indexOf('async function knowledgePrepare(ws,mem){'), s = k.indexOf('  await knowledgeSplitSettle(ws,mem);', p), e = k.indexOf('\n}\n', p);
   assert.ok(p > 0 && s > p && s < e, 'knowledgePrepare ends with the split');
-  assert.ok(g.indexOf('    if(!isTT&&worldState.knowledge&&(worldState.knowledge.pending||knowledgeSplitOwed(worldState.knowledge).length))await knowledgePrepare(worldState,memory);') > 0, 'a turn prepares when a split is owed');
+  assert.ok(g.indexOf('    if(!isTT&&worldState.knowledge&&(worldState.knowledge.pending||knowledgePremiseOwed(worldState)||knowledgeSplitOwed(worldState.knowledge).length))await knowledgePrepare(worldState,memory);') > 0, 'a turn prepares when a split is owed');
   assert.ok(g.indexOf('    await knowledgePrepare(worldState,memory);') > 0, 'and so does the opening');
   assert.equal(k.split('KNOWLEDGE_SPLIT_PROMPT,').length - 1, 1, 'one request');
   assert.ok(read('dev/run-standalone-suites.js').indexOf('"dev/tests-869-knowledge-intake.js"') > 0, 'this suite is in the gate');
