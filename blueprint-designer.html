@@ -296,7 +296,7 @@ textarea.bpf{resize:vertical;line-height:21px;height:65px;min-height:65px;paddin
 // Designer version — SEPARATE from the game's APP_VERSION (user call 2026-07-05; the designer
 // is its own tool). Bump on every designer change; the engine version rides as a suffix in the
 // header because blueprint schema compatibility tracks the ENGINE, not this page.
-var BP_DESIGNER_VERSION="v1.14";
+var BP_DESIGNER_VERSION="v1.15";
 var ARC_TYPES=["","combat","investigation","exploration","social"];
 var bp=null,dirty=false,editionBaseline=null,editionSaving=false;
 /* audit 2026-11-19, X6/X7: bpDoc counts the DOCUMENTS this page has held — it goes up when the working copy is replaced by
@@ -542,7 +542,7 @@ function render(){
     +fld("Starting region",txt("meta",0,0,"startingRegion",bp.startingRegion,"e.g. Varisia"))
     +fld("Opening time (optional, 24h)",txt("meta",0,0,"startingTime",bp.startingTime||"","e.g. 00:00 for midnight — blank opens at dawn"))
     +"</div>"
-    +fldB("Premise *","meta",0,0,"premise","Premise",ta("meta",0,0,"premise",bp.premise,"One paragraph: the world, the threat, why it matters."));
+    +fldB("Premise *","meta",0,0,"premise","Premise",ta("meta",0,0,"premise",bp.premise,"One paragraph: the world, the threat, why it matters."))+premiseActsNote();
   }
   h+="</div>";
   // Acts
@@ -843,6 +843,7 @@ function onField(e){
   var v=t.type==="checkbox"?t.checked:t.value;
   bpFieldSet(sec,i,j,k,v);
   if((sec==="npc"||sec==="creature")&&(k==="desc"||k==="altDesc"))formSpoilPaint(sec,i,k,v);/* #821 */
+  if(sec==="meta"&&k==="premise")premiseActsPaint();/* #874 R3 */
   markDirty();
   if(sec==="rule"||k==="name"&&sec!=="meta")return; // card labels refresh on next structural render
   updateCounts();
@@ -1294,6 +1295,15 @@ var FORM_START_CHOICES=[["true","True form"],["alternate","Alternate form"],["st
 function formSpoilText(text){
   var w=formSpoilerWords(text);
   return w.length?"The player reads this, and the GM narrates from it. "+w.map(function(x){return "“"+x+"”";}).join(", ")+(w.length>1?" give":" gives")+" the other form away: describe only what the hero would see.":"";
+}
+/* #874 R3 (owner 2026-12-14): THE PREMISE NAMES A LATER ACT. The GM is sent the premise whole from the first turn, so an
+   act's plan written there is known from the start. The rule and the words are DesignerActs' (designer-acts.js); this
+   is the note under the premise field, drawn with the Main tab and painted again while the author types (the large
+   editor writes through the same handler). A warning only: nothing is refused and nothing is rewritten. */
+function premiseActsNote(){var t=DesignerActs.premiseActsText(bp.premise,bp.acts);return "<p class='form-spoil' role='status' data-premise-acts='1'"+(t?"":" hidden")+">"+esc(t)+"</p>";}
+function premiseActsPaint(){
+  var el=document.querySelector("[data-premise-acts]");if(!el)return;
+  var t=DesignerActs.premiseActsText(bp.premise,bp.acts);el.textContent=t;el.hidden=!t;
 }
 function formSpoilNote(sec,i,k,text){var t=formSpoilText(text);return "<p class='form-spoil' role='status' data-spoil='"+sec+"-"+i+"-"+k+"'"+(t?"":" hidden")+">"+esc(t)+"</p>";}
 function formSpoilPaint(sec,i,k,text){

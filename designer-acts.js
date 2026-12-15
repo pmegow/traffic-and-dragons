@@ -40,6 +40,49 @@
     });});
     writes.forEach(function(write){write();});bp.acts=next;
   }
-  var api={all:all,problem:problem,selection:selection,choose:choose,restructure:restructure};
+  /* #874 R3 (owner 2026-12-14): THE LATER ACTS A PREMISE NAMES. The GM is sent the premise whole from the first turn,
+     so an act's plan written there is known from the start, whatever the game holds back of the act itself. An act is
+     named by its number (Act 2, Act II, act two, the second act) or by its own title set as a heading: followed by a
+     colon, or opening a line and closed by a full stop, a colon, a dash or the line's end. A title inside a sentence is
+     an ordinary name: an act is often named for a place the premise may speak of ("two never came back from the
+     Thornlight Weald"). The first act is never reported: it is in play from the start. Pure. The page warns from this
+     and refuses nothing. */
+  var ACT_NUMBER_WORDS=["","one","two","three","four","five","six","seven","eight","nine","ten"];
+  var ACT_ORDINAL_WORDS=["","first","second","third","fourth","fifth","sixth","seventh","eighth","ninth","tenth"];
+  function romanNumber(s){
+    var v={I:1,V:5,X:10},n=0,i,a,b;
+    s=s.toUpperCase();/* which letters count as a numeral is the caller's pattern alone */
+    for(i=0;i<s.length;i++){a=v[s.charAt(i)];b=v[s.charAt(i+1)]||0;n+=a<b?-a:a;}
+    return n;
+  }
+  function premiseActs(premise,acts){
+    var text=typeof premise==="string"?premise:"",low=text.toLowerCase(),list=Array.isArray(acts)?acts:[],found={},out=[],m,i;
+    function note(n,words){if(n>=2&&!found[n])found[n]=words;}
+    var digits=/\bact\s+(\d{1,2})\b/gi,roman=/\b(?:act|Act|ACT)\s+([IVX]{1,4})\b/g;
+    var words=new RegExp("\\bact\\s+("+ACT_NUMBER_WORDS.slice(1).join("|")+")\\b","gi"),ordinals=new RegExp("\\b("+ACT_ORDINAL_WORDS.slice(1).join("|")+")\\s+act\\b","gi");
+    while((m=digits.exec(text)))note(Number(m[1]),m[0]);
+    while((m=roman.exec(text)))note(romanNumber(m[1]),m[0]);
+    while((m=words.exec(text)))note(ACT_NUMBER_WORDS.indexOf(m[1].toLowerCase()),m[0]);
+    while((m=ordinals.exec(text)))note(ACT_ORDINAL_WORDS.indexOf(m[1].toLowerCase()),m[0]);
+    for(i=1;i<list.length;i++){
+      var title=actTitle(list[i]).toLowerCase(),at=-1;
+      if(!title)continue;
+      while((at=low.indexOf(title,at+1))>=0){
+        var after=low.slice(at+title.length),opens=/(^|\n)[ \t]*$/.test(low.slice(0,at));
+        if(!/^[ \t]*:/.test(after)&&!(opens&&/^[ \t]*([.\u2014\u2013-]|\r?\n|$)/.test(after)))continue;
+        note(i+1,text.substr(at,title.length));break;
+      }
+    }
+    Object.keys(found).map(Number).sort(function(x,y){return x-y;}).forEach(function(n){out.push({act:n,title:actTitle(list[n-1]),words:found[n]});});
+    return out;
+  }
+  function actTitle(act){return act&&typeof act.title==="string"?act.title.replace(/\s+/g," ").trim():"";}
+  function premiseActsText(premise,acts){
+    var names=premiseActs(premise,acts).map(function(r){return "Act "+r.act+(r.title?" (“"+r.title+"”)":"");});
+    if(!names.length)return "";
+    var last=names.pop();
+    return "The premise names "+(names.length?names.join(", ")+" and ":"")+last+". The storyteller reads the whole premise from the first turn, so what it says of a later act is known from the start. Keep each act’s plan in that act’s own fields: the game holds those back until the story gets there.";
+  }
+  var api={all:all,problem:problem,selection:selection,choose:choose,restructure:restructure,premiseActs:premiseActs,premiseActsText:premiseActsText};
   if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.DesignerActs=api;
 })(this);

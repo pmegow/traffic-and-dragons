@@ -5,7 +5,7 @@
   "tone": "high",
   "startingLocation": "The Boundary Clearing",
   "startingRegion": "The Tanglewood Borderlands",
-  "premise": "The Forest Court of Glimmerveil and the Fen Court of the Stillwaters have kept an uneasy peace for centuries. Now Prince Auden is missing, each border incident is blamed on the other court, and the birds have begun to fall silent. A mortal caught at a thinning boundary wakes in the Fae Realm amid a skirmish. The Forest King offers passage home in exchange for his son's safe return.\n\nAct I: Beneath the Green Crown. Survive the border clash, meet the Forest King, and follow a messenger's accusation into the beautiful, increasingly dangerous marsh. The supposed prison holds no prince.\n\nAct II: A Tale of Two Crowns. King Stillwater denies taking Auden: his daughter, Princess Willow, has vanished too. An identical accusation names the Forest King. Seek the Willow Mother's counsel, carry the second king's account back to Glimmerveil, and follow a goblin ambush to an abandoned mine beneath the disputed border.\n\nAct III: The Crown Below. Goblin King Grist has imprisoned both heirs in the Down Below. Forged messages, disguised raiders, and iron wards are driving the courts toward war so he can seize their exhausted kingdoms. In captivity Auden and Willow have become allies and fallen in love. Free them, expose the plot, and escape before the goblins finish provoking the armies.\n\nAct IV: Where the Silence Ends. Return the heirs and bring the evidence before both fathers. Auden and Willow choose to wed and unite their kingdoms, despite their fathers' objections. Help turn their intention into a workable peace, then choose between a life in the Fae Realm and the promised road home.\n\nGM truth: Grist is the kidnapper; neither father ordered an abduction. Both realms contain kindness, danger, and people who want the war stopped. Ebonfeather drew the mortal through the opening boundary hoping an outsider could act between the courts; his part is revealed in Act III. The outlined path is an invitation: honor clever shortcuts, negotiated access, early discoveries, and the consequences of failure. The heirs' feelings are their own; peace and the player's passage must not depend on forcing a wedding.",
+  "premise": "The Forest Court of Glimmerveil and the Fen Court of the Stillwaters have kept an uneasy peace for centuries. Now Prince Auden is missing, each border incident is blamed on the other court, and the birds have begun to fall silent. A mortal caught at a thinning boundary wakes in the Fae Realm amid a skirmish. The Forest King offers passage home in exchange for his son's safe return.\n\nGM truth: Grist is the kidnapper; neither father ordered an abduction. Both realms contain kindness, danger, and people who want the war stopped. Ebonfeather drew the mortal through the opening boundary hoping an outsider could act between the courts; he keeps his part to himself until he chooses to admit it. The outlined path is an invitation: honor clever shortcuts, negotiated access, early discoveries, and the consequences of failure. The heirs' feelings are their own; peace and the player's passage must not depend on forcing a wedding.",
   "acts": [
     {
       "title": "Beneath the Green Crown",
@@ -373,7 +373,7 @@
   "customClasses": [],
   "startingTime": "",
   "kind": "adventure",
-  "version": "1.02",
+  "version": "1.03",
   "releaseStatus": "release-candidate",
   "catalogId": "the_silence_between_leaves"
 }

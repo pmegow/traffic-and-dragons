@@ -58,7 +58,7 @@ test('authored fields meet designer publication limits',()=>{
  const long=blueprintTextFields(authored).filter(f=>typeof f.owner[f.key]==='string'&&f.owner[f.key].length>f.limit);assert.deepEqual(long.map(f=>f.path),[]);
 });
 test('edition advances without changing catalog identity or status',()=>{
- assert.equal(authored.version,'1.02');assert.equal(authored.releaseStatus,'release-candidate');assert.equal(authored.catalogId,'the_silence_between_leaves');
+ assert.equal(authored.version,'1.03');assert.equal(authored.releaseStatus,'release-candidate');assert.equal(authored.catalogId,'the_silence_between_leaves');
  const rows=JSON.parse(fs.readFileSync(path.join(__dirname,'../samples/catalog.json'),'utf8'));const row=rows.find(r=>r.file==='the_silence_between_leaves.blueprint');assert(row);assert.equal(row.name,authored.name);assert.equal(row.author,authored.author||'');
 });
 console.log('#722 '+passed+' passed, '+failures+' failed');process.exitCode=failures?1:0;
