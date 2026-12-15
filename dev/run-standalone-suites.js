@@ -92,10 +92,11 @@ var SUITES = [
   "dev/tests-633-companion-talk.js",/* #633: talk to your character — read-only, in their own voice, through the hear row; the engine pin *//* #631: the Car Mode seam — car-commands/car-session/audio-session name nothing outside themselves; CAR_HOST matches CAR_HOST_ROWS */
   "dev/tests-652-pre-push.js",/* #652: the pre-push runs every Chrome-driven suite — the derived list, red on one failure, loud without Chrome, parity requires the installed hook */
   "dev/tests-872-usage-units.js",/* #872: one unit for recorded usage — Gemini's `in` is uncached input, the meter's share, no cache read priced at $0 */
-  "dev/tests-873-sweep-shards.js",
+  "dev/tests-873-sweep-shards.js",/* #873: the sabotage sweep dealt across parallel CI jobs — the deal, --shard in both runners, the workflow pins */
   "dev/tests-871-settled-payments.js",/* #871: what closed quests already paid, said to the GM */
   "dev/tests-877-companions-in-combat.js",/* #877: who fights beside the player, in the combat panel and the combat block */
-  "dev/tests-878-lasting-appearance.js",/* #878: a model-written sheet keeps lasting features only; the mark is editable *//* #873: the sabotage sweep dealt across parallel CI jobs — the deal, --shard in both runners, the workflow pins */
+  "dev/tests-878-lasting-appearance.js",/* #878: a model-written sheet keeps lasting features only; the mark is editable */
+  "dev/tests-883-pretty-urls.js",/* #883: the service worker serves /home, /faq, /signup and /invitation network-first */
   "dev/tests-646-ci-status.js",/* #646: the CI verdict at session start — the real six-day red, unknown never green, session-check relays it */
   "dev/tests-651-qa-activity.js",/* #651: the QA Agent Activity section — the parser lifted out of bug_tracker.html by its markers, run over the real DOC/QA_ACTIVITY.md and hostile shapes */
   "dev/tests-general-audio.js",
