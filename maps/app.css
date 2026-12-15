@@ -298,11 +298,9 @@ body.play #version { margin-left: auto; }
 .cam-controls .row > label { flex: 0 0 54px; color: var(--soft); font-size: 12px; }
 .cam-controls .row > label.cam-lbl-sm { flex: 0 0 auto; margin-left: 6px; }
 .cam-controls .row > select, .cam-controls .row > input[type="text"] { flex: 1; min-width: 0; }
-.cam-key-box { padding: 8px 10px; border: 1px solid var(--edge); border-radius: 4px; background: var(--paper); display: flex; flex-direction: column; gap: 6px; }
-.cam-key-box[hidden] { display: none; }
-.cam-key-box .row { display: flex; align-items: center; gap: 8px; }
-.cam-key-box .row > label { flex: 0 0 70px; color: var(--soft); font-size: 12px; }
-.cam-key-box .row > input { flex: 1; min-width: 0; }
+.cam-settings { padding: 7px 10px; border: 1px solid var(--edge); border-radius: 4px; background: var(--paper); }
+.cam-settings > summary { font-size: 12px; }
+.cam-settings .ai-settings-body .row > label { flex: 0 0 68px; }
 .cam-prompt-box { display: flex; flex-direction: column; gap: 5px; }
 .cam-prompt-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .cam-prompt-head > label { font-size: 12px; color: var(--soft); font-weight: 500; }

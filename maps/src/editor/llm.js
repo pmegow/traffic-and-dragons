@@ -211,7 +211,7 @@ const providerOf = provider => {
 };
 
 export function loadLlmConfig() {
-  const base = { provider: "anthropic", models: {}, keys: {} };
+  const base = { provider: "anthropic", models: {}, keys: {}, imageProvider: null, imageModels: {} };
   try {
     const raw = localStorage.getItem(STORE_KEY);
     if (!raw) return base;
@@ -220,6 +220,8 @@ export function loadLlmConfig() {
       if (Object.hasOwn(PROVIDERS, parsed.provider)) base.provider = parsed.provider;
       if (parsed.models && typeof parsed.models === "object") base.models = { ...parsed.models };
       if (parsed.keys && typeof parsed.keys === "object") base.keys = { ...parsed.keys };
+      if (Object.hasOwn(IMAGE_PROVIDERS, parsed.imageProvider)) base.imageProvider = parsed.imageProvider;
+      if (parsed.imageModels && typeof parsed.imageModels === "object") base.imageModels = { ...parsed.imageModels };
     }
   } catch { /* private browsing or invalid storage */ }
   return base;
@@ -275,21 +277,44 @@ export function parseProviderModels(provider, payload) {
 
 // Probe the optional local dev proxy (tools/serve.js). On static hosting this returns all false gracefully.
 export async function probeLocalProxy() {
-  const none = Object.fromEntries(Object.keys(PROVIDERS).map(p => [p, false]));
+  const names = [...new Set([...Object.keys(PROVIDERS), ...Object.keys(IMAGE_PROVIDERS)])];
+  const none = Object.fromEntries(names.map(p => [p, false]));
   try {
     const res = await fetch("/api/llm-status", { cache: "no-store" });
     if (!res.ok) return none;
     const ct = res.headers.get("content-type") || "";
     if (!ct.includes("application/json")) return none;
     const data = await res.json();
-    const p = data && data.providers;
-    return p ? Object.fromEntries(Object.keys(PROVIDERS).map(k => [k, !!p[k]])) : none;
+    const p = (data && data.providers) || {};
+    const ip = (data && data.imageProviders) || {};
+    return Object.fromEntries(names.map(k => [k, Boolean(p[k] || ip[k])]));
   } catch { return none; }
 }
 
-// What a vendor (or the proxy) said went wrong, out of whichever shape it answered in.
+function formatDetail(d) {
+  if (!d) return "";
+  if (typeof d === "string") return d;
+  if (Array.isArray(d)) {
+    return d.map(x => {
+      if (typeof x === "string") return x;
+      if (x && typeof x === "object") {
+        const where = Array.isArray(x.loc) ? x.loc.join(".") : "";
+        return (where ? where + ": " : "") + (x.msg || x.message || JSON.stringify(x));
+      }
+      return String(x);
+    }).filter(Boolean).join("; ");
+  }
+  if (typeof d === "object") return d.message || JSON.stringify(d);
+  return String(d);
+}
+
+// What a vendor (or the proxy) said went wrong, out of whichever shape it answered in (including fal.ai's `detail` array).
 function errorDetail(status, data, fallback) {
-  return (data && ((data.error && (data.error.message || (typeof data.error === "string" ? data.error : ""))) || data.message)) || fallback || ("HTTP " + status);
+  return (data && (
+    (data.error && (data.error.message || (typeof data.error === "string" ? data.error : "")))
+    || formatDetail(data.detail)
+    || data.message
+  )) || fallback || ("HTTP " + status);
 }
 
 // Ask for JSON; an answer that is not ok is thrown, with the vendor's reason: `message` for a person, and `status`
@@ -410,12 +435,38 @@ export async function callLlm({ provider, model, apiKey, useProxy = false, syste
   throw new Error(`No API key configured for ${entry.word}. Open AI Settings to paste your key (or set an env key for tools/serve.js).`);
 }
 
-// ── NANO BANANA 3 IMAGE GENERATION (TODO row 79) ──
-export const IMAGE_MODELS = [
-  { id: "gemini-nano-banana-3", label: "Nano Banana 3 (gemini-nano-banana-3)" },
-  { id: "gemini-3-pro-image", label: "Nano Banana Pro (gemini-3-pro-image)" },
-  { id: "gemini-3.1-flash-image", label: "Nano Banana 2 (gemini-3.1-flash-image)" }
-];
+// ── IMAGE GENERATION PROVIDERS: GOOGLE GEMINI & FAL.AI (TODO rows 79, 112) ──
+const FAL_API = "https://fal.run";
+const FAL_IMAGE_SIZE = {
+  "16:9": "landscape_16_9",
+  "4:3": "landscape_4_3",
+  "1:1": "square_hd",
+  "3:2": { width: 1536, height: 1024 }
+};
+const falAspectBody = (resolution = "1K") => ({ prompt, referencePngBase64 = null, aspectRatio = "16:9" }) => ({
+  prompt,
+  ...(referencePngBase64 ? { image_urls: ["data:image/png;base64," + referencePngBase64] } : {}),
+  aspect_ratio: aspectRatio,
+  resolution,
+  num_images: 1
+});
+const falSizeBody = (extra = {}) => ({ prompt, referencePngBase64 = null, aspectRatio = "16:9" }) => ({
+  prompt,
+  ...(referencePngBase64 ? { image_urls: ["data:image/png;base64," + referencePngBase64] } : {}),
+  image_size: FAL_IMAGE_SIZE[aspectRatio] || "landscape_16_9",
+  ...extra,
+  num_images: 1
+});
+
+function bytesToBase64(bytes) {
+  if (typeof Buffer !== "undefined") return Buffer.from(bytes).toString("base64");
+  let bin = "";
+  const CHUNK = 0x8000;
+  for (let i = 0; i < bytes.length; i += CHUNK) {
+    bin += String.fromCharCode(...bytes.subarray(i, i + CHUNK));
+  }
+  return btoa(bin);
+}
 
 // Extract the generated base64 image + optional caption from a Gemini generateContent response (pure, unit-tested).
 export function extractImagePart(data) {
@@ -437,7 +488,18 @@ export function extractImagePart(data) {
   return { mimeType, data: imgData, caption: captions.join("\n") };
 }
 
-// Where an image request goes, and its body: shared by the browser's direct call and the proxy.
+// Extract an image URL or inline data URI + optional caption from a fal.ai image response (pure, unit-tested).
+export function extractFalImage(data) {
+  const img = (data && Array.isArray(data.images) && data.images[0]) || (data && data.image) || null;
+  const rawUrl = img && typeof img.url === "string" ? img.url.trim() : "";
+  const caption = (data && typeof data.description === "string" ? data.description : "").trim();
+  if (!rawUrl) return { mimeType: null, data: null, url: null, caption };
+  const m = rawUrl.match(/^data:(image\/[a-z0-9.+-]+);base64,(.+)$/i);
+  if (m) return { mimeType: m[1].toLowerCase(), data: m[2], url: null, caption };
+  return { mimeType: (img && img.content_type) || "image/png", data: null, url: rawUrl, caption };
+}
+
+// Where a Gemini image request goes, and its body: kept exported for callers & tests.
 export const imageEndpoint = model => PROVIDERS.gemini.endpoint(model);
 export function imageRequestBody({ prompt, referencePngBase64 = null, aspectRatio = "16:9" }) {
   const parts = [{ text: prompt }];
@@ -445,42 +507,172 @@ export function imageRequestBody({ prompt, referencePngBase64 = null, aspectRati
   return { contents: [{ role: "user", parts }], generationConfig: { responseModalities: ["TEXT", "IMAGE"], imageConfig: { aspectRatio } } };
 }
 
-export async function callNanoBanana({
-  model = "gemini-nano-banana-3",
+// Each image rendering vendor is an entry here (mirroring PROVIDERS): its display copy, key hints, env vars,
+// model table, endpoint, auth headers, request body builder, response extractor, and optional error hints.
+export const IMAGE_PROVIDERS = {
+  gemini: {
+    word: "Google (Gemini)",
+    shortWord: "Gemini",
+    envKeys: ["GEMINI_API_KEY"],
+    keyLabel: "Gemini key",
+    keyPlaceholder: "AIza… (Google Gemini API key)",
+    defaultModel: "gemini-nano-banana-3",
+    models: [
+      { id: "gemini-nano-banana-3", label: "Nano Banana 3 (gemini-nano-banana-3)" },
+      { id: "gemini-3-pro-image", label: "Nano Banana Pro (gemini-3-pro-image)" },
+      { id: "gemini-3.1-flash-image", label: "Nano Banana 2 (gemini-3.1-flash-image)" }
+    ],
+    help: {
+      title: "How to add your Google Gemini API key:",
+      site: "aistudio.google.com/apikey",
+      url: "https://aistudio.google.com/apikey",
+      steps: [
+        "Sign in with a Google account at aistudio.google.com/apikey.",
+        "Click “Create API key” and copy it (starts with AIza…).",
+        "Paste it above — it is shared with the AI Assistant and stored only in this browser."
+      ]
+    },
+    endpoint: model => PROVIDERS.gemini.endpoint(model || "gemini-nano-banana-3"),
+    headers: apiKey => PROVIDERS.gemini.headers(apiKey),
+    request: ({ prompt, referencePngBase64 = null, aspectRatio = "16:9" }) =>
+      imageRequestBody({ prompt, referencePngBase64, aspectRatio }),
+    extract: extractImagePart,
+    onError(err, model) {
+      if (err && err.status === 404 && model === "gemini-nano-banana-3") {
+        return new Error(err.message + " — If your Gemini key does not yet have gemini-nano-banana-3 enabled, pick Nano Banana Pro or Nano Banana 2 in the Model dropdown above.");
+      }
+      return err;
+    }
+  },
+  fal: {
+    word: "fal.ai",
+    shortWord: "fal.ai",
+    envKeys: ["FAL_KEY", "FAL_API_KEY"],
+    keyLabel: "fal.ai key",
+    keyPlaceholder: "key_id:key_secret or fal_key_…",
+    defaultModel: "google/nano-banana-3",
+    models: [
+      { id: "google/nano-banana-3", label: "Nano Banana 3 (google/nano-banana-3)", editId: "google/nano-banana-3/edit", body: falAspectBody("1K") },
+      { id: "fal-ai/nano-banana-pro", label: "Nano Banana Pro (fal-ai/nano-banana-pro)", editId: "fal-ai/nano-banana-pro/edit", body: falAspectBody("1K") },
+      { id: "fal-ai/nano-banana-2", label: "Nano Banana 2 (fal-ai/nano-banana-2)", editId: "fal-ai/nano-banana-2/edit", body: falAspectBody("1K") },
+      { id: "openai/gpt-image-2", label: "GPT Image 2 (openai/gpt-image-2)", editId: "openai/gpt-image-2/edit", body: falSizeBody({ quality: "medium" }) },
+      { id: "xai/grok-imagine-image", label: "Grok Imagine (xai/grok-imagine-image)", editId: "xai/grok-imagine-image/edit", body: falAspectBody("1k") }
+    ],
+    help: {
+      title: "How to add your fal.ai API key:",
+      site: "fal.ai/dashboard/keys",
+      url: "https://fal.ai/dashboard/keys",
+      steps: [
+        "Sign in at fal.ai/dashboard/keys.",
+        "Click “Add key”, give it a name, and copy the full key (key_id:key_secret or fal_key_…).",
+        "Paste it above — it is stored only in this browser and sent directly to fal.run."
+      ]
+    },
+    endpoint(model, { referencePngBase64 = null } = {}) {
+      const m = IMAGE_PROVIDERS.fal.models.find(x => x.id === model);
+      const path = (referencePngBase64 && m && m.editId) ? m.editId : (model || IMAGE_PROVIDERS.fal.defaultModel);
+      return `${FAL_API}/${path}`;
+    },
+    headers: apiKey => ({ Authorization: "Key " + String(apiKey || "").trim().replace(/^Key\s+/i, "") }),
+    request({ model, prompt, referencePngBase64 = null, aspectRatio = "16:9" }) {
+      const m = IMAGE_PROVIDERS.fal.models.find(x => x.id === model);
+      const build = (m && m.body) || falAspectBody("1K");
+      return build({ prompt, referencePngBase64, aspectRatio });
+    },
+    extract: extractFalImage
+  }
+};
+
+export const IMAGE_MODELS = IMAGE_PROVIDERS.gemini.models;
+
+const imageProviderOf = provider => {
+  if (!Object.hasOwn(IMAGE_PROVIDERS, provider)) throw new Error("Unknown image provider: " + provider);
+  return IMAGE_PROVIDERS[provider];
+};
+
+// Recognize unmistakable Gemini (`AIza…`) or fal.ai (`id:secret` / `fal_key_…`) keys; returns null when ambiguous.
+export function detectImageKeyProvider(rawKey) {
+  const k = String(rawKey || "").trim();
+  if (!k) return null;
+  if (/^AIza[0-9A-Za-z_-]{20,}$/.test(k)) return "gemini";
+  if (/^(?:Key\s+)?(?:fal_key_\S+|[\w-]{8,}:[\w-]{16,})$/i.test(k)) return "fal";
+  return null;
+}
+
+export function resolveImageProvider(cfg, proxyStatus = {}) {
+  if (cfg && Object.hasOwn(IMAGE_PROVIDERS, cfg.imageProvider)) return cfg.imageProvider;
+  const hasGem = Boolean((cfg && keyFor(cfg, "gemini")) || proxyStatus.gemini);
+  const hasFal = Boolean((cfg && keyFor(cfg, "fal")) || proxyStatus.fal);
+  if (hasFal && !hasGem) return "fal";
+  return "gemini";
+}
+
+export function imageModelFor(cfg, provider = "gemini") {
+  const entry = imageProviderOf(provider);
+  const saved = cfg && cfg.imageModels && cfg.imageModels[provider];
+  return saved && entry.models.some(m => m.id === saved) ? saved : entry.defaultModel;
+}
+
+// One image generation request through an IMAGE_PROVIDERS entry (shared by browser BYOK, local proxy, and tests).
+export async function askImageProvider(provider, { model, apiKey, prompt, referencePngBase64 = null, aspectRatio = "16:9" }, { fetchFn = fetch, allowUrlFallback = false } = {}) {
+  const entry = imageProviderOf(provider);
+  const chosenModel = (model || entry.defaultModel).trim();
+  let data;
+  try {
+    data = await askJson(fetchFn, entry.endpoint(chosenModel, { referencePngBase64 }), {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...entry.headers(apiKey) },
+      body: JSON.stringify(entry.request({ model: chosenModel, prompt, referencePngBase64, aspectRatio }))
+    });
+  } catch (e) {
+    throw (entry.onError ? entry.onError(e, chosenModel) : e);
+  }
+  const out = entry.extract(data);
+  if (out.data) return { mimeType: out.mimeType || "image/png", data: out.data, caption: out.caption || "" };
+  if (out.url) {
+    try {
+      const imgRes = await fetchFn(out.url);
+      if (!imgRes.ok) throw new Error(`Could not fetch generated image (HTTP ${imgRes.status}).`);
+      const buf = await imgRes.arrayBuffer();
+      const ct = (imgRes.headers && imgRes.headers.get && imgRes.headers.get("content-type")) || "";
+      const mimeType = /^image\/[a-z0-9.+-]+/i.test(ct) ? ct.split(";")[0].trim().toLowerCase() : (out.mimeType || "image/png");
+      return { mimeType, data: bytesToBase64(new Uint8Array(buf)), caption: out.caption || "" };
+    } catch (e) {
+      if (allowUrlFallback) return { mimeType: out.mimeType || "image/png", data: null, url: out.url, caption: out.caption || "" };
+      throw e;
+    }
+  }
+  throw new Error(out.caption || `${chosenModel} returned no image.`);
+}
+
+export async function callImageProvider({
+  provider = "gemini",
+  model,
   apiKey,
   useProxy = false,
   prompt,
   referencePngBase64 = null,
   aspectRatio = "16:9"
 }) {
-  const chosenModel = (model || "gemini-nano-banana-3").trim();
+  const entry = imageProviderOf(provider);
+  const chosenModel = (model || entry.defaultModel).trim();
   const key = (apiKey || "").trim();
   if (key) {
-    let data;
-    try {
-      data = await askJson(fetch, imageEndpoint(chosenModel), {
-        method: "POST",
-        headers: { "Content-Type": "application/json", ...PROVIDERS.gemini.headers(key) },
-        body: JSON.stringify(imageRequestBody({ prompt, referencePngBase64, aspectRatio }))
-      });
-    } catch (e) {
-      if (e.status === 404 && chosenModel === "gemini-nano-banana-3") {
-        throw new Error(e.message + " — If your Gemini key does not yet have gemini-nano-banana-3 enabled, pick Nano Banana Pro or Nano Banana 2 in the Model dropdown above.");
-      }
-      throw e;
-    }
-    const out = extractImagePart(data);
-    if (!out.data) throw new Error(out.caption || `${chosenModel} returned no image.`);
-    return out;
+    return askImageProvider(provider, { model: chosenModel, apiKey: key, prompt, referencePngBase64, aspectRatio }, { fetchFn: fetch, allowUrlFallback: true });
   }
   if (useProxy) {
     const data = await askJson(fetch, "/api/llm-image", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ model: chosenModel, prompt, referencePngBase64, aspectRatio })
+      body: JSON.stringify({ provider, model: chosenModel, prompt, referencePngBase64, aspectRatio })
     });
-    if (!data || !data.data) throw new Error("Local proxy returned no image.");
-    return { mimeType: data.mimeType || "image/png", data: data.data, caption: data.caption || "" };
+    if (!data || (!data.data && !data.url)) throw new Error("Local proxy returned no image.");
+    return { mimeType: data.mimeType || "image/png", data: data.data || null, ...(data.url ? { url: data.url } : {}), caption: data.caption || "" };
   }
-  throw new Error("No Google Gemini API key configured. Paste your Gemini API key above (shared with AI Assistant) or set GEMINI_API_KEY in tools/serve.js.");
+  throw new Error(`No ${entry.word} API key configured. Paste your ${entry.keyLabel} above or set ${entry.envKeys.join(" / ")} in tools/serve.js.`);
+}
+
+// Kept as a compatibility alias for direct Gemini image calls.
+export function callNanoBanana(opts) {
+  return callImageProvider({ provider: "gemini", ...opts });
 }

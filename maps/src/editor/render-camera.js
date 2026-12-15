@@ -1,11 +1,14 @@
-// editor/render-camera.js — CAMERA VIEWPOINT RENDERER (TODO row 79):
+// editor/render-camera.js — CAMERA VIEWPOINT RENDERER (TODO rows 79, 105, 107, 112):
 // Captures a rotated top-down spatial reference crop around the selected GM Camera marker (oriented so UP = forward),
-// builds a first-person eye-level scene prompt via core/camera-view.js, and renders it using Nano Banana 3
-// (`gemini-nano-banana-3`, sharing the saved Google Gemini API key or local GEMINI_API_KEY env proxy).
+// builds a first-person eye-level scene prompt via core/camera-view.js, and renders it through IMAGE_PROVIDERS
+// (Google Gemini or fal.ai — BYOK in browser localStorage, or optional local GEMINI_API_KEY / FAL_KEY dev proxy).
 import { isCamera, cameraRay, describeCameraView, buildCameraPrompt, CAMERA_STYLES, META_LIMITS, TYPES, sheetOf, levelOf } from "../core/index.js";
 import { render } from "../view/render.js";
 import { openLightbox, compressImage } from "../view/lightbox.js";
-import { IMAGE_MODELS, loadLlmConfig, saveLlmConfig, keyFor, probeLocalProxy, callNanoBanana } from "./llm.js";
+import {
+  IMAGE_PROVIDERS, loadLlmConfig, saveLlmConfig, keyFor, probeLocalProxy,
+  callImageProvider, detectImageKeyProvider, resolveImageProvider, imageModelFor
+} from "./llm.js";
 import { makeFloating } from "./float.js";
 import { h } from "./dom.js";
 
@@ -81,7 +84,8 @@ function captureMapReference(app, view) {
 
 export function createCameraRenderer(app) {
   let cfg = loadLlmConfig();
-  let proxyStatus = { anthropic: false, openai: false, gemini: false };
+  let proxyStatus = { anthropic: false, openai: false, gemini: false, fal: false };
+  let activeProvider = resolveImageProvider(cfg, proxyStatus);
   let probed = false;
   let busy = false;
   let timer = null;
@@ -101,35 +105,46 @@ export function createCameraRenderer(app) {
     Object.entries(CAMERA_STYLES).map(([id, s]) => h("option", { value: id }, s.word)));
   const aspectSel = h("select", { "aria-label": "Aspect ratio" },
     ["16:9", "4:3", "1:1", "3:2"].map(a => h("option", { value: a }, a)));
-  const modelSel = h("select", { "aria-label": "Image model" },
-    IMAGE_MODELS.map(m => h("option", { value: m.id }, m.label)));
+  const providerSel = h("select", { id: "camProviderSelect", "aria-label": "Image provider" },
+    Object.entries(IMAGE_PROVIDERS).map(([id, p]) => h("option", { value: id }, p.word)));
+  const modelSel = h("select", { id: "camModelSelect", "aria-label": "Image model" });
   const useRefCb = h("input", { type: "checkbox", checked: false });
   const moodInput = h("input", { type: "text", placeholder: "Optional mood / lighting / details (e.g. rainy dusk, roaring fireplace)…", "aria-label": "Scene mood notes" });
 
-  // Inline Gemini API key bar (shown only when neither BYOK Gemini key nor local GEMINI_API_KEY env is ready)
-  const keyInput = h("input", { type: "password", autocomplete: "off", spellcheck: false, placeholder: "AIza… (Google Gemini API key)", "aria-label": "Google Gemini API key" });
-  const keyHelp = h("div", { class: "ai-help", hidden: true },
-    h("p", { class: "ai-help-title" }, "How to add your Google Gemini API key for Nano Banana 3:"),
-    h("ol", { class: "ai-help-steps" },
-      h("li", {}, "Sign in with a Google account at aistudio.google.com/apikey."),
-      h("li", {}, "Click “Create API key” and copy it (starts with AIza…)."),
-      h("li", {}, "Paste it above — it is shared with the AI Assistant and stored only in this browser.")
-    ),
-    h("p", { class: "quiet" }, "Open ", h("a", { href: "https://aistudio.google.com/apikey", target: "_blank", rel: "noopener noreferrer" }, "aistudio.google.com/apikey"), " in a new tab.")
-  );
+  // Collapsible Render Settings (Provider + Model + Gemini or fal.ai API key, mirroring AI Map Assistant)
+  const keyLabelEl = h("label", { for: "camKeyInput" }, "Gemini key");
+  const keyInput = h("input", { id: "camKeyInput", type: "password", autocomplete: "off", spellcheck: false, "aria-label": "Image provider API key" });
+  const keyHelp = h("div", { class: "ai-help", hidden: true });
   const keyHelpBtn = h("button", {
-    type: "button", class: "ai-help-btn", title: "How to get a Gemini API key",
-    onclick: () => { keyHelp.hidden = !keyHelp.hidden; keyHelpBtn.classList.toggle("on", !keyHelp.hidden); }
+    type: "button", class: "ai-help-btn", title: "How to get an API key", "aria-label": "How to get an API key", "aria-expanded": "false",
+    onclick: () => {
+      keyHelp.hidden = !keyHelp.hidden;
+      keyHelpBtn.setAttribute("aria-expanded", String(!keyHelp.hidden));
+      keyHelpBtn.classList.toggle("on", !keyHelp.hidden);
+    }
   }, "?");
-  const keyRow = h("div", { class: "cam-key-box", hidden: true },
-    h("div", { class: "row" }, h("label", {}, "Gemini key"), keyInput, keyHelpBtn),
-    keyHelp
+  const clearKeyBtn = h("button", {
+    type: "button",
+    title: "Remove the saved API key for this provider from this browser",
+    onclick: () => {
+      const p = IMAGE_PROVIDERS[activeProvider];
+      delete cfg.keys[activeProvider];
+      saveLlmConfig(cfg);
+      keyInput.value = "";
+      syncProviderUi({ keepOpen: true });
+      setStatus(`Cleared saved ${p.word} key.`);
+    }
+  }, "Clear");
+  const keyStatus = h("span", { class: "ai-key-status quiet" });
+  const settingsDetails = h("details", { class: "ai-settings cam-settings" },
+    h("summary", {}, "Render Settings ", keyStatus),
+    h("div", { class: "ai-settings-body" },
+      h("div", { class: "row" }, h("label", { for: "camProviderSelect" }, "Provider"), providerSel),
+      h("div", { class: "row" }, h("label", { for: "camModelSelect" }, "Model"), modelSel),
+      h("div", { class: "row" }, keyLabelEl, keyInput, keyHelpBtn, clearKeyBtn),
+      keyHelp
+    )
   );
-  keyInput.oninput = () => {
-    const v = keyInput.value.trim();
-    if (v) cfg.keys.gemini = v; else delete cfg.keys.gemini;
-    saveLlmConfig(cfg);
-  };
 
   const promptLabel = h("label", { for: "camPromptInput" }, "Prompt (editable — add details like “Add a swan to the lake”)");
   const genPromptBtn = h("button", {
@@ -164,7 +179,7 @@ export function createCameraRenderer(app) {
     h("div", { class: "cam-cmp-slot" }, compareLabelB, h("div", { class: "cam-cmp-frame" }, imgBEl))
   );
   const singleImgEl = h("img", { class: "cam-render-img", alt: "Rendered first-person camera scene", title: "Click to view full size", hidden: true, onclick: () => openStageLightbox(0) });
-  const placeholderEl = h("div", { class: "cam-placeholder quiet" }, "Adjust settings or edit the prompt above, then click Render with Nano Banana 3.");
+  const placeholderEl = h("div", { class: "cam-placeholder quiet" }, "Adjust settings or edit the prompt above, then click Render.");
   const captionEl = h("div", { class: "cam-caption quiet", hidden: true });
 
   // Attach-to-camera/place bar + session/saved filmstrip (row 107)
@@ -184,13 +199,13 @@ export function createCameraRenderer(app) {
     titlePill,
     closeBtn
   );
-  const dialog = h("div", { id: "renderModal", class: "ai-dialog cam-dialog", role: "dialog", "aria-modal": "false", "aria-label": "Render UI (Nano Banana 3)", hidden: true },
+  const dialog = h("div", { id: "renderModal", class: "ai-dialog cam-dialog", role: "dialog", "aria-modal": "false", "aria-label": "Render UI", hidden: true },
     headEl,
     h("div", { class: "ai-body" },
+      settingsDetails,
       h("div", { class: "cam-controls" },
         h("div", { class: "row" }, h("label", { for: "camSelect" }, "Camera"), camSel),
         h("div", { class: "row" }, h("label", {}, "Style"), styleSel, h("label", { class: "cam-lbl-sm" }, "Aspect"), aspectSel),
-        h("div", { class: "row" }, h("label", {}, "Model"), modelSel),
         h("div", { class: "row" }, h("label", {}, "Mood"), moodInput),
         h("label", { class: "layer" }, useRefCb, "Attach top-down map crop as layout guide (experimental — can pull camera overhead)")
       ),
@@ -198,7 +213,6 @@ export function createCameraRenderer(app) {
         h("div", { class: "cam-prompt-head" }, promptLabel, genPromptBtn),
         promptInput
       ),
-      keyRow,
       h("div", { class: "ai-actions" }, renderBtn, compareBtn, downloadBtn, statusEl),
       h("div", { class: "cam-stage" }, placeholderEl, singleImgEl, compareWrap),
       captionEl,
@@ -214,9 +228,90 @@ export function createCameraRenderer(app) {
     statusEl.classList.toggle("ai-err", !!isError);
   }
 
-  function hasGeminiKey() {
-    return Boolean(keyFor(cfg, "gemini") || proxyStatus.gemini);
+  function hasActiveKey(provider = activeProvider) {
+    return Boolean(keyFor(cfg, provider) || proxyStatus[provider]);
   }
+
+  function selectedModelShortName() {
+    const opt = modelSel.options[modelSel.selectedIndex];
+    return opt ? opt.text.split(" (")[0] : (modelSel.value || IMAGE_PROVIDERS[activeProvider].defaultModel);
+  }
+
+  function renderKeyHelp() {
+    const p = IMAGE_PROVIDERS[activeProvider], info = p.help;
+    keyHelp.replaceChildren(
+      h("p", { class: "ai-help-title" }, info.title),
+      h("ol", { class: "ai-help-steps" }, info.steps.map(s => h("li", {}, s))),
+      h("p", { class: "quiet" },
+        "Open ",
+        h("a", { href: info.url, target: "_blank", rel: "noopener noreferrer" }, info.site),
+        " in a new tab."),
+      h("p", { class: "quiet" }, `Tip: running locally via tools/serve.js also reads ${p.envKeys.join(" or ")} from your environment.`)
+    );
+  }
+
+  function syncKeySummary() {
+    const p = IMAGE_PROVIDERS[activeProvider];
+    const k = keyFor(cfg, activeProvider);
+    const shortModel = selectedModelShortName();
+    clearKeyBtn.disabled = !k;
+    if (k) keyStatus.textContent = `· ${p.shortWord} (${shortModel}) — key saved`;
+    else if (proxyStatus[activeProvider]) keyStatus.textContent = `· ${p.shortWord} (${shortModel}) — local env key`;
+    else keyStatus.textContent = `· ${p.shortWord} — no key set`;
+    renderBtn.textContent = `Render with ${shortModel}`;
+  }
+
+  function syncProviderUi({ keepOpen = false } = {}) {
+    const p = IMAGE_PROVIDERS[activeProvider];
+    providerSel.value = activeProvider;
+    modelSel.replaceChildren(...p.models.map(m => h("option", { value: m.id }, m.label)));
+    modelSel.value = imageModelFor(cfg, activeProvider);
+    keyLabelEl.textContent = p.keyLabel;
+    keyInput.placeholder = p.keyPlaceholder;
+    keyInput.setAttribute("aria-label", p.word + " API key");
+    keyInput.value = keyFor(cfg, activeProvider);
+    keyHelpBtn.title = `How to get a ${p.word} API key`;
+    renderKeyHelp();
+    syncKeySummary();
+    if (!keepOpen) settingsDetails.open = !hasActiveKey();
+  }
+
+  providerSel.onchange = () => {
+    activeProvider = providerSel.value;
+    cfg.imageProvider = activeProvider;
+    saveLlmConfig(cfg);
+    syncProviderUi({ keepOpen: true });
+    if (!hasActiveKey()) setStatus(`Paste your ${IMAGE_PROVIDERS[activeProvider].word} API key above to render.`);
+    else setStatus(`Switched image provider to ${IMAGE_PROVIDERS[activeProvider].word}.`);
+  };
+
+  modelSel.onchange = () => {
+    cfg.imageModels[activeProvider] = modelSel.value;
+    saveLlmConfig(cfg);
+    syncKeySummary();
+  };
+
+  keyInput.oninput = () => {
+    const v = keyInput.value.trim();
+    const detected = detectImageKeyProvider(v);
+    if (detected && detected !== activeProvider && !keyFor(cfg, activeProvider)) {
+      activeProvider = detected;
+      cfg.imageProvider = detected;
+      cfg.keys[detected] = v;
+      saveLlmConfig(cfg);
+      syncProviderUi({ keepOpen: true });
+      setStatus(`Detected ${IMAGE_PROVIDERS[detected].word} key — switched provider to ${IMAGE_PROVIDERS[detected].word}.`);
+      return;
+    }
+    if (v) cfg.keys[activeProvider] = v; else delete cfg.keys[activeProvider];
+    saveLlmConfig(cfg);
+    syncKeySummary();
+    if (detected && detected !== activeProvider) {
+      setStatus(`That looks like a ${IMAGE_PROVIDERS[detected].word} key — switch Provider to ${IMAGE_PROVIDERS[detected].word} to use it.`);
+    }
+  };
+
+  syncProviderUi();
 
   function listCameras() {
     if (!app.store) return [];
@@ -316,6 +411,10 @@ export function createCameraRenderer(app) {
     const a = document.createElement("a");
     a.href = lastImage.url;
     a.download = lastImage.filename || "scene.png";
+    if (!lastImage.url.startsWith("data:")) {
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+    }
     a.click();
   }
 
@@ -456,6 +555,9 @@ export function createCameraRenderer(app) {
     }
     attachBtn.disabled = true;
     try {
+      if (!lastImage.url.startsWith("data:")) {
+        throw new Error("This image host blocked browser readback — download it and attach the file from the Inspector.");
+      }
       const src = await compressImage(lastImage.url);
       const caption = (attachCap.value.trim() || lastImage.caption || "").slice(0, META_LIMITS.imageCaption).trim();
       const entry = {
@@ -479,6 +581,7 @@ export function createCameraRenderer(app) {
   async function runRender() {
     if (busy || !app.store) return;
     cfg = loadLlmConfig();
+    syncKeySummary();
     const cam = getCam();
     if (!cam) {
       setStatus("No camera selected — place a Camera marker (Marker → Camera) first.", true);
@@ -494,10 +597,13 @@ export function createCameraRenderer(app) {
     }
     if (!finalPrompt) { setStatus("Prompt is empty — click Generate Prompt or enter a prompt.", true); return; }
 
-    if (!hasGeminiKey()) {
-      keyRow.hidden = false;
+    if (!hasActiveKey()) {
+      const p = IMAGE_PROVIDERS[activeProvider];
+      settingsDetails.open = true;
       keyHelp.hidden = false;
-      setStatus("Paste a Google Gemini API key above to render with Nano Banana 3.", true);
+      keyHelpBtn.setAttribute("aria-expanded", "true");
+      keyHelpBtn.classList.add("on");
+      setStatus(`Paste a ${p.word} API key above (or switch Provider) to render.`, true);
       keyInput.focus();
       return;
     }
@@ -506,31 +612,35 @@ export function createCameraRenderer(app) {
     renderBtn.disabled = true;
     genPromptBtn.disabled = true;
     camSel.disabled = true;
+    providerSel.disabled = true;
+    modelSel.disabled = true;
     downloadBtn.hidden = true;
     captionEl.hidden = true;
     const startMs = Date.now();
-    const modelName = modelSel.options[modelSel.selectedIndex] ? modelSel.options[modelSel.selectedIndex].text.split(" (")[0] : modelSel.value;
-    setStatus(`Rendering with ${modelName}… 0s`);
-    placeholderEl.textContent = `Rendering first-person view with ${modelName}…`;
+    const providerEntry = IMAGE_PROVIDERS[activeProvider];
+    const modelName = selectedModelShortName();
+    setStatus(`Rendering with ${modelName} (${providerEntry.shortWord})… 0s`);
+    placeholderEl.textContent = `Rendering first-person view with ${modelName} via ${providerEntry.shortWord}…`;
     placeholderEl.hidden = false;
     singleImgEl.hidden = true;
     compareWrap.hidden = true;
     timer = setInterval(() => {
-      setStatus(`Rendering with ${modelName}… ${Math.floor((Date.now() - startMs) / 1000)}s`);
+      setStatus(`Rendering with ${modelName} (${providerEntry.shortWord})… ${Math.floor((Date.now() - startMs) / 1000)}s`);
     }, 500);
 
     try {
       const refB64 = useRefCb.checked ? captureMapReference(app, view) : null;
-      const out = await callNanoBanana({
+      const out = await callImageProvider({
+        provider: activeProvider,
         model: modelSel.value,
-        apiKey: keyFor(cfg, "gemini"),
-        useProxy: !!proxyStatus.gemini,
+        apiKey: keyFor(cfg, activeProvider),
+        useProxy: !!proxyStatus[activeProvider],
         prompt: finalPrompt,
         referencePngBase64: refB64,
         aspectRatio: aspectSel.value
       });
-      const url = `data:${out.mimeType};base64,${out.data}`;
-      const ext = out.mimeType.includes("jpeg") || out.mimeType.includes("jpg") ? "jpg" : "png";
+      const url = out.data ? `data:${out.mimeType};base64,${out.data}` : out.url;
+      const ext = out.mimeType.includes("jpeg") || out.mimeType.includes("jpg") ? "jpg" : (out.mimeType.includes("webp") ? "webp" : "png");
       const safeName = (view.camera.name || "camera").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "camera";
       const defCaption = (out.caption && out.caption.trim()) || `${view.camera.name} facing ${view.camera.compass}${moodInput.value.trim() ? " — " + moodInput.value.trim() : ""}`;
       const item = {
@@ -550,7 +660,7 @@ export function createCameraRenderer(app) {
       attachCap.value = item.caption;
       syncGalleryUi();
       const secs = ((Date.now() - startMs) / 1000).toFixed(1);
-      setStatus(`Rendered in ${secs}s with ${modelName}. Attach to map below to keep in campaign.`);
+      setStatus(`Rendered in ${secs}s with ${modelName} (${providerEntry.shortWord}). Attach to map below to keep in campaign.`);
       app.status(`Rendered ${view.camera.name} with ${modelName}.`);
     } catch (err) {
       placeholderEl.textContent = "Render failed — see message above.";
@@ -563,6 +673,8 @@ export function createCameraRenderer(app) {
       renderBtn.disabled = !hasCam;
       genPromptBtn.disabled = !hasCam;
       camSel.disabled = !hasCam;
+      providerSel.disabled = false;
+      modelSel.disabled = false;
     }
   }
 
@@ -622,12 +734,12 @@ export function createCameraRenderer(app) {
     if (app.fileMenu) app.fileMenu.close();
     const prevCamId = activeCamId;
     cfg = loadLlmConfig();
-    keyInput.value = keyFor(cfg, "gemini");
     if (!probed) {
       probed = true;
       proxyStatus = await probeLocalProxy();
     }
-    keyRow.hidden = hasGeminiKey();
+    activeProvider = resolveImageProvider(cfg, proxyStatus);
+    syncProviderUi();
     const hasCam = populateCameras(cam);
     dialog.hidden = false;
     floating.raise();
@@ -649,10 +761,15 @@ export function createCameraRenderer(app) {
       refreshHeader();
     }
 
-    if (!hasGeminiKey()) {
+    if (!hasActiveKey()) {
       keyHelp.hidden = false;
-      setStatus("Add your Google Gemini API key above, tweak the prompt if you like, then click Render with Nano Banana 3.");
+      keyHelpBtn.setAttribute("aria-expanded", "true");
+      keyHelpBtn.classList.add("on");
+      setStatus(`Add a Gemini or fal.ai API key in Render Settings above, then click Render with ${selectedModelShortName()}.`);
     } else {
+      keyHelp.hidden = true;
+      keyHelpBtn.setAttribute("aria-expanded", "false");
+      keyHelpBtn.classList.remove("on");
       setStatus("Ready — drag title bar to move; pan/rotate cameras live on the map.");
     }
   }

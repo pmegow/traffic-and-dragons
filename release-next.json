@@ -1,6 +1,7 @@
 {
-  "version": "v1.1588",
+  "version": "v1.1589",
   "actions": [
+    "Map Maker's Render UI now accepts API keys for either Google Gemini or fal.ai.",
     "Map Maker's subterranean generator now adds a Revert button, a live Size preview rectangle, and filling any selected shape.",
     "The storyteller can no longer slip an undiscovered fact past the spoiler check by tucking a doubtful word elsewhere in the sentence.",
     "Later twists and a story's opening secrets are guarded more strictly, and a wrong guess can no longer mark a hidden fact as known.",
