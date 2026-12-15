@@ -1,6 +1,7 @@
 {
-  "version": "v1.1573",
+  "version": "v1.1574",
   "actions": [
+    "Nano Banana 3 joins the render engines. With several party members it draws the scene from descriptions alone.",
     "SlumberCrag, the stone elemental of The Silence Between Leaves, now speaks in rhyme in campaigns begun from the updated blueprint.",
     "A discovery check now reads a quoted line where it stands in the scene, so repeated words elsewhere are judged separately.",
     "A character voicing a suspicion no longer costs the scene, and one premature suggestion beside a real discovery is held alone.",

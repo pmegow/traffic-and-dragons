@@ -471,7 +471,7 @@ var PROVIDERS={
     tokScale:4 // generous ceiling (maxTok*4 ≈ 4k-8k), NOT sky-high: the old x1000 sent maxOutputTokens=1,000,000+, which Gemini rejects with HTTP 400 on models capped well below that (audit E89). The prose voice still controls actual length.
   }
 };
-var APP_VERSION="v1.1573";
+var APP_VERSION="v1.1574";
 // #290: the home page's one-shot blueprint handoff — home.html writes {bp,at} here and navigates to
 // the game; initState (no save) / newGame consume it into _applyBlueprint. ONE name for both sides.
 // #307: the home page's QUICK START handoff — a pre-made hero + a curated blueprint, consumed at boot by
@@ -548,6 +548,17 @@ var RENDER_MODELS=[
    // and this flag is absent (single-ref models repaint the solo portrait; Grok duplicated its
    // seeded faces and dropped the described-only member). Table data, never an id check.
    img2img:{endpoint:"fal-ai/nano-banana-2/edit",multiSeed:true,partyRefs:true,
+            body:function(p,imgUrl){return {prompt:p,image_urls:(Array.isArray(imgUrl)?imgUrl:[imgUrl]),aspect_ratio:"4:3",resolution:"1K",num_images:1};}}},
+  /* Owner request 2026-12-14: Nano Banana 3. On fal it lives under google/ (the fal-ai/
+     id answers 404; ids and schema read off fal's API pages 2026-12-14). Same body shape as
+     Nano Banana 2: aspect_ratio takes 4:3 and the portrait override's 3:4, resolution "1K".
+     Billed by tokens, about $0.04 an image at 1K; a higher resolution costs much more, so 1K is
+     stated. Edit composites image_urls like its sibling, so multiSeed; NO partyRefs: the
+     five-way test certified Nano Banana 2 alone, so a party scene renders text-only here until
+     this engine is put through the same test. Not marked slow: its render time is unmeasured. */
+  {id:"google/nano-banana-3",label:"Nano Banana 3",
+   body:function(p){return {prompt:p,aspect_ratio:"4:3",resolution:"1K",num_images:1};},
+   img2img:{endpoint:"google/nano-banana-3/edit",multiSeed:true,
             body:function(p,imgUrl){return {prompt:p,image_urls:(Array.isArray(imgUrl)?imgUrl:[imgUrl]),aspect_ratio:"4:3",resolution:"1K",num_images:1};}}},
   /* #210 (owner request 2026-08-21): GPT Image 2 — arena #1 on every image board; quality
      "medium" IS the config that tops the boards and runs ~4x cheaper than high (~$0.04-0.10 vs

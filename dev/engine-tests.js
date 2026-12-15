@@ -10316,9 +10316,19 @@ function runEngineTests(R){
   });
 
   section("#210 render menu refresh — latest GPT / Grok / Nano / Seedream");
-  t("#210: the menu roster is exactly the seven verified entries, Nano first (default family order)",function(){
+  t("#210: the menu roster is exactly the eight verified entries, Nano first (default family order)",function(){
     var ids=RENDER_MODELS.map(function(m){return m.id;}).join("|");
-    return ids==="fal-ai/nano-banana-2|openai/gpt-image-2|openai/gpt-image-2.5/flare/text-to-image|openai/gpt-image-2.6/sunburst/text-to-image|xai/grok-imagine-image|bytedance/seedream/v5/pro/text-to-image|fal-ai/qwen-image-2512"?true:"roster drifted: "+ids;
+    return ids==="fal-ai/nano-banana-2|google/nano-banana-3|openai/gpt-image-2|openai/gpt-image-2.5/flare/text-to-image|openai/gpt-image-2.6/sunburst/text-to-image|xai/grok-imagine-image|bytedance/seedream/v5/pro/text-to-image|fal-ai/qwen-image-2512"?true:"roster drifted: "+ids;
+  });
+  t("Nano Banana 3 (owner 2026-12-14): the google/ ids, the 1K 4:3 bodies, a compositor edit, and no party references",function(){
+    var m=__rm("google/nano-banana-3");if(!m)return "Nano Banana 3 is not on the menu";
+    if(m.label!=="Nano Banana 3"||m.slow)return "label or lane drifted: "+m.label+" slow="+m.slow;
+    var b=m.body("scene");if(!(b.prompt==="scene"&&b.aspect_ratio==="4:3"&&b.resolution==="1K"&&b.num_images===1))return "t2i body drifted: "+JSON.stringify(b);
+    if(m.img2img.endpoint!=="google/nano-banana-3/edit"||!m.img2img.multiSeed||m.img2img.partyRefs)return "edit entry drifted: "+JSON.stringify(m.img2img);
+    var e=m.img2img.body("scene","data:solo"),e2=m.img2img.body("scene",["data:a","data:b"]);
+    if(!(e.image_urls.length===1&&e.image_urls[0]==="data:solo"&&e2.image_urls.length===2&&e.resolution==="1K"&&e.aspect_ratio==="4:3"))return "edit body drifted: "+JSON.stringify(e);
+    if(img2imgStrength(m)!==null)return "an edit-style engine has no strength knob";
+    return resolveRenderModel("google/nano-banana-3")==="google/nano-banana-3"?true:"a stored Nano Banana 3 choice did not survive a load";
   });
   t("#210: GPT Image 2 t2i body — landscape_4_3 + quality medium (the arena-#1 config, ~4x cheaper than high)",function(){
     var m=__rm("openai/gpt-image-2");
