@@ -12,7 +12,7 @@ process.exitCode = sabotage.prove({
       find: "input[i].text.indexOf(quote)<0||", replace: "false||",
       mustFail: "#869 migration accepts only private source spans" },
     { label: "a false rumour is promoted by clipping the denial",
-      find: "s.indexOf(quote)>=0&&!knowledgeUncertain(s)", replace: "s.indexOf(quote)>=0",
+      find: "s.toLowerCase().indexOf(low)>=0&&!knowledgeUncertain(s)", replace: "s.toLowerCase().indexOf(low)>=0",
       mustFail: "#869 a claim cut from a denial" },
     { label: "an NPC secret reaches the GM before its act",
       find: 'if(f.source.kind==="npc"&&!open)return;', replace: "if(false)return;",

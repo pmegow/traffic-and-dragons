@@ -1,0 +1,70 @@
+// dev/sabotage-869-intake.js — proves the #869 step 3 guards: which records are owed a split, what a claim made from
+// a record keeps, the mechanical checks on every claim, the envelope, the one request and its failures, the gate a
+// clause takes from the earliest text that holds it, and the wiring. Each clause runs its own test.
+//   node dev/sabotage-869-intake.js
+var sabotage = require("./sabotage.js");
+var P = "FAIL #869 intake ", CMD = ["node", ["dev/tests-869-knowledge-intake.js"]];
+var TO = P + "what is owed: a record that holds several claims, once; never a short one, a confirmed one, a part or one already asked about",
+  TS = P + "a split replaces one record by its claims, each with the record's gate, links, source and what its observers knew",
+  TL = P + "one claim learned releases one claim: the GM is told that claim is known, never the rest of the record",
+  TC = P + "every claim is checked mechanically; a record whose claims fail is kept whole, said privately, and not asked about again",
+  TE = P + "the envelope is read whole or refused: nothing is marked and nothing changes",
+  TA = P + "the ask: sent once with the character each secret belongs to; a failure is said, changes nothing and is tried again, three times in all",
+  TG = P + "gate at intake: a clause that stands in two of the campaign's own texts takes the earliest, whatever source the answer names",
+  TW = P + "wiring: the registry is prepared before play, the split follows the private review, and an existing campaign is asked at its next turn";
+var registry = [
+  { label: "a record asked about once is asked about again", find: "if(f.intake||knowledgeKnown(f)||!knowledgeCompound(f)", replace: "if(knowledgeKnown(f)||!knowledgeCompound(f)", mustFail: TO },
+  { label: "a record the hero has confirmed whole is split", find: "if(f.intake||knowledgeKnown(f)||", replace: "if(f.intake||", mustFail: TO },
+  { label: "a record with one short claim is sent", find: "||!knowledgeCompound(f)||out.length>=KNOWLEDGE_SPLIT_BATCH", replace: "||out.length>=KNOWLEDGE_SPLIT_BATCH", mustFail: TO },
+  { label: "two clauses joined by a semicolon are one claim", find: "text.indexOf(\";\")>=0||knowledgeSentences(text).length>1", replace: "knowledgeSentences(text).length>1", mustFail: TO },
+  { label: "two sentences are one claim", find: "||knowledgeSentences(text).length>1;", replace: ";", mustFail: TO },
+  { label: "one long sentence is one claim", find: "return text.length>KNOWLEDGE_COMPOUND_LEN||", replace: "return ", mustFail: TO },
+  { label: "a claim loses the record's gate", find: "gate:f.gate?copy(f.gate):null,claim:claim,", replace: "gate:null,claim:claim,", mustFail: TS },
+  { label: "a claim loses the record's links", find: "links:copy(f.links),observers:", replace: "links:[],observers:", mustFail: TS },
+  { label: "a claim forgets what was known of the record", find: "observers:copy(f.observers),intake", replace: "observers:{},intake", mustFail: TS },
+  { label: "the claims share one observer record", find: "links:copy(f.links),observers:copy(f.observers)", replace: "links:copy(f.links),observers:f.observers", mustFail: TS },
+  { label: "the record's own words are not kept", find: "src.whole=whole;", replace: "", mustFail: TS },
+  { label: "a claim does not say which record it is part of", find: "src.part=k;src.of=f.uuid;", replace: "", mustFail: TS },
+  { label: "a claim is not marked as a part", find: "observers:copy(f.observers),intake:\"part\"});", replace: "observers:copy(f.observers)});", mustFail: TS },
+  { label: "reading an answer writes the registry in play", find: "var draft=JSON.parse(JSON.stringify(ws.knowledge)),sent=keyedDict()", replace: "var draft=ws.knowledge,sent=keyedDict()", mustFail: TS },
+  { label: "the character's name counts as an added word", find: "may=own.concat(knowledgeSplitWords(knowledgeSplitAbout(f)))", replace: "may=own", mustFail: TS },
+  { label: "the first claim keeps the whole paragraph as its text", find: "src.whole=whole;f.fact=c;f.claim=claim;", replace: "src.whole=whole;f.claim=claim;", mustFail: TL },
+  { label: "a claim may open with a pronoun", find: "if(/^(?:he|she|they|it|his|her|hers|their|its|him|them|this|that|these|those)\\b/i.test(c))", replace: "if(false)", mustFail: TC },
+  { label: "a claim may add what the record does not say", find: "if(words.some(function(w){return may.indexOf(w)<0;}))", replace: "if(false)", mustFail: TC },
+  { label: "a claim may hold two sentences", find: "if(c.indexOf(\";\")>=0||knowledgeSentences(c).length!==1)", replace: "if(c.indexOf(\";\")>=0)", mustFail: TC },
+  { label: "a claim may join two clauses with a semicolon", find: "c.indexOf(\";\")>=0||knowledgeSentences(c).length!==1", replace: "knowledgeSentences(c).length!==1", mustFail: TC },
+  { label: "a claim of any length or with tag marks is taken", find: "if(c.length<9||c.length>KNOWLEDGE_CLAIM_MAX||/[\\[\\]|]/.test(c))", replace: "if(false)", mustFail: TC },
+  { label: "the same claim twice is taken", find: "if(keys.indexOf(knowledgeKey(c))>=0)return \"repeated claim\";", replace: "", mustFail: TC },
+  { label: "claims that leave out most of the record are taken", find: "if(own.length&&used.length/own.length<KNOWLEDGE_SPLIT_COVER)", replace: "if(false)", mustFail: TC },
+  { label: "any number of claims is taken", find: "if(claims.length>KNOWLEDGE_SPLIT_MAX)return \"too many claims\";", replace: "", mustFail: TC },
+  { label: "one claim rewrites the record", find: "if(claims.length===1)return \"one claim\";", replace: "", mustFail: TC },
+  { label: "a record that was not sent is rewritten", find: "else if(!sent[ref])why=\"record was not sent\";", replace: "", mustFail: TC },
+  { label: "a record answered twice is split twice", find: "else if(done[ref])why=\"repeated row\";", replace: "", mustFail: TC },
+  { label: "a record with no answer is asked about again", find: "record(f.ref).intake=\"whole\";kept.push(", replace: "kept.push(", mustFail: TC },
+  { label: "a record whose claims fail is asked about again", find: "if(why){f.intake=\"whole\";kept.push({ref:ref,why:why});return;}", replace: "if(why){kept.push({ref:ref,why:why});return;}", mustFail: TC },
+  { label: "a split is started in a full registry", find: "if(!why&&draft.facts.length+row.claims.length-1>KNOWLEDGE_CAP)why=\"the registry is full\";", replace: "", mustFail: TC },
+  { label: "an answer that ended early is read", find: "if(finish&&(finish.cut||finish.cap))return refuse(\"the answer ended early\");", replace: "", mustFail: TE },
+  { label: "an envelope with a second key is read", find: "if(keys.length!==1||keys[0]!==\"split\"", replace: "if(keys[0]!==\"split\"", mustFail: TE },
+  { label: "any number of rows is read", find: "if(obj.split.length>KNOWLEDGE_SPLIT_BATCH*2)return refuse(", replace: "if(false)return refuse(", mustFail: TE },
+  { label: "an answer of any size is read", find: "reply.length>KNOWLEDGE_SPLIT_REPLY_MAX", replace: "false", mustFail: TE },
+  { label: "the story is not told whom a secret is about", find: "if(about)row.about=about;", replace: "", mustFail: TA },
+  { label: "the request is filed as a turn", find: "options={noHistory:true,kind:\"knowledge\",noRetry:true},reply,read,failed=null;", replace: "options={noHistory:true,kind:\"turn\",noRetry:true},reply,read,failed=null;", mustFail: TA },
+  { label: "one failed request ends the asking", find: "if(reg.splitTries>=KNOWLEDGE_SPLIT_TRIES){whole();", replace: "if(true){whole();", mustFail: TA },
+  { label: "a request that keeps failing is asked for ever", find: "reg.splitTries=(reg.splitTries||0)+1;", replace: "reg.splitTries=1;", mustFail: TA },
+  { label: "an answer that cannot be read is asked for again", find: "if(!read.ok){whole();", replace: "if(!read.ok){", mustFail: TA },
+  { label: "an answer that arrives in another campaign is installed", find: "if(ws!==worldState||ws.knowledge!==reg||ws.turn!==turn||mem!==memory)knowledgeRefuse();\n  if(failed){", replace: "if(failed){", mustFail: TA },
+  { label: "a failed request is not said", find: "else knowledgeSplitSay(\"the story could not be reached to separate the long secrets into claims. It is asked again next turn.\");", replace: "", mustFail: TA },
+  { label: "the verified claims are not installed", find: "  ws.knowledge=read.draft;\n  return true;", replace: "  return true;", mustFail: TA },
+  { label: "the answer's own source chooses the gate", find: "var from=input.filter(states)[0];", replace: "var from=input[i];", mustFail: TG },
+  { label: "preparing the registry does not ask for the split", find: "  await knowledgeSplitSettle(ws,mem);\n}", replace: "}", mustFail: TW }
+];
+var game = [
+  { label: "a campaign whose long secrets are owed a split is not prepared at its next turn", find: "(worldState.knowledge.pending||knowledgeSplitOwed(worldState.knowledge).length)", replace: "(worldState.knowledge.pending)", mustFail: TW }
+];
+var gate = [
+  { label: "the suite is not in the gate", find: '  "dev/tests-869-knowledge-intake.js",/*', replace: "  /*", mustFail: TW }
+];
+var failed = sabotage.prove({ file: "knowledge.js", command: CMD, only: P, cases: registry });
+if (!failed) failed = sabotage.prove({ file: "game.js", command: CMD, only: P, cases: game });
+if (!failed) failed = sabotage.prove({ file: "dev/run-standalone-suites.js", command: CMD, only: P, cases: gate });
+process.exit(failed ? 1 : 0);
