@@ -107,6 +107,10 @@ test('a sentence that follows a quotation inside a quotation is whole: the closi
   assert.deepEqual(knowledgeLines("He left.\n'Tis done.\n'Go,' she said."), ['He left.', "'Tis done.", "'Go,' she said."], 'a paragraph that opens with a single mark keeps it');
   assert.deepEqual(knowledgeLines('"Stop!" he cried. "Not one step."'), ['"Stop!', '" he cried.', ' "Not one step.', '"'], 'double marks are read as before: the comparison already ignores them');
   assert.equal(judged('The clerk insists that \'Orris is dead.\' He lies.', 'Orris is dead').rows.length, 0, 'a clause lifted out of a longer sentence is still refused');
+  const said = '\'Orris is dead.\' The hall falls silent.';
+  ["'Orris is dead.", "'Orris is dead.'", "'Orris is dead'", "'Orris is dead"].forEach(q => assert.equal(judged(said, q).rows.length, 1, 'with or without its closing mark and its full stop: ' + q));
+  assert.equal(judged(said, 'Orris is').rows.length, 0); assert.equal(judged('\'Is Orris dead?\' The hall falls silent.', "'Is Orris dead?'").rows.length, 0, 'a question in single marks is still a question');
+  assert.equal(knowledgeQuoteSpan('\'Is Orris dead?\' he asks. \'Is Orris dead.\' she says.', "'Is Orris dead.'"), "'Is Orris dead.'", 'a statement is not matched to the question that shares its words');
 });
 
 test('a fact read out of an act the story has not reached is locked everywhere: the GM\'s brief, the local checks, a directive and the judge', () => {

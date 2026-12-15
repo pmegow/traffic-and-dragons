@@ -28,7 +28,7 @@ function companion(name, hp, maxHp, extra) {
 }
 const block = () => { const v = buildSysPrompt().volatile, at = v.indexOf('COMBAT ACTIVE'); assert.ok(at >= 0, 'no COMBAT ACTIVE block'); return v.slice(at, v.indexOf('\n\n', at) + 2); };
 
-test('the list: living companions with a sheet who are present; never the dead, the away, a sheetless ally or the character being played', () => {
+test('the panel\'s list: living companions with a sheet who are present; never the dead, the away, a sheetless ally or the character being played', () => {
   fight();
   assert.deepEqual(combatAllies(), [], 'a hero alone has no one beside them');
   companion('Sable', 14, 20); companion('Brakka', 0, 12);
@@ -49,14 +49,32 @@ test('the GM: the combat block names who fights beside the player, with their he
   assert.equal(b.split('Fighting beside the player').length, 2, 'once');
 });
 
+test('the GM\'s list never follows the on-screen spotlight and never names a character another player plays (review of 7511a00b)', () => {
+  fight(); companion('Sable', 14, 20); companion('Brakka', 7, 12);
+  const names = () => combatCompanions().map(a => a.name);
+  assert.deepEqual(names(), ['Sable', 'Brakka']);
+  const plain = buildSysPrompt();
+  wsNpcByName('Sable').isPC = true;
+  assert.deepEqual(names(), ['Brakka'], 'a character another player plays acts on that player\'s word, not the GM\'s');
+  const hotSeat = buildSysPrompt(); worldState.activePC = 'Sable';
+  assert.deepEqual(names(), ['Brakka'], 'the spotlight changes nothing the GM is told');
+  assert.equal(combatAlliesLine().indexOf('Kaelon'), -1, 'the hero is never listed as a companion the GM acts for');
+  const spot = buildSysPrompt();
+  assert.equal(spot.stable, hotSeat.stable); assert.equal(spot.volatile, hotSeat.volatile, 'the display pointer leaked into the prompt of a fight (MP-P2)');
+  assert.equal(worldState.activePC, 'Sable', 'building the prompt did not touch the spotlight');
+  worldState.activePC = 'Nobody'; combatCompanions(); combatAlliesLine(); assert.equal(worldState.activePC, 'Nobody', 'the GM\'s list reads the spotlight not at all, so it cannot heal or clear it');
+  delete worldState.activePC; assert.ok(plain.volatile.indexOf('Fighting beside the player: Sable (HP 14/20), Brakka (HP 7/12)') >= 0);
+  assert.deepEqual(combatAllies().map(a => a.name), ['Sable', 'Brakka'], 'the panel still shows every companion beside the player');
+});
+
 test('the GM: a hero alone gets the block byte for byte as before, and no fight means no line anywhere', () => {
   fight();
   const solo = block();
-  assert.equal(solo, 'COMBAT ACTIVE (Round 2):\n' + solo.split('\n')[1] + '\n\n', 'the solo block is its header, the enemy line and one blank line');
+  assert.equal(solo, 'COMBAT ACTIVE (Round 2):\nEnemy: Mire Stalker HP:22/30 AC:13 Atk:+4 Dmg:1d8+2 Morale:steady\n\n', 'the solo block, to the byte');
   assert.equal(solo.indexOf('Fighting beside'), -1);
   companion('Sable', 14, 20); worldState.combat = null;
   assert.equal(buildSysPrompt().volatile.indexOf('Fighting beside the player'), -1, 'outside a fight the line is not in the prompt');
-  assert.equal(combatAlliesLine(), 'Fighting beside the player: Sable (HP 14/20) — ' + combatAlliesLine().split(' — ')[1], 'the line itself is a pure read of the party');
+  assert.equal(combatAlliesLine().indexOf('Fighting beside the player: Sable (HP 14/20) — each one still standing ACTS every round'), 0, 'the line itself is a read of the party, fight or no fight');
 });
 
 test('the GM: the stable half of the prompt does not move when a companion joins a fight', () => {

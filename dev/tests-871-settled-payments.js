@@ -29,20 +29,21 @@ test('the close records what it paid, and the quest block says so from then on (
   assert.deepEqual(memory.quests['The Riverlight Warning'].paid, { xp: 0, coin: 1000 });
   const b = buildQuestBlock();
   assert.match(b, /SETTLED PAYMENTS \(/);
-  assert.match(b, /\n• The Riverlight Warning — Deliver an honest report on the annex before the midnight toast — paid 10 gp\n/);
+  assert.match(b, /\n• The Riverlight Warning — Deliver an honest report on the annex before the midnight toast — received 10 gp at its close\n/);
   assert.ok(b.indexOf('SETTLED PAYMENTS') < b.indexOf('If the party is pursuing'), 'the settled list comes before the standing reminder');
 });
 
-test('the wording: never pay, offer or suggest collecting it again, and a reward for new work is still allowed', () => {
+test('the wording: never hand over, offer or suggest collecting the same payment again; what was promised beyond it is still owed', () => {
   riverlight();
   const head = /SETTLED PAYMENTS \(([^\n]*)\):\n/.exec(buildQuestBlock());
   assert.ok(head, 'no header');
-  assert.match(head[1], /already holds this money/);
-  assert.match(head[1], /Never pay, offer or suggest collecting/);
+  assert.match(head[1], /gold the party received in the reply that closed each quest/, 'said as what the engine knows: gold gained at the close, which may be loot');
+  assert.match(head[1], /already in the purse/);
+  assert.match(head[1], /Never hand the same payment over, offer it or suggest collecting it again/);
+  assert.match(head[1], /Anything a quest promised beyond the amount shown is still owed/, 'a purse found at the close must not cancel the reward promised on return (review of 90c7b776)');
   assert.match(head[1], /NEW work is a separate payment/);
-  assert.match(head[1], /say in the story what it is for/);
-  assert.match(head[1], /so is a balance the story still owes/, 'a close that paid part of a fee must not forbid the rest');
-  assert.equal(/in full/.test(head[1]), false, 'the engine knows what was paid, not what was owed');
+  assert.match(head[1], /say in the story what a payment is for/);
+  assert.equal(/in full|\bfee\b|\bpaid\b/.test(head[1]), false, 'the engine knows what was gained, not what was owed or why');
 });
 
 test('nothing paid: the block is byte for byte what it was, with quests and without', () => {
@@ -79,17 +80,20 @@ test('the list is the newest payments, at most ' + QUEST_SETTLED_MAX + ', and an
   assert.equal(rows[0].coin, 700);
   assert.equal(QUEST_SETTLED_MAX, 4);
   assert.equal(questSettledBlock().split('\n• ').length - 1, 4);
-  assert.match(questSettledBlock(), /• Old job — paid 7 gp\n/);
+  assert.match(questSettledBlock(), /• Old job — received 7 gp at its close\n/);
 });
 
-test('a long description is cut, a failed quest that paid is listed, and a record with no title uses its key', () => {
+test('a long description is cut, a record with no title uses its key, and only a COMPLETED quest is listed', () => {
   world();
-  memory.quests['Long'] = { title: 'Long', desc: 'word '.repeat(60).trim(), objectives: [], status: 'failed', turn: 2, paid: { xp: 0, coin: 250 } };
+  memory.quests['Long'] = { title: 'Long', desc: 'word '.repeat(60).trim(), objectives: [], status: 'completed', turn: 2, paid: { xp: 0, coin: 250 } };
+  memory.quests['Guard the gate'] = { title: 'Guard the gate', desc: '', objectives: [], status: 'failed', turn: 9, paid: { xp: 0, coin: 100 } };
+  memory.quests['Walked away'] = { title: 'Walked away', desc: '', objectives: [], status: 'abandoned', turn: 8, paid: { xp: 0, coin: 100 } };
   memory.quests['Keyed'] = { desc: '', objectives: [], status: 'completed', turn: 1, paid: { xp: 0, coin: 5 } };
-  const b = questSettledBlock(), long = /• Long — ([^\n]*) — paid 2 gp 5 sp\n/.exec(b);
+  const b = questSettledBlock(), long = /• Long — ([^\n]*) — received 2 gp 5 sp at its close\n/.exec(b);
   assert.ok(long, b);
   assert.ok(long[1].length <= QUEST_SETTLED_DESC + 1 && /…$/.test(long[1]), 'the description is ' + long[1].length + ' characters');
-  assert.match(b, /• Keyed — paid 5 cp\n/);
+  assert.match(b, /• Keyed — received 5 cp at its close\n/);
+  assert.equal(/Guard the gate|Walked away/.test(b), false, 'a coin picked up as a quest failed is no payment for it (review of 90c7b776)');
 });
 
 test('the prompt: the settled fee is in the half that is not cached, and the cached half does not move', () => {
@@ -100,13 +104,14 @@ test('the prompt: the settled fee is in the half that is not cached, and the cac
   worldState.turn = 7; applyMuts('[GOLD:+10] [QUEST:The Riverlight Warning|completed]');
   const after = buildSysPrompt();
   assert.equal(after.stable, before.stable, 'the cached half changed');
-  assert.ok(after.volatile.indexOf('• The Riverlight Warning — Report on the annex — paid 10 gp\n') >= 0);
+  assert.ok(after.volatile.indexOf('• The Riverlight Warning — Report on the annex — received 10 gp at its close\n') >= 0);
   assert.equal(after.volatile.split('SETTLED PAYMENTS').length, 2, 'once');
 });
 
 test('Table Talk reads the same block, so the help desk can say the fee was paid', () => {
   riverlight();
-  assert.ok(require('fs').readFileSync(require('path').join(__dirname, '..', 'table-talk.js'), 'utf8').indexOf('buildQuestBlock()') >= 0, 'Table Talk no longer reads the quest block');
+  const state = ttStateBlock();
+  assert.ok(state.indexOf(questSettledBlock()) >= 0 && questSettledBlock().length > 0, 'the help desk\'s view of the campaign does not hold the settled list');
 });
 
 if (only && !ran) { console.error('matched 0 tests for ' + JSON.stringify(only)); process.exit(1); }

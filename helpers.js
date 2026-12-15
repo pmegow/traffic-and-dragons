@@ -2282,21 +2282,30 @@ function _itemServe(ov,base){
 // "Nolan Grimtide's raider" is not Nolan Grimtide. Epithets still match ("Kresh the Tall" ⊃ Kresh).
 // #300: the companions who can actually intervene — living, in the party, and NOT split away.
 /* #877 (owner 2026-12-14: "companions were not listed in the combat panel, and the GM gave them no actions"). WHO FIGHTS BESIDE THE
-   PLAYER, the one list the combat panel's rows and the combat block's line both read: every living companion with a sheet who is
-   present (not split away), less the character the player is playing; with the spotlight on a companion, the hero is one of them.
-   `down` is a member at 0 HP who is not dead. Reads the live world, writes nothing. */
-function combatAllies(){
-  var out=[],pc=activePlayer(),hero=(typeof worldState!=="undefined"&&worldState)?worldState.character:null,list=presentCompanions(),i;
-  function row(name,s){var hp=Number(s.hp)||0,mx=Number(s.maxHp)||0;return {name:String(name||""),hp:hp,maxHp:mx,down:hp<=0};}
-  if(hero&&pc&&pc!==hero)out.push(row(hero.name,hero));
-  for(i=0;i<list.length;i++)if(list[i].charSheet!==pc)out.push(row(list[i].name,list[i].charSheet));
+   PLAYER. Two readers, two lists over one source (`presentCompanions`: living, with a sheet, not split away). A member at 0 HP who
+   is not dead is `down`.
+   combatAllies(): what the PANEL shows, from the seat of the character on screen: every such companion less the one being played;
+   with the spotlight on a companion, the hero is one of them. It reads the spotlight through activePlayer(), as every panel does.
+   combatCompanions(): what the GM is TOLD (review of 7511a00b): the spotlight is a display pointer and never reaches the prompt
+   (MP-P2), so this list never reads it; the hero is never on it; a character another player plays (isPC) is left out, because
+   that player says what it does. */
+function combatAllyRow(name,s){var hp=Number(s&&s.hp)||0,mx=Number(s&&s.maxHp)||0;return {name:String(name||""),hp:hp,maxHp:mx,down:hp<=0};}
+function combatCompanions(){
+  var out=[],list=presentCompanions(),i;
+  for(i=0;i<list.length;i++)if(!list[i].isPC)out.push(combatAllyRow(list[i].name,list[i].charSheet));
   return out;
 }
-/* The line the COMBAT ACTIVE block carries under its enemies (api.js; the volatile half). "" with no one beside the player, so a hero
-   alone keeps the block byte for byte. The GM is told companions act in the PARTY MEMBER SHEETS header, a long way above the block it
+function combatAllies(){
+  var out=[],pc=activePlayer(),hero=(typeof worldState!=="undefined"&&worldState)?worldState.character:null,list=presentCompanions(),i;
+  if(hero&&pc&&pc!==hero)out.push(combatAllyRow(hero.name,hero));
+  for(i=0;i<list.length;i++)if(list[i].charSheet!==pc)out.push(combatAllyRow(list[i].name,list[i].charSheet));
+  return out;
+}
+/* The line the COMBAT ACTIVE block carries under its enemies (api.js; the volatile half). "" with no companion the GM acts for, so a
+   hero alone keeps the block byte for byte. The GM is told companions act in the PARTY MEMBER SHEETS header, a long way above the block it
    reads during a fight; this puts their names and health where the enemies' are. */
 function combatAlliesLine(){
-  var a=combatAllies(),i,parts=[];if(!a.length)return "";
+  var a=combatCompanions(),i,parts=[];if(!a.length)return "";
   for(i=0;i<a.length;i++)parts.push(a[i].name+" ("+(a[i].down?"down, ":"")+"HP "+a[i].hp+"/"+a[i].maxHp+")");
   return "Fighting beside the player: "+parts.join(", ")+" \u2014 each one still standing ACTS every round, in character, from their own sheet under PARTY MEMBER SHEETS: in the reply that narrates a round, say what each does and file what it changes ([ENEMY_HP:], the COMPANION_* tags)."
     +((typeof playerRollsDice!=="undefined"&&playerRollsDice)?" A reply that is only a [CHECK:] request narrates no one: they act in your reply to the roll.":"")+"\n";

@@ -464,12 +464,14 @@ function abandonQuestState(title){
 /* #871 (the v1.1561 Riverlight playtest: the same ten gold paid twice). A fee paid in the reply that closes its quest is kept on
    the archived quest (`paid`, tag_table.js); until now no reader told the GM, so eleven turns later the story paid "for the same
    accounting" again with a bare [GOLD:] tag, and a button offered to collect it. WHAT CLOSED QUESTS ALREADY PAID, newest first, at
-   most QUEST_SETTLED_MAX: money only (experience is the engine's). Reads the archive, writes nothing. */
+   most QUEST_SETTLED_MAX: money only (experience is the engine's), completed quests only (a coin picked up as a quest failed is no
+   payment for it). The record is the gold gained in the closing reply, which may be the fee or a purse found on the way: the lines
+   say what the engine knows and leave what is still owed to the story (review of 90c7b776). Reads the archive, writes nothing. */
 var QUEST_SETTLED_MAX=4,QUEST_SETTLED_DESC=90;
 function questSettledRows(){
   var qs=(typeof memory!=="undefined"&&memory&&memory.quests)||{},keys=Object.keys(qs),out=[],i;
   for(i=0;i<keys.length;i++){var q=qs[keys[i]],c=(q&&q.paid)?_paidCoin(q.paid):0;
-    if(c>0)out.push({title:String(q.title||keys[i]),desc:String(q.desc||""),coin:c,turn:Number(q.turn)||0,at:i});}
+    if(c>0&&q.status==="completed")out.push({title:String(q.title||keys[i]),desc:String(q.desc||""),coin:c,turn:Number(q.turn)||0,at:i});}
   out.sort(function(a,b){return (b.turn-a.turn)||(b.at-a.at);});
   return out.slice(0,QUEST_SETTLED_MAX);
 }
@@ -477,9 +479,9 @@ function questSettledRows(){
    with no paid fee keeps its block byte for byte. A reward for new work stays possible: the rule is about THESE payments. */
 function questSettledBlock(){
   var rows=questSettledRows(),i,out;if(!rows.length)return "";
-  out="SETTLED PAYMENTS (received when the quest closed \u2014 the party already holds this money. Never pay, offer or suggest collecting any of these again. A reward for NEW work is a separate payment, and so is a balance the story still owes \u2014 say in the story what it is for):\n";
+  out="SETTLED PAYMENTS (gold the party received in the reply that closed each quest \u2014 it is already in the purse. Never hand the same payment over, offer it or suggest collecting it again. Anything a quest promised beyond the amount shown is still owed, and a reward for NEW work is a separate payment \u2014 say in the story what a payment is for):\n";
   for(i=0;i<rows.length;i++){var d=rows[i].desc.replace(/\s+/g," ").trim();if(d.length>QUEST_SETTLED_DESC)d=d.slice(0,QUEST_SETTLED_DESC).replace(/\s+\S*$/,"")+"\u2026";
-    out+="\u2022 "+rows[i].title+(d?" \u2014 "+d:"")+" \u2014 paid "+fmtCoin(rows[i].coin)+"\n";}
+    out+="\u2022 "+rows[i].title+(d?" \u2014 "+d:"")+" \u2014 received "+fmtCoin(rows[i].coin)+" at its close\n";}
   return out;
 }
 function buildQuestBlock(){

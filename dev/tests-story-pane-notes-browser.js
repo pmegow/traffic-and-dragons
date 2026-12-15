@@ -192,6 +192,19 @@ const settle = page => page.evaluate(() => new Promise(done => requestAnimationF
         assert.equal(await page.evaluate(() => worldState.character.mark), ''); assert.equal((await mark()).text, 'Nothing written yet.');
         await page.evaluate(() => { document.getElementById('cs-modal').remove(); });
       });
+      await test(view.name + ': #878 Cancel keeps the mark as it was, and a companion\'s sheet edits the companion\'s own mark', async () => {
+        await page.evaluate(() => { worldState.character.mark = 'A notched ear.'; showCharSheet(); openCharacter('cs-modal'); }); await settle(page);
+        await page.locator('#cs-modal .cs-mark-edit').click(); await settle(page);
+        await page.locator('#cs-modal .cs-mark-box').fill('Something else entirely.'); await page.locator('#cs-modal .cs-mark-cancel').click(); await settle(page);
+        assert.equal(await page.evaluate(() => worldState.character.mark), 'A notched ear.');
+        assert.equal(await page.evaluate(() => { const v = document.querySelector('#cs-modal .cs-mark').cloneNode(true), b = v.querySelector('.cs-mark-edit'); if (b) b.remove(); return v.textContent.trim(); }), 'A notched ear.', 'the row shows the kept text');
+        assert.equal(await page.locator('#cs-modal .cs-mark-box').count(), 0, 'the box stayed open after Cancel');
+        await page.evaluate(() => { document.getElementById('cs-modal').remove(); const n = wsNpcByName('Brakka'); n.charSheet.mark = 'A bandaged hand.'; showNpcSheet('Brakka'); openCharacter('npc-modal'); }); await settle(page);
+        await page.locator('#npc-modal .cs-mark-edit').click(); await settle(page);
+        await page.locator('#npc-modal .cs-mark-box').fill('A brand on the right forearm.'); await page.locator('#npc-modal .cs-mark-save').click(); await settle(page);
+        assert.deepEqual(await page.evaluate(() => ({ npc: wsNpcByName('Brakka').charSheet.mark, hero: worldState.character.mark })), { npc: 'A brand on the right forearm.', hero: 'A notched ear.' });
+        await page.evaluate(() => { document.getElementById('npc-modal').remove(); });
+      });
       await test(view.name + ': #878 Generate sheet sends the lasting-features rule with the request, and a wounded character is not asked for a snapshot', async () => {
         const sent = await page.evaluate(async () => {
           const keep = callGM, log = [];

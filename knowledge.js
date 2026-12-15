@@ -353,10 +353,12 @@ function knowledgeQuoteSpan(prose,quote){
    question of the scene and one that ends in a full stop is not; a quote written as speech takes the spoken place
    first; otherwise the first place. */
 function knowledgeQuoteAt(prose,quote){
-  function bare(s){return s.replace(/[.?!\s]+$/,"");}
-  function asks(s){return /\?\s*$/.test(s);}
+  /* A closing single mark may follow the full stop (knowledgeLines keeps it with its sentence), and a quote may come with or
+     without either: both are set aside for the comparison, and a question is a question with a mark after it. */
+  function bare(s){return s.replace(/[.?!\s'\u2019]+$/,"");}
+  function asks(s){return /\?['\u2019\s]*$/.test(s);}
   var raw=knowledgeLines(prose),lines=[],key=knowledgeSentenceKey(quote),want=bare(key),i,j,span,best=null;
-  var marked=/[.?!]\s*$/.test(key),spoken=/^\s*"/.test(knowledgeQuoteKey(quote));
+  var marked=/[.?!]['\u2019\s]*$/.test(key),spoken=/^\s*"/.test(knowledgeQuoteKey(quote));
   raw.forEach(function(l,n){var k=knowledgeSentenceKey(l);if(bare(k).length>0)lines.push({n:n,key:k,spoken:/^\s*"/.test(knowledgeQuoteKey(l))});});
   if(want.length<8)return null;
   for(i=0;i<lines.length;i++){

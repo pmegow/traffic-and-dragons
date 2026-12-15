@@ -32,6 +32,17 @@ rc |= sabotage.prove({ file: "knowledge.js", command: CMD, only: P, cases: [
     mustFail: T }
 ] });
 
+rc |= sabotage.prove({ file: "knowledge.js", command: CMD, only: P, cases: [
+  { label: "a quote of a sentence that ends in a closing mark must carry the mark and the stop exactly",
+    find: "  function bare(s){return s.replace(/[.?!\\s'\\u2019]+$/,\"\");}",
+    replace: "  function bare(s){return s.replace(/[.?!\\s]+$/,\"\");}",
+    mustFail: T },
+  { label: "a question followed by a closing mark is matched to the statement that shares its words",
+    find: "  function asks(s){return /\\?['\\u2019\\s]*$/.test(s);}",
+    replace: "  function asks(s){return /\\?\\s*$/.test(s);}",
+    mustFail: T }
+] });
+
 // The saved field calls: the R14 discovery is on record only while the splitter reads the scene.
 rc |= sabotage.prove({ file: "knowledge.js", command: REPLAY, only: R, cases: [
   { label: "on the saved scene, the signed order read aloud is cut again and its discovery lost",
