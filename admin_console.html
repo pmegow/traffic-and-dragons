@@ -90,12 +90,16 @@ body{margin:0;padding:0 24px 48px}main,header{max-width:1180px;margin:auto}h2{fo
     var total={usd:0,tokens:0,calls:0,errors:0,unpriced:[]};
     var keys=Object.keys(MODEL_PRICING).sort(function(a,b){return b.length-a.length;});
     var extraInput={anthropic:true};
+    /* #872: the server records Gemini's input as Google reports it, cached tokens included, while the pricing table (globals.js) prices `in` as
+       uncached input and a cache read beside it. Such a row's uncached input is tokIn less its cache reads, or the cached part is priced twice. */
+    var inclusiveInput={gemini:true};
     (rows||[]).forEach(function(u){
       var rate=null;keys.some(function(k){if(u.model===k||String(u.model).indexOf(k+"-")===0){rate=MODEL_PRICING[k];return true;}return false;});
       total.calls+=Number(u.calls||0);total.errors+=Number(u.errors||0);
       total.tokens+=Number(u.tokIn||0)+Number(u.tokOut||0)+(extraInput[u.provider]?Number(u.cacheRead||0)+Number(u.cacheWrite||0):0);
       if(!rate){total.unpriced.push(String(u.provider)+"/"+String(u.model));return;}
-      total.usd+=(Number(u.tokIn||0)*rate.in+Number(u.tokOut||0)*rate.out+Number(u.cacheRead||0)*rate.cacheRead+Number(u.cacheWrite||0)*rate.cacheWrite)/1000000;
+      var uncached=inclusiveInput[u.provider]?Math.max(0,Number(u.tokIn||0)-Number(u.cacheRead||0)):Number(u.tokIn||0);
+      total.usd+=(uncached*rate.in+Number(u.tokOut||0)*rate.out+Number(u.cacheRead||0)*rate.cacheRead+Number(u.cacheWrite||0)*rate.cacheWrite)/1000000;
     });
     return total;
   }

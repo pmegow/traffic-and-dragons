@@ -4950,9 +4950,9 @@ function runEngineTests(R){
     var u=PROVIDERS.openai.parseUsage({usage:{prompt_tokens:900,completion_tokens:120,prompt_tokens_details:{cached_tokens:600}}});
     return u.in===300&&u.out===120&&u.cacheRead===600&&u.cacheWrite===0?true:JSON.stringify(u);
   });
-  t("gemini parseUsage maps usageMetadata",function(){
+  t("gemini parseUsage maps usageMetadata (#872: in EXCLUDES cached, like every adapter)",function(){
     var u=PROVIDERS.gemini.parseUsage({usageMetadata:{promptTokenCount:700,candidatesTokenCount:200,cachedContentTokenCount:100}});
-    return u.in===700&&u.out===200&&u.cacheRead===100?true:JSON.stringify(u);
+    return u.in===600&&u.out===200&&u.cacheRead===100?true:JSON.stringify(u);
   });
   t("recordUsage accumulates totals, calls, and per-kind buckets",function(){
     makeWorld();
@@ -24819,7 +24819,7 @@ t("genderLabel: F→Female, NB→Non-binary, else Male (incl. unset)",function()
     var hl=worldState.healthLog;if(hl.length!==2)return "only gameplay turns enter the ring: "+hl.length;
     if(hl[0].gw!==1||hl[0].cr!==13614||hl[0].prov!=="gemini")return "a server-route turn must be stamped gw:1: "+JSON.stringify(hl[0]);
     if("gw" in hl[1])return "an own-key turn must carry no gw stamp: "+JSON.stringify(hl[1]);
-    if(__fsForTests.readFileSync(__rootForTests+"/api.js","utf8").indexOf("recordUsage(_u,_kind,model,_retries,_tp.server,_usageWorld)")<0)return "callGM must pass its transport (_tp.server) and captured request world (_usageWorld) to recordUsage";
+    if(__fsForTests.readFileSync(__rootForTests+"/api.js","utf8").indexOf("recordUsage(_u,_kind,model,_retries,_tp.server,_usageWorld,")<0)/* #872: the cache trace follows the world; the transport and the world are still pinned in their seats */return "callGM must pass its transport (_tp.server) and captured request world (_usageWorld) to recordUsage";
     return true;
   });
   t("healthIndicators: RAG silence — n/a young or flag-off, RED only when a mature campaign serves nothing all window",function(){

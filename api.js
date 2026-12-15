@@ -3881,7 +3881,7 @@ function usageCost(u,model){
 }
 // Request-scoped callers retain their original world; other callers use the active world.
 // The caller owns persistence; an obsolete request never saves a replacement campaign.
-function recordUsage(u,kind,model,retries,viaServer,targetWorld){/* retries: #29 — absorbed transient auto-retries on this call (optional; only callGM passes it); viaServer: #334 — true when THIS call rode the server gateway (callGM passes the transport it used) */
+function recordUsage(u,kind,model,retries,viaServer,targetWorld,trace){/* trace: #872 — cacheTraceOf's {cs,sh,sl} for a story turn (optional; only callGM passes it) *//* retries: #29 — absorbed transient auto-retries on this call (optional; only callGM passes it); viaServer: #334 — true when THIS call rode the server gateway (callGM passes the transport it used) */
   /* An explicit null target belongs to a request made outside any campaign. */
   var usageWorld=arguments.length>5?targetWorld:worldState;
   if(!usageWorld)return;
@@ -3906,6 +3906,7 @@ function recordUsage(u,kind,model,retries,viaServer,targetWorld){/* retries: #29
       // #29: absorbed transient retries are stamped, not hidden — the transport indicator
       // (healthIndicators ⑥) reads rt so a degrading provider is visible before it fails loud.
       if(retries)_he.rt=retries;
+      if(trace){if(trace.cs)_he.cs=trace.cs;if(trace.sh){_he.sh=trace.sh;_he.sl=trace.sl;}}/* #872: what the server said of this turn's cache, and the stable prompt's hash and length (never its text) */
       if(viaServer)_he.gw=1;/* #334: the server route — the health dot judges the server's Gemini cache only on these (CACHE_JUDGES, helpers.js) */
       usageWorld.healthLog.push(_he);
       if(usageWorld.healthLog.length>HEALTH_LOG_CAP)usageWorld.healthLog=usageWorld.healthLog.slice(usageWorld.healthLog.length-HEALTH_LOG_CAP);
@@ -3924,6 +3925,18 @@ function recordUsage(u,kind,model,retries,viaServer,targetWorld){/* retries: #29
   }
 }
 var _unpricedWarned=keyedDict();
+// #872 THE CACHE TRACE. Late in a long campaign the Gemini cache stopped being read for twenty turns at a stretch and nothing on
+// the device could say why: the server reports each turn's outcome in a response header (X-TND-Cache-Status: cached, bypass,
+// cooldown) that the client never read, and whether the stable prompt had moved was known only to a console line. A story turn's
+// ring entry now keeps both: `cs` the server's word (one short lower-case word or nothing: a header is outside data), `sh` a
+// hash of the stable half and `sl` its length. No prompt text. Read by healthIndicators and dev/cache-trace.js.
+function cacheTraceOf(sys,word){
+  if(!sys||typeof sys==="string"||typeof sys.stable!=="string")return null;
+  var tr={sh:(_stableHashOf(sys.stable)>>>0).toString(36),sl:sys.stable.length};
+  if(typeof word==="string"&&CACHE_STATUS_WORD.test(word))tr.cs=word;
+  return tr;
+}
+function _cacheStatusHeader(r){try{return (r&&r.headers&&typeof r.headers.get==="function"&&r.headers.get("X-TND-Cache-Status"))||null;}catch(e){return null;}}/* a header that cannot be read never fails the turn */
 // UA5: djb2 hash + per-campaign memo for the stable-purity tripwire above. console.warn on
 // every mid-campaign change (each one is a full cache re-write); toast once per session.
 var _stableHash=null,_stableHashCamp=null,_stableWarned=false;
@@ -4113,7 +4126,7 @@ async function _fetchTextDeadline(url,fopts,ms){
   try{
     var r=await fetch(url,fopts);
     var raw=await r.text();
-    return {ok:r.ok,status:r.status,raw:raw};
+    return {ok:r.ok,status:r.status,raw:raw,cache:_cacheStatusHeader(r)};/* #872 */
   }finally{if(tm)clearTimeout(tm);}
 }
 /* #785: how the last STORY-TURN reply ended (finishInfo), for the caller that must refuse a reply cut before its prose.
@@ -4229,7 +4242,7 @@ async function callGM(msg,sysOverride,maxTok,modelOverride,opts){
   if(!res.ok){var _em=(data.error&&data.error.message)||(typeof data.error==="string"?data.error:"")||data.message||data.msg||"";throw providerHttpError(prov,res.status,_em);}
   // Record usage BEFORE parseResponse — an empty-content response still billed input tokens.
   // _retries rides along so absorbed transients reach the #17 ring (visible, never hidden).
-  if(prov.parseUsage){try{var _u=prov.parseUsage(data);if(_u)recordUsage(_u,_kind,model,_retries,_tp.server,_usageWorld);}catch(e){console.warn("[usage] telemetry parse failed — this call is uncounted (pricing dataset undercounts, TODO #30):",e.message);}}
+  if(prov.parseUsage){try{var _u=prov.parseUsage(data);if(_u)recordUsage(_u,_kind,model,_retries,_tp.server,_usageWorld,_kind==="turn"?cacheTraceOf(sys,res.cache):null);}catch(e){console.warn("[usage] telemetry parse failed — this call is uncounted (pricing dataset undercounts, TODO #30):",e.message);}}
   // #132: length-cap truncation is LOUD — a cut response may have been mid-tag, and that tag's
   // mutation is lost (handlers only match complete tags; cleanTxt drops the ragged fragment from
   // display). The transcript/sessionLog keep the raw truth; this is the only warning channel.

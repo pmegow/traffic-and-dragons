@@ -30,7 +30,7 @@ function pageFixture() {
     document: { getElementById: function (id) { return elements[id] || (elements[id] = new Node("div")); }, createElement: function (tag) { return new Node(tag); } },
     console: { warn: function () { warns.push([].slice.call(arguments).join(" ")); } },
     storageAdapter: adapter,
-    MODEL_PRICING: { "claude-sonnet-5": { in: 2, out: 10, cacheRead: 0.2, cacheWrite: 2.5 }, "gemini-3.8-flash": { in: 0.75, out: 3.75, cacheRead: 0, cacheWrite: 0 } },
+    MODEL_PRICING: { "claude-sonnet-5": { in: 2, out: 10, cacheRead: 0.2, cacheWrite: 2.5 }, "gemini-3.8-flash": { in: 0.75, out: 3.75, cacheRead: 0.75, cacheWrite: 0 } },/* #872: the real row — a cache read at the input rate; the console subtracts it from the server's inclusive input */
     window: { confirm: function () { return confirmed; } }, Date: Date
   };
   vm.createContext(box);

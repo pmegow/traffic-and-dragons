@@ -280,20 +280,22 @@ var MODEL_PRICING={
   // Gemini rates verified 2026-08-18 (ai.google.dev/gemini-api/docs/pricing): $0.75/$3.75
   // holds through Dec 31 2026, then DOUBLES to $1.50/$7.50 on Jan 1 2027 — revisit then.
   // Both flash models are identically priced (which is why the #29b fallback rung is
-  // cost-neutral). ⚠ cacheRead is deliberately 0: Gemini's promptTokenCount INCLUDES cached
-  // tokens (unlike Anthropic's input_tokens), so pricing them again would double-count —
-  // cached reads therefore bill at the FULL input rate here, a documented UPPER bound, never
-  // an undercount (the #30 failure class). `out` already includes thinking tokens (parseUsage
-  // folds thoughtsTokenCount into out, matching Google's billing).
-  "gemini-3.8-flash": {in:0.75, out:3.75, cacheWrite:0, cacheRead:0}, // 2026-10-09: 3.7-flash deprecated by Google (auto-redirects to 3.8); rates assumed EQUAL to 3.7 until the first invoice says otherwise
-  "gemini-3.7-flash": {in:0.75, out:3.75, cacheWrite:0, cacheRead:0}, // kept: the usage history prices old records by their model string
-  "gemini-3.6-flash": {in:0.75, out:3.75, cacheWrite:0, cacheRead:0},
+  // cost-neutral). ⚠ cacheRead is the FULL input rate (#872): every adapter reports `in` as the
+  // UNCACHED input (in + cacheRead = the whole prompt), so a cache read priced at 0 would be free.
+  // The real cached rate is lower; the full rate is a documented UPPER bound, never an undercount
+  // (the #30 failure class), and it is what these rows billed before, when Gemini's `in` still
+  // held the cached tokens. `out` already includes thinking tokens (parseUsage folds
+  // thoughtsTokenCount into out, matching Google's billing).
+  "gemini-3.8-flash": {in:0.75, out:3.75, cacheWrite:0, cacheRead:0.75}, // 2026-10-09: 3.7-flash deprecated by Google (auto-redirects to 3.8); rates assumed EQUAL to 3.7 until the first invoice says otherwise
+  "gemini-3.7-flash": {in:0.75, out:3.75, cacheWrite:0, cacheRead:0.75}, // kept: the usage history prices old records by their model string
+  "gemini-3.6-flash": {in:0.75, out:3.75, cacheWrite:0, cacheRead:0.75},
   // OpenAI rates verified 2026-08-18 (post the July 30 2026 adjustment: sol standard $5/$30;
-  // luna cut 80% to $0.20/$1.20). Same cacheRead:0 caveat as the Gemini entries — the OpenAI
-  // usage shape's prompt_tokens INCLUDES cached tokens (CLAUDE.md §5), so cached reads bill at
-  // the full input rate here: a documented UPPER bound, never an undercount (#30 class).
-  "gpt-5.6-sol":  {in:5.00, out:30.00, cacheWrite:0, cacheRead:0},
-  "gpt-5.6-luna": {in:0.20, out:1.20,  cacheWrite:0, cacheRead:0}
+  // luna cut 80% to $0.20/$1.20). Same caveat as the Gemini entries: cacheRead is the full input
+  // rate, a documented UPPER bound. #872: these rows read cacheRead:0 from the day the table was
+  // written for an inclusive `in`; OPENAI_USAGE has subtracted the cached tokens since UA13
+  // (v1.280), so a cached GPT prompt was priced at $0 — the #30 undercount the note promised against.
+  "gpt-5.6-sol":  {in:5.00, out:30.00, cacheWrite:0, cacheRead:5.00},
+  "gpt-5.6-luna": {in:0.20, out:1.20,  cacheWrite:0, cacheRead:0.20}
 };
 // buildSysPrompt returns {stable, volatile} for gameplay turns (TODO #11 prompt caching);
 // sysOverride callers pass a plain string. Non-Anthropic adapters flatten via sysJoin;
@@ -465,14 +467,14 @@ var PROVIDERS={
          note; an empty STOP/OTHER/no-candidates is transient and gets one plain resend, so a blip never tames the scene */
       e.modelRefusal=!!(pf&&pf.blockReason)||/SAFETY|PROHIBITED|BLOCKLIST|SPII|RECITATION|IMAGE_SAFETY/.test(String(e.finish||""))||cats.length>0;
       e.emptyTransient=!e.modelRefusal;throw e;}, // (#198: the empty-turn commit class, field t2002)
-    parseUsage:function(data){var u=data.usageMetadata;if(!u)return null;return {in:u.promptTokenCount||0,out:(u.candidatesTokenCount||0)+(u.thoughtsTokenCount||0),cacheRead:u.cachedContentTokenCount||0,cacheWrite:0};}, // thoughtsTokenCount folded into out (probe 2026-08-16: gemini-3.7-flash thinks MANDATORILY — 745 thought tokens per 51 output on a trivial call, billed as output, previously invisible to the meter)
+    parseUsage:function(data){var u=data.usageMetadata;if(!u)return null;var _cached=u.cachedContentTokenCount||0;return {in:Math.max(0,(u.promptTokenCount||0)-_cached),out:(u.candidatesTokenCount||0)+(u.thoughtsTokenCount||0),cacheRead:_cached,cacheWrite:0};},/* #872: promptTokenCount INCLUDES the cached tokens; `in` is the uncached input, the one unit every adapter reports (see OPENAI_USAGE). Stored inclusive, the Usage modal counted cache reads twice in its total: 36.7% reuse read as 27% */ // thoughtsTokenCount folded into out (probe 2026-08-16: gemini-3.7-flash thinks MANDATORILY — 745 thought tokens per 51 output on a trivial call, billed as output, previously invisible to the meter)
     parseFinish:function(data){var c=data.candidates&&data.candidates[0];return (c&&c.finishReason==="MAX_TOKENS")?"MAX_TOKENS":null;},
     finishRaw:function(data){var c=data&&data.candidates&&data.candidates[0];return (c&&c.finishReason)||null;},finishNormal:["STOP"],/* B43 */
     reinforce:TAG_REINFORCE,
     tokScale:4 // generous ceiling (maxTok*4 ≈ 4k-8k), NOT sky-high: the old x1000 sent maxOutputTokens=1,000,000+, which Gemini rejects with HTTP 400 on models capped well below that (audit E89). The prose voice still controls actual length.
   }
 };
-var APP_VERSION="v1.1589";
+var APP_VERSION="v1.1590";
 // #290: the home page's one-shot blueprint handoff — home.html writes {bp,at} here and navigates to
 // the game; initState (no save) / newGame consume it into _applyBlueprint. ONE name for both sides.
 // #307: the home page's QUICK START handoff — a pre-made hero + a curated blueprint, consumed at boot by

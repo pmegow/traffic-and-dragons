@@ -3481,13 +3481,31 @@ function stakesFiledTurns(ws){
 //                  turns reading ZERO mean its switch is off or it is failing. That was the 2026-09-10 → 09-30 outage, and the
 //                  dot said "not enough Anthropic gameplay calls to judge". A mature campaign caches about 30% of its input, so
 //                  the share is no signal. The entry's gw stamp (recordUsage) marks the server route.
-// Not judged: own-key Gemini (no explicit cache) and the OpenAI shape (its input count INCLUDES cached tokens).
+// Not judged: own-key Gemini (no explicit cache) and the OpenAI shape.
+// A turn counts by its WHOLE prompt, in + cr (#872: `in` is uncached input for every provider, so a turn that is nearly all cache
+// read has a small `in`).
+// cacheShare — the share of a usage bucket's input that was read from cache, as a whole percent; null when nothing is recorded.
+// The ONE figure the Usage modal prints: `in` is uncached input for every provider, so in + cacheRead is the whole input.
+function cacheShare(b){var all=b?(b.in||0)+(b.cacheRead||0):0;return all?Math.round(100*(b.cacheRead||0)/all):null;}
 var CACHE_JUDGES={
   "anthropic":{label:"Anthropic",byRatio:true,counts:function(he){return ((he.in||0)+(he.cr||0))>1000;},
     dead:"turns read ZERO cached tokens — the stable half is not caching"},
-  "gemini-server":{label:"Gemini",byRatio:false,counts:function(he){return (he.in||0)>1000;},
+  "gemini-server":{label:"Gemini",byRatio:false,counts:function(he){return ((he.in||0)+(he.cr||0))>1000;},
     dead:"Gemini turns through the server read ZERO cached tokens — the server's explicit cache is off or failing"}
 };
+var CACHE_STATUS_WORD=/^[a-z][a-z0-9_-]{0,23}$/;/* #872: the one shape of a cache outcome word that is stored or printed */
+// cacheTraceNote — what the judged turns' trace says (#872), for the dead-cache line: the server's words counted, most first, and
+// whether the stable prompt's hash moved between those turns. "" when the entries carry no trace (an older ring, an own-key call).
+function cacheTraceNote(entries){
+  var words=keyedDict(),order=[],hashes=[],i,moved=0,parts=[];
+  for(i=0;i<(entries||[]).length;i++){var he=entries[i]||{};
+    if(typeof he.cs==="string"&&CACHE_STATUS_WORD.test(he.cs)){if(!words[he.cs]){words[he.cs]=0;order.push(he.cs);}words[he.cs]++;}
+    if(typeof he.sh==="string"&&he.sh)hashes.push(he.sh);}
+  if(order.length){order.sort(function(a,b){return words[b]-words[a];});parts.push("the server answered: "+order.map(function(w){return w+" "+words[w];}).join(", "));}
+  if(hashes.length>=2){for(i=1;i<hashes.length;i++)if(hashes[i]!==hashes[i-1])moved++;
+    parts.push(moved?"the stable prompt changed "+moved+" time"+(moved===1?"":"s")+" between them":"the stable prompt did not change");}
+  return parts.join("; ");
+}
 function cacheJudgeKey(he){return !he?null:he.prov==="anthropic"?"anthropic":(he.prov==="gemini"&&he.gw)?"gemini-server":null;}
 function healthIndicators(ws,mem,withGrowth){
   var items=[],i,j;
@@ -3509,13 +3527,13 @@ function healthIndicators(ws,mem,withGrowth){
   // the one judged: the newest ring entry picks its CACHE_JUDGES row (below), and that row's last six entries are read.
   var _cjKey=cacheJudgeKey(hl.length?hl[hl.length-1]:null),_cj=_cjKey?CACHE_JUDGES[_cjKey]:null,cs=[];
   for(i=hl.length-1;_cj&&i>=0&&cs.length<6;i--){var he=hl[i];if(cacheJudgeKey(he)===_cjKey&&_cj.counts(he))cs.push(he);}
-  if(!_cj)push("cache","Prompt cache","na",!hl.length?"no gameplay calls recorded yet":hl[hl.length-1].prov==="gemini"?"not judged: own-key Gemini has no explicit cache":"not judged for this provider (its input count includes cached tokens)");
+  if(!_cj)push("cache","Prompt cache","na",!hl.length?"no gameplay calls recorded yet":hl[hl.length-1].prov==="gemini"?"not judged: own-key Gemini has no explicit cache":"not judged for this provider");
   else if(cs.length<2)push("cache","Prompt cache","na","not enough "+_cj.label+" gameplay calls to judge");
   else{
     var dead=0,low=0;
     for(i=0;i<cs.length;i++){var ratio=(cs[i].cr||0)/((cs[i].cr||0)+(cs[i].in||0));if((cs[i].cr||0)===0)dead++;if(_cj.byRatio&&ratio<0.2)low++;}
     push("cache","Prompt cache",dead>=3?"bad":(low>cs.length/2?"warn":"ok"),
-      dead>=3?dead+" recent "+_cj.dead+"; every turn pays full input price":"cache reads healthy on recent turns");
+      dead>=3?dead+" recent "+_cj.dead+"; every turn pays full input price"+(function(){var n=cacheTraceNote(cs);return n?" ("+n+")":"";})():"cache reads healthy on recent turns");/* #872: the trace says which it is */
   }
   // ③ tag discipline — consecutive tagless responses are the gpt-4o desync class: narration
   // moves the story while the sheet stands still.
