@@ -5,7 +5,7 @@
 var sabotage = require("./sabotage.js");
 var P = "FAIL #869 judge ", CMD = ["node", ["dev/tests-869-knowledge-judge.js"]];
 var T1 = P + "the gap this closes: the word lists see no discovery in a pulse check, a verified quote records it, and a draft writes nothing",
-  T2 = P + "each judged row is checked alone: an invented quote, a locked fact, an absent observer, a question, a state that is no state",
+  T2 = P + "each judged row is checked alone: an invented quote, an absent observer, a question, a state that is no state; a locked fact's row is carried for the door after the commit",
   TQ = P + "a quote is whole sentences of the scene: a clause lifted out of a denial, a hedge or a question establishes nothing",
   TR = P + "a fact read out of an act the story has not reached is locked everywhere: the GM's brief, the local checks, a directive and the judge",
   TA = P + "a fact read out of an arc the story has not opened is locked the same way, and what was said before the arc opened proves nothing",
@@ -16,8 +16,12 @@ var T1 = P + "the gap this closes: the word lists see no discovery in a pulse ch
   T4 = P + "a failed roll confirms nothing, and typographic quotes or emphasis marks do not hide a true quote",
   T5 = P + "the envelope is read whole or refused: prose, a bare list, a stray field, too many rows, a cut answer, an oversized one",
   T6 = P + "the permit: a reply the local check refuses passes only with the hero's verified confirmation of that very fact",
-  T7 = P + "a locked fact is never permitted and never asked about, alone or beside an eligible one",
-  T8 = P + "what is sent: eligible facts the hero has not confirmed, those at risk first, within the caps; a locked secret never leaves",
+  T7 = P + "a locked fact is never permitted, and no request is made to save a reply that states it, alone or beside an eligible one",
+  T8 = P + "what is sent: the facts the hero has not confirmed, those at risk first, the eligible before the locked, within the caps; never a durable id",
+  /* owner 2026-12-15: a discovery the player was shown is recorded while its fact is locked */
+  TSHOWN = P + "a discovery the player was shown is recorded while its fact is locked: asked after the eligible facts, filed only after the scene is shown, and it permits nothing before",
+  TANCHOR = P + "a locked fact is confirmed only by a sentence that shares its words; any other confirmation is kept as a suspicion",
+  TSETTLE = P + "the door after the commit asks about a locked fact and files it; rows the first door carried are filed with no second request; a fact the GM was never sent stays out of its note; the switch puts the old rule back",
   T9 = P + "before the commit: asked only when the local check would refuse for a fact a confirmation could settle; a failure changes no verdict",
   T10 = P + "after the commit: what the scene established is recorded once through the plan; nothing owed, nothing asked; a failure writes nothing",
   T11 = P + "an answer that arrives in another campaign is dropped, said, and writes in neither",
@@ -38,12 +42,20 @@ var rows = [
   { label: "the word lists record a fact of an unreached act", find: "if(!knowledgeFailedRoll(text)&&knowledgeOpen(ws,f)&&knowledgeProof(f,line)){", replace: "if(!knowledgeFailedRoll(text)&&(!f.gate||knowledgeOpen(ws,f))&&knowledgeProof(f,line)){", mustFail: TR },
   { label: "a guess at a locked fact the GM holds is no risk when its gate is not stored", find: ",strict=!knowledgeOpen(ws,f)&&!soft;", replace: ",strict=f.gate&&!knowledgeOpen(ws,f)&&!soft;", mustFail: TA },
   { label: "a fact of an unreached act is worth asking about", find: "var barred=readOnly||knowledgeFailedRoll(text)||!knowledgeOpen(ws,f);", replace: "var barred=readOnly||knowledgeFailedRoll(text)||f.gate&&!knowledgeOpen(ws,f);", mustFail: TR },
-  { label: "a judged row files a fact of an unreached act", find: 'if(!knowledgeOpen(ws,f))return "fact not yet eligible";', replace: 'if(f.gate&&!knowledgeOpen(ws,f))return "fact not yet eligible";', mustFail: TR },
+  { label: "a judged row files a fact of an unreached act", find: 'if(!knowledgeOpen(ws,f)&&!(shown&&KNOWLEDGE_SHOWN_LOCKED))return "fact not yet eligible";', replace: 'if(f.gate&&!knowledgeOpen(ws,f)&&!(shown&&KNOWLEDGE_SHOWN_LOCKED))return "fact not yet eligible";', mustFail: TR },
   { label: "the GM's own confirmation of a fact of an unreached act is set aside", find: 'if(op==="confirm"&&(knowledgeFailedRoll(text)||!knowledgeOpen(ws,f))){var spoil', replace: 'if(op==="confirm"&&(knowledgeFailedRoll(text)||f.gate&&!knowledgeOpen(ws,f))){var spoil', mustFail: TR },
   { label: "history confirms a fact of an unreached act", find: "return !knowledgeKnown(f)&&knowledgeOpen(ws,f);});", replace: "return !knowledgeKnown(f)&&(!f.gate||knowledgeOpen(ws,f));});", mustFail: TR },
   { label: "a clause lifted out of a sentence counts as a quote", find: "if(bare(span)===want&&(!marked||asks(span)===asks(key))){", replace: "if(span.indexOf(want)>=0){", mustFail: TQ },
   { label: "a hedged sentence confirms", find: '(knowledgeFailedRoll(text)||span.indexOf("?")>=0||KNOWLEDGE_HEDGE_RE.test(span))', replace: '(knowledgeFailedRoll(text)||span.indexOf("?")>=0)', mustFail: TQ },
-  { label: "a locked fact can be judged", find: 'if(!knowledgeOpen(ws,f))return "fact not yet eligible";', replace: "", mustFail: T2 },
+  { label: "a locked fact can be judged", find: 'if(!knowledgeOpen(ws,f)&&!(shown&&KNOWLEDGE_SHOWN_LOCKED))return "fact not yet eligible";', replace: "", mustFail: T2 },
+  { label: "a row for a locked fact stands before the scene is shown", find: '&&!(shown&&KNOWLEDGE_SHOWN_LOCKED))return "fact not yet eligible";', replace: '&&!KNOWLEDGE_SHOWN_LOCKED)return "fact not yet eligible";', mustFail: TSHOWN },
+  { label: "a row for a locked fact permits the reply that states it", find: '&&!(shown&&KNOWLEDGE_SHOWN_LOCKED))return "fact not yet eligible";', replace: '&&!KNOWLEDGE_SHOWN_LOCKED)return "fact not yet eligible";', mustFail: T7 },
+  { label: "the switch does not put the old rule back", find: '&&!(shown&&KNOWLEDGE_SHOWN_LOCKED))return "fact not yet eligible";', replace: '&&!shown)return "fact not yet eligible";', mustFail: TSETTLE },
+  { label: "a locked fact is confirmed by any sentence", find: 'if(state==="confirmed"&&!knowledgeOpen(ws,found)&&!knowledgeShownAnchor(found,span))state="suspected";', replace: "", mustFail: TANCHOR },
+  { label: "an eligible fact needs the word tie too", find: 'if(state==="confirmed"&&!knowledgeOpen(ws,found)&&!knowledgeShownAnchor(found,span))state="suspected";', replace: 'if(state==="confirmed"&&!knowledgeShownAnchor(found,span))state="suspected";', mustFail: TANCHOR },
+  { label: "one word ties a long fact", find: "return n>=(mine.length<=2?1:2);", replace: "return n>=1;", mustFail: TANCHOR },
+  { label: "a short fact needs two words", find: "return n>=(mine.length<=2?1:2);", replace: "return n>=2;", mustFail: TSHOWN },
+  { label: "the draft ignores that the scene was shown", find: "judged,turn==null?ws.turn:turn,shown);", replace: "judged,turn==null?ws.turn:turn);", mustFail: TSHOWN },
   { label: "an absent character learns", find: 'if(!knowledgeObserver(ws,row.who))return "observer not present";', replace: "", mustFail: T2 },
   { label: "a question confirms", find: '(knowledgeFailedRoll(text)||span.indexOf("?")>=0||KNOWLEDGE_HEDGE_RE.test(span))', replace: "(knowledgeFailedRoll(text)||KNOWLEDGE_HEDGE_RE.test(span))", mustFail: T2 },
   { label: "a failed roll confirms", find: '(knowledgeFailedRoll(text)||span.indexOf("?")>=0||KNOWLEDGE_HEDGE_RE.test(span))', replace: '(span.indexOf("?")>=0||KNOWLEDGE_HEDGE_RE.test(span))', mustFail: T4 },
@@ -55,7 +67,7 @@ var rows = [
   { label: "a row for another fact permits", find: "return r&&r.ref===f.ref&&", replace: "return r&&", mustFail: T6 },
   { label: "the permit ignores what the reply says", find: "&&!knowledgeJudgeRow(ws,reg,text,prose,r);", replace: ";", mustFail: T6 },
   { label: "the judge is asked about a locked fact", find: "if(barred)locked=true;else ask.push(f.ref);", replace: "ask.push(f.ref);", mustFail: T7 },
-  { label: "the plan does not file judged rows", find: "try{knowledgeLearn(found,row.who,row.state,knowledgeQuoteSpan(prose,row.quote),turn);}catch(e){if(!e.disclosure)throw e;}", replace: "", mustFail: T1 },
+  { label: "the plan does not file judged rows", find: "try{knowledgeLearn(found,row.who,state,span,turn);}catch(e){if(!e.disclosure)throw e;}", replace: "", mustFail: T1 },
   { label: "a judged suspicion lifts nothing", find: "if(!barred&&!named&&told.every(function(n){return knowledgeJudgedCovers(ws,reg,text,prose,judged,f,n);}))return;", replace: "", mustFail: TS },
   { label: "a suspicion lifts a label", find: "if(!barred&&!named&&told.every(", replace: "if(!barred&&told.every(", mustFail: TS },
   { label: "a failed roll or a read-only surface is lifted", find: "if(!barred&&!named&&told.every(", replace: "if(!named&&told.every(", mustFail: TS },
@@ -69,10 +81,14 @@ var rows = [
   { label: "a quote written as speech takes the first place", find: "if(lines[i].spoken===spoken)return {from:lines[i].n,to:lines[j].n,span:span};", replace: "", mustFail: TV },
   { label: "a verdict covers every place that has its words", find: "var at=knowledgeQuoteAt(prose,r.quote);\n    return !!at&&at.from<=n&&n<=at.to;", replace: "var at=knowledgeQuoteAt(prose,r.quote),here=knowledgeSentenceKey(knowledgeLines(prose)[n]);\n    return !!at&&at.span.indexOf(here)>=0;", mustFail: TV },
   { label: "a fumble is no failed roll", find: "failure|fail|failed|miss|fumble", replace: "failure|fail|failed|miss", mustFail: TV },
-  { label: "the plan files a row without checking it", find: "if(knowledgeJudgeRow(ws,reg,text,prose,row))return;", replace: "", mustFail: T4 }
+  { label: "the plan files a row without checking it", find: "if(knowledgeJudgeRow(ws,reg,text,prose,row,shown))return;", replace: "", mustFail: T4 }
 ];
 var judge = [
-  { label: "a locked fact is sent", find: "||knowledgeKnown(f)||!knowledgeOpen(ws,f))return;", replace: "||knowledgeKnown(f))return;", mustFail: T8 },
+  { label: "a locked fact takes an eligible fact's place", find: "  reg.facts.forEach(function(f){take(f,false);});\n  if(KNOWLEDGE_SHOWN_LOCKED)reg.facts.forEach(function(f){take(f,true);});", replace: "  if(KNOWLEDGE_SHOWN_LOCKED)reg.facts.forEach(function(f){take(f,true);});\n  reg.facts.forEach(function(f){take(f,false);});", mustFail: T8 },
+  { label: "a locked fact is not asked about", find: "  if(KNOWLEDGE_SHOWN_LOCKED)reg.facts.forEach(function(f){take(f,true);});\n", replace: "", mustFail: TSHOWN },
+  { label: "the switch does not stop the asking", find: "  if(KNOWLEDGE_SHOWN_LOCKED)reg.facts.forEach(", replace: "  reg.facts.forEach(", mustFail: TSETTLE },
+  { label: "the envelope drops a locked fact's row", find: "var why=knowledgeJudgeRow(ws,ws.knowledge,text,scene,row,true);", replace: "var why=knowledgeJudgeRow(ws,ws.knowledge,text,scene,row);", mustFail: T2 },
+  { label: "the door after the commit does not say the scene was shown", find: "draft=knowledgeJudgedDraft(ws,text,rows,ws.turn,true);", replace: "draft=knowledgeJudgedDraft(ws,text,rows,ws.turn);", mustFail: TSETTLE },
   { label: "a confirmed fact is asked again", find: "out.indexOf(f)>=0||knowledgeKnown(f)||", replace: "out.indexOf(f)>=0||", mustFail: T8 },
   { label: "the request is uncapped", find: "if(out.length>=KNOWLEDGE_JUDGE_FACTS||out.indexOf(f)>=0", replace: "if(out.indexOf(f)>=0", mustFail: T8 },
   { label: "the scene is sent with its tags", find: 'return cleanTxt(String(text||"")).trim().slice(0,KNOWLEDGE_JUDGE_SCENE);', replace: 'return String(text||"").trim().slice(0,KNOWLEDGE_JUDGE_SCENE);', mustFail: T8 },
@@ -85,10 +101,9 @@ var judge = [
   { label: "the first door asks on every reply", find: "if(!ev.risk||!ev.ask.length)return null;", replace: "", mustFail: T9 },
   { label: "a failed ask is silent", find: 'knowledgeJudgeSay("the scene could not be read for discoveries: "+((e&&e.message)||e)+". Nothing was recorded; the local checks stand.");', replace: "", mustFail: T9 },
   { label: "the request is billed as a turn", find: "kind:KNOWLEDGE_JUDGE_USAGE,noRetry:true}", replace: "noRetry:true}", mustFail: T9 },
-  { label: "a fact of an unreached act is sent", find: "||knowledgeKnown(f)||!knowledgeOpen(ws,f))return;", replace: "||knowledgeKnown(f)||f.gate&&!knowledgeOpen(ws,f))return;", mustFail: TR },
   { label: "the second door asks again after the first answered", find: "rows=Array.isArray(judged)?judged:await knowledgeJudge(ws,text,null);", replace: "rows=await knowledgeJudge(ws,text,null);", mustFail: T10 },
   { label: "the second door asks again after the first failed", find: "if(judged===false||!ws||!ws.knowledge)return null;", replace: "if(!ws||!ws.knowledge)return null;", mustFail: T10 },
-  { label: "the second door installs local proofs the commit withheld", find: "draft=knowledgeJudgedDraft(ws,text,rows,ws.turn);", replace: "draft=knowledgePlan(ws,text,[],ws.turn,rows);", mustFail: T10 },
+  { label: "the second door installs local proofs the commit withheld", find: "draft=knowledgeJudgedDraft(ws,text,rows,ws.turn,true);", replace: "draft=knowledgePlan(ws,text,[],ws.turn,rows);", mustFail: T10 },
   { label: "a failed first door reads as never asked", find: "return false;\n  }finally", replace: "return null;\n  }finally", mustFail: T9 },
   { label: "the first door does not see the failed roll it answers", find: 'text=(rollTag?String(rollTag)+"\\n":"")+String(text||"");', replace: 'text=String(text||"");', mustFail: T9 },
   { label: "the first door reads a private continuation reason as the scene", find: "ev=knowledgePublicEvidence(ws,disclosureText(text),false);", replace: "ev=knowledgePublicEvidence(ws,text,false);", mustFail: T9 },
@@ -112,6 +127,7 @@ var game = [
   { label: "the commit reviews without the rows", find: "  reviewDisclosure(resp,false,opts&&opts.judged);", replace: "  reviewDisclosure(resp);", mustFail: T12 }
 ];
 var hold = [
+  { label: "a held fact the hero confirmed is still a spoiler", find: "&&!factInWords(evidence.words,rows[k].fact))return true;", replace: ")return true;", mustFail: TSHOWN },
   { label: "the label hold ignores the judged rows", find: "function risky(t){return disclosureRisk(t,false,judged);}", replace: "function risky(t){return disclosureRisk(t);}", mustFail: TH },
   { label: "the label hold strips labels beside prose nothing settled", find: "if(!risky(s)||risky(prose))return {text:s,held:0};", replace: "if(!risky(s))return {text:s,held:0};", mustFail: TH },
   { label: "preparing a reply no longer holds its labels", find: "  return disclosureHoldLabels(knowledgeNarration(proposal.text));", replace: "  return {text:knowledgeNarration(proposal.text),held:0};", mustFail: "#869 S7 fabricated trail", command: ["node", ["dev/run-tests.js", "#869 premature labels"]] }

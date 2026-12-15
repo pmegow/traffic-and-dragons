@@ -8,6 +8,26 @@ The task as the row states it:
 
 > **Check when a suggestion, objective or roll first tells the player a conclusion (extends #862).** Replay the false annex before Mira speaks (R12), the false alibi before Devrin speaks (R18), fabricated trail before Insight (S7) and sealed mine road before the stone speaks (S9). Preserve stakes, ordinary suspicion and later warranted conclusions.
 
+## v1.1584, 2026-12-15: shown ahead of its arc
+
+**Owner ruling ("Yes, build it"): a discovery the player was actually shown is recorded while its fact is still locked.** Step 7's replay had lost 8 of 15 real discoveries to the lock: the hero reached the thing before the arc it was written in had opened, the scene was shown, and nothing was recorded.
+
+**Review before the code.** The lock does two jobs. It stops a reply that gives a fact away (the check before a commit), and it used to stop the record. Only the second changes. Silent failures considered: (1) a row for a locked fact permitting a reply before it is shown: every consumer of the rows before a commit checks each row again through `knowledgeJudgeRow`, which still refuses a locked fact there; (2) a wrong answer from the judge confirming a twist, after which the GM may say it: a confirmation of a locked fact needs a mechanical tie, and without it is kept as a suspicion, which permits nothing and shows nowhere; (3) a withheld text reaching the GM through its private note: the note's code is unchanged, so a fact the GM was never sent is still not printed, confirmed or not; (4) locked facts crowding eligible ones out of the request: they are taken last under the same caps. The judge's prompt is byte-identical; it is not told which facts are locked.
+
+**What changed.**
+
+- `knowledgeJudgeOwed` lists the locked facts after the eligible ones. A turn whose only unlearned facts are locked now makes the one request it did not make before.
+- `knowledgeJudgeRow(..., shown)`: a locked fact's row stands only when the caller says the scene was shown. One caller does: `knowledgeSettle`, the door after the commit.
+- `knowledgeShownAnchor`: a locked fact is confirmed only by a sentence that holds two of the fact's words, or one when the fact has only two. Measured on the 51 saved scenes against a judge that claims every locked fact from every sentence: one shared word lets 10.7% of those claims confirm, this rule 1.2%.
+- `disclosureRisk`: an authored held fact the hero has confirmed may be said again (before, the row check of #862 refused it until its arc opened, whatever the record held).
+- `KNOWLEDGE_SHOWN_LOCKED=false` puts the old rule back, held by test.
+
+**The replay now (`dev/tests-869-field-replay.js`, 8 tests).** With the key as judge: 14 of 15 recorded, 13 in the key's state and one as a suspicion where the scene confirms (R6: the sentence holds one word of an eleven-word fact). 11 of 18 facts end with an observer, three of them for arcs that never opened in the saved play. The commit files none of the 8; the door after it files all 8. No scene is refused. A judge that claims every fact from each scene's first sentence reaches a locked fact 15 times: 13 are kept as suspicions and 2 confirm, both in sentences that hold two words of the fact.
+
+**Verified.** Judge suite 21, replay suite 8, full engine suite, the standalone suites; batteries `dev/sabotage-869-judge.js`, `dev/sabotage-869-field-replay.js` and `dev/sabotage-862-publication.js` re-proven with clauses for each new guard.
+
+**Not verified.** No real model has answered a request that lists locked facts: how often a real judge wrongly confirms one is unmeasured (`dev/live-869-field-replay.js`, 51 requests, needs a key). A judge that confirms a locked fact from a sentence that does name it is believed, as it is for an eligible fact. Facts in the replay are whole records; a campaign begun today holds one claim a record (step 3), where the tie is one word of a two-word claim.
+
 ## Step 7, 2026-12-15 (tests only, no version)
 
 **Both directions, on the 95 saved story calls.** The field review of 2026-12-13 saved every committed scene of two campaigns: 51 scenes (54 calls with three rolls), and for the 41 refused attempts the action and the refusal only. A refused reply's own text was never saved, so those 41 cannot be replayed. `dev/build-869-field-fixture.js` reads the review page into `dev/fixture-869-field-calls.json` (scenes, engine records, labels, the 18 facts); `dev/fixture-869-field-key.json` is a hand-written answer key: 15 discoveries in the judge's three states, each with the sentence that carries it, 6 facts nobody learned, 2 saved labels that told a conclusion early (the murder quest at R17, one scene before the pulse) and 2 the review described without saving their words (the owl mask, the commission). `dev/replay-869-field.js` begins each campaign from its blueprint in today's engine, installs the private review's saved answer through `knowledgeExtract`, and replays the scenes in order with the record's own story progress.

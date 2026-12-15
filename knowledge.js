@@ -312,14 +312,33 @@ function knowledgeQuoteAt(prose,quote){
   }
   return best;
 }
-/* "" when the row stands, else the private reason it is set aside. reg: the registry the row would be filed in. */
-function knowledgeJudgeRow(ws,reg,text,prose,row){
+/* SHOWN AHEAD OF ITS ARC (owner 2026-12-15). The replay of the 95 saved field calls lost 8 of 15 real discoveries to
+   the lock: the hero reached the thing before the arc it was written in had opened, the scene was shown, and nothing
+   was recorded. The lock exists to stop a reply that gives a fact away, and that check is untouched: before a commit a
+   row for a locked fact is worth nothing (it permits no prose, no label, and the commit files nothing of it). Once
+   the scene HAS been shown, refusing to record it only loses the truth, so the door after the commit (knowledgeSettle)
+   passes shown=true and a verified row for a locked fact is filed. The lock itself does not move.
+   A confirmation makes the fact the hero's knowledge (it may be said again), so for a locked fact it needs a
+   mechanical tie to the fact: the quoted sentence holds two of the fact's words, or one when the fact has only two
+   (knowledgeShownAnchor). Without that the row is kept as a suspicion, which permits nothing. Measured on the 51
+   saved scenes against a judge that claims every locked fact from every sentence: one shared word lets 10.7% of
+   those claims confirm, this rule 1.2%, and it keeps 3 of the 4 honest confirmations (the fourth is a suspicion).
+   KNOWLEDGE_SHOWN_LOCKED=false puts the old rule back. */
+var KNOWLEDGE_SHOWN_LOCKED=true;
+function knowledgeShownAnchor(f,span){
+  var mine=knowledgeSplitWords(f.fact),said=knowledgeSplitWords(span),n=0;
+  mine.forEach(function(w){if(said.indexOf(w)>=0)n++;});
+  return n>=(mine.length<=2?1:2);
+}
+/* "" when the row stands, else the private reason it is set aside. reg: the registry the row would be filed in.
+   shown: the player has read this scene (the door after the commit); only then may a locked fact's row stand. */
+function knowledgeJudgeRow(ws,reg,text,prose,row,shown){
   if(!row||typeof row!=="object"||typeof row.ref!=="string"||typeof row.who!=="string"||typeof row.state!=="string"||typeof row.quote!=="string")return "malformed row";
   var f=reg.facts.filter(function(x){return x.ref===row.ref;})[0];
   if(!f)return "unknown fact";
   if(KNOWLEDGE_JUDGE_STATES.indexOf(row.state)<0)return "unknown state";
   if(!knowledgeObserver(ws,row.who))return "observer not present";
-  if(!knowledgeOpen(ws,f))return "fact not yet eligible";
+  if(!knowledgeOpen(ws,f)&&!(shown&&KNOWLEDGE_SHOWN_LOCKED))return "fact not yet eligible";
   if(knowledgeQuoteKey(row.quote).length<8||row.quote.length>360||/[\[\]|\r\n]/.test(row.quote))return "quote out of bounds";
   var span=knowledgeQuoteSpan(prose,row.quote);
   if(!span)return "quote is not a whole sentence of the scene";
@@ -347,20 +366,23 @@ function knowledgeJudgedCovers(ws,reg,text,prose,judged,f,n){
     return !!at&&at.from<=n&&n<=at.to;/* the place the row quotes, never a twin of its words elsewhere */
   });
 }
-/* Files the judged rows that still stand in reg. The record keeps the scene's own sentence. */
-function knowledgeJudgedApply(ws,reg,text,prose,judged,turn){
+/* Files the judged rows that still stand in reg. The record keeps the scene's own sentence. shown: as in
+   knowledgeJudgeRow. A locked fact is confirmed only by a sentence tied to it by its words
+   (knowledgeShownAnchor); any other confirmation of it is kept as a suspicion. */
+function knowledgeJudgedApply(ws,reg,text,prose,judged,turn,shown){
   if(!Array.isArray(judged))return;
   judged.forEach(function(row){
-    if(knowledgeJudgeRow(ws,reg,text,prose,row))return;
-    var found=reg.facts.filter(function(x){return x.ref===row.ref;})[0];
-    try{knowledgeLearn(found,row.who,row.state,knowledgeQuoteSpan(prose,row.quote),turn);}catch(e){if(!e.disclosure)throw e;}
+    if(knowledgeJudgeRow(ws,reg,text,prose,row,shown))return;
+    var found=reg.facts.filter(function(x){return x.ref===row.ref;})[0],span=knowledgeQuoteSpan(prose,row.quote),state=row.state;
+    if(state==="confirmed"&&!knowledgeOpen(ws,found)&&!knowledgeShownAnchor(found,span))state="suspected";
+    try{knowledgeLearn(found,row.who,state,span,turn);}catch(e){if(!e.disclosure)throw e;}
   });
 }
 /* A draft holding the judged rows and nothing else: what the door after the commit files (the commit's own draft,
    local proofs included, is the commit's to install or withhold). Nothing is written. */
-function knowledgeJudgedDraft(ws,text,judged,turn){
+function knowledgeJudgedDraft(ws,text,judged,turn,shown){
   var reg=JSON.parse(JSON.stringify(ws.knowledge));
-  knowledgeJudgedApply(ws,reg,text,cleanTxt(text),judged,turn==null?ws.turn:turn);
+  knowledgeJudgedApply(ws,reg,text,cleanTxt(text),judged,turn==null?ws.turn:turn,shown);
   return reg;
 }
 /* One private directive, applied to reg or refused with a reason. Returns the fact a later "new" refers to. */

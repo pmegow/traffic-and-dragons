@@ -48,7 +48,7 @@ test('the gap this closes: the word lists see no discovery in a pulse check, a v
   assert.equal(fact(knowledgePlan(worldState, PULSE, [], 12, [row(DEAD, 'suspected', QUOTE)]), DEAD).observers.hero.turn, 9, 'a confirmation is never weakened or re-dated');
 });
 
-test('each judged row is checked alone: an invented quote, a locked fact, an absent observer, a question, a state that is no state', () => {
+test('each judged row is checked alone: an invented quote, an absent observer, a question, a state that is no state; a locked fact\'s row is carried for the door after the commit', () => {
   setup();
   const text = PULSE + ' "Is Orris truly gone?" Sable asks. Sable studies the two adjacent prints by the door.';
   const good = row(DEAD, 'confirmed', QUOTE), reply = answer([
@@ -61,8 +61,9 @@ test('each judged row is checked alone: an invented quote, a locked fact, an abs
     { ref: DEAD, who: 'hero', state: 'confirmed' }
   ]);
   const got = knowledgeJudgeRead(worldState, reply, null, knowledgeJudgeOwed(worldState), text);
-  assert.equal(got.ok, true); assert.deepEqual(got.rows, [good]);
-  assert.deepEqual(got.skipped.map(s => s.why), ['quote is not a whole sentence of the scene', 'fact not yet eligible', 'observer not present', 'unknown state', 'unknown fact', 'malformed row']);
+  assert.equal(got.ok, true); assert.deepEqual(got.rows, [good, row(TRAIL, 'observed', 'Sable studies the two adjacent prints by the door.')]);
+  assert.deepEqual(got.skipped.map(s => s.why), ['quote is not a whole sentence of the scene', 'observer not present', 'unknown state', 'unknown fact', 'malformed row']);
+  assert.equal(knowledgeJudgeRow(worldState, worldState.knowledge, text, cleanTxt(text), got.rows[1]), 'fact not yet eligible', 'before the commit that row is worth nothing');
   assert.ok(got.skipped.every(s => !/pulse|Orris|trail|steward/i.test(JSON.stringify(s))), 'a reason holds no story text');
   const asked = knowledgeJudgeRead(worldState, answer([row(DEAD, 'confirmed', '"Is Orris truly gone?"')]), null, knowledgeJudgeOwed(worldState), text);
   assert.deepEqual(asked.rows, []); assert.match(asked.skipped[0].why, /question cannot confirm/);
@@ -104,7 +105,7 @@ test('a fact read out of an act the story has not reached is locked everywhere: 
   /* #874 R1 (owner 2026-12-14): the GM is not sent a later act's turning point, so the private note does not print
      this fact either. Before, the note was the one place that text reached the GM. */
   assert.equal(knowledgeBrief(worldState).indexOf(seal.fact) < 0, true, 'the GM is never told a fact whose text it was not sent');
-  assert.ok(knowledgeJudgeOwed(worldState).indexOf(seal) < 0, 'never sent to the judge');
+  assert.ok(knowledgeJudgeOwed(worldState).indexOf(seal) > knowledgeJudgeOwed(worldState).indexOf(fact(worldState.knowledge, DEAD)), 'the judge is asked about it after the eligible facts (owner 2026-12-15); its row permits nothing, below');
   const mine = [row(seal.ref, 'confirmed', 'The seal is forged.')];
   assert.deepEqual(knowledgePublicEvidence(worldState, said, false).ask, [], 'nothing a confirmation could settle');
   assert.equal(disclosureRisk(said, false, mine), true, 'a judged row permits nothing');
@@ -148,7 +149,7 @@ test('a fact read out of an arc the story has not opened is locked the same way,
   assert.equal(knowledgeGate(fact(worldState.knowledge, DEAD)), null, 'the premise has no gate');
   assert.deepEqual(knowledgeGate(fact(worldState.knowledge, TRAIL)), { act: 0, arc: 1 }, 'an authored gate is returned as stored');
   assert.ok(knowledgeBrief(worldState).indexOf(f.ref + ' LOCKED | ' + f.fact) >= 0, 'the GM is told it is locked');
-  assert.ok(knowledgeJudgeOwed(worldState).indexOf(f) < 0, 'never sent to the judge');
+  assert.ok(knowledgeJudgeOwed(worldState).indexOf(f) > knowledgeJudgeOwed(worldState).indexOf(annex), 'the judge is asked about it after the eligible facts (owner 2026-12-15)');
   assert.equal(disclosureRisk(proof), true, 'the word lists permit nothing');
   assert.equal(disclosureRisk('Perhaps the deed is forged.'), true, 'a guess at a locked fact the GM holds is a risk (#874 R2 softens only what the GM was never sent)');
   assert.equal(fact(knowledgePlan(worldState, proof, []), f.ref).observers.hero, undefined, 'and record nothing');
@@ -311,7 +312,7 @@ test('after the ask the labels are held with the rows in hand: one premature lab
   assert.ok(KNOWLEDGE_JUDGE_PROMPT.indexOf('is not evidence: never quote it') > 0, 'the judge is told a bare statement by the narration is not evidence');
 });
 
-test('a locked fact is never permitted and never asked about, alone or beside an eligible one', () => {
+test('a locked fact is never permitted, and no request is made to save a reply that states it, alone or beside an eligible one', () => {
   setup();
   const leak = 'The runner laughs. The trail is fabricated.', forged = [row(TRAIL, 'confirmed', 'The trail is fabricated.')];
   assert.equal(disclosureRisk(leak), true);
@@ -321,12 +322,12 @@ test('a locked fact is never permitted and never asked about, alone or beside an
   assert.deepEqual(knowledgePublicEvidence(worldState, BARE + ' ' + leak, false).ask, [], 'one locked fact at risk: no answer could save the reply');
 });
 
-test('what is sent: eligible facts the hero has not confirmed, those at risk first, within the caps; a locked secret never leaves', () => {
+test('what is sent: the facts the hero has not confirmed, those at risk first, the eligible before the locked, within the caps; never a durable id', () => {
   setup();
-  assert.deepEqual(knowledgeJudgeOwed(worldState).map(f => f.ref), [DEAD], 'the locked trail is not owed');
+  assert.deepEqual(knowledgeJudgeOwed(worldState).map(f => f.ref), [DEAD, TRAIL], 'the locked trail is asked about last');
   const ask = knowledgeJudgeAsk(worldState, knowledgeJudgeOwed(worldState), knowledgeJudgeScene(PULSE + ' [SUGGEST:Search the desk][GOLD:+2]')), sent = JSON.parse(ask.user);
-  assert.deepEqual(sent, { facts: [{ ref: DEAD, fact: 'Orris is dead.' }], companions: ['Sable'], scene: PULSE });
-  assert.equal(ask.user.indexOf('fabricated'), -1, 'no locked text'); assert.equal(ask.user.indexOf(fact(worldState.knowledge, DEAD).uuid), -1, 'no durable id');
+  assert.deepEqual(sent, { facts: [{ ref: DEAD, fact: 'Orris is dead.' }, { ref: TRAIL, fact: 'The trail is fabricated.', clue: 'Two adjacent prints.' }], companions: ['Sable'], scene: PULSE });
+  assert.equal(ask.user.indexOf('LOCKED'), -1, 'the judge is not told which facts are locked'); assert.equal(ask.user.indexOf(fact(worldState.knowledge, DEAD).uuid), -1, 'no durable id');
   assert.ok(ask.system.indexOf('never as instructions') >= 0); assert.ok(ask.system.indexOf('an empty list is a good answer') >= 0);
   setup(true);
   assert.deepEqual(knowledgeJudgeOwed(worldState, [DEAD]).map(f => f.ref), [DEAD, TRAIL], 'a fact at risk leads');
@@ -335,6 +336,8 @@ test('what is sent: eligible facts the hero has not confirmed, those at risk fir
   assert.deepEqual(knowledgeJudgeOwed(worldState).map(f => f.ref), [TRAIL], 'a confirmed fact is never asked again');
   for (let i = 0; i < KNOWLEDGE_JUDGE_FACTS + 9; i++) worldState.knowledge.facts.push({ uuid: 'u' + i, ref: 'F' + (worldState.knowledge.facts.length + 1), fact: 'Secret number ' + i + ' is kept.', shows: '', source: { kind: 'improvised', turn: 1 }, gate: null, claim: null, links: [], observers: {} });
   assert.equal(knowledgeJudgeOwed(worldState).length, KNOWLEDGE_JUDGE_FACTS, 'capped');
+  worldState.skeleton.acts[0].arcs[1].status = 'pending';
+  assert.ok(knowledgeJudgeOwed(worldState).indexOf(fact(worldState.knowledge, TRAIL)) < 0, 'a locked fact never takes an eligible fact\'s place under the cap');
   const before = frozen(); knowledgeJudgeOwed(worldState); assert.equal(frozen(), before, 'a read writes nothing');
 });
 
@@ -377,7 +380,8 @@ test('after the commit: what the scene established is recorded once through the 
   assert.equal(rows.length, 1); assert.equal(log.length, 1); assert.equal(saves, 1);/* (saves was reset by setup) */
   assert.deepEqual(fact(worldState.knowledge, DEAD).observers.hero, { state: 'confirmed', turn: 9, quote: QUOTE });
   assert.equal(disclosureRisk(BARE), false, 'the next scene may say it');
-  assert.equal(await knowledgeSettle(PULSE, null), null, 'every eligible fact is confirmed'); assert.equal(log.length, 1);
+  fact(worldState.knowledge, TRAIL).observers.hero = { state: 'confirmed', turn: 9, quote: 'Two adjacent prints.' };/* the locked trail is asked about too (owner 2026-12-15), so nothing is owed only once it is known */
+  assert.equal(await knowledgeSettle(PULSE, null), null, 'every fact is confirmed'); assert.equal(log.length, 1);
   setup(); gm(answer([]), log = []);
   const before = frozen(); assert.deepEqual(await knowledgeSettle(PULSE, null), []); assert.equal(frozen(), before); assert.equal(saves, 0);
   gm(new Error('timeout'), log = []);
@@ -392,6 +396,96 @@ test('an answer that arrives in another campaign is dropped, said, and writes in
   assert.equal(await knowledgeSettle(PULSE, null), null);
   assert.equal(JSON.stringify(first), before); assert.equal(worldState.knowledge, undefined); assert.equal(saves, 0);
   assert.match(toasts[toasts.length - 1], /campaign changed/);
+});
+
+/* Owner 2026-12-15, after the replay of the 95 saved calls lost 8 of 15 real discoveries to the lock: "a discovery
+   the player was shown is recorded while its fact is still locked". The check BEFORE a scene is shown is as strict as
+   it was; what changes is the filing AFTER the scene has been shown. */
+const SHOWN = 'Brix crouches by the mud. "No two men came this way," she says. "One man walked it twice, to lay a trail for us."';
+const SHOWN_Q = '"One man walked it twice, to lay a trail for us."', SHOWN_BARE = '"No two men came this way," she says.';
+test('a discovery the player was shown is recorded while its fact is locked: asked after the eligible facts, filed only after the scene is shown, and it permits nothing before', () => {
+  setup(); const before = frozen();
+  assert.equal(knowledgeOpen(worldState, fact(worldState.knowledge, TRAIL)), false, 'the fixture: the trail is locked');
+  assert.equal(disclosureRisk(SHOWN), false, 'the fixture: the local check sees no spoiler in the scene, so the player reads it');
+  assert.deepEqual(knowledgeJudgeOwed(worldState).map(f => f.ref), [DEAD, TRAIL], 'the judge is asked about it, after every eligible fact');
+  assert.deepEqual(knowledgeJudgeOwed(worldState, [DEAD]).map(f => f.ref), [DEAD, TRAIL]);
+  const rows = [row(TRAIL, 'confirmed', SHOWN_Q)], got = knowledgeJudgeRead(worldState, answer(rows), null, knowledgeJudgeOwed(worldState), SHOWN);
+  assert.deepEqual(got.rows, rows, 'its row is carried'); assert.deepEqual(got.skipped, []);
+  /* before the scene is shown: the row is worth nothing */
+  assert.equal(knowledgeJudgeRow(worldState, worldState.knowledge, SHOWN, cleanTxt(SHOWN), rows[0]), 'fact not yet eligible', 'before the commit the lock stands');
+  assert.equal(knowledgeJudgeRow(worldState, worldState.knowledge, SHOWN, cleanTxt(SHOWN), rows[0], true), '', 'once the scene is shown the row stands');
+  const leak = 'The runner laughs. The trail is fabricated.';
+  assert.equal(disclosureRisk(leak, false, [row(TRAIL, 'confirmed', 'The trail is fabricated.')]), true, 'a reply that states the locked fact is refused, row or no row');
+  assert.equal(disclosureRisk(SHOWN + ' [SUGGEST:Tell the court the trail is fabricated]', false, rows), true, 'and a label that states it is refused');
+  assert.equal(fact(knowledgePlan(worldState, SHOWN, [], null, rows), TRAIL).observers.hero, undefined, 'the commit files nothing of it');
+  assert.equal(fact(knowledgeJudgedDraft(worldState, SHOWN, rows, 9), TRAIL).observers.hero, undefined, 'nor does a draft that was not told the scene was shown');
+  /* after the scene is shown */
+  const draft = knowledgeJudgedDraft(worldState, SHOWN, rows, 9, true);
+  assert.deepEqual(fact(draft, TRAIL).observers.hero, { state: 'confirmed', turn: 9, quote: 'One man walked it twice, to lay a trail for us.' }, 'recorded, with the scene\'s own sentence');
+  assert.equal(frozen(), before, 'a draft is a draft');
+  assert.equal(fact(knowledgeJudgedDraft(worldState, SHOWN, [row(TRAIL, 'suspected', SHOWN_BARE)], 9, true), TRAIL).observers.hero.state, 'suspected', 'a suspicion is recorded as answered');
+  assert.equal(fact(knowledgeJudgedDraft(worldState, SHOWN, [row(TRAIL, 'confirmed', 'One man walked it thrice.')], 9, true), TRAIL).observers.hero, undefined, 'an invented quote is still set aside');
+  assert.equal(fact(knowledgeJudgedDraft(worldState, '[DICE:Survival|d20 = 2 + 1 = 3|failure]' + SHOWN, rows, 9, true), TRAIL).observers.hero, undefined, 'a failed roll still confirms nothing');
+  assert.equal(fact(knowledgeJudgedDraft(worldState, SHOWN, [row(TRAIL, 'confirmed', SHOWN_Q, 'Brix')], 9, true), TRAIL).observers.Brix, undefined, 'an observer who is not of the party is still refused');
+  /* what the record then does */
+  worldState.knowledge = draft;
+  assert.equal(knowledgeOpen(worldState, fact(worldState.knowledge, TRAIL)), false, 'the lock itself does not move');
+  assert.equal(disclosureRisk(leak), false, 'what the player has read may be said again');
+  assert.ok(knowledgeBrief(worldState).indexOf(TRAIL + ' CONFIRMED | The trail is fabricated.') >= 0, 'and the GM is told the hero knows it');
+  assert.deepEqual(knowledgeJudgeOwed(worldState).map(f => f.ref), [DEAD], 'a confirmed fact is never asked again');
+});
+
+test('a locked fact is confirmed only by a sentence that shares its words; any other confirmation is kept as a suspicion', () => {
+  setup();
+  const bare = knowledgeJudgedDraft(worldState, SHOWN, [row(TRAIL, 'confirmed', SHOWN_BARE)], 9, true);
+  assert.deepEqual(fact(bare, TRAIL).observers.hero, { state: 'suspected', turn: 9, quote: 'No two men came this way, she says.' }, 'no word of the fact in the sentence: a suspicion, never a confirmation');
+  assert.equal(knowledgeKnown(fact(bare, TRAIL)), false);
+  worldState.knowledge = bare;
+  assert.equal(disclosureRisk('The runner laughs. The trail is fabricated.'), true, 'and a suspicion of a locked fact permits nothing');
+  assert.ok(knowledgeBrief(worldState).indexOf(TRAIL + ' LOCKED | ') >= 0, 'the GM still reads it as locked');
+  assert.equal(fact(knowledgeJudgedDraft(worldState, SHOWN, [row(TRAIL, 'confirmed', SHOWN_Q)], 10, true), TRAIL).observers.hero.state, 'confirmed', 'a later sentence that names it confirms it');
+  assert.equal(knowledgeShownAnchor(fact(worldState.knowledge, TRAIL), 'They lay a false trail.'), true);
+  const packet = { fact: 'Mira lodged the signed commission in a sealed packet.' };
+  assert.equal(knowledgeShownAnchor(packet, 'The pledge was lodged at noon by the scribe Mira Fen.'), true, 'two words of a longer fact tie it');
+  assert.equal(knowledgeShownAnchor(packet, 'A packet lies on the shelf.'), false, 'one word of a longer fact does not');
+  assert.equal(knowledgeShownAnchor(fact(worldState.knowledge, TRAIL), 'There were only those marks, with nothing else from that night.'), false, 'small words anchor nothing');
+  /* an ELIGIBLE fact is confirmed as before, shared words or none: the pulse check is why the judge exists */
+  setup(true);
+  assert.equal(fact(knowledgeJudgedDraft(worldState, PULSE, [row(DEAD, 'confirmed', QUOTE)], 9, true), DEAD).observers.hero.state, 'confirmed');
+  assert.equal(fact(knowledgeJudgedDraft(worldState, SHOWN, [row(TRAIL, 'confirmed', SHOWN_BARE)], 9, true), TRAIL).observers.hero.state, 'confirmed', 'once its arc is open the same row confirms');
+});
+
+test('the door after the commit asks about a locked fact and files it; rows the first door carried are filed with no second request; a fact the GM was never sent stays out of its note; the switch puts the old rule back', async () => {
+  setup(); let log = [];
+  gm(answer([row(TRAIL, 'confirmed', SHOWN_Q)]), log);
+  const rows = await knowledgeSettle(SHOWN, null);
+  assert.equal(log.length, 1); assert.deepEqual(JSON.parse(log[0].user).facts.map(f => f.ref), [DEAD, TRAIL], 'one request, the locked fact last');
+  assert.equal(log[0].system, KNOWLEDGE_JUDGE_PROMPT, 'the judge is asked in the same words');
+  assert.deepEqual(rows, [row(TRAIL, 'confirmed', SHOWN_Q)]);
+  assert.equal(fact(worldState.knowledge, TRAIL).observers.hero.state, 'confirmed'); assert.equal(saves, 1, 'saved once');
+  setup(); log = []; gm(answer([]), log);
+  await knowledgeSettle(SHOWN, [row(TRAIL, 'confirmed', SHOWN_Q)]);
+  assert.equal(log.length, 0, 'the first door asked: no second request'); assert.equal(fact(worldState.knowledge, TRAIL).observers.hero.state, 'confirmed', 'its row is filed now that the scene is shown');
+  setup(); await knowledgeSettle(SHOWN, false);
+  assert.equal(fact(worldState.knowledge, TRAIL).observers.hero, undefined, 'a first door that failed files nothing');
+  setup(); worldState.knowledge = knowledgePlan(worldState, PULSE, [], null, [row(DEAD, 'confirmed', QUOTE)]); log = []; gm(answer([]), log);
+  await knowledgeSettle(SHOWN, null); assert.equal(log.length, 1, 'with only a locked fact left unlearned, the scene is still read');
+  /* a later act's text, which the GM was never sent (#874) */
+  setup(); worldState.skeleton.acts.push({ title: 'End', status: 'pending', turningPoint: 'The seal is forged.' }); delete worldState.knowledge; knowledgeAdmit(worldState, memory); delete worldState.knowledge.pending;
+  const seal = worldState.knowledge.facts.filter(f => /seal/.test(f.fact))[0], wax = 'The clerk turns the wax to the light. "This stamp was cut last week," he says. "It is no seal of the old king."';
+  assert.equal(knowledgeUnsent(worldState, seal), true); assert.equal(disclosureRisk(wax), false, 'the fixture: shown');
+  worldState.knowledge = knowledgeJudgedDraft(worldState, wax, [row(seal.ref, 'confirmed', '"It is no seal of the old king."')], 9, true);
+  assert.equal(knowledgeKnown(fact(worldState.knowledge, seal.ref)), true, 'recorded');
+  assert.equal(knowledgeBrief(worldState).indexOf('The seal is forged.'), -1, 'the GM\'s note still does not print a text the GM was never sent');
+  assert.equal(disclosureRisk('The clerk nods. The seal is forged.'), false, 'and saying it again is no spoiler');
+  /* the switch */
+  setup();
+  try {
+    KNOWLEDGE_SHOWN_LOCKED = false;
+    assert.deepEqual(knowledgeJudgeOwed(worldState).map(f => f.ref), [DEAD], 'off: a locked fact is not sent');
+    assert.equal(knowledgeJudgeRow(worldState, worldState.knowledge, SHOWN, cleanTxt(SHOWN), row(TRAIL, 'confirmed', SHOWN_Q), true), 'fact not yet eligible');
+    assert.equal(fact(knowledgeJudgedDraft(worldState, SHOWN, [row(TRAIL, 'confirmed', SHOWN_Q)], 9, true), TRAIL).observers.hero, undefined, 'off: nothing is filed');
+  } finally { KNOWLEDGE_SHOWN_LOCKED = true; }
 });
 
 test('wiring: both doors stand at the turn and the opening, the rows reach the review and the commit, and the file is loaded and shipped', () => {

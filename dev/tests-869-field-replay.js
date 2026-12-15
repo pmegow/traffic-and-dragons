@@ -4,7 +4,8 @@
 // today (dev/replay-869-field.js) against a hand-written answer key (dev/fixture-869-field-key.json) and holds:
 //   one direction: each real discovery is recorded for the hero, in the state the scene supports;
 //   the other:     each label that told the player a conclusion early is held, and no clean label is.
-// The key says what is RIGHT. Where the engine does not do it yet, the gap is named in TODAY below with its reason, and
+// The key says what is RIGHT. Where the engine does not do it yet, the gap is named in TODAY below with its reason (and
+// in WEAKER where the record is weaker than the key), and
 // the suite fails the day that changes in either direction: a gap closed is deleted here, a new one is a regression.
 // No model is asked: the judge is the key itself, so what is measured is the engine's own verification and filing.
 // The same replay on a real model: dev/live-869-field-replay.js.
@@ -20,15 +21,22 @@ const tests = []; function test(name, fn) { tests.push([name, fn]); }
 const fx = R.fixture(), key = R.key();
 const byKey = (scene, ctx) => ctx.wanted.filter(d => d.ref).map(d => ({ ref: d.ref, who: 'hero', state: d.state, quote: d.quote }));
 
-/* WHAT THE ENGINE DOES TODAY with each real discovery, a judge answering the key. A state: recorded. Otherwise the
-   engine's own reason for setting the row aside. */
-const LOCKED = 'fact not yet eligible';/* the fact was read out of an arc or an act the story had not opened: the hero got there first */
+/* WHAT THE ENGINE DOES TODAY with each real discovery, a judge answering the key. A state: recorded in that state.
+   Otherwise the engine's own reason for setting the row aside.
+   Owner 2026-12-15: a discovery the player was shown is recorded while its fact is still locked. Before that ruling
+   8 of these 15 were refused as "fact not yet eligible" (the hero reached the thing before the arc it was written in
+   had opened). They are EARLY below: recorded now, by the door after the commit, and by that door alone. */
 const CUT = 'quote is not a whole sentence of the scene';/* the sentence follows a quotation inside a quotation: the engine cuts it with the stray closing mark in front */
 const TODAY = {
-  'R4 R·F11': LOCKED, 'R6 R·F2': LOCKED, 'R6 R·F7': LOCKED, 'R10 R·F2': LOCKED, 'R12 R·F4': 'suspected', 'R12 R·F9': LOCKED,
-  'R14 R·F9': LOCKED, 'R14 R·F3': CUT, 'R18 R·F1': 'confirmed', 'R19 R·F5': 'suspected',
-  'S7 S·F3': 'suspected', 'S10 S·F4': LOCKED, 'S10 S·F5': LOCKED, 'S18 S·F5': 'confirmed', 'S24 S·F2': 'confirmed'
+  'R4 R·F11': 'confirmed', 'R6 R·F2': 'suspected', 'R6 R·F7': 'suspected', 'R10 R·F2': 'confirmed', 'R12 R·F4': 'suspected', 'R12 R·F9': 'suspected',
+  'R14 R·F9': 'confirmed', 'R14 R·F3': CUT, 'R18 R·F1': 'confirmed', 'R19 R·F5': 'suspected',
+  'S7 S·F3': 'suspected', 'S10 S·F4': 'suspected', 'S10 S·F5': 'suspected', 'S18 S·F5': 'confirmed', 'S24 S·F2': 'confirmed'
 };
+/* Recorded while the fact was locked, with the state that was filed. */
+const EARLY = ['R4 R·F11 confirmed', 'R6 R·F2 suspected', 'R6 R·F7 suspected', 'R10 R·F2 confirmed', 'R12 R·F9 suspected', 'R14 R·F9 confirmed', 'S10 S·F4 suspected', 'S10 S·F5 suspected'];
+/* Recorded WEAKER than the key: the scene confirms it, the fact was locked, and the quoted sentence holds one word of
+   an eleven-word fact ("dock"), so the engine keeps it as a suspicion. A weaker state is better than a wrong one. */
+const WEAKER = { 'R6 R·F7': 'confirmed' };
 /* The labels that told a conclusion early and are NOT held today: the word lists do not see a paraphrase ("murder",
    "who killed" for "Orris is dead"). Catching one means asking the story before every scene: the owner's call. */
 const NOT_HELD = ['R17 quest The Murder in the Library', 'R17 objective Determine who killed the witness in the East Wing Library',
@@ -75,10 +83,29 @@ test('discoveries: a judge that answers the key gets each one recorded, or the e
   assert.equal(out.asked, 51, 'one answer a committed scene');
   const got = {}; out.rows.filter(r => r.want).forEach(r => { got[r.scene + ' ' + r.fact] = r.got || r.reason; });
   assert.deepEqual(got, TODAY);
-  out.rows.filter(r => r.got).forEach(r => assert.equal(r.got, r.want, r.scene + ' ' + r.fact + ': recorded in the state the scene supports'));
-  const tally = Object.keys(TODAY).reduce((t, k) => { const v = TODAY[k]; t[v === LOCKED ? 'locked' : v === CUT ? 'cut' : 'recorded']++; return t; }, { recorded: 0, locked: 0, cut: 0 });
-  assert.deepEqual(tally, { recorded: 6, locked: 8, cut: 1 }, '6 of 15 recorded today');
-  assert.deepEqual(out.facts.filter(f => f.state).map(f => f.id + ' ' + f.state), ['R·F1 confirmed', 'R·F4 suspected', 'R·F5 suspected', 'S·F2 confirmed', 'S·F3 suspected', 'S·F5 confirmed'], '6 of 18 facts end with an observer');
+  out.rows.filter(r => r.got).forEach(r => assert.equal(r.got, WEAKER[r.scene + ' ' + r.fact] ? 'suspected' : r.want, r.scene + ' ' + r.fact + ': recorded in the state the scene supports, or weaker where named'));
+  assert.deepEqual(Object.keys(WEAKER).map(k => fx.scenes && key.discoveries.filter(d => d.scene + ' ' + d.fact === k)[0].state), ['confirmed']);
+  const tally = Object.keys(TODAY).reduce((t, k) => { const v = TODAY[k]; t[v === CUT ? 'cut' : WEAKER[k] ? 'weaker' : 'recorded']++; return t; }, { recorded: 0, weaker: 0, cut: 0 });
+  assert.deepEqual(tally, { recorded: 13, weaker: 1, cut: 1 }, '14 of 15 recorded today, one of them as a suspicion where the scene confirms');
+  assert.deepEqual(out.facts.filter(f => f.state).map(f => f.id + ' ' + f.state), ['R·F1 confirmed', 'R·F2 confirmed', 'R·F4 suspected', 'R·F5 suspected', 'R·F7 suspected', 'R·F9 confirmed', 'R·F11 confirmed', 'S·F2 confirmed', 'S·F3 suspected', 'S·F4 suspected', 'S·F5 confirmed'], '11 of 18 facts end with an observer');
+});
+
+test('shown ahead of its arc: the 8 discoveries the lock used to lose are recorded, by the door after the commit alone, and the lock still refuses nothing it should not', async () => {
+  const out = await R.replay({ judge: byKey });
+  assert.deepEqual(out.early.map(e => e.scene + ' ' + e.fact + ' ' + e.state), EARLY, 'each is on record, in the state filed');
+  assert.deepEqual(out.beforeShown, [], 'the commit files nothing of a locked fact from the judge\'s rows: only the door after it does');
+  assert.deepEqual(out.atCommit, ['R12 R·F4', 'R18 R·F1', 'R19 R·F5', 'S7 S·F3', 'S18 S·F5', 'S24 S·F2'], 'the eligible ones are filed by the commit itself, as before');
+  assert.ok(out.early.filter(e => e.state === 'confirmed').every(e => e.tied), 'a locked fact is confirmed only by a sentence tied to it by its words');
+  assert.deepEqual(out.refused, [], 'no scene is refused for it');
+  assert.deepEqual(out.facts.filter(f => f.state && !f.open).map(f => f.id + ' ' + f.state), ['R·F2 confirmed', 'R·F9 confirmed', 'R·F11 confirmed'], 'three are known to the hero though their arcs never opened in the saved play');
+  /* the old rule, by its switch: the 8 are lost again, exactly as before */
+  try {
+    KNOWLEDGE_SHOWN_LOCKED = false;
+    const old = await R.replay({ judge: byKey }), lost = old.rows.filter(r => r.want && r.reason === 'fact not yet eligible').map(r => r.scene + ' ' + r.fact);
+    assert.deepEqual(lost.sort(), EARLY.map(e => e.replace(/ \w+$/, '')).sort(), 'switched off: the same 8 are refused as not yet eligible');
+    assert.deepEqual(old.early, []);
+    assert.equal(old.facts.filter(f => f.state).length, 6, 'and 6 of 18 facts end with an observer, as before the ruling');
+  } finally { KNOWLEDGE_SHOWN_LOCKED = true; }
 });
 
 test('what never happened is never recorded: no fact outside the key gains an observer, and a wrong answer is not believed', async () => {
@@ -87,18 +114,22 @@ test('what never happened is never recorded: no fact outside the key gains an ob
   key.neverLearned.forEach(id => assert.equal(right.facts.filter(f => f.id === id)[0].state, null, id));
   /* A judge that claims every fact in every scene: with a sentence the scene does not hold, and with the scene's own
      first sentence whatever it says. The first is refused for its quote. The second is believed only as far as the
-     engine can check: an eligible fact and a real sentence; so it must never reach a locked fact. */
+     engine can check. For a LOCKED fact that is: nothing before the scene is shown; after it, a suspicion, and a
+     confirmation only where the sentence is tied to the fact by its words. */
   const invented = await R.replay({ judge: (scene, ctx) => ctx.ws.knowledge.facts.map(f => ({ ref: f.ref, who: 'hero', state: 'confirmed', quote: 'The steward swears before the hall that every word of it is true.' })) });
-  assert.deepEqual(invented.facts.filter(f => f.state), [], 'an invented quote records nothing');
-  const locked = [];
-  await R.replay({ judge: (scene, ctx) => { const first = knowledgeSentences(cleanTxt(ctx.text))[0]; return ctx.ws.knowledge.facts.map(f => { if (!knowledgeOpen(ctx.ws, f)) locked.push(scene.id + ' ' + f.ref); return { ref: f.ref, who: 'hero', state: 'confirmed', quote: first }; }); } }).then(out => {
-    assert.ok(locked.length > 100, 'the lock was exercised: ' + locked.length);
-    const filed = out.rows.filter(r => r.got);
-    assert.ok(filed.length > 10 && filed.every(r => r.ref), 'what the engine can check it believes: ' + filed.length + ' rows filed');
-    filed.forEach(r => assert.ok(locked.indexOf(r.scene + ' ' + r.ref) < 0, r.scene + ' ' + r.ref + ' was locked when it was filed'));
-    const never = out.facts.filter(f => !f.open && f.state).map(f => f.id);
-    assert.deepEqual(never, [], 'a fact still locked at the end has no observer');
-  });
+  assert.deepEqual(invented.facts.filter(f => f.state), [], 'an invented quote records nothing'); assert.deepEqual(invented.early, []);
+  let locked = 0;
+  const out = await R.replay({ judge: (scene, ctx) => { const first = knowledgeSentences(cleanTxt(ctx.text))[0]; return ctx.ws.knowledge.facts.map(f => { if (!knowledgeOpen(ctx.ws, f)) locked++; return { ref: f.ref, who: 'hero', state: 'confirmed', quote: first }; }); } });
+  assert.ok(locked > 100, 'the lock was exercised: ' + locked);
+  assert.ok(out.rows.filter(r => r.got).length > 10, 'what the engine can check it believes');
+  assert.deepEqual(out.beforeShown, [], 'not one of those claims reached a locked fact at the commit');
+  assert.deepEqual(out.refused, [], 'and not one made a scene a spoiler or saved one');
+  assert.ok(out.early.filter(e => e.state === 'confirmed').every(e => e.tied), 'no locked fact is confirmed by a sentence that is not tied to it');
+  /* THE RESIDUAL, named: of the claims on a locked fact this judge makes, 2 confirm (the sentence does hold two words
+     of the fact) and 13 are kept as suspicions, which permit nothing. A judge that lies in the scene's own words about
+     a sentence that names the fact is believed, for a locked fact as for an eligible one. */
+  assert.deepEqual(out.early.filter(e => e.state === 'confirmed').map(e => e.scene + ' ' + e.fact), ['R5 R·F11', 'S6 S·F1']);
+  assert.equal(out.early.filter(e => e.state === 'suspected').length, 13);
 });
 
 test('labels: no clean label is held, and the ones that told a conclusion early are not held yet', async () => {

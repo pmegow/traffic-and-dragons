@@ -55,7 +55,7 @@ function disclosureRisk(raw,readOnly,judged){
       var arc=arcs[j],rows=heldFactRows(arc);
       for(k=0;k<rows.length;k++){
         if(act.status==="completed"||arc.status==="active"||arc.status==="completed")released+=disclosureWords(rows[k].fact);
-        else if(factInWords(words,rows[k].fact))return true;
+        else if(factInWords(words,rows[k].fact)&&!factInWords(evidence.words,rows[k].fact))return true;/* owner 2026-12-15: a held fact the hero has confirmed (shown ahead of its arc, knowledge.js) is the player's knowledge and may be said again */
       }
     }
   }

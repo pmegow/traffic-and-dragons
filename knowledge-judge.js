@@ -12,8 +12,11 @@
    - knowledgeJudgeAtRisk(text): BEFORE the commit, and only when the local check would refuse the reply for a fact a
      confirmation could settle. Its rows ride to reviewDisclosure and to the commit.
    - knowledgeSettle(text, judged): AFTER the commit, when the first door did not ask. It records what was learned.
-   A locked fact is never sent. Nothing here writes before a commit. A failure is said, records nothing and changes
-   no verdict: the local checks stand as they were. The word lists remain as the offline path.
+   Nothing here writes before a commit. A failure is said, records nothing and changes no verdict: the local checks
+   stand as they were. The word lists remain as the offline path.
+   A locked fact (owner 2026-12-15): the judge is asked about it too, after every eligible fact, and is not told it is
+   locked. Before the commit its row permits nothing and files nothing (knowledgeJudgeRow refuses it there). After the
+   commit the player has read the scene, and the second door files what it showed: knowledge.js, "SHOWN AHEAD OF ITS ARC".
    Step 2: the same answer decides the block. A sentence a verified row quotes as someone confirming or suspecting
    the fact is no spoiler (knowledgeJudgedCovers, knowledge.js), and the labels are held once more with the rows in
    hand (disclosureHoldLabels, story-disclosure.js). */
@@ -28,19 +31,21 @@ var KNOWLEDGE_JUDGE_PROMPT="You read one scene of a told story and decide which 
   "who is \"hero\" for the player's character: whatever the scene shows the party, it shows the hero. Name a listed companion only when that companion, named in the quoted sentence, learns something the hero does not.\n"+
   "quote is the one sentence of the scene that carries the evidence, copied exactly with its own last mark, 8 to 360 characters, with no line break. When more than one sentence of the scene states the same fact, give one row for each of them.\n"+
   "Reply with JSON only: {\"found\":[{\"ref\":\"F1\",\"who\":\"hero\",\"state\":\"confirmed\",\"quote\":\"...\"}]}";
-/* The facts a scene may be judged against: eligible, not confirmed by the hero. `first` (refs) lead, then the
-   registry's order, within the caps. A read: nothing is written. */
+/* The facts a scene may be judged against: not confirmed by the hero. `first` (refs) lead, then the eligible in the
+   registry's order, then the locked (a locked fact never takes an eligible fact's place under the caps). A read:
+   nothing is written. */
 function knowledgeJudgeOwed(ws,first){
   var reg=ws&&ws.knowledge,out=[],used=0,lead=first||[];
   if(!reg||!Array.isArray(reg.facts))return out;
-  function take(f){
-    if(out.length>=KNOWLEDGE_JUDGE_FACTS||out.indexOf(f)>=0||knowledgeKnown(f)||!knowledgeOpen(ws,f))return;
+  function take(f,locked){
+    if(out.length>=KNOWLEDGE_JUDGE_FACTS||out.indexOf(f)>=0||knowledgeKnown(f)||knowledgeOpen(ws,f)===!!locked)return;
     var size=f.fact.length+(f.shows?f.shows.length:0);
     if(used+size>KNOWLEDGE_JUDGE_FACT_CHARS)return;
     used+=size;out.push(f);
   }
-  reg.facts.forEach(function(f){if(lead.indexOf(f.ref)>=0)take(f);});
-  reg.facts.forEach(take);
+  reg.facts.forEach(function(f){if(lead.indexOf(f.ref)>=0)take(f,false);});
+  reg.facts.forEach(function(f){take(f,false);});
+  if(KNOWLEDGE_SHOWN_LOCKED)reg.facts.forEach(function(f){take(f,true);});
   return out;
 }
 /* The scene as the player reads it: no tags, bounded. */
@@ -69,7 +74,7 @@ function knowledgeJudgeRead(ws,reply,finish,owed,text){
     var scene=knowledgeJudgeScene(text),sent=keyedDict();
     owed.forEach(function(f){sent[f.ref]=true;});
     obj.found.forEach(function(row){
-      var why=knowledgeJudgeRow(ws,ws.knowledge,text,scene,row);
+      var why=knowledgeJudgeRow(ws,ws.knowledge,text,scene,row,true);/* a locked fact's row is carried: it stands only at the door after the commit */
       if(!why&&!sent[row.ref])why="fact was not asked";
       var at=why?null:knowledgeQuoteAt(scene,row.quote),place=row.ref+"|"+row.who+"|"+(at?at.from:"");/* one row for each sentence that states the fact (review of 4565198e) */
       if(!why&&seen[place])why="repeated row";
@@ -125,6 +130,15 @@ async function knowledgeJudgeAtRisk(text,rollTag){
   }
   return await knowledgeJudge(ws,text,ev.ask);
 }
+/* Console only, refs and states: which rows were filed for a fact that is still locked. */
+function knowledgeShownSay(ws,draft,rows){
+  var said=[];
+  rows.forEach(function(r){
+    var f=draft.facts.filter(function(x){return x.ref===r.ref;})[0],now=f&&ownValue(f.observers,r.who);
+    if(f&&!knowledgeOpen(ws,f)&&now&&now.turn===ws.turn&&said.indexOf(f.ref+" "+now.state)<0)said.push(f.ref+" "+now.state);
+  });
+  if(said.length&&typeof console!=="undefined")console.info("[knowledge] #869 recorded ahead of its arc: "+said.join(", "));
+}
 /* After the commit. judged: what the first door answered for this reply: rows mean no second ask, false means it
    asked and failed (said there; not asked twice). Files the judged rows alone (knowledgeJudgedDraft) and saves only
    when that changed the record: rows the commit already installed change nothing, rows whose draft the commit
@@ -135,7 +149,8 @@ async function knowledgeSettle(text,judged){
     if(judged===false||!ws||!ws.knowledge)return null;
     rows=Array.isArray(judged)?judged:await knowledgeJudge(ws,text,null);
     if(!rows||!rows.length||worldState!==ws)return rows||null;
-    draft=knowledgeJudgedDraft(ws,text,rows,ws.turn);
+    draft=knowledgeJudgedDraft(ws,text,rows,ws.turn,true);/* the scene has been shown: what it showed of a locked fact is recorded too */
+    knowledgeShownSay(ws,draft,rows);
     if(JSON.stringify(draft)===JSON.stringify(ws.knowledge))return rows;
     ws.knowledge=draft;
     if(typeof saveAll==="function")saveAll();

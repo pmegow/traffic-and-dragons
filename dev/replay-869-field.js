@@ -41,7 +41,7 @@ function advance(sk, steps) {
 }
 
 async function replay(opts) {
-  const fx = fixture(), k = key(), judge = opts && opts.judge || (() => null), out = { rows: [], labels: [], refused: [], facts: [], position: {}, asked: 0 };
+  const fx = fixture(), k = key(), judge = opts && opts.judge || (() => null), out = { rows: [], labels: [], refused: [], facts: [], position: {}, asked: 0, early: [], beforeShown: [], atCommit: [] };
   for (const c of Object.keys(fx.campaigns)) {
     require('./load-engine.js').makeTestWorld({ turn: 0 }); customRules = [];
     worldState.campId = 'field869' + c; memory.campId = worldState.campId; worldState.transcript = []; sessionLog.length = 0;
@@ -74,15 +74,27 @@ async function replay(opts) {
       const held = disclosureHoldLabels(raw, rows), refused = disclosureRisk(held.text, false, rows);
       tagged.forEach(t => out.labels.push({ scene: scene.id, kind: t.l.kind, text: t.l.text, held: held.text.indexOf(t.tag) < 0, reconstructed: !!t.l.reconstructed }));
       if (refused) out.refused.push(scene.id);
-      /* What the judge's rows are worth: each is checked by the engine, then the scene is filed as a commit files it. */
-      const reasons = wanted.map(d => d.ref ? knowledgeJudgeRow(worldState, worldState.knowledge, held.text, cleanTxt(held.text), { ref: d.ref, who: 'hero', state: d.state, quote: d.quote }) : 'the fact is not in the registry');
+      /* What the judge's rows are worth: each is checked by the engine as the door after the commit checks it (the
+         scene has been shown), then the scene is filed as a commit files it and as that door files it. */
+      const reasons = wanted.map(d => d.ref ? knowledgeJudgeRow(worldState, worldState.knowledge, held.text, cleanTxt(held.text), { ref: d.ref, who: 'hero', state: d.state, quote: d.quote }, true) : 'the fact is not in the registry');
+      const lockedBefore = worldState.knowledge.facts.map(f => !knowledgeOpen(worldState, f));
       const before = JSON.stringify(worldState.knowledge.facts.map(f => f.observers));
-      if (!refused) worldState.knowledge = knowledgePlan(worldState, held.text, [], worldState.turn, rows);
+      if (!refused) {
+        /* The commit: the rows must add nothing to a locked fact there (the word lists' own reading is the commit's). */
+        const plain = knowledgePlan(worldState, held.text, [], worldState.turn, null), planned = knowledgePlan(worldState, held.text, [], worldState.turn, rows);
+        planned.facts.forEach((f, i) => { if (lockedBefore[i] && JSON.stringify(f.observers) !== JSON.stringify(plain.facts[i].observers)) out.beforeShown.push(scene.id + ' ' + f.ref); });
+        worldState.knowledge = planned;
+        wanted.forEach(d => { const now = d.ref && fact(d.ref).observers.hero; if (now && now.turn === worldState.turn) out.atCommit.push(scene.id + ' ' + d.fact); });
+        if (rows) worldState.knowledge = knowledgeJudgedDraft(worldState, held.text, rows, worldState.turn, true);/* knowledgeSettle: the door after the commit */
+      }
       wanted.forEach((d, i) => {
         const now = d.ref && fact(d.ref).observers.hero;
         out.rows.push({ scene: scene.id, fact: d.fact, ref: d.ref, want: d.state, got: now && now.turn === worldState.turn ? now.state : null, known: now ? now.state : null, reason: reasons[i] || (refused ? 'the scene was refused' : '') });
       });
       worldState.knowledge.facts.forEach((f, i) => {
+        const was = JSON.parse(before)[i].hero, now = f.observers.hero;
+        /* what was recorded of a fact that was locked when the scene was shown: its state, and whether its words tie it to the sentence */
+        if (lockedBefore[i] && now && JSON.stringify(now) !== JSON.stringify(was)) out.early.push({ scene: scene.id, fact: c + '·' + (mine.filter(x => x.fact === f.fact)[0] || { id: f.ref + '?' }).id, ref: f.ref, state: now.state, tied: knowledgeShownAnchor(f, now.quote) });
         if (JSON.stringify(f.observers) !== JSON.stringify(JSON.parse(before)[i]) && !wanted.some(d => d.ref === f.ref)) out.rows.push({ scene: scene.id, fact: c + '·' + (mine.filter(x => x.fact === f.fact)[0] || { id: f.ref + '?' }).id, ref: f.ref, want: null, got: f.observers.hero ? f.observers.hero.state : 'someone', known: null, reason: 'recorded, and not in the key' });
       });
       if (scene.action) sessionLog.push({ role: 'user', content: scene.action });
