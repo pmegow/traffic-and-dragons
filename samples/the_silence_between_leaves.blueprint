@@ -199,7 +199,7 @@
       "pronouns": "he/him",
       "agenda": "Hear new stories and keep the forest road open.",
       "agendaKind": "peaceful",
-      "notes": "An ancient stone elemental, the forest counterpart of the Willow Mother. Moss fills the pauses between his words. Too slow to travel beyond his wood, he loves jokes, riddles, and stories from elsewhere; an honest attempt is enough, not a riddle the player must solve. Remembers the causeway, the old neutral mine, and its ventilation stair. Can identify worked iron from that mine if shown a fitting. He can clear a fallen tree with time but cannot arrive in time to win the rescue for the player."
+      "notes": "An ancient stone elemental, the forest counterpart of the Willow Mother. Moss fills the pauses between his words. He speaks only in rhyme: every line of his dialogue is slow rhymed verse, most often couplets. Too slow to travel beyond his wood, he loves jokes, riddles, and stories from elsewhere; an honest attempt is enough, not a riddle the player must solve. Remembers the causeway, the old neutral mine, and its ventilation stair. Can identify worked iron from that mine if shown a fitting. He can clear a fallen tree with time but cannot arrive in time to win the rescue for the player."
     },
     {
       "name": "Ebonfeather",
@@ -373,7 +373,7 @@
   "customClasses": [],
   "startingTime": "",
   "kind": "adventure",
-  "version": "1.01",
+  "version": "1.02",
   "releaseStatus": "release-candidate",
   "catalogId": "the_silence_between_leaves"
 }
