@@ -45,6 +45,7 @@ import { createAssistant } from "./assistant.js";
 import { createCameraRenderer } from "./render-camera.js";
 import { createSubterraneanGenerator } from "./subterranean.js";
 import { sheetView, onSheet, levelsPanel, step, ghostsOf, sheetName, goTo, jumpTo, embedMapFile } from "./levels.js";
+import { importTndFile, importTndText, wireDropImport } from "./tnd-import.js";
 
 const TOOLS = [select, pan, brush, area, line, pen, label, marker, region, room, door, windowTool, fog, measureTool, look];
 
@@ -406,6 +407,8 @@ app.cameraRenderer = createCameraRenderer(app);
 app.renderCamera = (cam, opts) => app.cameraRenderer.open(cam, opts);
 app.subterraneanGen = createSubterraneanGenerator(app);
 app.openSubterranean = () => app.subterraneanGen.open();
+app.importTnd = text => importTndText(app, text);
+wireDropImport(app, $("stage"));
 const syncMenuCheck = (el, on) => {
   el.checked = !!on;
   if (el.parentElement) el.parentElement.setAttribute("aria-checked", String(!!on));
@@ -446,6 +449,7 @@ app.drawers = {
 $("new").onclick = guard(() => { if (app.files.confirmLoss()) app.files.fresh(); });
 $("open").onclick = guard(() => { if (app.files.confirmLoss()) app.files.open(); });
 $("save").onclick = guard(() => app.files.save());
+$("importTnd").onclick = guard(() => importTndFile(app));
 $("name").onchange = guard(e => { app.store.doc.name = e.target.value.trim() || "Untitled campaign"; app.files.touched(); });
 // leaving: the session keeps the work, so the browser only asks when it could not be kept
 window.addEventListener("pagehide", () => { if (app.files) app.files.keepNow(); });

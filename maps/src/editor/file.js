@@ -2,7 +2,7 @@
 // Uses the File System Access API (Chrome, Edge). Without it: open by a file input, save by a download, no autosave —
 // and the status says so. A save that fails is shown, never swallowed.
 // Beside the file, the work is KEPT in the browser at every change (session.js), so a reload brings it back.
-import { serialize, parse, createDoc } from "../core/index.js";
+import { serialize, parse, createDoc, detectTndSource } from "../core/index.js";
 import { saveSession } from "./session.js";
 
 const PICK = { types: [{ description: "TnD Maps campaign", accept: { "application/json": [".json"] } }] };
@@ -105,6 +105,9 @@ export function createFiles(app) {
     },
     confirmLoss: () => !file.dirty || window.confirm("This campaign has changes that are not saved. Discard them?"),
     fresh() { adopt(createDoc(), null, null); },
+    // An imported TnD campaign or blueprint starts as a fresh unsaved map (handle: null) so Save never overwrites it
+    adoptImported(doc) { file.handle = null; file.name = null; file.dirty = true; file.locked = false; file.ephemeral = false; clearTimeout(timer); app.setDoc(doc); app.fileChanged(); keep(); },
+    openText(text, name) { adopt(read(text), null, name || null); told(); },
     // a campaign served beside the app (?open=…): shown without overwriting the saved session until it is edited
     show(text) { file.handle = null; file.name = null; file.dirty = false; file.locked = false; file.ephemeral = true; file.kept = true; clearTimeout(timer); clearTimeout(keepTimer); app.setDoc(read(text)); app.fileChanged(); told(); },
     async open() {
@@ -112,14 +115,15 @@ export function createFiles(app) {
         if (canPick) {
           const [handle] = await window.showOpenFilePicker(PICK);
           const text = await (await handle.getFile()).text();
+          if (detectTndSource(text) && app.importTnd) { app.importTnd(text); return; }
           // showOpenFilePicker only grants "read" permission initially; lock until user explicitly clicks Save (Ctrl+S)
           const locked = typeof handle.queryPermission === "function"
             ? (await handle.queryPermission({ mode: "readwrite" })) !== "granted"
             : false;
           adopt(read(text), handle, handle.name, locked); told();
         } else {
-          const input = Object.assign(document.createElement("input"), { type: "file", accept: ".json" });
-          input.onchange = async () => { try { const f = input.files[0]; if (f) { adopt(read(await f.text()), null, f.name); told(); } } catch (e) { app.fail(e); } };
+          const input = Object.assign(document.createElement("input"), { type: "file", accept: ".json,.blueprint,.tnd" });
+          input.onchange = async () => { try { const f = input.files[0]; if (f) { const text = await f.text(); if (detectTndSource(text) && app.importTnd) app.importTnd(text); else { adopt(read(text), null, f.name); told(); } } } catch (e) { app.fail(e); } };
           input.click();
         }
       } catch (e) { if (e.name !== "AbortError") app.fail(e); }

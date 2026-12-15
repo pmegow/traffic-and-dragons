@@ -51,3 +51,4 @@ export { wallGeometry, isOccluded, visibilityPolygon, revealLosOps, revealPartyL
 export { dressOps } from "./dress.js";
 export { repairJson, buildContext, buildSystemPrompt, prepareProposal, runAssistantBuild, setDressPrompt } from "./assistant.js";
 export { isCamera, cameraRay, describeCameraView, buildCameraPrompt, CAMERA_STYLES } from "./camera-view.js";
+export { detectTndSource, extractTndMap } from "./tnd-import.js";

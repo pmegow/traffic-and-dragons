@@ -1,4 +1,4 @@
-var CACHE = "tnd-v3-1584";
+var CACHE = "tnd-v3-1585";
 importScripts("audio-catalog.js?build="+CACHE,"audio-loader.js?build="+CACHE,"audio-cache.js?build="+CACHE);
 var AUDIO_CACHE_NAME="tnd-audio-"+AUDIO_CATALOG.version;
 var deliveryCache=createAudioCache({catalog:AUDIO_CATALOG,name:AUDIO_CACHE_NAME,caches:caches,fetch:function(r){return fetch(r);},warn:function(reason){
@@ -208,6 +208,23 @@ self.addEventListener("fetch", function(e){
           holdRuntimeIo(e,caches.open(CACHE).then(function(cache){
             return cleanRedirect(clone).then(function(c){return cache.put(e.request,c);});
           }),"maps cache write for "+e.request.url);
+          return response;
+        }
+        return caches.match(e.request).then(function(cached){ return cached || response; });
+      }).catch(function(){ return caches.match(e.request); })
+    );
+    return;
+  }
+  // #883: Cloudflare Pages pretty URLs (/home, /faq, /signup, /invitation without .html) — serve network-first so
+  // deploys show on the first visit rather than falling through to cache-first.
+  if(/^\/(?:home|faq|signup|invitation)\/?$/.test(new URL(e.request.url).pathname)){
+    e.respondWith(
+      fetch(e.request).then(function(response){
+        if(response && response.ok && response.type === "basic"){
+          var clone = response.clone();
+          holdRuntimeIo(e,caches.open(CACHE).then(function(cache){
+            return cleanRedirect(clone).then(function(c){return cache.put(e.request,c);});
+          }),"pretty-url cache write for "+e.request.url);
           return response;
         }
         return caches.match(e.request).then(function(cached){ return cached || response; });

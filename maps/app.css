@@ -407,4 +407,7 @@ body.play #version { margin-left: auto; }
 .sub-controls .row > select, .sub-controls .row > input[type="text"], .sub-controls .row > input[type="range"] { flex: 1; min-width: 0; }
 .sub-controls .row > input[type="number"] { width: 72px; }
 
+#stage.drop-active { outline: 3px dashed var(--accent, #9b6b2f); outline-offset: -6px; }
+
+
 
