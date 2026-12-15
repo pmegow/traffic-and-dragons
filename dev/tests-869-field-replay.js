@@ -26,11 +26,11 @@ const byKey = (scene, ctx) => ctx.wanted.filter(d => d.ref).map(d => ({ ref: d.r
    Owner 2026-12-15: a discovery the player was shown is recorded while its fact is still locked. Before that ruling
    8 of these 15 were refused as "fact not yet eligible" (the hero reached the thing before the arc it was written in
    had opened). They are EARLY below: recorded now, by the door after the commit, and by that door alone. */
-const CUT = 'quote is not a whole sentence of the scene';/* the sentence follows a quotation inside a quotation: the engine cuts it with the stray closing mark in front */
+const CUT = 'quote is not a whole sentence of the scene';/* no discovery is cut today. Until 2026-12-15 R14 R·F3 was: its sentence follows a quotation inside a quotation, and the engine cut it with the stray closing mark in front (knowledgeLines) */
 const HAD = 'already suspected';/* the fact was on record as a suspicion and this scene adds nothing the engine can verify */
 const TODAY = {
   'R4 R·F11': 'suspected', 'R6 R·F2': 'suspected', 'R6 R·F7': 'suspected', 'R10 R·F2': HAD, 'R12 R·F4': 'suspected', 'R12 R·F9': 'suspected',
-  'R14 R·F9': HAD, 'R14 R·F3': CUT, 'R18 R·F1': 'confirmed', 'R19 R·F5': 'suspected',
+  'R14 R·F9': HAD, 'R14 R·F3': 'confirmed', 'R18 R·F1': 'confirmed', 'R19 R·F5': 'suspected',
   'S7 S·F3': 'suspected', 'S10 S·F4': 'suspected', 'S10 S·F5': 'suspected', 'S18 S·F5': 'confirmed', 'S24 S·F2': 'confirmed'
 };
 /* The 8 the lock used to lose: the fact was locked when the scene was shown. */
@@ -91,8 +91,8 @@ test('discoveries: a judge that answers the key gets each one recorded, or the e
   out.rows.filter(r => r.got).forEach(r => assert.equal(r.got, WEAKER[r.scene + ' ' + r.fact] ? 'suspected' : r.want, r.scene + ' ' + r.fact + ': recorded in the state the scene supports, or weaker where named'));
   Object.keys(WEAKER).forEach(k => { assert.equal(key.discoveries.filter(d => d.scene + ' ' + d.fact === k)[0].state, WEAKER[k], k); assert.equal(out.rows.filter(r => r.scene + ' ' + r.fact === k)[0].known, 'suspected', k + ' is on record as a suspicion'); });
   const tally = Object.keys(TODAY).reduce((t, k) => { const v = TODAY[k]; t[v === CUT ? 'cut' : WEAKER[k] ? 'weaker' : 'recorded']++; return t; }, { recorded: 0, weaker: 0, cut: 0 });
-  assert.deepEqual(tally, { recorded: 10, weaker: 4, cut: 1 }, '14 of 15 on record today, four of them as a suspicion where the scene confirms');
-  assert.deepEqual(out.facts.filter(f => f.state).map(f => f.id + ' ' + f.state), ['R·F1 confirmed', 'R·F2 suspected', 'R·F4 suspected', 'R·F5 suspected', 'R·F7 suspected', 'R·F9 suspected', 'R·F11 suspected', 'S·F2 confirmed', 'S·F3 suspected', 'S·F4 suspected', 'S·F5 confirmed'], '11 of 18 facts end with an observer');
+  assert.deepEqual(tally, { recorded: 11, weaker: 4, cut: 0 }, '15 of 15 on record today, four of them as a suspicion where the scene confirms');
+  assert.deepEqual(out.facts.filter(f => f.state).map(f => f.id + ' ' + f.state), ['R·F1 confirmed', 'R·F2 suspected', 'R·F3 confirmed', 'R·F4 suspected', 'R·F5 suspected', 'R·F7 suspected', 'R·F9 suspected', 'R·F11 suspected', 'S·F2 confirmed', 'S·F3 suspected', 'S·F4 suspected', 'S·F5 confirmed'], '12 of 18 facts end with an observer');
 });
 
 test('shown ahead of its arc: the 8 discoveries the lock used to lose are recorded, by the door after the commit alone, and the lock still refuses nothing it should not', async () => {
@@ -100,7 +100,7 @@ test('shown ahead of its arc: the 8 discoveries the lock used to lose are record
   assert.deepEqual(out.early.map(e => e.scene + ' ' + e.fact + ' ' + e.state), EARLY, 'each is on record, in the state filed');
   AHEAD.forEach(k => assert.ok(out.rows.filter(r => r.scene + ' ' + r.fact === k)[0].known, k + ' is on record'));
   assert.deepEqual(out.beforeShown, [], 'the commit files nothing of a locked fact from the judge\'s rows: only the door after it does');
-  assert.deepEqual(out.atCommit, ['R12 R·F4', 'R18 R·F1', 'R19 R·F5', 'S7 S·F3', 'S18 S·F5', 'S24 S·F2'], 'the eligible ones are filed by the commit itself, as before');
+  assert.deepEqual(out.atCommit, ['R12 R·F4', 'R14 R·F3', 'R18 R·F1', 'R19 R·F5', 'S7 S·F3', 'S18 S·F5', 'S24 S·F2'], 'the eligible ones are filed by the commit itself, as before');
   assert.deepEqual(out.early.filter(e => e.state === 'confirmed'), [], 'no sentence of the saved play states a locked fact, so none is confirmed ahead of its arc');
   assert.deepEqual(out.refused, [], 'no scene is refused for it');
   assert.deepEqual(out.facts.filter(f => f.state && !f.open).map(f => f.id + ' ' + f.state), ['R·F2 suspected', 'R·F9 suspected', 'R·F11 suspected'], 'three are on record though their arcs never opened in the saved play');
@@ -110,7 +110,7 @@ test('shown ahead of its arc: the 8 discoveries the lock used to lose are record
     const old = await R.replay({ judge: byKey }), lost = old.rows.filter(r => r.want && r.reason === 'fact not yet eligible').map(r => r.scene + ' ' + r.fact);
     assert.deepEqual(lost.sort(), AHEAD.slice().sort(), 'switched off: the same 8 are refused as not yet eligible');
     assert.deepEqual(old.early, []);
-    assert.equal(old.facts.filter(f => f.state).length, 6, 'and 6 of 18 facts end with an observer, as before the ruling');
+    assert.equal(old.facts.filter(f => f.state).length, 7, 'and 7 of 18 facts end with an observer under the rule before the ruling (6 until R14 R·F3 could be quoted)');
   } finally { KNOWLEDGE_SHOWN_LOCKED = true; }
 });
 

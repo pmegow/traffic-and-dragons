@@ -14,8 +14,20 @@ function knowledgeRefuse(why){
 function knowledgeKey(text){
   return disclosureWords(text).trim().replace(/^(?:a|an|the) /,"");
 }
+/* The sentences of a text, in order; joined they are the text less its line breaks. A single closing quotation mark left
+   after a full stop closes the sentence before it (#869, the R14 scene of the field review: "'…before the third bell.' The
+   signature below is his own." was cut as "' The signature…", so a judge's exact quote of that sentence was refused). Only a
+   run that holds a single mark and is followed by a space or the end: an opening mark and an apostrophe hug their word.
+   Double marks stay where they were (every comparison already ignores them, and which line a double mark opens decides
+   what reads as speech). */
 function knowledgeLines(text){
-  return String(text||"").match(/[^.?!\n]+[.?!]*/g)||[];
+  var raw=String(text||"").match(/[^.?!\n]+[.?!]*/g)||[],out=[],i,m;
+  for(i=0;i<raw.length;i++){
+    m=(out.length&&/[.?!]$/.test(out[out.length-1]))?/^["\u201d]*['\u2019]["'\u2019\u201d]*(?=\s|$)/.exec(raw[i]):null;
+    if(m){out[out.length-1]+=m[0];raw[i]=raw[i].slice(m[0].length);if(!raw[i])continue;}
+    out.push(raw[i]);
+  }
+  return out;
 }
 function knowledgeUncertain(s){
   return /\?|\b(?:no|not|neither|never|nothing|without|unconfirmed|might|may|could|possibly|perhaps|maybe|wonder\w*|suspect\w*|rumou?rs?|whether|if|asks?|asked|guess\w*|alleg\w*|claims?|claimed|denies|denied|doubt\w*|seems?|appears?(?! nowhere)|pretends?|lied|suppose\w*|thinks?|believes?|check|investigate|unsure|uncertain|failed|failure|cannot|can't|isn't|wasn't|didn't|doesn't|would)\b/i.test(String(s).replace(/’/g,"'"));

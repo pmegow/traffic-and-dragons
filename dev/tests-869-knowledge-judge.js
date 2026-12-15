@@ -94,6 +94,21 @@ test('a quote is whole sentences of the scene: a clause lifted out of a denial, 
   assert.equal(disclosureRisk(claim, false, [row(DEAD, 'confirmed', 'Orris is dead')]), true, 'a lifted clause permits nothing');
 });
 
+test('a sentence that follows a quotation inside a quotation is whole: the closing mark belongs to the sentence it closes (the R14 scene of the field review)', () => {
+  setup(); const owed = knowledgeJudgeOwed(worldState), judged = (scene, quote) => knowledgeJudgeRead(worldState, answer([row(DEAD, 'confirmed', quote)]), null, owed, scene);
+  const read = 'He turns the vellum toward the light.\n\n"\'To the clerk, for the drafting of the clause, to be slipped into the blue coat before the third bell.\' Orris is dead."\n\nThe hall is silent.';
+  assert.deepEqual(knowledgeLines(read).filter(l => /Orris/.test(l)), [' Orris is dead.'], 'the stray mark is not the start of the next sentence');
+  assert.ok(knowledgeLines(read).some(l => /third bell\.'$/.test(l)), 'it closes the sentence before it');
+  assert.equal(knowledgeLines(read).join('').replace(/\s+/g, ''), read.replace(/\s+/g, ''), 'nothing of the scene is lost or doubled');
+  assert.equal(judged(read, 'Orris is dead.').rows.length, 1, 'the exact quote is a whole sentence of the scene');
+  const curly = 'She reads it out: \u201c\u2018Burn the annex before the toast.\u2019 Orris is dead.\u201d';
+  assert.equal(judged(curly, 'Orris is dead.').rows.length, 1, 'typographic marks the same');
+  assert.deepEqual(knowledgeLines("'Tis done. 'Twas the clerk's own hand."), ["'Tis done.", " 'Twas the clerk's own hand."], 'an opening mark or an apostrophe stays where it is');
+  assert.deepEqual(knowledgeLines("He left.\n'Tis done.\n'Go,' she said."), ['He left.', "'Tis done.", "'Go,' she said."], 'a paragraph that opens with a single mark keeps it');
+  assert.deepEqual(knowledgeLines('"Stop!" he cried. "Not one step."'), ['"Stop!', '" he cried.', ' "Not one step.', '"'], 'double marks are read as before: the comparison already ignores them');
+  assert.equal(judged('The clerk insists that \'Orris is dead.\' He lies.', 'Orris is dead').rows.length, 0, 'a clause lifted out of a longer sentence is still refused');
+});
+
 test('a fact read out of an act the story has not reached is locked everywhere: the GM\'s brief, the local checks, a directive and the judge', () => {
   /* independent review of 402a4f4b: such a fact carries no stored gate, so a last-act twist was eligible on turn 1.
      Owner 2026-12-14: "lock everywhere". */
