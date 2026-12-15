@@ -4,6 +4,8 @@
 //   the end, it follows the pane on screen (the story or Table Talk) and sits in the middle of that pane.
 //   an action button — a finger's tap puts its words in the story box and leaves the box unfocused, so no keyboard
 //   rises; a mouse click and a button worked from the keyboard focus the box as before.
+//   the Appearance on a live sheet — an Edit beside it opens a box; Save keeps one trimmed paragraph on the sheet
+//   (the hero's, or a companion's own) and shows it as text, never as markup; Cancel changes nothing.
 // Separate headless context; no owner profile, remote services or model requests.
 //   node dev/tests-story-pane-notes-browser.js
 'use strict';
@@ -36,6 +38,8 @@ async function open(browser, save, viewport) {
     generateActions = function () {}; speakNarration = function () {}; processPendingCompanionSheets = function () {};
     worldState = s.worldState; memory = s.memory; sessionLog = []; migrateWorldState(worldState);
     document.getElementById('api-screen').style.display = 'none'; showGame(); syncUI();
+    /* a sheet's sections open folded: the Appearance is in Character */
+    window.openCharacter = function (modal) { [].forEach.call(document.getElementById(modal).querySelectorAll('.cs-sec-tog'), function (h) { if (/^Character/.test(h.textContent) && h.parentNode.querySelector('.cs-sec-body').style.display === 'none') h.click(); }); };
   }, save);
   return { ctx: ctx, page: page, errors: errors };
 }
@@ -52,6 +56,11 @@ const offer = (page, text) => page.evaluate(text => {
   const inp = document.getElementById('action-input'); inp.value = ''; inp.blur(); if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
 }, text);
 const box = page => page.evaluate(() => { const inp = document.getElementById('action-input'); return { value: inp.value, focused: document.activeElement === inp, sent: sessionLog.length }; });
+const appear = (page, modal) => page.evaluate(modal => {
+  const m = document.getElementById(modal), box = m && m.querySelector('.cs-appear'); if (!box) return null;
+  const view = box.cloneNode(true), b = view.querySelector('.cs-appear-edit'); if (b) b.remove();
+  return { text: view.textContent.trim(), editing: !!box.querySelector('textarea'), hasEdit: !!box.querySelector('.cs-appear-edit'), markup: box.querySelectorAll('b,i,img,script').length, width: box.getBoundingClientRect().width };
+}, modal);
 const settle = page => page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
 
 (async () => {
@@ -116,6 +125,53 @@ const settle = page => page.evaluate(() => new Promise(done => requestAnimationF
         let b = await box(page); assert.equal(b.value, 'Search the camp. Search the camp.'); assert.equal(b.focused, false);
         await page.evaluate(() => { document.getElementById('notes-qa').click(); }); await settle(page);
         b = await box(page); assert.equal(b.focused, true, 'the finger of the earlier tap was remembered');
+      });
+      await test(view.name + ': the hero\'s sheet shows the Appearance with an Edit, even when nothing is written', async () => {
+        await page.evaluate(() => { worldState.character.appear = ''; showCharSheet(); openCharacter('cs-modal'); }); await settle(page);
+        let a = await appear(page, 'cs-modal'); assert.ok(a, 'no Appearance row on the live sheet'); assert.equal(a.text, 'Nothing written yet.'); assert.equal(a.hasEdit, true);
+        await page.evaluate(() => { worldState.character.appear = 'Tall, grey-eyed, a scar across the left brow.'; showCharSheet(); openCharacter('cs-modal'); }); await settle(page);
+        a = await appear(page, 'cs-modal'); assert.equal(a.text, 'Tall, grey-eyed, a scar across the left brow.'); assert.equal(a.editing, false);
+      });
+      await test(view.name + ': Cancel changes nothing', async () => {
+        await page.locator('#cs-modal .cs-appear-edit').click(); await settle(page);
+        assert.equal(await page.locator('#cs-modal .cs-appear-box').inputValue(), 'Tall, grey-eyed, a scar across the left brow.');
+        await page.locator('#cs-modal .cs-appear-box').fill('Something else entirely.');
+        await page.screenshot({ path: path.join(shots, view.name + '-appearance-editing.png') });
+        await page.locator('#cs-modal .cs-appear-cancel').click(); await settle(page);
+        const a = await appear(page, 'cs-modal'); assert.equal(a.text, 'Tall, grey-eyed, a scar across the left brow.'); assert.equal(a.editing, false);
+        assert.equal(await page.evaluate(() => worldState.character.appear), 'Tall, grey-eyed, a scar across the left brow.');
+      });
+      await test(view.name + ': Save keeps one trimmed paragraph on the sheet, shown as text, and it survives a reopened sheet', async () => {
+        await page.locator('#cs-modal .cs-appear-edit').click(); await settle(page);
+        await page.locator('#cs-modal .cs-appear-box').fill('  Tall and grey-eyed.\n\nThe scar has <b>healed</b>   to a pale line.  ');
+        await page.locator('#cs-modal .cs-appear-save').click(); await settle(page);
+        const want = 'Tall and grey-eyed. The scar has <b>healed</b> to a pale line.';
+        assert.equal(await page.evaluate(() => worldState.character.appear), want);
+        let a = await appear(page, 'cs-modal'); assert.equal(a.text, want); assert.equal(a.markup, 0, 'the text was read as markup'); assert.equal(a.editing, false); assert.equal(a.hasEdit, true);
+        await page.screenshot({ path: path.join(shots, view.name + '-appearance-saved.png') });
+        await page.evaluate(() => { document.getElementById('cs-modal').remove(); showCharSheet(); openCharacter('cs-modal'); }); await settle(page);
+        a = await appear(page, 'cs-modal'); assert.equal(a.text, want);
+        const stored = await page.evaluate(() => { const raw = serializeWorldState(worldState); return (typeof raw === 'string' ? raw : JSON.stringify(raw)).indexOf('to a pale line.') >= 0; });
+        assert.equal(stored, true, 'the saved world does not carry the new appearance');
+      });
+      await test(view.name + ': Save with the box emptied clears the appearance', async () => {
+        await page.locator('#cs-modal .cs-appear-edit').click(); await settle(page);
+        await page.locator('#cs-modal .cs-appear-box').fill('   '); await page.locator('#cs-modal .cs-appear-save').click(); await settle(page);
+        assert.equal(await page.evaluate(() => worldState.character.appear), ''); assert.equal((await appear(page, 'cs-modal')).text, 'Nothing written yet.');
+        await page.evaluate(() => { document.getElementById('cs-modal').remove(); });
+      });
+      await test(view.name + ': a companion\'s sheet edits the companion\'s own appearance, not the hero\'s', async () => {
+        await page.evaluate(() => {
+          worldState.character.appear = 'The hero.'; worldState.npcs.push({ name: 'Brakka', status: 'ally', partyMember: true });
+          attachCompanionSheet('Brakka', buildCompanionSheetStub('Brakka')); wsNpcByName('Brakka').charSheet.appear = 'Broad, soot-stained.'; showNpcSheet('Brakka'); openCharacter('npc-modal');
+        }); await settle(page);
+        let a = await appear(page, 'npc-modal'); assert.ok(a, 'no Appearance row on the companion sheet'); assert.equal(a.text, 'Broad, soot-stained.');
+        await page.locator('#npc-modal .cs-appear-edit').click(); await settle(page);
+        await page.locator('#npc-modal .cs-appear-box').fill('Broad, clean-shaven now.'); await page.locator('#npc-modal .cs-appear-save').click(); await settle(page);
+        const got = await page.evaluate(() => ({ npc: wsNpcByName('Brakka').charSheet.appear, hero: worldState.character.appear }));
+        assert.deepEqual(got, { npc: 'Broad, clean-shaven now.', hero: 'The hero.' });
+        a = await appear(page, 'npc-modal'); assert.equal(a.text, 'Broad, clean-shaven now.');
+        await page.evaluate(() => { document.getElementById('npc-modal').remove(); });
       });
       await test(view.name + ': no page error', async () => { assert.deepEqual(errors, []); });
       } finally { await browser.close(); }

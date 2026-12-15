@@ -1,6 +1,7 @@
 {
-  "version": "v1.1576",
+  "version": "v1.1577",
   "actions": [
+    "Edit a character's Appearance directly on the sheet: open Character, choose Edit, then Save. Works for your hero and for companions.",
     "On a phone, tapping a suggested action adds its words to the story box without raising the keyboard.",
     "A round arrow now appears over the story when you scroll back; one tap returns you to the latest line.",
     "Nano Banana 3 joins the render engines. With several party members it draws the scene from descriptions alone.",

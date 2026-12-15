@@ -3696,6 +3696,10 @@ function carSceneBrief(ws){
    keyboard (no pointer pressed it), focus the box as before. Pure: the pointer type of the press, and the
    click's own where the browser gives one. */
 function suggestTapFocusesBox(pressPointer,clickPointer){var p=pressPointer||clickPointer||"";return !(p==="touch"||p==="pen");}
+/* Owner 2026-12-14: the Appearance on a live sheet is the player's to write. What is kept is one paragraph: line
+   breaks and runs of spaces become one space, the ends are trimmed, and the text is cut at the sheet field cap
+   every door already applies to it (IMPORT_CAPS.field). Pure. */
+function appearanceEditText(text){var cap=(typeof IMPORT_CAPS!=="undefined"&&IMPORT_CAPS.field)||800;return clampStr(String(text==null?"":text).replace(/\s+/g," ").trim(),cap);}
 // #315 (review C5): clamp helpers for imported text. Pure; the caps live in IMPORT_CAPS (globals.js).
 function clampStr(v,max){if(typeof v!=="string")return v;var lim=(typeof max==="number"&&max>0)?max:800;return v.length>lim?v.slice(0,lim):v;}
 // Clamp a portable character sheet's prose in place. Returns {clamped:N} so the import surface can say so.

@@ -10322,6 +10322,13 @@ function runEngineTests(R){
     if(suggestTapFocusesBox("mouse","")!==true||suggestTapFocusesBox("","")!==true||suggestTapFocusesBox(undefined,undefined)!==true)return "a mouse or a keyboard activation must focus the box";
     return suggestTapFocusesBox("mouse","touch")===true?true:"the press decides when both are known";
   });
+  t("the Appearance a player writes is kept as one trimmed paragraph, cut only at the sheet field cap",function(){
+    if(appearanceEditText("  Tall.\n\n Grey-eyed,\t scarred.  ")!=="Tall. Grey-eyed, scarred.")return "line breaks and runs of spaces did not become one space: "+JSON.stringify(appearanceEditText("  Tall.\n\n Grey-eyed,\t scarred.  "));
+    if(appearanceEditText("")!==""||appearanceEditText("   ")!==""||appearanceEditText(null)!==""||appearanceEditText(undefined)!=="")return "an empty box must clear the appearance";
+    if(appearanceEditText("<b>x</b>")!=="<b>x</b>")return "the text is kept as written; the sheet escapes it when it paints";
+    var long=new Array(IMPORT_CAPS.field+50).join("a");
+    return appearanceEditText(long).length===IMPORT_CAPS.field?true:"not cut at the field cap: "+appearanceEditText(long).length;
+  });
   section("#210 render menu refresh — latest GPT / Grok / Nano / Seedream");
   t("#210: the menu roster is exactly the eight verified entries, Nano first (default family order)",function(){
     var ids=RENDER_MODELS.map(function(m){return m.id;}).join("|");

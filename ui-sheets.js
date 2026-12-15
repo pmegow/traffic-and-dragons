@@ -104,6 +104,25 @@ function rejectEpithet(owner,idx,ev){
 /* #629 (owner 2026-10-13): the voice control is ONE module — ui-character-voice.js (CharacterVoice.html / .wire), shared with
    the wizard's Finishing Touches page. The sheet keeps its historical ids (prefix "cs-") and saves every write at once. */
 function csVoiceControlHtml(char){return CharacterVoice.html(char,{prefix:"cs-"});}
+/* The Appearance editor of a live sheet (owner 2026-12-14). Two small pieces of markup and one wiring function the
+   hero's sheet and a companion's sheet both call; the text kept is appearanceEditText's (helpers.js). */
+function csAppearViewHtml(c){return (c&&c.appear?escHtml(c.appear):"<span style='color:var(--t2);'>Nothing written yet.</span>")+" <button type='button' class='cs-appear-edit' title='Edit the appearance' style='background:none;border:none;color:var(--acc);cursor:pointer;font-size:12px;padding:0 4px;font-family:inherit;'>Edit</button>";}
+function csAppearEditHtml(c){var cap=(typeof IMPORT_CAPS!=="undefined"&&IMPORT_CAPS.field)||800;return "<textarea class='cs-appear-box' rows='4' maxlength='"+cap+"' aria-label='Appearance' style='display:block;width:100%;box-sizing:border-box;font:inherit;color:var(--t0);background:var(--bg2);border:1px solid var(--brd);border-radius:var(--r);padding:6px 8px;resize:vertical;'>"+escHtml((c&&c.appear)||"")+"</textarea><span style='display:flex;gap:8px;margin-top:6px;'><button type='button' class='qa cs-appear-save'>Save</button><button type='button' class='qa cs-appear-cancel'>Cancel</button></span>";}
+function csWireAppearance(root,c){
+  var box=(root&&root.querySelector)?root.querySelector(".cs-appear"):null;if(!box||!c)return;
+  function view(){box.innerHTML=csAppearViewHtml(c);var b=box.querySelector(".cs-appear-edit");if(b)b.addEventListener("click",edit);return b;}
+  function edit(){
+    box.innerHTML=csAppearEditHtml(c);var ta=box.querySelector(".cs-appear-box");
+    box.querySelector(".cs-appear-cancel").addEventListener("click",function(){var b=view();if(b)b.focus();});
+    box.querySelector(".cs-appear-save").addEventListener("click",function(){
+      var next=appearanceEditText(ta.value);
+      if(next!==(c.appear||"")){c.appear=next;if(typeof saveAll==="function")saveAll();showToast("Appearance saved.");}
+      var b=view();if(b)b.focus();
+    });
+    ta.focus();try{ta.setSelectionRange(ta.value.length,ta.value.length);}catch(e){}
+  }
+  view();
+}
 function csWireVoice(char){CharacterVoice.wire(char,{prefix:"cs-",onChange:function(){if(typeof saveAll==="function")saveAll();}});}
 function csSheetSections(c,invOwner,portable){
   var i;
@@ -199,7 +218,7 @@ function csSheetSections(c,invOwner,portable){
       var _rejBtn=_canRej?'<button class="epi-x" data-own="'+escHtml(invOwner)+'" data-idx="'+aki+'" onclick="rejectEpithet(this.dataset.own,this.dataset.idx,event)" title="Reject this epithet" style="background:none;border:none;color:var(--t2);cursor:pointer;font-size:11px;padding:0 2px;line-height:1;" onmouseover="this.style.color=\'var(--dng)\'" onmouseout="this.style.color=\'var(--t2)\'">&#10005;</button>':"";
       _akaParts.push('<span style="white-space:nowrap">'+escHtml(c.aliases[aki])+_rejBtn+'</span>');}
     akaHtml=csKv("Also known as",_akaParts.join(", "));}
-  var charKv=akaHtml+(c.appear?csKv("Appearance",escHtml(c.appear)):"")+(c.mark?csKv("Distinguishing Mark",escHtml(c.mark)):"")+(c.trait?csKv("Trait",escHtml(c.trait)):"")+(c.flaw?csKv("Flaw",escHtml(c.flaw)):"")+(c.motivation?csKv("Motivation",escHtml(c.motivation)):((typeof motivationSettledLine==="function"&&motivationSettledLine(c))?csKv("Motivation",escHtml("None standing — "+motivationSettledLine(c))):""))+(c.backstory?csKv("Backstory",escHtml(c.backstory)):"")+((typeof c.manner==="string"&&c.manner.trim())?csKv("Manner",escHtml(c.manner)):"")+((Array.isArray(c.voiceLines)&&c.voiceLines.length)?csKv("Says",c.voiceLines.filter(function(l){return l&&l.text;}).map(function(l){return "“"+escHtml(l.text)+"”"+(l.camp?" <span style=\"color:var(--t2);\">("+escHtml(l.camp)+(l.turn?" t"+l.turn:"")+")</span>":"");}).join("<br>")):"");/* user/model-authored prose (#22/UA18); #437 a settled purpose reads as closed; #552 the carried voice: manner + verbatim lines */
+  var charKv=akaHtml+((invOwner!=null)?csKv("Appearance","<span class='cs-appear'>"+csAppearViewHtml(c)+"</span>"):(c.appear?csKv("Appearance",escHtml(c.appear)):""))/* owner 2026-12-14: on a live sheet the row is always there and can be edited (csWireAppearance); a library sheet shows it as before */+(c.mark?csKv("Distinguishing Mark",escHtml(c.mark)):"")+(c.trait?csKv("Trait",escHtml(c.trait)):"")+(c.flaw?csKv("Flaw",escHtml(c.flaw)):"")+(c.motivation?csKv("Motivation",escHtml(c.motivation)):((typeof motivationSettledLine==="function"&&motivationSettledLine(c))?csKv("Motivation",escHtml("None standing — "+motivationSettledLine(c))):""))+(c.backstory?csKv("Backstory",escHtml(c.backstory)):"")+((typeof c.manner==="string"&&c.manner.trim())?csKv("Manner",escHtml(c.manner)):"")+((Array.isArray(c.voiceLines)&&c.voiceLines.length)?csKv("Says",c.voiceLines.filter(function(l){return l&&l.text;}).map(function(l){return "“"+escHtml(l.text)+"”"+(l.camp?" <span style=\"color:var(--t2);\">("+escHtml(l.camp)+(l.turn?" t"+l.turn:"")+")</span>":"");}).join("<br>")):"");/* user/model-authored prose (#22/UA18); #437 a settled purpose reads as closed; #552 the carried voice: manner + verbatim lines */
   var _agHtml=(typeof agendaSheetHtml==="function")?agendaSheetHtml(c):"";/* #330: readable, never editable */
   return csSec("Attributes",statHtml)+csSec("Character",charKv)+csSec("Conditions",condHtml)+csSec("Relationships",relHtml)+(_agHtml?csSec("Wants",_agHtml):"")+csSec("Languages",langHtml)+(c.saveModifiers&&c.saveModifiers.length?csSec("Save Modifiers",saveHtml):"")+csSec("Skills",skillHtml)+(cmHtml?csSec("Defining Moments",cmHtml):"")+(c.storyBeats&&c.storyBeats.length?csSec("Story Beats",beatsHtml):"")+csSec("Abilities",abilHtml)+(c.spells&&c.spells.length?csSec("Spells",spellHtml):"")+csSec("Inventory",invHtml);
 }
@@ -376,6 +395,7 @@ function showCharSheet(){
   document.getElementById("cs-sync-btn").addEventListener("click",function(){if(typeof syncCharSheet==="function")syncCharSheet();});
   csWireToggles(modal);
   csWireVoice(c);/* #9 */
+  csWireAppearance(modal,c);/* owner 2026-12-14 */
 
   // ── PC/NPC toggle on the hero (TODO #1 P1, D1/D2) ─────────────────────────
   document.getElementById("cs-tog-pc").addEventListener("click",function(){
@@ -630,6 +650,7 @@ function showNpcSheet(name){
   if(document.getElementById("npc-librep-btn")){document.getElementById("npc-librep-btn").addEventListener("click",function(){showLibraryReplaceModal(sheet,function(){showNpcSheet(name);});});}
   csWireToggles(modal);
   if(wsNpc)csWireVoice(sheet||wsNpc);
+  if(sheet)csWireAppearance(modal,sheet);/* owner 2026-12-14: a companion with a sheet */
 
   // ── PC/NPC toggle (TODO #1 P1, D1/D8) ─────────────────────────────────────
   if(document.getElementById("npc-tog-pc")){
