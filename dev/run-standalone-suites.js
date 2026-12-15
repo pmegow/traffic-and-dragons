@@ -44,6 +44,7 @@ var SUITES = [
   "dev/tests-777-gates.js",/* audit 2026-11-19 (#777): the dev servers, the tracker gates over TODO_Atlas.md and the storage-key census */
   "dev/tests-869-knowledge-intake.js",/* #869 step 3: one claim per record; the story restates a long secret as claims and every claim is verified; the earliest text gives the gate */
   "dev/tests-869-knowledge-judge.js",/* #869 step 1: the story is asked what a scene established; every row is verified mechanically; two doors, loud failures */
+  "dev/tests-874-story-feed.js",/* #874: what the GM is told of the story it has not reached; one predicate for what the prompt holds, the private note, statements only, the premise's secrets, later acts by title */
   "dev/tests-776-item-kinds.js",/* #776: the story files a carried item under its obvious inventory section, once, by name */
   "dev/tests-772-console.js",/* #772: the console collects the popups; only an inventory change still pops */
   "dev/tests-767-no-narration-before-roll.js",/* #767: a roll the player's own action needs carries no narration; prose beside it waits for the dice */

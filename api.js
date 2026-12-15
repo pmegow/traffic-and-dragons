@@ -3032,6 +3032,24 @@ function buildHeldFactsLines(heroName){
   out.unshift("HELD FACTS (GM-eyes only): each fact below is NOT in play yet. Until the arc named opens it stays out of everything the player reads: "+reads.join(", ")+". This holds however closely "+(heroName||"the hero")+" looks, whatever is asked and whatever is rolled: a success earns the UNTIL THEN detail, told well, and never the held fact or a sign that points to it. Offer no button and no roll whose point is to find it.");
   return out;
 }
+/* #874 (owner 2026-12-14): THE ONE answer to "is this text of the skeleton in the GM's prompt now?", by the path the
+   knowledge registry files a source under (knowledgeSources). It mirrors what buildSkeletonBlock below prints and
+   nothing else: the premise always; the goal of an act the story has reached (R5: a later act is sent by its title
+   alone, unless LATER_ACT_GOALS); the turning point and the reward of the act in play; the objective
+   of every arc of that act; the how-to-run hint and the reward of the arc in play. A derived test builds the block
+   over every state and holds the two together (dev/tests-874-story-feed.js). Readers: the private note and the
+   discovery check (knowledgeUnsent), which treat a fact the GM was never sent differently from one it holds. */
+function skeletonTextSent(sk,path){
+  if(path==="premise")return true;
+  var m=/^acts\.(\d+)\.(?:arcs\.(\d+)\.)?(goal|turningPoint|reward|objective|dnaHint)$/.exec(String(path||""));
+  var act=m&&sk&&sk.acts&&sk.acts[+m[1]];
+  if(!act)return false;
+  var on=act.status==="active";
+  if(m[2]==null)return m[3]==="goal"?LATER_ACT_GOALS||on||act.status==="completed":on;
+  var arc=act.arcs&&act.arcs[+m[2]];
+  if(!arc||!on)return false;
+  return m[3]==="objective"||(m[3]==="dnaHint"||m[3]==="reward")&&arc.status==="active";
+}
 function buildSkeletonBlock(){
   if(!worldState.skeleton)return"";
   var sk=worldState.skeleton,lines=[],i,j;
@@ -3074,7 +3092,7 @@ function buildSkeletonBlock(){
     var act=sk.acts[i],label=actLabel(i+1,act.title);/* #376: one formatter with the bar and the panel — an authored "Act 2:" is not doubled */
     if(act.status==="completed")label+=" [COMPLETED]";
     else if(act.status==="active")label+=" [CURRENT"+(act.parallel?" — PARALLEL: arcs can be pursued in any order":"")+"]";
-    lines.push(label+" — Goal: "+act.goal);
+    lines.push(label+(skeletonTextSent(sk,"acts."+i+".goal")?" — Goal: "+act.goal:""));/* #874 R5: a later act by its title alone */
     if(act.status==="active"){
       lines.push("  Turning point (end of act): "+act.turningPoint);
       // Act reward (v1.178): the milestone payout — bigger in scale than an arc's, granted with

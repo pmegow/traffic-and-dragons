@@ -71,6 +71,13 @@ function knowledgeOpen(ws,f){
   var a=ws.skeleton&&ws.skeleton.acts&&ws.skeleton.acts[g.act],r=a&&a.arcs&&a.arcs[g.arc];
   return !!a&&(a.status==="completed"||(g.arc==null?a.status==="active":!!r&&(r.status==="active"||r.status==="completed")));
 }
+/* #874 R1/R2 (owner 2026-12-14): a locked fact whose own text the GM was never sent. The engine read it out of a part
+   of the skeleton the prompt withholds (a later act's turning point, an unopened arc's hint), so the GM cannot know it:
+   the private note does not print it, and only a flat statement of it is refused. A locked fact the GM does hold (the
+   objective of an unopened arc of the act in play, an authored held fact, a character's secret) is not one of these. */
+function knowledgeUnsent(ws,f){
+  return f.source.kind==="extracted"&&!knowledgeOpen(ws,f)&&!skeletonTextSent(ws.skeleton,f.source.path);
+}
 function knowledgeFailedRoll(text){
   return /\[DICE:[^\]]*\b(?:failure|fail|failed|miss|fumble)\b[^\]]*\]/i.test(text);/* resolveCheck writes fumble for a natural 1 */
 }
@@ -223,10 +230,12 @@ function knowledgePublicEvidence(ws,text,readOnly,judged){
     if(known||!readOnly&&!knowledgeFailedRoll(text)&&knowledgeOpen(ws,f)&&(sentences.some(function(s){return knowledgeProof(f,s);})||knowledgeJudged(ws,reg,text,prose,judged,f))){
       allowed.push(f.fact);return;
     }
-    var labels=text.match(/\[[^\]]*\]/g)||[];
-    var named=labels.some(function(tag){return knowledgeMatch(f,tag);});
+    /* #874 R2: a locked fact the GM holds counts a question, a hedge and a denial too (any of them can be a tell). One
+       the GM was never sent cannot be hinted at, so only a flat statement of it counts, in prose and on a label. */
+    var labels=text.match(/\[[^\]]*\]/g)||[],soft=knowledgeUnsent(ws,f),strict=!knowledgeOpen(ws,f)&&!soft;
+    var named=labels.some(function(tag){return knowledgeMatch(f,tag)&&!(soft&&knowledgeUncertain(tag));});
     var told=[];/* the places (indexes into sentences) that state the fact */
-    sentences.forEach(function(s,n){if(knowledgeMatch(f,s)&&(!knowledgeOpen(ws,f)||!knowledgeUncertain(s)))told.push(n);});
+    sentences.forEach(function(s,n){if(knowledgeMatch(f,s)&&(strict||!knowledgeUncertain(s)))told.push(n);});
     if(named||told.length){
       var barred=readOnly||knowledgeFailedRoll(text)||!knowledgeOpen(ws,f);
       if(!barred&&!named&&told.every(function(n){return knowledgeJudgedCovers(ws,reg,text,prose,judged,f,n);}))return;
@@ -634,7 +643,7 @@ function knowledgeBrief(ws){
   var active=[],other=[],recent=(ws.transcript||[]).slice(-4).map(function(t){return t.x||"";}).join(" ").toLowerCase();
   ws.knowledge.facts.forEach(function(f){
     var know=knowledgeKnown(f),open=knowledgeOpen(ws,f),hero=f.observers.hero;
-    if(f.source.kind==="npc"&&!open)return;
+    if(!open&&(f.source.kind==="npc"||knowledgeUnsent(ws,f)))return;/* #874 R1: never the one place a withheld text reaches the GM */
     var line=f.ref+" "+(know?"CONFIRMED":open?"ELIGIBLE, "+(hero?hero.state:"unknown"):"LOCKED")+" | "+f.fact+(f.shows?" | visible: "+f.shows:"");
     Object.keys(f.observers).forEach(function(k){if(k!=="hero")line+=" | "+k+": "+f.observers[k].state;});
     var relevant=f.links.some(function(l){return l.type==="npc"&&recent.indexOf(l.id.toLowerCase())>=0;})||knowledgeKey(f.fact).split(" ").some(function(w){return w.length>=5&&recent.indexOf(w)>=0;});

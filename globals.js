@@ -31,6 +31,7 @@ var SUMMARIZE_AT=2400; // session-token threshold: summarize() gate, sendAction 
 // Raised 1200→2400 with #28: 1200 was tuned in the 2-3-sentence-cap era; prose-voice GM turns run
 // 1,300-3,100 chars, so 1200 fired every ~2 exchanges in mature campaigns (the amnesia cliff).
 var FUTURE_EXPIRE_TURNS=40; // #29: unresolved futureEvents older than this are swept at summarize time
+var LATER_ACT_GOALS=false;  // #874 R5 (owner 2026-12-14): an act the story has not reached is sent to the GM by its TITLE alone; its goal can name the villain ("expose King Grist's scheme"). true = send every act's goal again (the rule before v1.1580). The two-run test for contradictions is dev/live-874-later-acts.js; it has not been run.
 var ACT_TURN_BUDGET=100;    // #23/#43: soft per-act pacing target — buildSkeletonBlock nudges toward the act's turning point once the ACTIVE act has run longer than this (measured from worldState.actStartTurn)
 var ARC_TURN_BUDGET=50;     // #23 (v1.296): soft per-ARC pacing target — a single active arc that outlives this (measured from arc.startTurn) gets a targeted "close THIS arc" nudge. Half the act budget: one arc eating >half an act's whole turn allowance is dragging (the t727 Skinsaw arc metastasized to ~220). Superseded by the act nudge only when >1 arc is active (parallel — can't attribute the overstay).
 var ARC_DRIFT_RECHECK=50;   // #23 (v1.297): the inverse arc/quest desync (buildArcDriftNudge) — an arc still 'active' after its same-name quest already completed — RE-FIRES this often (per pair, from worldState.arcDriftNudged[key]=lastTurn) instead of latching once, so a "justify and forget" can't let the open arc go stale unwatched. Soft nudge only; never auto-closes (user's one worry is a premature close).
@@ -471,7 +472,7 @@ var PROVIDERS={
     tokScale:4 // generous ceiling (maxTok*4 ≈ 4k-8k), NOT sky-high: the old x1000 sent maxOutputTokens=1,000,000+, which Gemini rejects with HTTP 400 on models capped well below that (audit E89). The prose voice still controls actual length.
   }
 };
-var APP_VERSION="v1.1579";
+var APP_VERSION="v1.1580";
 // #290: the home page's one-shot blueprint handoff — home.html writes {bp,at} here and navigates to
 // the game; initState (no save) / newGame consume it into _applyBlueprint. ONE name for both sides.
 // #307: the home page's QUICK START handoff — a pre-made hero + a curated blueprint, consumed at boot by

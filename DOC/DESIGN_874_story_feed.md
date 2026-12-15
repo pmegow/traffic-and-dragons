@@ -113,3 +113,11 @@ If the blind run shows no more collisions than the baseline, R5 is safe. I have 
 2. R3: the premise carries no act synopsis; fix the one sample.
 3. R4: after step 7, or not at all.
 4. R5: run the test, or leave later acts' goals as they are.
+
+## 8. What was built
+
+The owner ruled on 2026-12-14: "Build R1-R5".
+
+**R1 and R2.** One finding changed both. The objective of an unopened arc of the act in play IS sent to the GM, so a fact read out of it is locked and yet known to the GM. "Hide it and soften the lock" therefore applies only to a fact whose own text the prompt withholds. One predicate answers that, `skeletonTextSent` (api.js), and a derived test holds it to the skeleton block field by field. `knowledgeUnsent` (knowledge.js) is a locked fact read out of withheld text: the private note does not print it, and only a flat statement of it is refused, in prose and on a button. A locked fact the GM holds stays strict. Tests `dev/tests-874-story-feed.js`; battery `dev/sabotage-874-story-feed.js`.
+
+**R5.** An act the story has not reached is sent by its title alone. The act in play and a finished act keep their goal. One switch, `LATER_ACT_GOALS` in globals.js, sends every goal again. The block asks the predicate, so a fact read out of a later act's goal is one the GM was never sent (R1 and R2 then apply to it). **The test of section 6 has not been run.** A cheaper first reading exists as a script, `dev/live-874-later-acts.js`: it puts a fixed list of player actions to the real GM under both settings, from a save's own state, and has a second request count leaks and contradictions against the later acts' text. It needs a model key. It is not the two-run campaign: one reply cannot show a contradiction that takes ten turns to build.

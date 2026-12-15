@@ -101,7 +101,9 @@ test('a fact read out of an act the story has not reached is locked everywhere: 
   assert.ok(seal && !seal.gate && seal.source.kind === 'extracted' && seal.source.path === 'acts.1.turningPoint', 'the fixture: read out of a pending act, with no stored gate');
   assert.equal(knowledgeOpen(worldState, seal), false, 'locked');
   assert.equal(knowledgeOpen(worldState, fact(worldState.knowledge, DEAD)), true, 'the premise is open from the start');
-  assert.ok(knowledgeBrief(worldState).indexOf(seal.ref + ' LOCKED | ' + seal.fact) >= 0, 'the GM is told it is locked');
+  /* #874 R1 (owner 2026-12-14): the GM is not sent a later act's turning point, so the private note does not print
+     this fact either. Before, the note was the one place that text reached the GM. */
+  assert.equal(knowledgeBrief(worldState).indexOf(seal.fact) < 0, true, 'the GM is never told a fact whose text it was not sent');
   assert.ok(knowledgeJudgeOwed(worldState).indexOf(seal) < 0, 'never sent to the judge');
   const mine = [row(seal.ref, 'confirmed', 'The seal is forged.')];
   assert.deepEqual(knowledgePublicEvidence(worldState, said, false).ask, [], 'nothing a confirmation could settle');
@@ -109,7 +111,9 @@ test('a fact read out of an act the story has not reached is locked everywhere: 
   assert.equal(fact(knowledgePlan(worldState, said, [], null, mine), seal.ref).observers.hero, undefined, 'and files nothing');
   assert.equal(disclosureRisk(proof), true, 'the word lists permit nothing');
   assert.equal(fact(knowledgePlan(worldState, proof, []), seal.ref).observers.hero, undefined, 'and record nothing');
-  assert.equal(disclosureRisk('Perhaps the seal is forged.'), true, 'a guess at a locked fact is a risk, as for any locked fact');
+  /* #874 R2: what the GM was never sent cannot be hinted at, so a guess passes; a flat statement is still refused
+     (above). A locked fact the GM holds stays strict: the next test and dev/tests-874-story-feed.js. */
+  assert.equal(disclosureRisk('Perhaps the seal is forged.'), false, 'a guess at a fact the GM was never sent is no tell');
   assert.throws(() => knowledgePlan(worldState, proof, [['confirm', seal.ref, 'hero', proof]]), e => e.disclosure === true && e.whole === true, 'the GM\'s own confirmation of it refuses the reply');
   worldState.skeleton.acts[1].status = 'active';
   assert.equal(knowledgeOpen(worldState, seal), true, 'open once its act is under way');
@@ -146,6 +150,7 @@ test('a fact read out of an arc the story has not opened is locked the same way,
   assert.ok(knowledgeBrief(worldState).indexOf(f.ref + ' LOCKED | ' + f.fact) >= 0, 'the GM is told it is locked');
   assert.ok(knowledgeJudgeOwed(worldState).indexOf(f) < 0, 'never sent to the judge');
   assert.equal(disclosureRisk(proof), true, 'the word lists permit nothing');
+  assert.equal(disclosureRisk('Perhaps the deed is forged.'), true, 'a guess at a locked fact the GM holds is a risk (#874 R2 softens only what the GM was never sent)');
   assert.equal(fact(knowledgePlan(worldState, proof, []), f.ref).observers.hero, undefined, 'and record nothing');
   assert.throws(() => knowledgePlan(worldState, proof, [['confirm', f.ref, 'hero', proof]]), e => e.disclosure === true && e.whole === true, 'the GM\'s own confirmation of it refuses the reply');
   worldState.skeleton.acts[0].arcs[1].status = 'active';
