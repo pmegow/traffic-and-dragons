@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Map</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body class="play">
+<header id="bar">
+  <strong id="title">Map</strong>
+  <span class="group">
+    <button id="fit" title="Fit the whole map in the view (F)">Fit</button>
+    <button id="night" title="Ink or night paper">Night</button>
+    <button id="up" title="One floor up, staying put (Page Up)" hidden>▲ Up</button>
+    <button id="down" title="One floor down, staying put (Page Down)" hidden>▼ Down</button>
+    <button id="portal" title="Follow the selected entrance link to another floor" hidden></button>
+    <button id="handout" title="View shared scene artwork for the selected place" hidden></button>
+  </span>
+  <span class="group">
+    <button id="open" title="Look at a players' copy from this computer, before it is put on the site">Open a file</button>
+    <input id="file" type="file" accept=".json,application/json" hidden>
+  </span>
+  <span id="version" class="quiet"></span>
+</header>
+<div id="error" role="alert" hidden><span id="errorText"></span><button id="errorClose" aria-label="Dismiss">×</button></div>
+<main>
+  <div id="stage">
+    <canvas id="map" tabindex="0"></canvas>
+    <p id="empty" class="quiet">No map is shown. A link to one looks like&nbsp;<code>play.html?map=maps/your-campaign.players.json</code>&nbsp;— the players' copy of a campaign, kept beside this page.</p>
+    <div id="hud" hidden>
+      <div id="sheetName" hidden></div>
+      <div id="scale"><span id="scaleLine"></span><span id="scaleText"></span></div>
+      <div id="status" class="quiet"></div>
+    </div>
+  </div>
+</main>
+<script type="module" src="src/player/main.js"></script>
+</body>
+</html>

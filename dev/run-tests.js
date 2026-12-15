@@ -1391,6 +1391,12 @@ try {
   // which sw.js's own prose roster of satellite names satisfies without the regex naming home.html.
   if (!_swAllowlistRegex()) _hpFail("could not locate sw.js's network-first regex — the fetch-handler shape changed; update this contract.");
   if (!_swAllowlistHas("home\\.html")) _hpFail("sw.js network-first REGEX lacks home.html — the SW would pin it stale.");
+  if (_src("sw.js").indexOf('pathname.indexOf("/maps/") === 0') < 0) _hpFail("sw.js lacks the network-first /maps/ handler — a Maps2 publish would stay pinned stale (#879).");
+  if (_hp.indexOf('id="go-maps"') < 0 || _hp.indexOf('location.href="maps/index.html"') < 0) _hpFail("home.html Extras lacks the Map Maker button (#go-maps -> maps/index.html; #879).");
+  if (_hp.indexOf('id="go-roller"') < 0 || _hp.indexOf('location.href="roller/index.html"') < 0) _hpFail("home.html Extras lacks the Dice Roller button (#go-roller -> roller/index.html; #879).");
+  ["maps/index.html", "maps/RELEASE.json", "roller/index.html"].forEach(function (rel) {
+    if (!_hpFs.existsSync(_hpPath.join(__dirname, "..", rel))) _hpFail("Extras target missing on disk: " + rel + " (#879).");
+  });
   var _hpCat = JSON.parse(_hpFs.readFileSync(_hpPath.join(__dirname, "..", "samples", "catalog.json"), "utf8"));
   if (!Array.isArray(_hpCat) || !_hpCat.length) _hpFail("samples/catalog.json is empty or not a list.");
   _hpCat.forEach(function (c) {

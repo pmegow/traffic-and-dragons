@@ -1,4 +1,4 @@
-var CACHE = "tnd-v3-1581";
+var CACHE = "tnd-v3-1582";
 importScripts("audio-catalog.js?build="+CACHE,"audio-loader.js?build="+CACHE,"audio-cache.js?build="+CACHE);
 var AUDIO_CACHE_NAME="tnd-audio-"+AUDIO_CATALOG.version;
 var deliveryCache=createAudioCache({catalog:AUDIO_CATALOG,name:AUDIO_CACHE_NAME,caches:caches,fetch:function(r){return fetch(r);},warn:function(reason){
@@ -195,6 +195,23 @@ self.addEventListener("fetch", function(e){
       }).catch(function(){
         return caches.open(ROLLER_CACHE).then(function(cache){ return cache.match(e.request); }).then(function(hit){ return hit || Response.error(); });
       })
+    );
+    return;
+  }
+  // #879: /maps/ — the standalone Map Maker (a release copy of tnd_maps2). Network-first into CACHE with
+  // cleanRedirect so publishes show at once online and pretty-URL redirects stay clean.
+  if(new URL(e.request.url).pathname.indexOf("/maps/") === 0){
+    e.respondWith(
+      fetch(e.request).then(function(response){
+        if(response && response.ok && response.type === "basic"){
+          var clone = response.clone();
+          holdRuntimeIo(e,caches.open(CACHE).then(function(cache){
+            return cleanRedirect(clone).then(function(c){return cache.put(e.request,c);});
+          }),"maps cache write for "+e.request.url);
+          return response;
+        }
+        return caches.match(e.request).then(function(cached){ return cached || response; });
+      }).catch(function(){ return caches.match(e.request); })
     );
     return;
   }

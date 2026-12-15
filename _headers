@@ -39,3 +39,9 @@
 /roller/*
   ! Cache-Control
   Cache-Control: no-cache
+
+# #879: the map maker (/maps/, a release copy of tnd_maps2). Always revalidate so a publish shows at once
+# on Cloudflare Pages (the "! Cache-Control" detaches the overlapping /*.js and /*.html rules first).
+/maps/*
+  ! Cache-Control
+  Cache-Control: no-cache

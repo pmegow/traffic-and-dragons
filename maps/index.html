@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TnD Maps 2</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header id="bar">
+  <strong id="title">TnD Maps 2</strong>
+  <div id="fileMenu" class="menu">
+    <button id="fileBtn" class="menu-btn" type="button" aria-haspopup="true" aria-expanded="false">File ▾</button>
+    <div class="menu-panel" role="menu" hidden>
+      <div class="submenu">
+        <button class="submenu-btn" type="button" role="menuitem" aria-haspopup="true" aria-expanded="false"><span>I/O</span><span class="menu-arrow" aria-hidden="true">▸</span></button>
+        <div class="submenu-panel" role="menu">
+          <button id="new" class="menu-item" type="button" role="menuitem" title="New campaign">New</button>
+          <button id="open" class="menu-item" type="button" role="menuitem" title="Open a campaign file (Ctrl+O)"><span>Open</span><kbd>Ctrl+O</kbd></button>
+          <button id="save" class="menu-item" type="button" role="menuitem" title="Save to the campaign file (Ctrl+S)"><span>Save</span><kbd>Ctrl+S</kbd></button>
+          <hr class="menu-sep">
+          <button id="svg" class="menu-item" type="button" role="menuitem" title="Export the view on screen as an SVG file: this zoom, the layers shown, this paper">Export SVG</button>
+          <button id="players" class="menu-item" type="button" role="menuitem" title="Save a copy of the campaign for the players: the map and its names, with everything that is yours alone taken out of the file. Put it beside play.html on your site.">Players' copy</button>
+        </div>
+      </div>
+      <div class="submenu">
+        <button class="submenu-btn" type="button" role="menuitem" aria-haspopup="true" aria-expanded="false"><span>Appearance</span><span class="menu-arrow" aria-hidden="true">▸</span></button>
+        <div class="submenu-panel" role="menu">
+          <label class="menu-check" role="menuitemcheckbox" aria-checked="false" title="Ink or dark paper"><input id="night" type="checkbox"><span>Darkmode</span></label>
+          <label class="menu-check" role="menuitemcheckbox" aria-checked="false" title="1.5 m (5 ft) tactical grid overlay, fading in at battlemap zoom"><input id="grid" type="checkbox"><span>Grid</span></label>
+          <label class="menu-check" role="menuitemcheckbox" aria-checked="false" title="Flames flicker, trees sway and water moves. Turn off for a still map."><input id="animate" type="checkbox"><span>Animated icons</span></label>
+        </div>
+      </div>
+      <hr class="menu-sep">
+      <button id="genSubterranean" class="menu-item" type="button" role="menuitem" title="Generate an editable subterranean dungeon, cavern, and underground river complex">Generate subterranean…</button>
+      <button id="embedMap" class="menu-item" type="button" role="menuitem" title="Embed a standalone .json map (such as a subterranean dungeon/cavern) as a stacked level beneath the selected place and link both entrances">Embed map as level…</button>
+      <button id="renderCamera" class="menu-item" type="button" role="menuitem" title="Open the Camera Render UI (Nano Banana 3)">Render UI</button>
+    </div>
+  </div>
+  <input id="name" type="text" aria-label="Campaign name" spellcheck="false">
+  <span id="saved" class="quiet"></span>
+  <span class="group">
+    <button id="copy" title="Copy what is selected, with everything that is part of it (Ctrl+C)">Copy</button>
+    <button id="paste" title="Paste what was copied: under the pointer with Ctrl+V, beside the original from here">Paste</button>
+  </span>
+  <span class="group">
+    <button id="fit" title="Fit the selected thing in the view, or the whole map when nothing is selected (F)">Fit</button>
+    <button id="lock" title="Lock positions: a thing cannot be dragged to another place. Its points can still be moved.">Lock</button>
+    <button id="ask" title="Open the AI Map Assistant (reviewable proposals, BYOK or local env key)">AI Assistant</button>
+  </span>
+  <span id="version" class="quiet"></span>
+</header>
+<div id="error" role="alert" hidden><span id="errorText"></span><button id="errorClose" aria-label="Dismiss">×</button></div>
+<main>
+  <aside id="left">
+    <section id="outlinerBox">
+      <details id="outlinerPane" class="pane outliner-pane" open>
+        <summary>Outliner</summary>
+        <div class="outliner-body">
+          <p class="quiet">Click selects; Ctrl adds, Shift takes a run. Double-click renames. Drag a row onto a thing to make it part of it, or below the list to free it.</p>
+          <input id="outlinerFilter" type="search" placeholder="Filter name, tag, field…" aria-label="Filter outliner" spellcheck="false">
+          <div id="outliner" role="tree" aria-label="Everything on the map"></div>
+          <div class="outliner-actions">
+            <button id="group" title="Make what is selected one group: it moves, scales, hides and copies as one (Ctrl+G)">Group</button>
+            <button id="ungroup" title="Take the selected group apart: its parts stay (Ctrl+Shift+G)">Ungroup</button>
+          </div>
+        </div>
+      </details>
+    </section>
+    <section id="toolsBox">
+      <details id="toolsPane" class="pane" open>
+        <summary>Tools</summary>
+        <nav id="tools" aria-label="Tools"></nav>
+      </details>
+    </section>
+  </aside>
+  <div id="leftGrip" class="grip left"><button id="leftGrab" class="grab" type="button" role="separator" aria-label="Resize or toggle left drawer" aria-orientation="vertical" aria-valuemin="0" aria-valuenow="236" title="Drag to resize; click to open or close"></button></div>
+  <div id="stage">
+    <canvas id="map" tabindex="0"></canvas>
+    <div id="tip" role="tooltip" hidden></div>
+    <div id="hud">
+      <div id="sheetName" title="The level you are on (Page Up and Page Down go up and down)" hidden></div>
+      <div id="scale"><span id="scaleLine"></span><span id="scaleText"></span><span id="zoomText" title="The zoom: screen pixels to a metre of the map"></span><span id="drawText"></span></div>
+      <div id="status" class="quiet"></div>
+    </div>
+  </div>
+  <div id="sideGrip" class="grip right"><button id="sideGrab" class="grab" type="button" role="separator" aria-label="Resize or toggle right drawer" aria-orientation="vertical" aria-valuemin="0" aria-valuenow="292" title="Drag to resize; click to open or close"></button></div>
+  <aside id="side">
+    <section id="inspector" hidden><details id="inspectorBox" class="pane" open><summary>Selected</summary><div id="inspectorBody"></div></details></section>
+    <section><details id="toolBox" class="pane" open><summary id="toolName"></summary><details id="toolHelp"><summary title="What this tool does, and how">How to use it</summary><p id="toolHint" class="quiet"></p></details><div id="toolOptions"></div></details></section>
+    <section><details id="placesBox" class="pane" open><summary>Places</summary><p class="quiet">Drag one onto the map: it lands at its real size.</p><div id="palette"></div></details></section>
+    <section><details id="interiorBox" class="pane" open><summary>Interior</summary><div id="interior"></div></details></section>
+    <section><details id="levelsBox" class="pane" open><summary>Levels</summary><div id="levels"></div></details></section>
+    <section><details id="layersBox" class="pane" open><summary>Layers</summary><div id="layers"></div></details></section>
+    <section><details id="logBox" class="pane"><summary>Session log</summary><div id="log"></div></details></section>
+  </aside>
+</main>
+<script type="module" src="src/editor/main.js"></script>
+</body>
+</html>

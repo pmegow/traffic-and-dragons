@@ -1,6 +1,7 @@
 {
-  "version": "v1.1581",
+  "version": "v1.1582",
   "actions": [
+    "The Home page's Extras section now includes the standalone Map Maker and 3D Dice Roller.",
     "A new campaign's premise is now read for its secrets, so the storyteller is told each one is still undiscovered until you find it.",
     "A later act is kept from the storyteller except for its title, and a question about its secrets no longer costs the scene.",
     "A character's long secret is now kept as separate claims, so learning one part no longer reveals the rest.",

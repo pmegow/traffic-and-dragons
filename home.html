@@ -89,6 +89,8 @@ a.link:hover{text-decoration:underline;}
       <div class="card"><h3>Character Editor</h3><p>Build or revise a character outside any campaign — every field of the sheet, portrait included. Saves a .char file or straight to your account library.</p><div class="acts"><button class="b" id="go-editor">Open the editor</button></div></div>
       <div class="card"><h3>Reference</h3><p>Every spell, ability, class ladder, skill and item the game knows, exactly as the game master reads them.</p><div class="acts"><a class="link" href="bible_study.html">Capability, class, skill &amp; item bibles →</a><a class="link" href="DOC/beta-guide.html">Beta guide — from zero to your first adventure →</a></div></div>
       <div class="card"><h3>Mementos</h3><p>Read the stories you saved to your account. A keepsake stays with you even after its campaign is gone.</p><div class="acts"><a class="link" href="mementos.html">My saved stories →</a></div></div>
+      <div class="card"><h3>Map Maker</h3><p>Draw a whole campaign on one zoomable plane — regions, towns, floor plans, stacked levels and subterranean caves, with fog of war and player handouts.</p><div class="acts"><button class="b" id="go-maps">Open the map maker</button></div></div>
+      <div class="card"><h3>Dice Roller</h3><p>Physics-driven 3D tabletop dice — custom sets, finishes, trays and roll notation, right in your browser.</p><div class="acts"><button class="b" id="go-roller">Open the dice roller</button></div></div>
     </div>
   </section>
 </main>
@@ -204,6 +206,8 @@ a.link:hover{text-decoration:underline;}
   $("go-new").addEventListener("click",function(){location.href="index.html?campaign=new";});
   $("go-designer").addEventListener("click",function(){location.href="blueprint-designer.html";});
   $("go-editor").addEventListener("click",function(){location.href="character_editor.html";});
+  $("go-maps").addEventListener("click",function(){location.href="maps/index.html";});
+  $("go-roller").addEventListener("click",function(){location.href="roller/index.html";});
   renderWho();loadCatalog();loadLibrary();
   document.addEventListener("visibilitychange",function(){if(!document.hidden)loadCatalog();});
 
