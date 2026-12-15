@@ -3700,6 +3700,14 @@ function suggestTapFocusesBox(pressPointer,clickPointer){var p=pressPointer||cli
    breaks and runs of spaces become one space, the ends are trimmed, and the text is cut at the sheet field cap
    every door already applies to it (IMPORT_CAPS.field). Pure. */
 function appearanceEditText(text){var cap=(typeof IMPORT_CAPS!=="undefined"&&IMPORT_CAPS.field)||800;return clampStr(String(text==null?"":text).replace(/\s+/g," ").trim(),cap);}
+/* #875 (owner 2026-12-14): the render engine can be chosen from a rendered picture's own toolbar. ONE list of options
+   from the table (a row per RENDER_MODELS entry, the current one selected); a stored id that left the table selects
+   what resolveRenderModel falls back to. renderEngineChoose is the ONE writer behind that toolbar: it sets the global
+   setting Render Options writes (the same key), brings every toolbar's select into step, and returns the entry chosen. */
+function renderEngineOptionsHtml(models,current){var cur=resolveRenderModel(current),h="",i;for(i=0;i<(models||[]).length;i++)h+="<option value='"+escHtml(models[i].id)+"'"+(models[i].id===cur?" selected":"")+">"+escHtml(models[i].label)+"</option>";return h;}
+function renderEngineEntry(id){var i;for(i=0;i<RENDER_MODELS.length;i++)if(RENDER_MODELS[i].id===id)return RENDER_MODELS[i];return RENDER_MODELS[0];}
+function renderEngineSelectsSync(){if(typeof document==="undefined"||!document.querySelectorAll)return 0;var els=document.querySelectorAll("select.render-engine"),i;for(i=0;i<els.length;i++)els[i].value=renderModel;return els.length;}
+function renderEngineChoose(id){renderModel=resolveRenderModel(id);if(typeof store!=="undefined"&&store&&typeof RENDER_MDL_K!=="undefined")store.set(RENDER_MDL_K,renderModel);renderEngineSelectsSync();return renderEngineEntry(renderModel);}
 // #315 (review C5): clamp helpers for imported text. Pure; the caps live in IMPORT_CAPS (globals.js).
 function clampStr(v,max){if(typeof v!=="string")return v;var lim=(typeof max==="number"&&max>0)?max:800;return v.length>lim?v.slice(0,lim):v;}
 // Clamp a portable character sheet's prose in place. Returns {clamped:N} so the import surface can say so.

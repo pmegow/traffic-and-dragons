@@ -1,6 +1,7 @@
 {
-  "version": "v1.1577",
+  "version": "v1.1578",
   "actions": [
+    "A rendered picture's toolbar now lists the render engines, with a Re-render button to paint the scene again on the one chosen.",
     "Edit a character's Appearance directly on the sheet: open Character, choose Edit, then Save. Works for your hero and for companions.",
     "On a phone, tapping a suggested action adds its words to the story box without raising the keyboard.",
     "A round arrow now appears over the story when you scroll back; one tap returns you to the latest line.",

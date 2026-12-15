@@ -328,7 +328,7 @@ function showRenderOptionsModal(){
   // Model rows — update in place on click (restyle via the shared refresh, #15①)
   Array.prototype.forEach.call(modal.querySelectorAll(".ro-row"),function(row){
     row.addEventListener("click",function(){
-      renderModel=this.getAttribute("data-id");store.set(RENDER_MDL_K,renderModel);
+      renderModel=this.getAttribute("data-id");store.set(RENDER_MDL_K,renderModel);renderEngineSelectsSync();/* #875: the selects on rendered pictures follow */
       radioRowsRefresh(modal,"ro-row",renderModel,"span");
       var mdlName=renderModel.split("/").pop();var msg=document.getElementById("ro-msg");if(msg){msg.textContent="Model: "+mdlName;msg.style.color="var(--grn)";}
       _roStrSync();

@@ -6,6 +6,8 @@
 //   rises; a mouse click and a button worked from the keyboard focus the box as before.
 //   the Appearance on a live sheet — an Edit beside it opens a box; Save keeps one trimmed paragraph on the sheet
 //   (the hero's, or a companion's own) and shows it as text, never as markup; Cancel changes nothing.
+//   a rendered picture (#875) — its toolbar carries the engine list; choosing sets the global engine and paints
+//   nothing; Re-render paints the same turn again on the engine chosen, as a second picture.
 // Separate headless context; no owner profile, remote services or model requests.
 //   node dev/tests-story-pane-notes-browser.js
 'use strict';
@@ -172,6 +174,36 @@ const settle = page => page.evaluate(() => new Promise(done => requestAnimationF
         assert.deepEqual(got, { npc: 'Broad, clean-shaven now.', hero: 'The hero.' });
         a = await appear(page, 'npc-modal'); assert.equal(a.text, 'Broad, clean-shaven now.');
         await page.evaluate(() => { document.getElementById('npc-modal').remove(); });
+      });
+      await test(view.name + ': a rendered picture carries the engine list, the engine in use selected', async () => {
+        await page.evaluate(() => {
+          window.__falCalls = []; window.__writerCalls = 0; renderModel = RENDER_MODELS[0].id; store.set(RENDER_MDL_K, renderModel);
+          callGM = function () { window.__writerCalls++; return Promise.resolve('A moonlit vault.'); }; falAvailable = function () { return true; };
+          const px = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+          falFetch = function (endpoint) { window.__falCalls.push(endpoint); return Promise.resolve({ ok: true, json: function () { return Promise.resolve({ images: [{ url: px }] }); } }); };
+          falQueueRender = function (endpoint) { window.__falCalls.push(endpoint); return Promise.resolve({ images: [{ url: px }] }); };
+          return doRender();
+        }); await settle(page);
+        const r = await page.evaluate(() => { const s = document.querySelectorAll('select.render-engine'); return { n: s.length, opts: s[0] ? s[0].options.length : 0, value: s[0] && s[0].value, models: RENDER_MODELS.length, first: RENDER_MODELS[0].id, calls: window.__falCalls.slice(), fits: s[0] ? s[0].getBoundingClientRect().right <= document.documentElement.clientWidth : false }; });
+        assert.equal(r.n, 1, 'no engine list on the rendered picture'); assert.equal(r.opts, r.models); assert.equal(r.value, r.first); assert.equal(r.calls.length, 1); assert.ok(r.fits, 'the engine list runs off the screen');
+        assert.equal(await page.locator('.render-engine').isVisible(), true);
+        await page.screenshot({ path: path.join(shots, view.name + '-render-toolbar.png') });
+      });
+      await test(view.name + ': choosing an engine sets the global setting and paints nothing', async () => {
+        await page.locator('select.render-engine').selectOption('google/nano-banana-3'); await settle(page);
+        const r = await page.evaluate(() => ({ model: renderModel, stored: store.get(RENDER_MDL_K), calls: window.__falCalls.length, writer: window.__writerCalls, pictures: document.querySelectorAll('select.render-engine').length }));
+        assert.deepEqual(r, { model: 'google/nano-banana-3', stored: 'google/nano-banana-3', calls: 1, writer: 1, pictures: 1 });
+      });
+      await test(view.name + ': Re-render paints the same turn again on the engine chosen, as a second picture, and both lists agree', async () => {
+        await page.evaluate(() => { const b = [].filter.call(document.querySelectorAll('button'), x => /Re-render/.test(x.textContent))[0]; b.scrollIntoView({ block: 'center' }); b.id = 'notes-rerender'; }); await settle(page);
+        await page.locator('#notes-rerender').click();
+        await page.waitForFunction(() => document.querySelectorAll('select.render-engine').length === 2 && !_rendering); await settle(page);
+        const r = await page.evaluate(() => ({ calls: window.__falCalls.slice(), values: [].map.call(document.querySelectorAll('select.render-engine'), s => s.value) }));
+        assert.equal(r.calls.length, 2); assert.match(r.calls[1], /^google\/nano-banana-3/, 'the second picture was not painted on the engine chosen: ' + r.calls[1]);
+        assert.deepEqual(r.values, ['google/nano-banana-3', 'google/nano-banana-3']);
+        await page.evaluate(() => { renderEngineChoose(RENDER_MODELS[0].id); });
+        const v = await page.evaluate(() => [].map.call(document.querySelectorAll('select.render-engine'), s => s.value));
+        assert.deepEqual(v, [await page.evaluate(() => RENDER_MODELS[0].id), await page.evaluate(() => RENDER_MODELS[0].id)], 'a choice made elsewhere did not reach the lists');
       });
       await test(view.name + ': no page error', async () => { assert.deepEqual(errors, []); });
       } finally { await browser.close(); }

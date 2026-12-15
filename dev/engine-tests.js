@@ -10329,6 +10329,23 @@ function runEngineTests(R){
     var long=new Array(IMPORT_CAPS.field+50).join("a");
     return appearanceEditText(long).length===IMPORT_CAPS.field?true:"not cut at the field cap: "+appearanceEditText(long).length;
   });
+  t("#875: the engine list on a rendered picture is one option per table row, the current engine selected",function(){
+    var keep=renderModel;try{
+      renderModel=RENDER_MODELS[0].id;
+      var h=renderEngineOptionsHtml(RENDER_MODELS,"google/nano-banana-3");
+      if((h.match(/<option /g)||[]).length!==RENDER_MODELS.length)return "not one option per engine";
+      if((h.match(/ selected/g)||[]).length!==1||h.indexOf("value='google/nano-banana-3' selected>Nano Banana 3<")<0)return "the current engine is not the one selected: "+h;
+      var gone=renderEngineOptionsHtml(RENDER_MODELS,"fal-ai/flux/dev");
+      if(gone.indexOf("value='"+RENDER_MODELS[0].id+"' selected")<0)return "an id that left the table must select the engine in use";
+      var esc=renderEngineOptionsHtml([{id:"a'b",label:"<x>"}],"a'b");if(esc.indexOf("<x>")>=0||esc.indexOf("a'b")>=0)return "ids and labels are not escaped: "+esc;
+      var wrote=null,realSet=store.set;store.set=function(k,v){wrote=[k,v];};
+      try{var m=renderEngineChoose("openai/gpt-image-2");if(m.id!=="openai/gpt-image-2"||renderModel!=="openai/gpt-image-2")return "choosing did not set the engine";
+        if(!wrote||wrote[0]!==RENDER_MDL_K||wrote[1]!=="openai/gpt-image-2")return "the choice was not written under the Render Options key: "+JSON.stringify(wrote);
+        var d=renderEngineChoose("no/such-engine");if(d.id!=="openai/gpt-image-2"||renderModel!=="openai/gpt-image-2"||wrote[1]!=="openai/gpt-image-2")return "an id that is not on the table must leave the engine as it was, never dangle";
+      }finally{store.set=realSet;}
+      return true;
+    }finally{renderModel=keep;}
+  });
   section("#210 render menu refresh — latest GPT / Grok / Nano / Seedream");
   t("#210: the menu roster is exactly the eight verified entries, Nano first (default family order)",function(){
     var ids=RENDER_MODELS.map(function(m){return m.id;}).join("|");

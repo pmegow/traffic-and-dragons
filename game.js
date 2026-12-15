@@ -4528,7 +4528,22 @@ async function doRender(rOpts){
     });
     var closeBtn=mkBtn("× Close","Remove this image");
     closeBtn.addEventListener("click",function(){div.remove();});
-    toolbar.appendChild(saveBtn);toolbar.appendChild(portraitBtn);toolbar.appendChild(promptBtn);toolbar.appendChild(closeBtn);
+    /* #875 (owner 2026-12-14): the engine is chosen here too. The select sets the global setting (renderEngineChoose,
+       helpers.js) and paints nothing; Re-render paints THIS picture's turn again on the engine now chosen, as a new
+       picture under this one, so the two can be compared. It costs an image, so it is the player's click. */
+    var _reTurn=(ctx&&typeof ctx.turn==="number")?ctx.turn:worldState.turn;
+    var engineSel=document.createElement("select");engineSel.className="render-engine";engineSel.title="Render engine (also sets the one in Render Options)";engineSel.setAttribute("aria-label","Render engine");
+    engineSel.style.cssText="height:26px;padding:0 6px;font-size:11px;font-family:var(--font);background:var(--bg2);border:1px solid var(--brd);border-radius:4px;color:var(--t1);cursor:pointer;max-width:170px;min-width:0;";
+    engineSel.innerHTML=renderEngineOptionsHtml(RENDER_MODELS,renderModel);
+    engineSel.addEventListener("change",function(){var m=renderEngineChoose(engineSel.value);showToast("Render engine: "+m.label);});
+    var reBtn=mkBtn("\u21BB Re-render","Paint this scene again with the engine chosen here");
+    reBtn.addEventListener("click",function(){
+      if(_rendering){showToast("A render is already under way.");return;}
+      if(!_renderJobLive(_job)){showToast("This scene belongs to "+(_job.campName||"another campaign")+", which is no longer loaded \u2014 nothing was rendered.");return;}
+      doRender({turn:_reTurn});
+    });
+    toolbar.style.flexWrap="wrap";
+    toolbar.appendChild(saveBtn);toolbar.appendChild(portraitBtn);toolbar.appendChild(promptBtn);toolbar.appendChild(engineSel);toolbar.appendChild(reBtn);toolbar.appendChild(closeBtn);
     div.appendChild(toolbar);
 
     if(falAvailable()){
