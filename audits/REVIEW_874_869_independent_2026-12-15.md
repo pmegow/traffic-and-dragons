@@ -2,7 +2,7 @@
 
 **Reviewed:** `3e644fda` (#874 R1, R2, R5), `c4360449` (#874 R4), `46567421` (v1.1584, a discovery shown ahead of its arc), and lightly the Designer commits `86c5ee7a` and `dbffccb7`.
 **How:** one reviewer agent read the commits cold in a read-only checkout at `46567421`, with no model call and no battery, and ran nine probe scripts. The author then reproduced every defect and weakness below with a separate script before recording it. The owner authorized the review ("Yes, review"); no fix is built.
-**Tracker row:** TODO #882. **Status 2026-12-15:** the owner said "Yes, fix them"; D1, D2 and W1 to W3 are fixed in v1.1586 (each status below). W4, W5 and the nits are TODO #884.
+**Tracker row:** TODO #882. **Status 2026-12-15:** the owner said "Yes, fix them"; D1, D2 and W1 to W3 are fixed in v1.1586 (each status below). W4, W5 and the nits were TODO #884, fixed or decided in v1.1587 (each status below).
 
 ## Verdict
 
@@ -55,10 +55,12 @@ Two defects, one in each of the first two commits. The third commit kept its mai
 
 - `knowledgeSettle` takes no campaign mark when it is handed rows; refs are generic ("F1"). Reproduced at function level only. Every door that swaps the world refuses while `busy`, so no reachable path was found.
 - **Proposed remedy:** take the mark with the rows.
+- **Status:** fixed in v1.1587. The first door's rows bear its campaign mark (not one of the rows: a copy or a comparison sees the rows alone) and `knowledgeSettle` drops them, said, when another campaign is open.
 
 ### W5. The judge after the commit reads the reply, not the text shown (low, read only)
 
 - `atlasKnowledgeUnsaid` cuts a "You see …" sentence the player then does not read as prose; a row quoting it would record it.
+- **Status:** fixed in v1.1587, at both doors and the commit. `atlasKnowledgeOwnReceipts` reads, by the map's own scanner, which lines the commit takes out; `knowledgeJudgeRow` sets aside a row that quotes one. When the map refuses the reply's directives the line stays in the story and the row is still set aside: a missed record, never a wrong one.
 
 ## Nits
 
@@ -66,6 +68,8 @@ Two defects, one in each of the first two commits. The third commit kept its mai
 - `dev/tests-869-field-replay.js` computes `tied` with `knowledgeShownAnchor` itself; the pinned lists still constrain it.
 - Older code, not from these commits: `buildSkeletonBlock` throws on an active act with no `arcs` key and on a null act; a fact with no `source` makes `knowledgeBrief` throw; `knowledgeFailedRoll` matches its words anywhere in a `[DICE:]` tag.
 - `DesignerActs.premiseActs` (a warning only): a title matches inside a longer word ("postwar:" for Act 2 "War"); "Act 7" is reported in a three-act blueprint; "act iii" and "Part Two" are not seen.
+
+**Status of the nits (v1.1587, TODO #884).** Fixed: `knowledgeFailedRoll` reads the record's fields after the label; a record with no `source` reads as a plain fact (`knowledgeKind`); a title inside a longer word names no act (Designer v1.18). Left alone: `buildSkeletonBlock` cannot meet an act without `arcs` (every door that installs a skeleton gives each act its arcs); "Act 7" in a three-act blueprint and capitals-only roman numerals are decisions earlier tests hold; "Part Two" is ordinary prose; the replay stays the stricter of the two orders. Two gaps of the kind D1 and D2 named were closed with them: the private review of every text, and prose that states a fact the story has reached.
 
 ## What held under a probe built to break it
 

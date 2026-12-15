@@ -508,6 +508,63 @@ test('review W2: a held fact the hero has confirmed is no longer ordered held; o
   worldState.knowledge = reg;
 });
 
+/* Row 884 (2026-12-15): four gaps the review of #874 left, and two of its nits. */
+test('review 884: a flat statement of an eligible fact is a spoiler whatever stands beside it in its sentence; a hedge in the part that holds it still frees it, and the hero\'s verified confirmation still permits it', () => {
+  setup(true);
+  const doubt = 'There is no doubt about it: the trail is fabricated.', mud = 'You check the mud, and the trail is fabricated.';
+  [doubt, mud, 'The trail is fabricated, which nobody here would say aloud.'].forEach(t => assert.equal(disclosureRisk(t), true, 'refused: ' + t));
+  ['Perhaps the trail is fabricated.', 'Brix wonders whether the trail is fabricated.', 'If the trail is fabricated, someone wanted you here.',
+    'Nobody would say the trail is fabricated, and Brix least of all.'].forEach(t => assert.equal(disclosureRisk(t), false, 'free: ' + t));
+  assert.deepEqual(knowledgePublicEvidence(worldState, mud, false).ask, [TRAIL], 'it is a fact a confirmation could settle: the first door asks');
+  assert.equal(disclosureRisk(mud, false, [row(TRAIL, 'confirmed', mud)]), false, 'and the hero\'s verified confirmation permits it');
+});
+
+test('review 884: rows the first door carried are settled only in the campaign that asked', async () => {
+  setup(); gm(answer([row(DEAD, 'confirmed', QUOTE)]));
+  const rows = await knowledgeJudge(worldState, PULSE, null);
+  assert.equal(rows.length, 1); assert.equal(JSON.stringify(rows), JSON.stringify([row(DEAD, 'confirmed', QUOTE)]), 'the rows themselves are as they were');
+  assert.deepEqual(Object.keys(rows), ['0'], 'the mark is not one of the rows: whatever compares or copies them sees the rows alone');
+  const calls = []; gm(answer([]), calls);
+  setup(); campaignEpochBump(); const before = JSON.stringify(worldState.knowledge);
+  assert.equal(await knowledgeSettle(PULSE, rows), null, 'another campaign is open: its F-numbers are other facts');
+  assert.equal(JSON.stringify(worldState.knowledge), before); assert.equal(saves, 0); assert.equal(calls.length, 0, 'and nothing is asked again');
+  assert.match(toasts.join('|'), /campaign changed/);
+  setup(); gm(answer([row(DEAD, 'confirmed', QUOTE)]));
+  const mine = await knowledgeJudge(worldState, PULSE, null);
+  assert.equal((await knowledgeSettle(PULSE, mine)).length, 1); assert.equal(knowledgeKnown(fact(worldState.knowledge, DEAD)), true, 'the same campaign: filed as before');
+});
+
+test('review 884: a map receipt the reply wrote beside its own directive is taken out of the story, so it is never the evidence of a discovery', () => {
+  setup(true);
+  const RECEIPT = 'You see fabricated trail to the southwest.', TAG = '[MAP_REVEAL:new|fabricated trail|SW|observed]';
+  const own = TAG + '\n' + RECEIPT + '\nBrix crouches by the mud and says nothing.';
+  const mapped = () => { worldState.world.location = 'Shattered Ridge'; worldState.world.sublocation = null; worldState.atlas = { v: ATLAS_VER, seed: 'k884', knowledge: 1 }; memory.map.nodes['Shattered Ridge'] = newMapNode(0, null); memory.map.geography = MapKnowledge.create(); };
+  assert.equal(knowledgeJudgeRow(worldState, worldState.knowledge, own, cleanTxt(own), row(TRAIL, 'confirmed', RECEIPT)), '', 'a campaign whose map takes nothing out reads the line as prose');
+  mapped();
+  assert.deepEqual(atlasKnowledgeOwnReceipts(own), [RECEIPT]);
+  assert.equal(cleanTxt(atlasKnowledgeCommitResult(own).text).indexOf(RECEIPT), -1, 'the fixture: the commit takes this line out');
+  setup(true); mapped();
+  assert.match(knowledgeJudgeRow(worldState, worldState.knowledge, own, cleanTxt(own), row(TRAIL, 'confirmed', RECEIPT)), /map receipt/);
+  assert.equal(fact(knowledgePlan(worldState, own, [], null, [row(TRAIL, 'confirmed', RECEIPT)]), TRAIL).observers.hero, undefined, 'the commit files nothing of it');
+  assert.equal(fact(knowledgeJudgedDraft(worldState, own, [row(TRAIL, 'confirmed', RECEIPT)], null, true), TRAIL).observers.hero, undefined, 'nor the door after the commit');
+  const prose = 'Brix points along the ridge. ' + RECEIPT + ' She does not look pleased.\n' + TAG;
+  assert.deepEqual(atlasKnowledgeOwnReceipts(prose), [], 'the same words inside a line of prose stay in the story');
+  assert.equal(knowledgeJudgeRow(worldState, worldState.knowledge, prose, cleanTxt(prose), row(TRAIL, 'confirmed', RECEIPT)), '');
+  const before = JSON.stringify([worldState, memory]); atlasKnowledgeOwnReceipts(own); assert.equal(JSON.stringify([worldState, memory]), before, 'a read');
+});
+
+test('review 884: a roll failed only when its record says so: a word in the label of the roll is no outcome; and a record with no source reads as a plain fact', () => {
+  assert.equal(knowledgeFailedRoll('[DICE:Search the failed lock|d20 = 15 + 2 = 17|success]'), false);
+  assert.equal(knowledgeFailedRoll('[DICE:Miss nothing in the ledger|d20 = 15|rolled]'), false);
+  ['[DICE:Search|d20 = 3 + 2 = 5|failed]', '[DICE:Search|d20 = 1|fumble]', '[DICE:Search|5|failure]', 'Brix waits. [DICE:Swing|d20 = 2|miss]'].forEach(t => assert.equal(knowledgeFailedRoll(t), true, t));
+  assert.equal(knowledgeFailedRoll('You failed to see it.'), false);
+  setup(true); const f = fact(worldState.knowledge, TRAIL); delete f.source;
+  assert.doesNotThrow(() => knowledgeBrief(worldState)); assert.ok(knowledgeBrief(worldState).indexOf('The trail is fabricated.') >= 0);
+  assert.equal(knowledgeUnsent(worldState, f), false);
+  assert.doesNotThrow(() => disclosureRisk('The trail is fabricated.')); assert.doesNotThrow(() => knowledgeReconcile(worldState));
+  delete worldState.knowledge; assert.doesNotThrow(() => knowledgeAdmit(worldState, memory));
+});
+
 test('the door after the commit asks about a locked fact and files it; rows the first door carried are filed with no second request; a fact the GM was never sent stays out of its note; the switch puts the old rule back', async () => {
   setup(); let log = [];
   gm(answer([row(TRAIL, 'confirmed', SHOWN_Q)]), log);

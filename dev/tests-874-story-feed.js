@@ -133,6 +133,11 @@ test('review D1: a flat statement of a fact the GM was never sent is refused wha
   assert.equal(disclosureRisk('"If the seal is forged," Brix says, "we are done."'), false);
   assert.equal(disclosureRisk('Brix nods. [SUGGEST:Wait|If the seal is forged, tell the court]'), false);
   assert.equal(disclosureRisk('The wax is wrong, if you look closely, and the seal is forged.'), true, 'a condition inside the sentence governs its own part only');
+  /* row 884: the opening condition governs up to the first colon, semicolon or dash, not what is stated after it */
+  ['If you doubt it, look at the wax: the seal is forged.', 'Perhaps Brix is right; the seal is forged.',
+    'Brix nods. [SUGGEST:Wait|If you doubt it, look: the seal is forged]', 'Brix nods. [SUGGEST:Wait|If you must know — the seal is forged]'].forEach(t => assert.equal(disclosureRisk(t), true, 'refused: ' + t));
+  ['Perhaps the seal is forged; nobody here can say.', 'If the seal is forged: what then?', 'If you doubt it, look at the wax: perhaps the seal is forged.']
+    .forEach(t => assert.equal(disclosureRisk(t), false, 'free: ' + t));
   /* the other facts are read as before */
   assert.equal(disclosureRisk('There is no doubt about it: the deed is forged.'), true, 'a locked fact the GM holds was always strict');
   assert.equal(disclosureRisk('Perhaps Orris is dead.'), false);

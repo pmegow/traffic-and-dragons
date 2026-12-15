@@ -64,7 +64,22 @@ var game = [
 var gate = [
   { label: "the suite is not in the gate", find: '  "dev/tests-869-knowledge-intake.js",/*', replace: "  /*", mustFail: TW }
 ];
+/* row 884: what the private review files */
+var T884 = P + "review 884: the private review files a clause only where its own sentence states it: never out of a sentence that calls it false or a belief, and never a cut word, a bare name, a fragment or an instruction";
+var review = [
+  { label: "a clause cut out of a sentence that calls it false is filed", find: "&&!knowledgeUncertain(s)&&!KNOWLEDGE_PREMISE_DENIES.test(s);});}", replace: "&&!knowledgeUncertain(s);});}", mustFail: T884 },
+  { label: "what a clause is goes unchecked", find: "if(knowledgeUncertain(quote)||knowledgeExtractUnfit(input[i].text,quote)||", replace: "if(knowledgeUncertain(quote)||", mustFail: T884 },
+  { label: "a cut word is filed", find: "  if(!whole)return \"cuts a word in two\";\n", replace: "", mustFail: T884 },
+  { label: "a word cut at its start is filed", find: "if(!/[A-Za-z0-9]/.test(text.charAt(at-1))&&!/[A-Za-z0-9]/.test(text.charAt(at+c.length))){whole=true;break;}", replace: "if(!/[A-Za-z0-9]/.test(text.charAt(at+c.length))){whole=true;break;}", mustFail: T884 },
+  { label: "a word cut at its end is filed", find: "if(!/[A-Za-z0-9]/.test(text.charAt(at-1))&&!/[A-Za-z0-9]/.test(text.charAt(at+c.length))){whole=true;break;}", replace: "if(!/[A-Za-z0-9]/.test(text.charAt(at-1))){whole=true;break;}", mustFail: T884 },
+  { label: "a fragment with no subject is filed", find: "  if(KNOWLEDGE_EXTRACT_OPENS.test(c))return \"a fragment with no subject\";\n", replace: "", mustFail: T884 },
+  { label: "a sentence that opens with By is called a fragment", find: "as|than)\\b/;/* in small letters", replace: "as|than)\\b/i;/* in small letters", mustFail: T884 },
+  { label: "an instruction to the storyteller is filed by the review", find: "  if(KNOWLEDGE_PREMISE_ORDER.test(c))return \"an instruction to the storyteller\";\n", replace: "", mustFail: T884 },
+  { label: "a bare name is filed by the review", find: "  if(!c.split(/\\s+/).some(function(w){return /^[a-z]/.test(w);}))return \"states nothing\";\n", replace: "", mustFail: T884 },
+  { label: "the request does not say so", find: "Never quote a piece of a sentence that the rest of the sentence calls false, doubts or reports as a belief. ", replace: "", mustFail: T884 }
+];
 var failed = sabotage.prove({ file: "knowledge.js", command: CMD, only: P, cases: registry });
+if (!failed) failed = sabotage.prove({ file: "knowledge.js", command: CMD, only: P, cases: review });
 if (!failed) failed = sabotage.prove({ file: "game.js", command: CMD, only: P, cases: game });
 if (!failed) failed = sabotage.prove({ file: "dev/run-standalone-suites.js", command: CMD, only: P, cases: gate });
 process.exit(failed ? 1 : 0);

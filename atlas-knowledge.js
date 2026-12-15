@@ -235,6 +235,17 @@ function atlasKnowledgeUnsaid(raw,items){
    that is new, or whose name, direction or standing changed (worded as atlas-directions.js words its own notice). What the player's sheet does not show (scenery, the place's own name) is
    not announced. */
 var ATLAS_KNOWLEDGE_NEWS_MAX=6;/* features named in one Console line; the rest are counted (where the Console is shut the line is a pill on screen) */
+/* #884 (review of #874, W5): the receipt sentences this reply wrote beside its own directives, which are the lines
+   atlasKnowledgeUnsaid takes out of the story. By the same scanner. A read: nothing is written and nothing is said.
+   [] where the map takes nothing out (no map knowledge, or directives the commit would refuse). */
+function atlasKnowledgeOwnReceipts(raw){
+  var text=String(raw||""),out=[],q,i;
+  if(!atlasKnowledgeActive())return out;
+  q=atlasKnowledgeRead(text);
+  if(q.reason||!Array.isArray(q.items))return out;
+  for(i=0;i<q.items.length;i++)if(atlasKnowledgeWrittenAt(text,q.items[i].start,q.items[i].end,q.items[i].event.quote)>=0)out.push(q.items[i].event.quote);
+  return out;
+}
 function atlasKnowledgeNewsLine(f){
   var d=Object.prototype.hasOwnProperty.call(ATLAS_KNOWLEDGE_DIRECTIONS,f.bearing)?ATLAS_KNOWLEDGE_DIRECTIONS[f.bearing]:"position not established";
   if(d==="position not established")return f.label+(f.mode==="reported"?" is spoken of":"")+" (position not established)";

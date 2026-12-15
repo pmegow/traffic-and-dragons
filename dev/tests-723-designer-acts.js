@@ -71,6 +71,16 @@ test('#874 what the author is told: the acts by number and title, and why it mat
  assert.match(A.premiseActsText('Act II, then The Crown Below: the mine, then Act IV.',as),/^The premise names Act 2 \(“A Tale of Two Crowns”\), Act 3 \(“The Crown Below”\) and Act 4\. /);
  assert.match(A.premiseActsText('Act II and Act III.',as),/Act 2 \(“A Tale of Two Crowns”\) and Act 3 \(“The Crown Below”\)\. /);
 });
+/* Row 884 (review of #874). Of the review's four notes on this warning one is a fault. The others are decisions the
+   test above already holds: an act the blueprint does not have yet is still a later act, and a roman numeral is read
+   in capitals only ("act i" would otherwise be read out of ordinary prose). */
+test('#884 a title inside a longer word names no act',()=>{
+ const two=[{title:'Peace'},{title:'War'}];
+ assert.deepEqual(A.premiseActs('The postwar: years were hard.',two),[]);
+ assert.deepEqual(A.premiseActs('The years were hard.\n\nPrewar\nNobody spoke of it.',two),[]);
+ assert.deepEqual(A.premiseActs('War: the second winter.',two).map(r=>r.act),[2]);
+ assert.deepEqual(A.premiseActs('Then, war: the second winter.',two).map(r=>r.act),[2],'after a space or a mark it is the title');
+});
 test('#874 no bundled original keeps a later act in its premise',()=>{
  const fs=require('fs'),path=require('path'),dir=path.join(__dirname,'../samples');
  const files=fs.readdirSync(dir).filter(f=>/\.blueprint$/.test(f));assert.ok(files.length>=8,'the bundled originals are read: '+files.length);

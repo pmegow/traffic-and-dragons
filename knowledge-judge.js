@@ -107,6 +107,7 @@ async function knowledgeJudge(ws,text,first){
     if(!read.ok)throw new Error(read.reason);
     read.skipped.forEach(function(s){if(typeof console!=="undefined")console.warn("[knowledge] #869 a judged row for "+s.ref+" was set aside ("+s.why+")");});
     if(read.rows.length&&typeof console!=="undefined")console.info("[knowledge] #869 the scene established: "+read.rows.map(function(r){return r.ref+" "+r.state+(r.who==="hero"?"":" (a companion)");}).join(", "));
+    Object.defineProperty(read.rows,"mark",{value:mark});/* row 884: the rows are an answer about THIS campaign; whoever settles them later checks it (knowledgeSettle) */
     return read.rows;
   }catch(e){
     knowledgeJudgeSay("the scene could not be read for discoveries: "+((e&&e.message)||e)+". Nothing was recorded; the local checks stand.");
@@ -147,6 +148,8 @@ async function knowledgeSettle(text,judged){
   var ws=(typeof worldState!=="undefined")?worldState:null,rows,draft;
   try{
     if(judged===false||!ws||!ws.knowledge)return null;
+    /* Row 884 (review W4): rows the first door carried name facts by number ("F1"), which another campaign has too. */
+    if(Array.isArray(judged)&&judged.mark&&!campaignStill(judged.mark,"the discovery record")){knowledgeJudgeSay("the campaign changed before what was learned could be recorded; nothing was recorded");return null;}
     rows=Array.isArray(judged)?judged:await knowledgeJudge(ws,text,null);
     if(!rows||!rows.length||worldState!==ws)return rows||null;
     draft=knowledgeJudgedDraft(ws,text,rows,ws.turn,true);/* the scene has been shown: what it showed of a locked fact is recorded too */

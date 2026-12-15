@@ -15,7 +15,7 @@ process.exitCode = sabotage.prove({
       find: "s.toLowerCase().indexOf(low)>=0&&!knowledgeUncertain(s)", replace: "s.toLowerCase().indexOf(low)>=0",
       mustFail: "#869 a claim cut from a denial" },
     { label: "an NPC secret reaches the GM before its act",
-      find: 'if(!open&&(f.source.kind==="npc"||knowledgeUnsent(ws,f)))return;', replace: "if(!open&&knowledgeUnsent(ws,f))return;",
+      find: 'if(!open&&(knowledgeKind(f)==="npc"||knowledgeUnsent(ws,f)))return;', replace: "if(!open&&knowledgeUnsent(ws,f))return;",
       mustFail: "#869 a private NPC secret stays out" },
     { label: "a preview learns a submitted fact permanently",
       find: "var reg=JSON.parse(JSON.stringify(ws.knowledge)),prose=cleanTxt(text)", replace: "var reg=ws.knowledge,prose=cleanTxt(text)",

@@ -188,6 +188,27 @@ test('gate at intake: a clause that stands in two of the campaign\'s own texts t
   assert.equal(chain.source.path, 'acts.1.arcs.0.objective', 'a clause only the later text holds keeps that text\'s gate'); assert.equal(knowledgeOpen(worldState, chain), false);
 });
 
+/* Row 884 (2026-12-15), the fault row 882 closed for the premise pass, here in the private review of every text. The
+   review still quotes CLAUSES (a clause that two texts hold takes the gate of the earliest, above), so the rule is on
+   the sentence the clause is cut from and on what the clause is. */
+test('review 884: the private review files a clause only where its own sentence states it: never out of a sentence that calls it false or a belief, and never a cut word, a bare name, a fragment or an instruction', () => {
+  setup();
+  worldState.skeleton.premise = 'It is a lie that Lady Threnna sold the river charter. The whole hall is sure that Captain Dorn poisoned the wine. Captain Halvard Dorn commands the watch. Devrin plans to counterfeit a treaty annex. Keep the harbour chain story for the last scene. By night the smith supplies the enemy.';
+  const input = knowledgeSourceWindow(worldState), p = input.findIndex(s => s.path === 'premise');
+  assert.ok(p >= 0);
+  const filed = q => knowledgeExtract(worldState, input, { facts: [{ source: p, quote: q }] }).facts.some(f => f.fact === q);
+  [['Lady Threnna sold the river charter', 'its sentence calls it a lie'],
+    ['Captain Dorn poisoned the wine', 'its sentence says only that the hall is sure of it'],
+    ['Captain Halvard Dorn', 'a name states nothing'],
+    ['to counterfeit a treaty annex', 'a fragment has no subject'],
+    ['Keep the harbour chain story for the last scene.', 'an instruction to the storyteller'],
+    ['mith supplies the enemy', 'a word cut in two at its start'],
+    ['the smith supplies the ene', 'a word cut in two at its end']].forEach(c => assert.equal(filed(c[0]), false, c[1]));
+  ['By night the smith supplies the enemy.', 'the smith supplies the enemy', 'Devrin plans to counterfeit a treaty annex.', 'Captain Halvard Dorn commands the watch.']
+    .forEach(q => assert.equal(filed(q), true, 'still filed: ' + q));
+  assert.match(read('knowledge.js'), /Never quote a piece of a sentence that the rest of the sentence calls false, doubts or reports as a belief\./, 'the request says so');
+});
+
 test('wiring: the registry is prepared before play, the split follows the private review, and an existing campaign is asked at its next turn', async () => {
   const k = read('knowledge.js'), g = read('game.js');
   const p = k.indexOf('async function knowledgePrepare(ws,mem){'), s = k.indexOf('  await knowledgeSplitSettle(ws,mem);', p), e = k.indexOf('\n}\n', p);

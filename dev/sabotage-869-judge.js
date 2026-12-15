@@ -151,6 +151,30 @@ var aside = [
 var ride = [
   { label: "a set-aside directive still rides to the commit", find: "clean.knowledge=sorted.kept;", replace: "clean.knowledge=proposal.ops;", mustFail: "#869 beliefs are separate per observer" }
 ];
+/* row 884: an eligible fact, carried rows, a map receipt, a roll's record, a record with no source */
+var T884E = P + "review 884: a flat statement of an eligible fact is a spoiler whatever stands beside it in its sentence; a hedge in the part that holds it still frees it, and the hero's verified confirmation still permits it",
+  T884C = P + "review 884: rows the first door carried are settled only in the campaign that asked",
+  T884M = P + "review 884: a map receipt the reply wrote beside its own directive is taken out of the story, so it is never the evidence of a discovery",
+  T884R = P + "review 884: a roll failed only when its record says so: a word in the label of the roll is no outcome; and a record with no source reads as a plain fact";
+var gaps = [
+  { label: "an eligible fact is excused by a word elsewhere in its sentence", find: "(strict||knowledgeStatedFlat(f,s))", replace: "(strict||!knowledgeUncertain(s))", mustFail: T884E },
+  { label: "a hedge in the part that holds an eligible fact no longer frees it", find: "(strict||knowledgeStatedFlat(f,s))", replace: "(strict||true)", mustFail: T884E },
+  { label: "a map receipt is evidence of a discovery", find: "  if(knowledgeMapReceipt(text,span))return \"quote is a map receipt, which the story does not show\";\n", replace: "", mustFail: T884M },
+  { label: "no line is a map receipt", find: "return atlasKnowledgeOwnReceipts(text).some(function(q){return key.indexOf(knowledgeQuoteKey(q))>=0;});", replace: "return false;", mustFail: T884M },
+  { label: "a word in the label of a roll is its outcome", find: "tag.split(\"|\").slice(1).join(\"|\")", replace: "tag", mustFail: T884R },
+  { label: "a roll never failed", find: "/\\b(?:failure|fail|failed|miss|fumble)\\b/i.test(tag.split(\"|\").slice(1).join(\"|\"))", replace: "false", mustFail: T884R },
+  { label: "a record with no source throws", find: "function knowledgeKind(f){return f&&f.source&&typeof f.source===\"object\"?f.source.kind:\"\";}", replace: "function knowledgeKind(f){return f.source.kind;}", mustFail: T884R }
+];
+var mapSide = [
+  { label: "a campaign whose map takes nothing out has receipts", find: "  if(!atlasKnowledgeActive())return out;\n  q=atlasKnowledgeRead(text);", replace: "  q=atlasKnowledgeRead(text);", mustFail: T884M },
+  { label: "the words of a receipt inside a line of prose are a receipt", find: "if(atlasKnowledgeWrittenAt(text,q.items[i].start,q.items[i].end,q.items[i].event.quote)>=0)out.push(", replace: "out.push(", mustFail: T884M },
+  { label: "the reply has no receipts", find: "  for(i=0;i<q.items.length;i++)if(atlasKnowledgeWrittenAt(text,q.items[i].start", replace: "  for(i=0;i<0;i++)if(atlasKnowledgeWrittenAt(text,q.items[i].start", mustFail: T884M }
+];
+var carried = [
+  { label: "the rows carry no mark of their campaign", find: "    Object.defineProperty(read.rows,\"mark\",{value:mark});", replace: "", mustFail: T884C },
+  { label: "carried rows are settled in whatever campaign is open", find: "if(Array.isArray(judged)&&judged.mark&&!campaignStill(judged.mark,\"the discovery record\")){", replace: "if(false){", mustFail: T884C },
+  { label: "the mark is counted among the rows", find: "Object.defineProperty(read.rows,\"mark\",{value:mark});", replace: "read.rows.mark=mark;", mustFail: T884C }
+];
 /* row 882, W2: the held-facts block reads the registry */
 var heldBlock = [
   { label: "a held fact the hero knows is still ordered held", find: "        if(heldFactLearned(worldState,\"acts.\"+i+\".arcs.\"+j+\".heldFacts.\"+k))continue;\n", replace: "", mustFail: TW2 },
@@ -161,6 +185,9 @@ var heldBlock = [
 ];
 var failed = sabotage.prove({ file: "knowledge.js", command: CMD, only: P, cases: rows });
 if (!failed) failed = sabotage.prove({ file: "api.js", command: CMD, only: P, cases: heldBlock });
+if (!failed) failed = sabotage.prove({ file: "knowledge.js", command: CMD, only: P, cases: gaps });
+if (!failed) failed = sabotage.prove({ file: "atlas-knowledge.js", command: CMD, only: P, cases: mapSide });
+if (!failed) failed = sabotage.prove({ file: "knowledge-judge.js", command: CMD, only: P, cases: carried });
 if (!failed) failed = sabotage.prove({ file: "knowledge-judge.js", command: CMD, only: P, cases: judge });
 if (!failed) failed = sabotage.prove({ file: "game.js", command: CMD, only: P, cases: game });
 if (!failed) failed = sabotage.prove({ file: "story-disclosure.js", command: CMD, only: P, cases: hold });

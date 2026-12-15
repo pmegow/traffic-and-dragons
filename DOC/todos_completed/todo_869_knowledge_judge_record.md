@@ -8,6 +8,10 @@ The task as the row states it:
 
 > **Check when a suggestion, objective or roll first tells the player a conclusion (extends #862).** Replay the false annex before Mira speaks (R12), the false alibi before Devrin speaks (R18), fabricated trail before Insight (S7) and sealed mine road before the stone speaks (S9). Preserve stakes, ordinary suspicion and later warranted conclusions.
 
+## v1.1587, 2026-12-15: what the review left open (TODO #884)
+
+The owner: "Yes, fix 884". What touches this row: prose that states a fact the story has reached is judged in the part of the sentence that holds it (a hedge elsewhere excused it); rows the first door carried are settled only in the campaign that asked; a map receipt the commit takes out of the story is no evidence of a discovery; a roll failed only by its record's fields after the label; the private review files no clause out of a sentence that calls it false or a belief. The replay of the 95 saved calls is identical before and after.
+
 ## v1.1586, 2026-12-15: the independent review's findings (TODO #882)
 
 The owner authorized one independent review of #874 and of v1.1584, then its fixes ("Yes, fix them"). Two of the five touch this row.

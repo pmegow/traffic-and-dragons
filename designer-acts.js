@@ -69,6 +69,7 @@
       if(!title)continue;
       while((at=low.indexOf(title,at+1))>=0){
         var after=low.slice(at+title.length),opens=/(^|\n)[ \t]*$/.test(low.slice(0,at));
+        if(/[a-z0-9]$/.test(low.slice(0,at)))continue;/* #884: inside a longer word ("postwar:" for the act "War") it is not the title */
         if(!/^[ \t]*:/.test(after)&&!(opens&&/^[ \t]*([.\u2014\u2013-]|\r?\n|$)/.test(after)))continue;
         note(i+1,text.substr(at,title.length));break;
       }

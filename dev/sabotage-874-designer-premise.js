@@ -6,7 +6,8 @@ var sabotage = require("./sabotage.js"), rc = 0;
 var unit = ["node", ["dev/tests-723-designer-acts.js"]], browser = ["node", ["dev/tests-874-designer-premise-browser.js"]];
 var T1 = "#874 a premise that names a later act is found, by its number or by its own title; the first act is never reported",
   T2 = "#874 what the author is told: the acts by number and title, and why it matters; nothing when the premise names none",
-  T3 = "#874 no bundled original keeps a later act in its premise";
+  T3 = "#874 no bundled original keeps a later act in its premise",
+  T4 = "#884 a title inside a longer word names no act";
 var P = "FAIL #874 designer premise ";
 var B1 = P + "a premise that holds an act-by-act synopsis is warned about when the page is drawn, under that field",
   B2 = P + "the warning follows the typing, and the text is kept as written";
@@ -22,6 +23,8 @@ rc |= sabotage.prove({ file: "designer-acts.js", command: unit, cases: [
   { label: "a title followed by a colon is missed", find: "if(!/^[ \\t]*:/.test(after)&&!(opens&&", replace: "if(!(opens&&", mustFail: T1 },
   { label: "a title that opens a line as a heading is missed", find: "if(!/^[ \\t]*:/.test(after)&&!(opens&&", replace: "if(!/^[ \\t]*:/.test(after)&&!(false&&", mustFail: T1 },
   { label: "a line that merely begins with a title is reported", find: "!(opens&&/^[ \\t]*([.\\u2014\\u2013-]|\\r?\\n|$)/.test(after)))continue;", replace: "!opens)continue;", mustFail: T1 },
+  { label: "a title inside a longer word names its act", find: "        if(/[a-z0-9]$/.test(low.slice(0,at)))continue;", replace: "", mustFail: T4 },
+  { label: "a title after a space is taken for part of a word", find: "        if(/[a-z0-9]$/.test(low.slice(0,at)))continue;", replace: "        if(/[a-z0-9 ]$/.test(low.slice(0,at)))continue;", mustFail: T4 },
   { label: "a title in the middle of a line is read as opening it", find: "opens=/(^|\\n)[ \\t]*$/.test(low.slice(0,at));", replace: "opens=true;", mustFail: T1 },
   { label: "a premise that is no text throws", find: "var text=typeof premise===\"string\"?premise:\"\",low=", replace: "var text=premise,low=", mustFail: T1 },
   { label: "a blueprint without a list of acts throws", find: "list=Array.isArray(acts)?acts:[],found={}", replace: "list=acts,found={}", mustFail: T1 },
