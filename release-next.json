@@ -1,6 +1,7 @@
 {
-  "version": "v1.1592",
+  "version": "v1.1593",
   "actions": [
+    "The storyteller is now told which quest fees are already paid, so the same reward is not paid or offered twice.",
     "The combat panel now lists your companions with their health, and the storyteller is told each one acts every round.",
     "A generated character sheet now records lasting features only, and you can edit the Distinguishing Mark by hand.",
     "The cache meter now shows the true share of each turn read from cache, and a dead cache says why.",

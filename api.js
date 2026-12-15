@@ -461,9 +461,31 @@ function abandonQuestState(title){
 // ① a quest whose objectives are ALL done gets an explicit close-or-extend instruction (the engine
 // can detect this state deterministically; the GM decides which); ② a standing one-line reminder
 // that unregistered crises/goals must be filed. Volatile half — never touches the cached block.
+/* #871 (the v1.1561 Riverlight playtest: the same ten gold paid twice). A fee paid in the reply that closes its quest is kept on
+   the archived quest (`paid`, tag_table.js); until now no reader told the GM, so eleven turns later the story paid "for the same
+   accounting" again with a bare [GOLD:] tag, and a button offered to collect it. WHAT CLOSED QUESTS ALREADY PAID, newest first, at
+   most QUEST_SETTLED_MAX: money only (experience is the engine's). Reads the archive, writes nothing. */
+var QUEST_SETTLED_MAX=4,QUEST_SETTLED_DESC=90;
+function questSettledRows(){
+  var qs=(typeof memory!=="undefined"&&memory&&memory.quests)||{},keys=Object.keys(qs),out=[],i;
+  for(i=0;i<keys.length;i++){var q=qs[keys[i]],c=(q&&q.paid)?_paidCoin(q.paid):0;
+    if(c>0)out.push({title:String(q.title||keys[i]),desc:String(q.desc||""),coin:c,turn:Number(q.turn)||0,at:i});}
+  out.sort(function(a,b){return (b.turn-a.turn)||(b.at-a.at);});
+  return out.slice(0,QUEST_SETTLED_MAX);
+}
+/* The lines the quest block carries (the volatile half; Table Talk reads the same block). "" when nothing was paid, so a campaign
+   with no paid fee keeps its block byte for byte. A reward for new work stays possible: the rule is about THESE payments. */
+function questSettledBlock(){
+  var rows=questSettledRows(),i,out;if(!rows.length)return "";
+  out="SETTLED PAYMENTS (received when the quest closed \u2014 the party already holds this money. Never pay, offer or suggest collecting any of these again. A reward for NEW work is a separate payment, and so is a balance the story still owes \u2014 say in the story what it is for):\n";
+  for(i=0;i<rows.length;i++){var d=rows[i].desc.replace(/\s+/g," ").trim();if(d.length>QUEST_SETTLED_DESC)d=d.slice(0,QUEST_SETTLED_DESC).replace(/\s+\S*$/,"")+"\u2026";
+    out+="\u2022 "+rows[i].title+(d?" \u2014 "+d:"")+" \u2014 paid "+fmtCoin(rows[i].coin)+"\n";}
+  return out;
+}
 function buildQuestBlock(){
   var crisisLine="If the party is pursuing a significant threat, goal, or job NOT listed above, register it NOW: [QUEST:title|offered|desc] (or |active if they are already committed). Active crises ARE quests.\n";
-  if(!worldState||!worldState.questLog||!worldState.questLog.length)return "QUESTS: none active.\n"+crisisLine+"\n";
+  var settled=questSettledBlock();/* #871 */
+  if(!worldState||!worldState.questLog||!worldState.questLog.length)return "QUESTS: none active.\n"+settled+crisisLine+"\n";
   var active=[],offered=[],i;
   for(i=0;i<worldState.questLog.length;i++){var q=worldState.questLog[i];if(q.status==="active")active.push(q);else if(q.status==="offered")offered.push(q);}
   var out="";
@@ -481,7 +503,7 @@ function buildQuestBlock(){
     else if(!hasObj)out+="    ⚑ NO OBJECTIVES FILED — file this quest's END CONDITION (the outcome that finishes it, per its description) as the FIRST objective via [QUEST_STEP:"+aq.title+"|objective], then up to 2 current sub-tasks, so progress can be tracked and the quest can complete.\n";}}
   if(offered.length){out+="OFFERED QUESTS (awaiting player acceptance — do NOT treat as active or advance objectives):\n";for(i=0;i<offered.length;i++){out+="• "+offered[i].title+(offered[i].desc?" — "+offered[i].desc:"")+"\n";}}
   if(!out)out="QUESTS: none active.\n";
-  return out+crisisLine+"\n";
+  return out+settled+crisisLine+"\n";
 }
 // P3 quest-lifecycle escalation, STAMP side (audit P3): runs at the end of every applyMuts pass.
 // Each active quest whose objectives are ALL done gets q.allDoneSince = the turn the state was

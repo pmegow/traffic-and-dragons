@@ -1,0 +1,113 @@
+// dev/tests-871-settled-payments.js — #871 (the v1.1561 Riverlight playtest: the same ten gold paid twice). The fee was paid
+// in the reply that closed its quest (R7); the engine kept what the close paid on the archived quest (`paid`), and no reader
+// ever told the GM. Eleven turns later the story paid "for the same accounting" again with a bare [GOLD:] tag, which no
+// guard reads (the re-pay guard fires only on a re-emitted [QUEST:…|completed]). The quest block now lists what closed
+// quests already paid, so the narrator and the buttons it writes both see the settled fee.
+//   node dev/tests-871-settled-payments.js [--only "<words of a test's name>"]
+'use strict';
+const assert = require('assert/strict');
+const engine = require('./load-engine.js'); engine.loadEngine('game.js');
+const only = process.argv.indexOf('--only') >= 0 ? process.argv[process.argv.indexOf('--only') + 1] : null;
+let passed = 0, ran = 0;
+function test(name, fn) {
+  if (only && name.indexOf(only) < 0) return;
+  ran++;
+  try { fn(); passed++; console.log('PASS #871 ' + name); } catch (e) { process.exitCode = 1; console.error('FAIL #871 ' + name + ' — ' + e.stack); }
+}
+const CRISIS = 'If the party is pursuing a significant threat, goal, or job NOT listed above, register it NOW: [QUEST:title|offered|desc] (or |active if they are already committed). Active crises ARE quests.\n';
+function world() { engine.makeTestWorld(); worldState.questLog = []; memory.quests = keyedDict(); worldState.character.coin = 2500; }
+function riverlight() {
+  world();
+  worldState.questLog.push({ title: 'The Riverlight Warning', status: 'active', desc: 'Deliver an honest report on the annex before the midnight toast', objectives: [{ text: 'Report on the annex', done: true }], started: 1, lastTouch: 1 });
+  worldState.turn = 7;
+  applyMuts('"Not here," she whispers. [GOLD:+10] [QUEST:The Riverlight Warning|completed]');
+}
+
+test('the close records what it paid, and the quest block says so from then on (the R7 reply, replayed)', () => {
+  riverlight();
+  assert.equal(worldState.character.coin, 3500, 'the purse after R7');
+  assert.deepEqual(memory.quests['The Riverlight Warning'].paid, { xp: 0, coin: 1000 });
+  const b = buildQuestBlock();
+  assert.match(b, /SETTLED PAYMENTS \(/);
+  assert.match(b, /\n• The Riverlight Warning — Deliver an honest report on the annex before the midnight toast — paid 10 gp\n/);
+  assert.ok(b.indexOf('SETTLED PAYMENTS') < b.indexOf('If the party is pursuing'), 'the settled list comes before the standing reminder');
+});
+
+test('the wording: never pay, offer or suggest collecting it again, and a reward for new work is still allowed', () => {
+  riverlight();
+  const head = /SETTLED PAYMENTS \(([^\n]*)\):\n/.exec(buildQuestBlock());
+  assert.ok(head, 'no header');
+  assert.match(head[1], /already holds this money/);
+  assert.match(head[1], /Never pay, offer or suggest collecting/);
+  assert.match(head[1], /NEW work is a separate payment/);
+  assert.match(head[1], /say in the story what it is for/);
+  assert.match(head[1], /so is a balance the story still owes/, 'a close that paid part of a fee must not forbid the rest');
+  assert.equal(/in full/.test(head[1]), false, 'the engine knows what was paid, not what was owed');
+});
+
+test('nothing paid: the block is byte for byte what it was, with quests and without', () => {
+  world();
+  assert.equal(buildQuestBlock(), 'QUESTS: none active.\n' + CRISIS + '\n');
+  worldState.questLog.push({ title: 'Find the heir', status: 'offered', desc: 'A missing child', objectives: [] });
+  assert.equal(buildQuestBlock(), 'OFFERED QUESTS (awaiting player acceptance — do NOT treat as active or advance objectives):\n• Find the heir — A missing child\n' + CRISIS + '\n');
+  memory.quests['Old errand'] = { title: 'Old errand', desc: '', objectives: [], status: 'completed', turn: 3, paid: { xp: 50, coin: 0 } };
+  memory.quests['Dropped'] = { title: 'Dropped', desc: '', objectives: [], status: 'abandoned', turn: 4 };
+  assert.equal(buildQuestBlock().indexOf('SETTLED'), -1, 'experience alone, or a quest that paid nothing, is no settled fee');
+  assert.equal(questSettledBlock(), '');
+});
+
+test('with every quest closed the settled fee is still said (the R18 state: nothing active, the fee long paid)', () => {
+  riverlight();
+  assert.equal(worldState.questLog.length, 0);
+  const b = buildQuestBlock();
+  assert.ok(b.indexOf('QUESTS: none active.\n' + questSettledBlock() + CRISIS) === 0, b);
+});
+
+test('beside a live quest the settled list is still said, after the quests and before the standing reminder', () => {
+  riverlight();
+  worldState.questLog.push({ title: 'Find the heir', status: 'offered', desc: 'A missing child', objectives: [] });
+  assert.equal(buildQuestBlock(), 'OFFERED QUESTS (awaiting player acceptance \u2014 do NOT treat as active or advance objectives):\n\u2022 Find the heir \u2014 A missing child\n' + questSettledBlock() + CRISIS + '\n');
+  assert.ok(questSettledBlock().length > 0);
+});
+
+test('the list is the newest payments, at most ' + QUEST_SETTLED_MAX + ', and an old save\'s gold is read as gold', () => {
+  world();
+  for (let i = 1; i <= 6; i++) memory.quests['Job ' + i] = { title: 'Job ' + i, desc: '', objectives: [], status: 'completed', turn: i * 10, paid: { xp: 0, coin: i * 100 } };
+  memory.quests['Old job'] = { title: 'Old job', desc: '', objectives: [], status: 'completed', turn: 65, paid: { xp: 0, gold: 7 } };
+  const rows = questSettledRows();
+  assert.deepEqual(rows.map(r => r.title), ['Old job', 'Job 6', 'Job 5', 'Job 4']);
+  assert.equal(rows[0].coin, 700);
+  assert.equal(QUEST_SETTLED_MAX, 4);
+  assert.equal(questSettledBlock().split('\n• ').length - 1, 4);
+  assert.match(questSettledBlock(), /• Old job — paid 7 gp\n/);
+});
+
+test('a long description is cut, a failed quest that paid is listed, and a record with no title uses its key', () => {
+  world();
+  memory.quests['Long'] = { title: 'Long', desc: 'word '.repeat(60).trim(), objectives: [], status: 'failed', turn: 2, paid: { xp: 0, coin: 250 } };
+  memory.quests['Keyed'] = { desc: '', objectives: [], status: 'completed', turn: 1, paid: { xp: 0, coin: 5 } };
+  const b = questSettledBlock(), long = /• Long — ([^\n]*) — paid 2 gp 5 sp\n/.exec(b);
+  assert.ok(long, b);
+  assert.ok(long[1].length <= QUEST_SETTLED_DESC + 1 && /…$/.test(long[1]), 'the description is ' + long[1].length + ' characters');
+  assert.match(b, /• Keyed — paid 5 cp\n/);
+});
+
+test('the prompt: the settled fee is in the half that is not cached, and the cached half does not move', () => {
+  world();
+  worldState.questLog.push({ title: 'The Riverlight Warning', status: 'active', desc: 'Report on the annex', objectives: [{ text: 'Report', done: true }], started: 1, lastTouch: 1 });
+  const before = buildSysPrompt();
+  assert.equal(before.volatile.indexOf('SETTLED PAYMENTS'), -1);
+  worldState.turn = 7; applyMuts('[GOLD:+10] [QUEST:The Riverlight Warning|completed]');
+  const after = buildSysPrompt();
+  assert.equal(after.stable, before.stable, 'the cached half changed');
+  assert.ok(after.volatile.indexOf('• The Riverlight Warning — Report on the annex — paid 10 gp\n') >= 0);
+  assert.equal(after.volatile.split('SETTLED PAYMENTS').length, 2, 'once');
+});
+
+test('Table Talk reads the same block, so the help desk can say the fee was paid', () => {
+  riverlight();
+  assert.ok(require('fs').readFileSync(require('path').join(__dirname, '..', 'table-talk.js'), 'utf8').indexOf('buildQuestBlock()') >= 0, 'Table Talk no longer reads the quest block');
+});
+
+if (only && !ran) { console.error('matched 0 tests for ' + JSON.stringify(only)); process.exit(1); }
+if (!process.exitCode) console.log('ALL GREEN — ' + passed + ' #871 settled payments assertions');
