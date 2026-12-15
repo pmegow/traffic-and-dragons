@@ -1,0 +1,101 @@
+// dev/tests-877-companions-in-combat.js — #877 (owner 2026-12-14): the party's companions were not listed in the combat panel,
+// and the GM gave them no actions in the fight. Two mechanisms, one list. The panel painted the foes and ONE player row: a
+// companion had no row since the first commit. The GM is told companions act in the PARTY MEMBER SHEETS header, far above
+// the COMBAT ACTIVE block, which listed the enemies alone. `combatAllies()` is the ONE list of who fights beside the player
+// (living, with a sheet, present, not the character being played); the panel's rows and the combat block's line both read it.
+//   node dev/tests-877-companions-in-combat.js [--only "<words of a test's name>"]
+'use strict';
+const assert = require('assert/strict'), fs = require('fs'), path = require('path');
+const engine = require('./load-engine.js'); engine.loadEngine('game.js');
+const only = process.argv.indexOf('--only') >= 0 ? process.argv[process.argv.indexOf('--only') + 1] : null;
+const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+let passed = 0, ran = 0;
+function test(name, fn) {
+  if (only && name.indexOf(only) < 0) return;
+  ran++;
+  try { fn(); passed++; console.log('PASS #877 ' + name); } catch (e) { process.exitCode = 1; console.error('FAIL #877 ' + name + ' — ' + e.stack); }
+}
+function fight() {
+  engine.makeTestWorld();
+  worldState.character.name = 'Kaelon'; worldState.character.hp = 30; worldState.character.maxHp = 40;
+  worldState.combat = { round: 2, foes: [{ name: 'Mire Stalker', hp: 22, maxHp: 30, ac: 13, atk: 4, dmg: '1d8+2', morale: 'steady' }] };
+}
+function companion(name, hp, maxHp, extra) {
+  worldState.npcs.push(Object.assign({ name: name, status: 'ally', partyMember: true }, (extra && extra.npc) || {}));
+  attachCompanionSheet(name, buildCompanionSheetStub(name));
+  const s = wsNpcByName(name).charSheet; s.hp = hp; s.maxHp = maxHp; Object.assign(s, (extra && extra.sheet) || {});
+  return s;
+}
+const block = () => { const v = buildSysPrompt().volatile, at = v.indexOf('COMBAT ACTIVE'); assert.ok(at >= 0, 'no COMBAT ACTIVE block'); return v.slice(at, v.indexOf('\n\n', at) + 2); };
+
+test('the list: living companions with a sheet who are present; never the dead, the away, a sheetless ally or the character being played', () => {
+  fight();
+  assert.deepEqual(combatAllies(), [], 'a hero alone has no one beside them');
+  companion('Sable', 14, 20); companion('Brakka', 0, 12);
+  companion('Old Wen', 9, 9, { sheet: { splitLoc: { location: 'The Ford' } } });
+  companion('Tam', 5, 5, { npc: { dead: true } });
+  worldState.npcs.push({ name: 'Ferryman', status: 'ally', partyMember: true });
+  assert.deepEqual(combatAllies(), [{ name: 'Sable', hp: 14, maxHp: 20, down: false }, { name: 'Brakka', hp: 0, maxHp: 12, down: true }]);
+  wsNpcByName('Sable').isPC = true; worldState.activePC = 'Sable';
+  assert.deepEqual(combatAllies().map(a => a.name), ['Kaelon', 'Brakka'], 'with the spotlight on Sable, the hero fights beside her and she has the player row');
+});
+
+test('the GM: the combat block names who fights beside the player, with their health, and says each acts every round', () => {
+  fight(); companion('Sable', 14, 20); companion('Brakka', 0, 12);
+  const b = block();
+  assert.match(b, /Enemy: Mire Stalker[^\n]*\nFighting beside the player: Sable \(HP 14\/20\), Brakka \(down, HP 0\/12\) — /, b);
+  assert.match(b, /each one still standing ACTS every round/);
+  assert.match(b, /PARTY MEMBER SHEETS/, 'the line points at the sheets the GM already has');
+  assert.equal(b.split('Fighting beside the player').length, 2, 'once');
+});
+
+test('the GM: a hero alone gets the block byte for byte as before, and no fight means no line anywhere', () => {
+  fight();
+  const solo = block();
+  assert.equal(solo, 'COMBAT ACTIVE (Round 2):\n' + solo.split('\n')[1] + '\n\n', 'the solo block is its header, the enemy line and one blank line');
+  assert.equal(solo.indexOf('Fighting beside'), -1);
+  companion('Sable', 14, 20); worldState.combat = null;
+  assert.equal(buildSysPrompt().volatile.indexOf('Fighting beside the player'), -1, 'outside a fight the line is not in the prompt');
+  assert.equal(combatAlliesLine(), 'Fighting beside the player: Sable (HP 14/20) — ' + combatAlliesLine().split(' — ')[1], 'the line itself is a pure read of the party');
+});
+
+test('the GM: the stable half of the prompt does not move when a companion joins a fight', () => {
+  fight();
+  const before = buildSysPrompt().stable;
+  companion('Sable', 14, 20);
+  assert.equal(buildSysPrompt().stable, before, 'the cached half changed');
+});
+
+test('the GM: while the player rolls, the line says a reply that only asks for a roll narrates no one', () => {
+  fight(); companion('Sable', 14, 20);
+  const keep = playerRollsDice;
+  try {
+    playerRollsDice = true; assert.match(combatAlliesLine(), /only a \[CHECK:\] request narrates no one/);
+    playerRollsDice = false; assert.equal(/\[CHECK:\]/.test(combatAlliesLine()), false, 'with the GM rolling there is no such reply to speak of');
+  } finally { playerRollsDice = keep; }
+});
+
+test('the panel: one row per ally, name escaped, the bar at its share, a downed ally dimmed with no bar', () => {
+  const html = combatAllyRowsHtml([{ name: 'Sable <b>K</b>', hp: 14, maxHp: 20, down: false }, { name: 'Brakka', hp: 0, maxHp: 12, down: true }]);
+  assert.equal(html.split("class='crow").length - 1, 2);
+  assert.ok(html.indexOf('Sable &lt;b&gt;K&lt;/b&gt;') >= 0 && html.indexOf('<b>K</b>') < 0, 'the name is text, never markup');
+  assert.match(html, /class='hb ab' style='width:70%'/);
+  assert.match(html, /14\/20/);
+  assert.match(html, /opacity:\.45[^>]*>[^]*Brakka[^]*down/);
+  assert.equal(html.split("class='hb ab'").length - 1, 1, 'a downed ally has no bar');
+  assert.equal(combatAllyRowsHtml([]), '');
+  const noMax = combatAllyRowsHtml([{ name: 'Wisp', hp: 5, maxHp: 0, down: false }]);
+  assert.ok(noMax.indexOf('NaN') < 0 && noMax.indexOf('5/5') >= 0 && noMax.indexOf('5/0') < 0 && noMax.indexOf("width:100%") >= 0, 'a sheet with no maximum reads as full at what it has, never 5/0: ' + noMax);
+});
+
+test('the panel: updateCombat paints the allies under the player row and measures their names with the others', () => {
+  const src = read('ui-panels.js'), fn = /function updateCombat\(\)\{[\s\S]*?\n\}\n/.exec(src);
+  assert.ok(fn, 'updateCombat was not found');
+  assert.ok(fn[0].indexOf('combatAllyRowsHtml(allies)') >= 0, 'updateCombat must paint the allies through the pure renderer');
+  assert.ok(fn[0].indexOf('var allies=combatAllies()') >= 0, 'and read the one list');
+  assert.ok(/for\(_mi=0;_mi<allies\.length;_mi\+\+\)_mn\.push\(allies\[_mi\]\.name\)/.test(fn[0]), 'an ally\'s name must count toward the shared name column, or its bar starts elsewhere');
+  assert.ok(read('index.html').indexOf('<div id="al-rows"></div></div>') >= 0, 'the combat panel has no place for the allies');
+});
+
+if (only && !ran) { console.error('matched 0 tests for ' + JSON.stringify(only)); process.exit(1); }
+if (!process.exitCode) console.log('ALL GREEN — ' + passed + ' #877 companions in combat assertions');

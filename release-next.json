@@ -1,6 +1,7 @@
 {
-  "version": "v1.1591",
+  "version": "v1.1592",
   "actions": [
+    "The combat panel now lists your companions with their health, and the storyteller is told each one acts every round.",
     "A generated character sheet now records lasting features only, and you can edit the Distinguishing Mark by hand.",
     "The cache meter now shows the true share of each turn read from cache, and a dead cache says why.",
     "Map Maker's Render UI now accepts API keys for either Google Gemini or fal.ai.",

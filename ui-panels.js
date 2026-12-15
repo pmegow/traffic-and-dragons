@@ -494,6 +494,7 @@ function updateCombat(){
   // Names/morale/immunities are model-authored — escHtml every sink.
   if(!worldState||!worldState.combat)return;
   var cm=worldState.combat,pc=activePlayer();/* P2: the player HP row tracks the spotlight PC */
+  var allies=combatAllies();/* #877: who fights beside the player, under the player row */
   document.getElementById("ct-round").textContent="Round "+cm.round;
   var rows=document.getElementById("en-rows");
   if(rows){
@@ -514,6 +515,7 @@ function updateCombat(){
       var _mw=80,_mn=[],_mi;
       for(_mi=0;_mi<ordered.length&&_mi<4;_mi++)_mn.push((cm.engaged===ordered[_mi].name?"◆ ":"")+foeLabel(ordered[_mi]));/* #612: the RENDERED label — the count rides it */
       _mn.push((pc&&pc.name)||"You");
+      for(_mi=0;_mi<allies.length;_mi++)_mn.push(allies[_mi].name);/* #877: an ally's bar starts where every other bar does */
       for(_mi=0;_mi<_mn.length;_mi++){_ms.textContent=_mn[_mi];var _w=_ms.offsetWidth;if(_w>_mw)_mw=_w;}
       _cp.removeChild(_ms);
       /* owner 2026-10-12 (#612): the full enemy name ALWAYS shows — the column is the widest label, never capped; the bar's 0 side
@@ -555,6 +557,7 @@ function updateCombat(){
   document.getElementById("pl-name").textContent=pc.name;
   document.getElementById("pl-hpt").textContent=pc.hp+"/"+pc.maxHp;
   document.getElementById("pl-hpbar").style.width=Math.max(0,Math.round((pc.hp/pc.maxHp)*100))+"%";
+  var al=document.getElementById("al-rows");if(al)al.innerHTML=combatAllyRowsHtml(allies);/* #877 */
 }
 // Compact model label for the session bar: drop the vendor prefix and a trailing date stamp
 // ("claude-haiku-4-5-20251001" → "haiku-4-5"); non-Claude ids (gpt-4o, grok-4.3) pass through.

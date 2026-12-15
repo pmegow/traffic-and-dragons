@@ -131,7 +131,7 @@ html,body{height:100%;background:var(--bg0);color:var(--t0);font-family:var(--fo
 #cpanel{display:none;flex-shrink:0;background:var(--bg1);border-bottom:1px solid var(--red);padding:10px 16px}#cpanel.active{display:block}
 .ct-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.ct-t{font-size:12px;color:var(--hp);text-transform:uppercase}.ct-r{font-size:12px;color:var(--t2)}
 .crow{display:flex;align-items:center;gap:10px;margin-bottom:6px}.cname{font-size:12px;width:var(--cnw,80px);flex-shrink:0;white-space:nowrap}.cname.en{color:var(--hp)}.cname.pl{color:var(--acc)}
-.hbw{flex:1;height:6px;background:var(--bg2);border-radius:3px;overflow:hidden}.hb{height:100%;border-radius:3px;transition:width .4s}.hb.eb{background:var(--red)}.hb.pb{background:var(--grn)}
+.hbw{flex:1;height:6px;background:var(--bg2);border-radius:3px;overflow:hidden}.hb{height:100%;border-radius:3px;transition:width .4s}.hb.eb{background:var(--red)}.hb.pb{background:var(--grn)}.hb.ab{background:var(--grn);opacity:.7}.cname.al{color:var(--t1)}
 .hpt{font-size:11px;color:var(--t1);width:48px;text-align:right}.mbdg{font-size:10px;padding:2px 7px;border-radius:10px;border:1px solid var(--brd);color:var(--t2)}
 #story-area{flex:1;display:flex;overflow:hidden;position:relative}
 #story-jump{position:absolute;bottom:14px;transform:translateX(-50%);width:36px;height:36px;min-height:0;border-radius:50%;display:none;align-items:center;justify-content:center;padding:0;background:var(--bg2);border:1px solid var(--brd);color:var(--t0);font-size:18px;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.35);z-index:5}
@@ -528,7 +528,7 @@ button, a, .sc, .fp, .qa, label, select, input, textarea {
   </div>
   <div id="sidebar"><div class="sb-head"><h3>World State</h3><button class="sb-x" id="sb-close">&#215;</button></div><div id="sb-content"></div></div>
   <div id="membar"><div class="mdot" id="memdot"></div><span id="memstatus">Memory: initializing</span><div class="mdot" id="healthdot" style="display:none;margin-left:4px" title="Drift health"></div></div>
-  <div id="cpanel"><div class="ct-h"><span class="ct-t">Combat</span><span class="ct-r" id="ct-round">Round 1</span></div><div id="en-rows"></div><div class="crow"><span class="cname pl" id="pl-name">You</span><div class="hbw"><div class="hb pb" id="pl-hpbar" style="width:100%"></div></div><span class="hpt" id="pl-hpt">--</span></div></div>
+  <div id="cpanel"><div class="ct-h"><span class="ct-t">Combat</span><span class="ct-r" id="ct-round">Round 1</span></div><div id="en-rows"></div><div class="crow"><span class="cname pl" id="pl-name">You</span><div class="hbw"><div class="hb pb" id="pl-hpbar" style="width:100%"></div></div><span class="hpt" id="pl-hpt">--</span></div><div id="al-rows"></div></div>
   <div id="story-area">
     <div id="story-narrative"></div>
     <div id="story-tabletalk" style="display:none"></div>

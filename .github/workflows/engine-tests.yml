@@ -238,6 +238,10 @@ jobs:
         run: node dev/tests-874-designer-tips-browser.js
         env:
           TIPS_SCREENSHOTS: /tmp/tnd-shots/874-designer-tips
+      - name: The combat panel lists who fights beside the player (#877)
+        run: node dev/tests-877-combat-allies-browser.js
+        env:
+          COMBAT_ALLY_SHOTS: /tmp/tnd-shots/877-combat-allies
       - name: Designer model pick (#880)
         run: node dev/tests-880-designer-model-pick-browser.js
         env:
