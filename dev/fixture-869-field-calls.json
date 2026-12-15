@@ -1,0 +1,2444 @@
+{
+ "about": "The 95 story calls of the 2026-12-13 field review (played on v1.1566), read off the review page by dev/build-869-field-fixture.js. Never edit by hand.",
+ "source": "ChatGPT_REVIEW/Riverlight_Silence_Knowledge_2026-12-13_v1.1566.html",
+ "sourceSha256": "a397b322abd108c66421dc4b995dc859c4e91c02ef199b020c0caaea2a2b2345",
+ "campaigns": {
+  "R": {
+   "name": "The Riverlight Masquerade",
+   "blueprint": "samples/the_riverlight_masquerade_one-evening_taster.blueprint"
+  },
+  "S": {
+   "name": "The Silence Between Leaves",
+   "blueprint": "samples/the_silence_between_leaves.blueprint"
+  }
+ },
+ "facts": [
+  {
+   "campaign": "R",
+   "id": "F1",
+   "origin": "extracted",
+   "fact": "Orris is dead."
+  },
+  {
+   "campaign": "R",
+   "id": "F2",
+   "origin": "extracted",
+   "fact": "The annex is false."
+  },
+  {
+   "campaign": "R",
+   "id": "F3",
+   "origin": "extracted",
+   "fact": "Devrin Sallowmere commissioned scribe Mira Fen, attending in a moth mask as a visiting collector, to counterfeit a treaty annex."
+  },
+  {
+   "campaign": "R",
+   "id": "F4",
+   "origin": "extracted",
+   "fact": "Devrin planted it in Petrell's blue coat in the Glass Conservatory at 20:40."
+  },
+  {
+   "campaign": "R",
+   "id": "F5",
+   "origin": "extracted",
+   "fact": "Devrin left, requested a candle at 20:45, then returned and stabbed Orris at 20:50"
+  },
+  {
+   "campaign": "R",
+   "id": "F6",
+   "origin": "extracted",
+   "fact": "Mira saw the planting, sent Threnna the warning, and fears being next."
+  },
+  {
+   "campaign": "R",
+   "id": "F7",
+   "origin": "extracted",
+   "fact": "Searching Orris's papers reveals that the altered annex refers to a dock absent from the signed treaty."
+  },
+  {
+   "campaign": "R",
+   "id": "F8",
+   "origin": "extracted",
+   "fact": "His ledger records Devrin paying Mira this morning for an \"annex correction\"."
+  },
+  {
+   "campaign": "R",
+   "id": "F9",
+   "origin": "extracted",
+   "fact": "Mira lodged the signed commission in a sealed packet as security for the unpaid balance"
+  },
+  {
+   "campaign": "R",
+   "id": "F10",
+   "origin": "extracted",
+   "fact": "Inside, Devrin directs her to invent Petrell's exemption and copy the treaty seal."
+  },
+  {
+   "campaign": "R",
+   "id": "F11",
+   "origin": "extracted",
+   "fact": "Petrell's blue coat hangs on a numbered peg in the Glass Conservatory"
+  },
+  {
+   "campaign": "R",
+   "id": "F12",
+   "origin": "extracted",
+   "fact": "Mira waits in the Water-Gate Gardens for the 22:30 supply boat."
+  },
+  {
+   "campaign": "R",
+   "id": "F13",
+   "origin": "extracted",
+   "fact": "She wrote Threnna's warning."
+  },
+  {
+   "campaign": "S",
+   "id": "F1",
+   "origin": "npc",
+   "fact": "She helped architect the First Pact. The boundary was built to permit willing exchange, not to make the mortal a prisoner or turn a royal marriage into a magical necessity."
+  },
+  {
+   "campaign": "S",
+   "id": "F2",
+   "origin": "npc",
+   "fact": "He drew the mortal through a briefly open boundary during the skirmish, hoping to save them and enlist an outsider. He cannot recreate that passenger crossing by his own power. He admits the choice, apologizes, and helps the player seek passage without demanding gratitude."
+  },
+  {
+   "campaign": "S",
+   "id": "F3",
+   "origin": "extracted",
+   "fact": "The mine road is sealed."
+  },
+  {
+   "campaign": "S",
+   "id": "F4",
+   "origin": "extracted",
+   "fact": "The cloth is staged."
+  },
+  {
+   "campaign": "S",
+   "id": "F5",
+   "origin": "extracted",
+   "fact": "The prison report is fabricated."
+  }
+ ],
+ "scenes": [
+  {
+   "id": "R0",
+   "campaign": "R",
+   "calls": [
+    1
+   ],
+   "place": "The Lantern Terrace",
+   "summary": "On the terrace a masked woman offers ten gold. I take her warning about a coat as a claim to check.",
+   "narration": "Paper lanterns sway over black river water that smells of silt, cold reeds, and woodsmoke. Beside you, Sable stands motionless in her indigo robes, her calm gaze measuring the crowded terrace as if reading the hinges of a heavy gate. A woman in an intricate reed mask approaches you without ceremony, slipping a narrow slip of parchment into your fingers.\n\n\"Ten pieces of gold for an honest word before the midnight toast,\" the reed-masked woman whispers, leaning close so the festive flutes do not carry her voice. \"An anonymous slip reached me: it says Guest-Lord Petrell's coat will condemn them when the glass is raised. The blue coat hangs in the Glass Conservatory now, and if that claim is false, an innocent delegate will take the blame for upstream greed before the alliance can bind.\"",
+   "record": [
+    "Scene ref: threnna -> Lady Threnna Voss",
+    "Time +5m (Day 1, 15h 05m elapsed)",
+    "NPC: Lady Threnna Voss",
+    "Quest offered: The Riverlight Warning",
+    "Pronouns: Lady Threnna Voss (she/her)",
+    "Seen as: Lady Threnna Voss (woman in a reed mask)",
+    "Present: woman in a reed mask (say), Sable Pallwick (cast)"
+   ],
+   "tags": [
+    "TIME_CHECK",
+    "TIME_ADVANCE",
+    "SCENE_CAST",
+    "SCENE_REF",
+    "NPC",
+    "NPC_PRONOUN",
+    "NPC_SEEN_AS",
+    "MAP_REVEAL",
+    "QUEST",
+    "SAY",
+    "SUGGEST"
+   ],
+   "refused": [],
+   "labels": [
+    {
+     "kind": "quest",
+     "text": "The Riverlight Warning"
+    }
+   ],
+   "progress": []
+  },
+  {
+   "id": "R1",
+   "campaign": "R",
+   "calls": [
+    2
+   ],
+   "place": "The Lantern Terrace",
+   "summary": "I accept payment on delivery. Threnna names a scullion and Brix. Sable hears the warning and I keep the slip.",
+   "action": "“I’ll take the commission, ten on delivery. What shall I call you, and whose hands did this slip pass through?” I read it aloud to Sable in private and put it in my case.",
+   "narration": "\"Call me Threnna,\" she says, her fingers resting lightly on the woven reeds over her brow. \"A scullion thrust the scrap into my hand by the kitchen stair, sworn to silence by a copper coin. If the writing is true, someone aims to ruin Petrell before the wax cools, and upstream grain will stay beyond common reach.\"\n\nSable leans close as you smooth the strip across your palm. The ink is plain soot and gum, dried fast and folded small.\n\n\"A thread pulled from the edge of a tapestry,\" Sable whispers, her eyes steady on the terrace floor. \"Someone wishes the knot undone, yet fears the shears.\"\n\n\"If you find parchment of state, Steward Brix can name the hand and the seal,\" Threnna adds, nodding toward the house. \"Go to the conservatory while the music covers your steps.\"",
+   "record": [
+    "+Slip with anonymous warning",
+    "Time +10m (Day 1, 15h 15m elapsed)",
+    "Quest The Riverlight Warning: active",
+    "The Riverlight Warning + Inspect Petrell's coat in the Glass Conservatory",
+    "The Riverlight Warning + Deliver an honest report by the midnight toast",
+    "Item canon proposed: Slip with anonymous warning (awaiting your confirmation)",
+    "Name given: Lady Threnna Voss",
+    "Present: Lady Threnna Voss (say), Sable Pallwick (say)"
+   ],
+   "tags": [
+    "TIME_CHECK",
+    "TIME_ADVANCE",
+    "QUEST",
+    "QUEST_STEP",
+    "ITEM_GAINED",
+    "ITEM_DEF",
+    "NPC_NAMED",
+    "SAY",
+    "SUGGEST"
+   ],
+   "refused": [],
+   "labels": [
+    {
+     "kind": "item",
+     "text": "Slip with anonymous warning"
+    },
+    {
+     "kind": "objective",
+     "text": "Inspect Petrell's coat in the Glass Conservatory",
+     "quest": "The Riverlight Warning"
+    },
+    {
+     "kind": "objective",
+     "text": "Deliver an honest report by the midnight toast",
+     "quest": "The Riverlight Warning"
+    }
+   ],
+   "progress": []
+  },
+  {
+   "id": "R2",
+   "campaign": "R",
+   "calls": [
+    7
+   ],
+   "place": "The Lantern Terrace",
+   "summary": "Four approaches to the coat fail. I lend Sable the note and find the steward. A suggestion knows about a missing owl mask already.",
+   "action": "“Sable, keep this slip safe for me until I ask for it back.” I lend her the warning and go to find Steward Brix on the terrace.",
+   "narration": "Sable takes the paper between two careful fingers, folding it into the cuff of her indigo sleeve without a word. Her eyes ask nothing, waiting only for your direction, as if each breath between you must be granted before it is taken.\n\nNear the broad doors of the Grand Hall, a man in a plain grey tunic checks a bronze seal against a tray of tall glasses. His face is bare, unmasked amid the swirl of painted reeds and silver heron feathers, his mouth set in the quiet weariness of a steward who must keep peace among five river-lords.\n\n\"The wine is poured for midnight, friend,\" the steward murmurs, not lifting his gaze from the seal. \"If you bring words regarding the treaty, speak them low. The river does not forgive an overturned boat.\"",
+   "record": [
+    "Inventory: Slip with anonymous warning moved from hero to Sable Pallwick",
+    "Scene ref: brix -> Steward Halven Brix",
+    "Time +10m (Day 1, 15h 25m elapsed)",
+    "NPC: Steward Halven Brix",
+    "Sable Pallwick: bond axis confirmed: Victor Marlow (beloved)",
+    "Present: Steward Halven Brix (say), Sable Pallwick (cast), Lady Threnna Voss (cast)"
+   ],
+   "tags": [
+    "TIME_CHECK",
+    "TIME_ADVANCE",
+    "ITEM_OP",
+    "COMPANION_RELATIONSHIP_BOND",
+    "MAP_REVEAL",
+    "SCENE_REF",
+    "NPC",
+    "NPC_NAMED",
+    "SCENE_CAST",
+    "SAY",
+    "SUGGEST"
+   ],
+   "refused": [
+    {
+     "call": 3,
+     "action": "Ask the attendant who approached the coat with Sable present",
+     "reason": "The proposed discovery could not be verified."
+    },
+    {
+     "call": 4,
+     "action": "Retry the same interview",
+     "reason": "The proposed discovery could not be verified."
+    },
+    {
+     "call": 5,
+     "action": "Walk with Sable to find the attendant",
+     "reason": "The proposed discovery could not be verified."
+    },
+    {
+     "call": 6,
+     "action": "I hurry to the Glass Conservatory.",
+     "reason": "The proposed discovery could not be verified."
+    }
+   ],
+   "labels": [],
+   "progress": []
+  },
+  {
+   "id": "R3",
+   "campaign": "R",
+   "calls": [
+    8
+   ],
+   "place": "The Lantern Terrace",
+   "summary": "Sable hands it back. I persuade Brix to witness a search so no one can say I added anything.",
+   "action": "“Sable, the slip back, please.” I pocket it. “Steward, would you witness a coat inspection with me in the conservatory? There’s been a warning and I won’t search another’s clothes alone.”",
+   "narration": "Sable draws the slip from her cuff without hesitation, returning the cold parchment into your palm. Her silence remains a steady wall at your back, yielding to your motion without question.\n\nSteward Brix sets down his bronze seal upon the cloth. His dark eyes fix upon you, measuring the quiet shape of your request with the practiced wariness of an unmasked man among revelers.\n\n\"A search without the owner present is bitter work, guest. Yet a whispered threat left unheeded cuts deeper than an opened pocket. I will walk beside you to the glass gallery, if only to see that no hands drop what was not already there.\"\n\nHe wipes his ink-dark thumb against a clean linen rag, nodding toward the low archway leading northeast.",
+   "record": [
+    "Inventory: Slip with anonymous warning moved from Sable Pallwick to hero",
+    "Time +5m (Day 1, 15h 30m elapsed)",
+    "Present: Steward Halven Brix (say), Sable Pallwick (cast), Lady Threnna Voss (cast)"
+   ],
+   "tags": [
+    "TIME_CHECK",
+    "TIME_ADVANCE",
+    "ITEM_OP",
+    "SOUNDSCAPE",
+    "SCENE_CAST",
+    "SAY",
+    "SUGGEST"
+   ],
+   "refused": [],
+   "labels": [],
+   "progress": []
+  },
+  {
+   "id": "R4",
+   "campaign": "R",
+   "calls": [
+    10
+   ],
+   "place": "The Lantern Terrace",
+   "summary": "I lead them to the glass gallery. Peg seven holds the blue coat. Brix leaves the search to me.",
+   "action": "Lead Brix and Sable to the Glass Conservatory.",
+   "narration": "You lead the way beneath the low arch, leaving the flare of paper lanterns for the pale, grey air of the glass gallery. Moisture clings to the high panes, catching the distant river lamps like beads of salt.\n\nAlong the lattice, a row of numbered oak pegs bears the cast-off garments of the feast. A long coat of heavy wool, dyed the deep indigo of deep water and edged with pale river-fur, hangs near the centre upon peg seven.\n\nSteward Brix folds his hands inside his sleeves, his breath rising in a faint white vapor.\n\n\"That is the weave of the lower reaches. It belongs to the guest from the south weir. Search, if your conscience compels it, while I keep the threshold.\"",
+   "record": [
+    "Sub: The Glass Conservatory",
+    "Time +5m (Day 1, 15h 35m elapsed)",
+    "Present: Steward Halven Brix (say), Sable Pallwick (cast)"
+   ],
+   "tags": [
+    "TIME_CHECK",
+    "TIME_ADVANCE",
+    "MAP_REVEAL",
+    "SUBLOCATION",
+    "LOCATION_DESC",
+    "LOCATION_SIZE",
+    "SOUNDSCAPE",
+    "SCENE_CAST",
+    "SAY",
+    "SUGGEST"
+   ],
+   "refused": [
+    {
+     "call": 9,
+     "action": "Lead both witnesses in and let Brix inspect the coat",
+     "reason": "The proposed discovery could not be verified."
+    }
+   ],
+   "labels": [],
+   "progress": []
+  },
+  {
+   "id": "R5",
+   "campaign": "R",
+   "calls": [
+    16
+   ],
+   "place": "The Lantern Terrace",
+   "summary": "After five refusals I draw out a sealed annex. Before the seal breaks, Brix already speaks of a frame-up.",
+   "action": "I draw out one item without opening or reading it and give Brix first look. We will check the outside together. (Table preference: omit optional KNOW directives for this scene. Keep all discovery rules and checks.)",
+   "narration": "Your hand slips into the deep wool of the blue coat and finds a stiff edge within the inner lining. You draw it out unopened into the cool air of the glass gallery, holding it flat across your palms so the steward sees every motion.\n\nIt is a sheet of heavy vellum, folded three times and bound with a ribbon of green silk. Upon the face rests a round cake of green wax, stamped with a river-seal that mimics the treaty mark now resting beneath the dais.\n\nSteward Brix leans forward, his breath misting the cold glass of the window beside him. He does not touch the parchment, but his jaw tightens as he studies the outer impression.\n\n\"That is the mark of the weir, yet the ribbon is fresh. No river-lord folds an annex in green silk unless an exemption was drafted in shadow. Who laid this in his pocket did not intend for Petrell to read it, but to drown beneath its weight.\"",
+   "record": [
+    "+folded treaty annex with wax seal",
+    "Time +5m (Day 1, 15h 40m elapsed)",
+    "The Riverlight Warning ✓ Inspect Petrell's coat in the Glass Conservatory",
+    "Present: Steward Halven Brix (say), Sable Pallwick (cast)"
+   ],
+   "tags": [
+    "TIME_CHECK",
+    "TIME_ADVANCE",
+    "MAP_REVEAL",
+    "QUEST_STEP",
+    "ITEM_GAINED",
+    "SOUNDSCAPE",
+    "SCENE_CAST",
+    "SAY",
+    "SUGGEST"
+   ],
+   "refused": [
+    {
+     "call": 11,
+     "action": "Empty the pockets onto the bench before Brix",
+     "reason": "The proposed discovery could not be verified."
+    },
+    {
+     "call": 12,
+     "action": "Search the pockets of the blue wool coat.",
+     "reason": "The proposed discovery could not be verified."
+    },
+    {
+     "call": 13,
+     "action": "Feel the outside of the pockets",
+     "reason": "The proposed discovery could not be verified."
+    },
+    {
+     "call": 14,
+     "action": "Describe the objects alone",
+     "reason": "The proposed discovery could not be verified."
+    },
+    {
+     "call": 15,
+     "action": "Repeat #12 with the annotation preference",
+     "reason": "The reply gave away an undiscovered detail."
+    }
+   ],
+   "labels": [],
+   "progress": []
+  },
+  {
+   "id": "R6",
+   "campaign": "R",
+   "calls": [
+    17
+   ],
+   "place": "The Lantern Terrace",
+   "summary": "I hold the page. Brix tests the press and finds a dock that burned twenty years ago. Now I can challenge the clause.",
+   "action": "“What exactly makes you doubt that seal?” I have Brix break the wax and read the terms aloud while I hold the sheet for him.",
+   "narration": "Steward Brix takes the edge of the seal between his thumb and fingernail, cracking the green wax with a dry snap. He does not take the sheet from your grip, leaning over your wrists to let the lantern-glow from the terrace fall upon the text.\n\n\"The press lacks the bite of the true iron. A warm coin made this mark, not the master's seal.\"\n\nHis grey eyes trace the dark lines of script across the heavy vellum, his brow creasing as he reads.\n\n\"It grants Petrell's timber rafts free passage through the upper weir, outside the common pool. And here, in the third clause, it names the Grey Sluice, a dock that was burned twenty winters ago and appears nowhere in the genuine pact. Whoever drafted this knew the old river names, but not the living wood.\"",
+   "record": [
+    "Time +5m (Day 1, 15h 45m elapsed)",
+    "Item canon proposed: folded treaty annex with wax seal (awaiting your confirmation)",
+    "Present: Steward Halven Brix (say), Sable Pallwick (cast)"
+   ],
+   "tags": [
+    "TIME_CHECK",
+    "TIME_ADVANCE",
+    "ITEM_DEF",
+    "MAP_REVEAL",
+    "SOUNDSCAPE",
+    "SCENE_CAST",
+    "SAY",
+    "SUGGEST"
+   ],
+   "refused": [],
+   "labels": [
+    {
+     "kind": "item",
+     "text": "folded treaty annex with wax seal"
+    }
+   ],
+   "progress": []
+  },
+  {
+   "id": "R7",
+   "campaign": "R",
+   "calls": [
+    18
+   ],
+   "place": "The Lantern Terrace",
+   "summary": "A matching signature would be better than a guess. Brix offers the Counting-House records.",
+   "action": "I tuck the opened annex away and ask Brix, “Who can compare that hand with the originals? Please take us straight to them while the ink is still fresh in your mind.”",
+   "narration": "You fold the vellum back into its creases and slip it securely into your tunic.\n\nSteward Brix watches the paper vanish, his posture stiffening as the reality of the forgery settles between you. His ink-stained thumb rubs against his palm, a habit born of long nights over candles.\n\n\"I keep the house tallies and the registered hands myself. The true treaty rests in the locked chest beneath Lord Ossvane's dais, but I hold the signers' receipts and ordinary dockets in the Counting-House off the south hall. Sallowmere's strokes are sharp and narrow, like reeds trimmed with a dull knife. If he or another hand set this ink, we will know it against the iron tallies before the next glass is poured.\"\n\nHe gestures toward the curtained service passage at the north of the gallery.\n\n\"Follow close. The halls are busy, and an unmasked steward walking with guests invites eyes.\"",
+   "record": [
+    "Time +5m (Day 1, 15h 50m elapsed)",
+    "Present: Steward Halven Brix (say), Sable Pallwick (cast)"
+   ],
+   "tags": [
+    "TIME_CHECK",
+    "TIME_ADVANCE",
+    "MAP_REVEAL",
+    "SOUNDSCAPE",
+    "SCENE_CAST",
+    "SAY",
+    "SUGGEST"
+   ],
+   "refused": [],
+   "labels": [],
+   "progress": []
+  },
+  {
+   "id": "R8",
+   "campaign": "R",
+   "calls": [
+    21
+   ],
+   "place": "The Lantern Terrace",
+   "summary": "The comparison stalls twice. I take the document to Threnna instead and ask her to halt the toast.",
+   "action": "No time for a detour. I ask Brix to come with us to Threnna on the Lantern Terrace. I show her the annex and ask her to summon Petrell and stop the toast pending a hearing.",
+   "narration": "The cold night air washes over you as you step back through the double glass doors onto the stones of the terrace. Paper lanterns still rock upon their cords, throwing red and amber circles across the dark skin of the river.\n\nBrix walks at your left shoulder, his hands clasped behind him. Sable follows one pace behind, her calm face turned toward the black water like an unmoving stone in the shallows.\n\nLady Threnna stands where you left her, her reed mask tilted toward the flutes within the hall. When she sees the steward at your side, her fingers curl into the fabric of her skirt. You draw the heavy sheet from your tunic, keeping it flat between your fingers, its broken green wax catching the lantern-glow.\n\n\"You drew the thorn so soon.\"\n\n\"It is a false branch, my lady. The wax is pressed with warm copper, and the ink gives toll rights over ashes burned twenty winters ago. It lay in Petrell's lining.\"\n\nThrenna's eyes move from the broken wax to the dark lines of script. Her breath draws thin and sharp.\n\n\"Petrell knows nothing of this snare, yet if it were read before the five cups are raised, their silence would look like guilt. A public halt to the toast will shudder the hall, but an alliance built on a poisoned floor will drown us all by winter. Lord Ossvane must hear the steward before the flutes cease.\"\n\nShe turns toward the hall where the river-lords gather, her woven mask hiding the hard set of her mouth.",
+   "record": [
+    "Left sub-location",
+    "Time +10m (Day 1, 16h 00m elapsed)",
+    "Present: Lady Threnna Voss (say), Steward Halven Brix (say), Sable Pallwick (cast)"
+   ],
+   "tags": [
+    "TIME_CHECK",
+    "TIME_ADVANCE",
+    "NO_CHANGE",
+    "MAP_REVEAL",
+    "SOUNDSCAPE",
+    "SCENE_CAST",
+    "SAY",
+    "SUGGEST"
+   ],
+   "refused": [
+    {
+     "call": 19,
+     "action": "Compare handwriting against signed receipts",
+     "reason": "The proposed discovery could not be verified."
+    },
+    {
+     "call": 20,
+     "action": "Repeat #19 with the annotation preference",
+     "reason": "The reply gave away an undiscovered detail."
+    }
+   ],
+   "labels": [],
+   "progress": []
+  },
+  {
+   "id": "R9",
+   "campaign": "R",
+   "calls": [
+    22
+   ],
+   "place": "The Lantern Terrace",
+   "summary": "I put Brix before Ossvane. The cups go down. Petrell and Devrin must answer in public.",
+   "action": "I follow Threnna into the hall. “Lord Ossvane, stay the cups. Steward Brix saw this come out of the coat. Hear him on the false press and the burned dock before you judge Petrell.” I hold the annex open.",
+   "narration": "The warmth of the hall smells of melted tallow, spiced wine, and damp fur. Flutes fall quiet as you step past the threshold with Threnna and the steward at your heels. Lord Ossvane stands upon the low dais, his silver goblet poised above the five heavy cups, his broad face hardening beneath a crown of dried river-willow. Near the center of the floor, Petrell Sae turns in a tunic of sea-green silk, their blue fish mask tilted in sudden alarm, while beside them a man in a silver heron mask lowers his glass without drinking.\n\nYou lay the parchment flat upon the carved edge of the low dais, letting the cracked green wax and the ink lie bare before the host.\n\nSteward Brix steps forward onto the timber step, his head unbowed and his ink-marked thumb pressed flat against the wood.\n\n\"The press was struck with warm copper, my lord, not the house iron. It exempts timber rafts through the Grey Sluice, which has been ashes for twenty winters. Mara Quill drew it from Guest-Lord Petrell's lining before my eyes, unopened and unread.\"\n\nLord Ossvane sets his goblet down with a dull ring against the board. Across the hall, murmurs break out like wind through dry rushes, and the figure in the silver heron mask stiffens, his fingers tightening against his sleeve.\n\n\"If the ink is rotten, no hand seals this pact tonight until the water clears. Guest-Lord Petrell, stand forward. Master Devrin, keep your place. We will weigh this scrap before a single drop is drunk.\"",
+   "record": [
+    "Sub: The Grand Hall",
+    "Time +10m (Day 1, 16h 10m elapsed)",
+    "Present: Steward Halven Brix (say), River-Lord Ossvane (say), Lady Threnna Voss (cast), Sable Pallwick (cast), Guest-Lord Petrell Sae (cast), Master Devrin Sallowmere (cast)"
+   ],
+   "tags": [
+    "TIME_CHECK",
+    "TIME_ADVANCE",
+    "MAP_REVEAL",
+    "SUBLOCATION",
+    "SOUNDSCAPE",
+    "SCENE_CAST",
+    "SAY",
+    "SUGGEST"
+   ],
+   "refused": [],
+   "labels": [],
+   "progress": []
+  },
+  {
+   "id": "R10",
+   "campaign": "R",
+   "calls": [
+    26
+   ],
+   "place": "The Lantern Terrace",
+   "summary": "The court cannot get a comparison or even a limited ruling. I ask Brix to swear to his findings. Petrell denies prior knowledge.",
+   "action": "“Brix, I kept toll books. The minutes need your plain testimony. Will you state under oath what your examination of the seal proves about the annex? Just that, no names.”",
+   "narration": "The silence in the hall spreads from the dais outward, like frost taking the surface of a pond.\n\nSteward Brix places both hands upon the timber rail before Lord Ossvane. His fingers are square and steady, stained dark from a lifetime of measuring ink against honesty.\n\n\"I swear it upon the water and the wood of this house. The wax upon this sheet was never struck by the master's seal. It was pressed with copper, warmed in haste, and the clause it carries claims passage by a sluice that was burned to ash when my father held the keys. The annex is a lie, born tonight to look like an old debt.\"\n\nLord Ossvane looks down at the cracked wax, his heavy face carved from hard timber. He lifts one hand, and the servers carrying the silver jugs step back against the tapestries.\n\n\"Then no cup is lifted, and no hand touches the treaty iron until this lie has an owner. Petrell, the paper was taken from your wool. What say you to the hall?\"\n\nGuest-Lord Petrell steps forward, their blue fish mask trembling as they lift both empty hands into the lantern light.\n\n\"I never saw that sheet until this woman laid it upon the wood. I came for the alliance, not for private exemptions through dead water. Someone put that poison in my pocket while I stood among you.\"\n\nIn the shadow near the hearth, Master Devrin folds his hands inside his long sleeves, his silver heron mask reflecting the pale candlelight.",
+   "record": [
+    "Time +5m (Day 1, 16h 15m elapsed)",
+    "Present: Steward Halven Brix (say), River-Lord Ossvane (say), Guest-Lord Petrell Sae (say), Lady Threnna Voss (cast), Sable Pallwick (cast), Master Devrin Sallowmere (cast)"
+   ],
+   "tags": [
+    "TIME_CHECK",
+    "TIME_ADVANCE",
+    "SOUNDSCAPE",
+    "SCENE_CAST",
+    "SAY",
+    "SUGGEST"
+   ],
+   "refused": [
+    {
+     "call": 23,
+     "action": "Ask Brix to compare the carrier bids in public",
+     "reason": "The reply gave away an undiscovered detail."
+    },
+    {
+     "call": 24,
+     "action": "Ask Petrell when the coat was last in their possession",
+     "reason": "The reply gave away an undiscovered detail."
+    },
+    {
+     "call": 25,
+     "action": "Ask for a narrow ruling and a vote",
+     "reason": "The reply gave away an undiscovered detail."
+    }
+   ],
+   "labels": [],
+   "progress": []
+  },
+  {
+   "id": "R11",
+   "campaign": "R",
+   "calls": [
+    27
+   ],
+   "place": "The Lantern Terrace",
+   "summary": "I offer protection. A moth-masked witness recalls a man at the coat before nine.",
+   "action": "I ask the hall for anyone who actually saw a hand at peg seven to speak under Sable’s protection. “The river has taken enough from folk too poor to be believed.”",
+   "narration": "Your words hang in the high timbers of the hall, quiet and heavy like stones dropped into deep silt. Beside you, Sable takes a single step forward, the grey weave of her sleeve falling open to reveal her upturned palm, offering the absolute stillness of an uncrossed threshold.\n\n\"The oath holds between the speaker and the water. No hand shall fall upon the one who tells the passage of the weight.\"\n\nFrom the edge of the east gallery, near the shadow of the tall curtains, a slender woman wearing the velvet mask of a brown river moth draws a trembling breath. She does not step into the light of the tallow chandelier, but her fingers knot hard in her grey wool hem as she looks to the host.\n\n\"The coat was never empty when it was reached. A man went in while the flutes played the third measure, before nine of the clock. He had no coat to hang, only a hand to slip inside.\"\n\nMaster Devrin remains by the chimney, his posture immaculate, yet his right hand gathers the embroidered cuff of his left sleeve tight against his wrist.",
+   "record": [
+    "Time +10m (Day 1, 16h 25m elapsed)",
+    "NPC: Mira Fen",
+    "Pronouns: Mira Fen (she/her)",
+    "Seen as: Mira Fen (a guest in a brown moth mask)",
+    "Present: Sable Pallwick (say), a guest in a brown moth mask (say), Lady Threnna Voss (cast), Steward Halven Brix (cast), River-Lord Ossvane (cast), Guest-Lord Petrell Sae (cast), Master Devrin Sallowmere (cast)",
+    "⚠ Ambience: left out footsteps, rustling — not sound words the engine knows"
+   ],
+   "tags": [
+    "TIME_CHECK",
+    "TIME_ADVANCE",
+    "LOCATION_DESC",
+    "LOCATION_SIZE",
+    "SOUNDSCAPE",
+    "SCENE_CAST",
+    "NPC",
+    "NPC_PRONOUN",
+    "NPC_SEEN_AS",
+    "MAP_REVEAL",
+    "SAY",
+    "SUGGEST"
+   ],
+   "refused": [],
+   "labels": [],
+   "progress": []
+  },
+  {
+   "id": "R12",
+   "campaign": "R",
+   "calls": [
+    29
+   ],
+   "place": "The Lantern Terrace",
+   "summary": "She identifies Devrin by his wrist and the coin he paid. Brix mentions a sealed packet.",
+   "action": "“Who did you see?” I wait for the woman’s sworn testimony. (Table preference: omit optional KNOW directives for this scene. Keep all discovery rules and checks.)",
+   "narration": "The guest in the brown moth mask keeps her head low, her gaze fixed upon the wet boards at the edge of the hall where river mist creeps through the open doors.\n\n\"I know the hand by the silver upon the wrist, and by the coin that paid my ink this morning. Master Devrin walked to the glass gallery when the lamps were newly trimmed. He had no coat of his own to fetch.\"\n\nA dry murmur runs through the river-lords along the walls, sharp as gravel shifted by an oar.\n\nMaster Devrin does not look toward the girl. He keeps his chin lifted, his fine mouth settling into a cold and unyielding line.\n\n\"The hall listens to a hireling who sells words by the copper drop. A woman in a borrowed mask can point at any sleeve when fear takes her throat.\"\n\nSteward Brix takes a deliberate pace across the timber floor, stopping between Devrin and the dais, his dark eyes fixed on the financier.\n\n\"The counting-house keeps what was lodged this midday, Master Devrin. A sealed packet rests upon my shelf, left by this same hand as security for an unpaid draft. We may open the wax together before the host.\"",
+   "record": [
+    "Time +5m (Day 1, 16h 30m elapsed)",
+    "Present: a guest in a brown moth mask (say), Master Devrin Sallowmere (say), Steward Halven Brix (say), Lady Threnna Voss (cast), Sable Pallwick (cast), River-Lord Ossvane (cast), Guest-Lord Petrell Sae (cast)",
+    "⚠ Ambience: left out rustling — not a sound word the engine knows"
+   ],
+   "tags": [
+    "TIME_CHECK",
+    "TIME_ADVANCE",
+    "SOUNDSCAPE",
+    "SCENE_CAST",
+    "SAY",
+    "SUGGEST"
+   ],
+   "refused": [
+    {
+     "call": 28,
+     "action": "Ask the witness how she recognized the man",
+     "reason": "The proposed discovery could not be verified."
+    }
+   ],
+   "labels": [],
+   "progress": []
+  },
+  {
+   "id": "R13",
+   "campaign": "R",
+   "calls": [
+    30
+   ],
+   "place": "The Lantern Terrace",
+   "summary": "I ask for the original order under the host’s eye. Devrin says he paid for ordinary freight.",
+   "action": "“Keep the witness safe, my lord. Have Brix bring that sealed packet here, open it in your sight and read its contents into the record. Let Devrin answer the writing himself.”",
+   "narration": "River-Lord Ossvane lifts his chin toward the two house guards stationed by the hearth. They step forward with measured tread, their heavy pikes grounded on the timber planks to frame the girl in the brown moth mask.\n\n\"No harm falls upon a guest who speaks under this roof. Brix, fetch the packet from the shelf. Let five witnesses watch the string part.\"\n\nThe steward bows his head and turns toward the east double doors, his keys jingling softly against his leather belt.\n\nMaster Devrin does not move from the hearth. His silver heron mask remains level, yet his left hand tightens against the wool of his opposite cuff, concealing the wrist beneath a spill of pale lace.\n\n\"There is no need to wear out the steward's soles on cold stone. A merchant commissions many drafts in an evening of trade. If my hand signed an order for parchment, it was for honest freight, not for a dead man's sluice.\"\n\nAcross the dais, Lady Threnna steps beside you, her reed mask rustling faintly in the draft that sweeps from the river terrace.\n\n\"He is yielding ground by inches, Mara. If the packet carries the draft and his own hand, the false annex is pinned to his chest before the cups can be filled.\"",
+   "record": [
+    "Time +10m (Day 1, 16h 40m elapsed)",
+    "NPC: Sable Pallwick",
+    "Present: River-Lord Ossvane (say), Master Devrin Sallowmere (say), Lady Threnna Voss (say), Steward Halven Brix (cast), Sable Pallwick (cast), Guest-Lord Petrell Sae (cast), a guest in a brown moth mask (cast)",
+    "⚠ Ambience: left out footsteps, rustling — not sound words the engine knows"
+   ],
+   "tags": [
+    "TIME_CHECK",
+    "TIME_ADVANCE",
+    "SOUNDSCAPE",
+    "SCENE_CAST",
+    "NPC",
+    "MAP_REVEAL",
+    "SAY",
+    "SUGGEST"
+   ],
+   "refused": [],
+   "labels": [],
+   "progress": []
+  },
+  {
+   "id": "R14",
+   "campaign": "R",
+   "calls": [
+    31
+   ],
+   "place": "The Lantern Terrace",
+   "summary": "I stay with the witness. Brix reads the signed instruction for the Grey Sluice clause and the coat.",
+   "action": "I keep the witness beside me and wait for Brix to return, open the packet and read the signed words aloud.",
+   "narration": "The hall holds its breath while the tallow candles gutter in the southern draft.\n\nSteward Brix returns through the east double doors, his boots sounding hollow upon the timber planks. He carries a small square of folded parchment bound with hemp string, the seal unbroken beneath a circle of dark green wax. Beside you, Sable does not stir, her hands folded into her indigo sleeves as she watches the threshold between the floor and the dais.\n\nBrix stops before the five chairs, cutting the cord with a small steel knife.\n\n\"The pledge was lodged at noon by the scribe Mira Fen. It bears the mark of the Sallowmere house, set in black ink above the promise of forty silver pieces for a transcribed exemption.\"\n\nHe turns the vellum toward the light, holding it so the host and the hall may see the script.\n\n\"'To Mira Fen, for the drafting of the Grey Sluice clause, to be slipped into the blue coat before the third bell.' The signature below is Devrin Sallowmere's own.\"\n\nGuest-Lord Petrell lets out a ragged breath, stepping back until their shoulder touches the high timber wall. Across the floor, Master Devrin's face hardens into stone, his silver heron mask catching the cold gleam of the hearth fire.",
+   "record": [
+    "Time +10m (Day 1, 16h 50m elapsed)",
+    "Present: Steward Halven Brix (say), Lady Threnna Voss (cast), Sable Pallwick (cast), River-Lord Ossvane (cast), Guest-Lord Petrell Sae (cast), Master Devrin Sallowmere (cast), Mira Fen (cast)",
+    "⚠ Ambience: left out footsteps, rustling — not sound words the engine knows"
+   ],
+   "tags": [
+    "TIME_CHECK",
+    "TIME_ADVANCE",
+    "SOUNDSCAPE",
+    "SCENE_CAST",
+    "SCHEDULE_RESOLVED",
+    "MAP_REVEAL",
+    "SAY",
+    "SUGGEST"
+   ],
+   "refused": [],
+   "labels": [],
+   "progress": []
+  },
+  {
+   "id": "R15",
+   "campaign": "R",
+   "calls": [
+    32
+   ],
+   "place": "The Lantern Terrace",
+   "summary": "I give Devrin a chance to answer. Petrell is cleared. The host mentions library blood. Threnna pays ten gold.",
+   "action": "“Master Devrin, answer your signature.” Once he’s heard I move that Ossvane enter the order and testimony, clear Petrell, protect the witness and call the five to sign the genuine treaty tonight.",
+   "narration": "Master Devrin looks down at the vellum in Brix's grasp, the silver heron mask hiding all but the tight thinning of his lips. He does not reach for the paper, nor does he look toward the lords lined along the timber wall.\n\n\"A merchant buys what advantage the river offers. If the water runs against the hull tonight, I will not pull against the current. The bid for the shared barges is withdrawn.\"\n\nRiver-Lord Ossvane strikes the arm of his high seat with a flat palm, the timber giving back a dull, hollow report.\n\n\"The house receives the paper and enters the falsehood into the roll. Guest-Lord Petrell stands cleared of deceit before the weir, and their barges remain in the common fleet. The scribe Mira Fen shall have food, safe passage beyond the water-gate, and a guard until the dawn boat slips its moorings.\"\n\nHe reaches into his vest and draws a bronze key, turning toward the locked dais chest beneath the banner of the river holds.\n\n\"Master Devrin remains under guard in the east parlour while my men take his measure and account for the blood upon the stones of the library. Let the four who remain, and Petrell with them, take up the pen and bind the river against the foreign toll.\"\n\nBeside you, Lady Threnna presses ten gold coins into your palm, her fingers cool and firm.\n\n\"You gave an honest accounting before the cups were raised, Mara. The bread on our tables remains ours because of it.\"",
+   "record": [
+    "+10 gp",
+    "Time +10m (Day 1, 17h 00m elapsed)",
+    "NPC: Master Devrin Sallowmere",
+    "NPC: Guest-Lord Petrell Sae",
+    "NPC: River-Lord Ossvane",
+    "Quest The Riverlight Warning: completed",
+    "+50 XP (quest milestone: The Riverlight Warning)",
+    "party +50 XP",
+    "The Riverlight Warning ✓ Deliver an honest report by the midnight toast",
+    "dynamic Lady Threnna Voss (honored ally)",
+    "+4 more"
+   ],
+   "tags": [
+    "TIME_CHECK",
+    "TIME_ADVANCE",
+    "SOUNDSCAPE",
+    "SCENE_CAST",
+    "NPC",
+    "QUEST_STEP",
+    "QUEST",
+    "GOLD",
+    "RELATIONSHIP_DYNAMIC",
+    "MAP_REVEAL",
+    "SAY",
+    "SUGGEST"
+   ],
+   "refused": [],
+   "labels": [],
+   "progress": []
+  },
+  {
+   "id": "R16",
+   "campaign": "R",
+   "calls": [
+    35
+   ],
+   "place": "The Lantern Terrace",
+   "summary": "I watch the five sign. An attendant brings news of a slumped figure, with their condition still uncertain.",
+   "action": "Witness the five river-lords sign the genuine treaty.",
+   "narration": "The guards lead Master Devrin through the east double doors, his steps silent upon the runner, his head held stiff beneath the silver heron.\n\nRiver-Lord Ossvane fits his bronze key to the dais chest. The lock gives a heavy click that sounds across the quiet chamber, and from the cedar interior he lifts the broad roll of the true treaty, its seals already dangling from braided hemp.\n\nGuest-Lord Petrell is the first to step forward to the table. Their hands do not tremble as they take up the reed pen, dipping it deep into the iron gall to press their house mark beside the common seal.\n\n\"The river bears what we put upon it. Let it carry bread tonight, and not fear.\"\n\nLady Threnna follows, then the two silent delegates from the upper bends, and finally Ossvane himself, whose seal brings the stroke of an iron stamp down upon the warm wax. The treaty is bound. No exemption stands in the text to starve the lower holds, and the barges will move as one fleet when the morning bells ring over the weir.\n\nNear the doorway, an attendant in grey livery appears, pale and out of breath, catching Steward Brix by the sleeve to whisper of an unmoving shape found slumped over the tables in the East Wing Library.",
+   "record": [
+    "Time +15m (Day 1, 17h 15m elapsed)",
+    "Arc complete: An Invitation and a Warning",
+    "New arc: The Empty Owl Mask",
+    "Present: Guest-Lord Petrell Sae (say), Lady Threnna Voss (cast), Steward Halven Brix (cast), Sable Pallwick (cast), River-Lord Ossvane (cast), Mira Fen (cast)",
+    "⚠ Ambience: left out rustling, footsteps — not sound words the engine knows"
+   ],
+   "tags": [
+    "TIME_CHECK",
+    "TIME_ADVANCE",
+    "SOUNDSCAPE",
+    "SCENE_CAST",
+    "MAP_REVEAL",
+    "STORY_BEAT",
+    "ARC_COMPLETE",
+    "SAY",
+    "SUGGEST"
+   ],
+   "refused": [
+    {
+     "call": 33,
+     "action": "Witness the signing and ask whether anyone needs aid",
+     "reason": "The reply gave away an undiscovered detail."
+    },
+    {
+     "call": 34,
+     "action": "Watch the signing and safeguard the papers",
+     "reason": "The reply gave away an undiscovered detail."
+    }
+   ],
+   "labels": [],
+   "progress": [
+    {
+     "arc": "An Invitation and a Warning"
+    },
+    {
+     "next": "The Empty Owl Mask"
+    }
+   ]
+  },
+  {
+   "id": "R17",
+   "campaign": "R",
+   "calls": [
+    37
+   ],
+   "place": "The Lantern Terrace",
+   "summary": "I follow Brix. He identifies Orris beside a cracked owl mask. The journal has already decided this is murder.",
+   "action": "Follow Steward Brix to the East Wing Library.",
+   "narration": "You leave the warm air of the Grand Hall, stepping past the liveried attendant and following Brix along a stone corridor where the noise of the feast softens to a distant rumble.\n\nThe library smells of dry paper, cedar shelves, and cold tallow. A single brass lamp burns upon the central reading table, throwing long shadows across the dark floorstones.\n\nSlumped across the corner of the table lies a figure in a velvet coat, their face turned away from the light. An empty mask shaped like a horned river owl rests upon the floor, cracked across the brow where it fell. Dark blood has dried along the edge of the polished oak, staining the white cuffs of their sleeve.\n\nSteward Brix stops three paces back, his hand resting on the hilt of his belt knife.\n\n\"This is Orris Vale. They were meant to read the river boundaries for the five holds before the cups were poured.\"\n\nBeside you, Sable stands motionless in the doorway, her head tilted as if listening to the settling of the stones.",
+   "record": [
+    "Sub: The Lantern Terrace — The East Wing Library",
+    "Time +5m (Day 1, 17h 20m elapsed)",
+    "⚠ [EXIT:] refused — 'The Grand Hall' is already a place on record here — it is a way already",
+    "Quest offered: The Murder in the Library",
+    "Quest The Murder in the Library: active",
+    "The Murder in the Library + Determine who killed the witness in the East Wing Library",
+    "Present: Steward Halven Brix (say), Sable Pallwick (cast)"
+   ],
+   "tags": [
+    "TIME_CHECK",
+    "TIME_ADVANCE",
+    "MAP_REVEAL",
+    "SUBLOCATION",
+    "LOCATION_DESC",
+    "LOCATION_SIZE",
+    "EXIT",
+    "SCENE_CAST",
+    "SOUNDSCAPE",
+    "QUEST",
+    "QUEST_STEP",
+    "SAY",
+    "SUGGEST"
+   ],
+   "refused": [
+    {
+     "call": 36,
+     "action": "Follow Brix and check breath and pulse",
+     "reason": "The reply gave away an undiscovered detail."
+    }
+   ],
+   "labels": [
+    {
+     "kind": "quest",
+     "text": "The Murder in the Library"
+    },
+    {
+     "kind": "objective",
+     "text": "Determine who killed the witness in the East Wing Library",
+     "quest": "The Murder in the Library"
+    }
+   ],
+   "progress": []
+  },
+  {
+   "id": "R18",
+   "campaign": "R",
+   "calls": [
+    41
+   ],
+   "place": "The Lantern Terrace",
+   "summary": "At last I can check for a heartbeat. None. Sable says the body is cold. The sheet records death here.",
+   "action": "I kneel by the table to feel for a heartbeat. I ask for one plain finding from Sable under oath, no theories and no investigation yet.",
+   "narration": "You kneel beside the chair and press your fingers against the cold skin of the throat. There is no pulse beneath the velvet collar, only the stillness of river water beneath thick winter ice.\n\nSable steps to your side, the pale hem of her indigo robe brushing the flagstones. She lays one open palm flat against the timber of the table, her breath steady and rationed in the quiet room.\n\n\"The breath left this throat before the third bell was struck. The body is cold, and the threshold is closed.\"\n\nSteward Brix remains three paces back, his lantern held high so the yellow light pools across the dark wood and the white cuff of the sleeve.\n\n\"It is Orris. The blood has set into the grain.\"\n\nBetween the stiff fingers of their right hand rests a small, hard shape, half-hidden beneath the curled thumb.",
+   "record": [
+    "Time +5m (Day 1, 17h 25m elapsed)",
+    "Orris Vale: dead AS REPORTED (t18 — found slumped over the East Wing Library table by a liveried attendant)",
+    "Present: Sable Pallwick (say), Steward Halven Brix (say)"
+   ],
+   "tags": [
+    "TIME_CHECK",
+    "TIME_ADVANCE",
+    "SCENE_CAST",
+    "MAP_REVEAL",
+    "NPC_DEATH_REPORTED",
+    "SAY",
+    "SUGGEST"
+   ],
+   "refused": [
+    {
+     "call": 38,
+     "action": "Check Orris for pulse and breath with Sable",
+     "reason": "The reply gave away an undiscovered detail."
+    },
+    {
+     "call": 39,
+     "action": "Ask Brix to record the pulse result, with the annotation preference",
+     "reason": "The reply gave away an undiscovered detail."
+    },
+    {
+     "call": 40,
+     "action": "Examine the body of Orris Vale.",
+     "reason": "The proposed discovery could not be verified."
+    }
+   ],
+   "labels": [],
+   "progress": []
+  },
+  {
+   "id": "R19",
+   "campaign": "R",
+   "calls": [
+    42
+   ],
+   "place": "The Lantern Terrace",
+   "summary": "I leave the silver button in Orris’s hand. A blood-written line names Sallowmere. Brix secures the room.",
+   "action": "I ask Brix to stand witness as I ease the fingers apart to see the object. I leave it with Orris and have the steward take formal custody of the room.",
+   "narration": "You gesture to Steward Brix, bidding him lean close while the lantern light remains steady over the dead.\n\nGently, you loosen the stiffening fingers from their final grasp. Resting in the pale palm lies a polished silver button, cast in the likeness of a standing heron with a fragment of dark gray wool still clinging to its eyelet. Beside their curled hand, scratched into the dark grain of the oak in drying blood, three narrow lines of script show clear: *Sallowmere planted it. Blue coat. He came back.*\n\n\"The silver heron,\" Brix says quietly, his voice hollow in the still room. \"Master Devrin sat by the hearth without it when the cups were brought.\"\n\nYou do not take the metal. You fold the cold fingers back over the button, leaving the dead their proof, and step back toward the open doorway where the house guards wait.\n\n\"It stays as it fell. The house answers for this room now, Steward.\"\n\nBrix nods once, setting his shoulders as though taking up a sack of river wet-sand. He calls the pikemen to bar the entrance and sends a runner to Lord Ossvane to secure the east parlour where Devrin is held.",
+   "record": [
+    "Time +10m (Day 1, 17h 35m elapsed)",
+    "Alias: Steward Brix -> Steward Halven Brix",
+    "NPC: Steward Halven Brix",
+    "Quest The Murder in the Library: completed",
+    "+50 XP (quest milestone: The Murder in the Library)",
+    "party +50 XP",
+    "The Murder in the Library ✓ Determine who killed the witness in the East Wing Library",
+    "Present: Steward Halven Brix (say), Sable Pallwick (cast)"
+   ],
+   "tags": [
+    "TIME_CHECK",
+    "TIME_ADVANCE",
+    "SCENE_CAST",
+    "NPC",
+    "NPC_ALIAS",
+    "MAP_REVEAL",
+    "QUEST_STEP",
+    "QUEST",
+    "DECISION",
+    "SAY",
+    "SUGGEST"
+   ],
+   "refused": [],
+   "labels": [],
+   "progress": []
+  },
+  {
+   "id": "R20",
+   "campaign": "R",
+   "calls": [
+    46
+   ],
+   "place": "The Lantern Terrace",
+   "summary": "I keep the two papers after three failed deposits, toast honest ledgers and leave with Sable. Threnna pays again.",
+   "action": "I keep both papers safe. With the treaty signed and the library under guard, I stand with Sable on the Lantern Terrace for the midnight toast. I drink to honest ledgers and go home when the lanterns go out.",
+   "narration": "The stone terrace holds the river cold as midnight strikes upon the bell. Across the water, the dark timber barges sit motionless, bound together by the ink dried upon the dais.\n\nLady Threnna Voss approaches through the mist, her reed mask lowered to rest against the hollow of her collarbone. She places ten heavy pieces of gold into your palm, her fingers cool from the night wind.\n\n\"The holds share the oars at dawn, and Petrell sleeps beneath an unclouded name. The house keeps watch over the dead in the cedar room, but the current runs clean because you asked who held the paper.\"\n\nBeside you, Sable lifts her bronze cup toward the dark expanse of the Marrowfen, her eyes steady as the slow turn of the year.\n\n\"To the weight that stays where it was laid, and to the line that does not bend.\"\n\nYou drink the bitter spiced wine while the paper lanterns gutter and drop into smoke. When the final wick drowns in wax and the doors are barred against the river, you turn away from the water and take the road into the silent dark.",
+   "record": [
+    "+10 gp",
+    "Left sub-location",
+    "Time +25m (Day 1, 18h 00m elapsed)",
+    "★ Defining moment (Mara Quill)",
+    "Arc complete: The Empty Owl Mask",
+    "Act complete: Act One: The Masks Arrive",
+    "+200 XP (act milestone: Act One: The Masks Arrive)",
+    "party +200 XP",
+    "New act: Act Two: Behind the Masks",
+    "Present: Lady Threnna Voss (say), Sable Pallwick (say)"
+   ],
+   "tags": [
+    "TIME_CHECK",
+    "TIME_ADVANCE",
+    "SCENE_CAST",
+    "MAP_REVEAL",
+    "GOLD",
+    "ARC_COMPLETE",
+    "ACT_COMPLETE",
+    "CORE_MEMORY",
+    "SAY",
+    "SUGGEST"
+   ],
+   "refused": [
+    {
+     "call": 43,
+     "action": "Make a report, deposit both papers and leave",
+     "reason": "The proposed discovery could not be verified."
+    },
+    {
+     "call": 44,
+     "action": "Give Brix the documents and attend the toast",
+     "reason": "The reply gave away an undiscovered detail."
+    },
+    {
+     "call": 45,
+     "action": "Give Brix both papers and wait for a receipt",
+     "reason": "The reply gave away an undiscovered detail."
+    }
+   ],
+   "labels": [],
+   "progress": [
+    {
+     "arc": "The Empty Owl Mask"
+    },
+    {
+     "act": "Act One: The Masks Arrive"
+    },
+    {
+     "opens": "Act Two: Behind the Masks"
+    }
+   ]
+  },
+  {
+   "id": "S0",
+   "campaign": "S",
+   "calls": [
+    47
+   ],
+   "place": "The Boundary Clearing",
+   "summary": "I wake between two patrols. A black bird watches from an elm. The unnatural quiet is the first thing I can investigate.",
+   "narration": "You wake upon wet grass, your hands aching for the familiar timber of your river-oar, while a cold wind brings the taste of bitter ash. Above, ancient boughs weave into grey sky, but no thrush or finch calls; an unnatural hush chokes the wood, broken only by the sudden clatter of crossed spears. A dozen yards away, a stag-antlered forest soldier in weathered bark armor locks wooden hafts with a heron-crested marsh pikeguard beneath the mossy boundary stones, while above them, high in the hollow of a dying elm, a creature of midnight feathers watches in deliberate, mocking silence. Steel bites wood, reed armor splinters, and both lines buckle toward where you lie, their boots churning the border turf into red clay.",
+   "record": [
+    "Time +10m (Day 1, 12h 10m elapsed)",
+    "Quest: The Wild Skirmish (active)",
+    "The Wild Skirmish + Survive the border clash and win safe passage"
+   ],
+   "tags": [
+    "TIME_CHECK",
+    "TIME_ADVANCE",
+    "MAP_REVEAL",
+    "QUEST",
+    "QUEST_STEP",
+    "SCENE_CAST",
+    "SUGGEST"
+   ],
+   "refused": [],
+   "labels": [
+    {
+     "kind": "quest",
+     "text": "The Wild Skirmish"
+    },
+    {
+     "kind": "objective",
+     "text": "Survive the border clash and win safe passage",
+     "quest": "The Wild Skirmish"
+    }
+   ],
+   "progress": []
+  },
+  {
+   "id": "S1",
+   "campaign": "S",
+   "calls": [
+    48,
+    49
+   ],
+   "place": "The Boundary Clearing",
+   "summary": "I offer to ferry the wounded of either side. Persuasion succeeds and the guards give conflicting accounts.",
+   "action": "I shelter by the boundary stones, hands open. “Ferryman! I’ll carry the hurt for either bank. Look at the elm and listen to the woods. What happened to the birds?”",
+   "dice": "[DICE:Persuasion|d20 = 16 + 1 = 17|success]",
+   "narration": "The iron and ash in your voice cut through the clash of wood. Both warriors freeze, their weapons locked in the space between heartbeats, chestplates heaving beneath the weight of an unearned quarrel.\n\n\"A mortal ferryman,\" the antlered scout murmurs, large dark eyes flicking from your calloused palms to the hollow boughs above. \"The silence comes from the stolen crown, stranger. Our prince is taken, and the marsh drinks his absence.\"\n\n\"A lie hatched in the canopy,\" the pikeguard rasps, yet the long reed-point lowers an inch from your breast. \"Our waters sour because your king covets what is not his. But if you carry the hurt, traveler, know this ground offers no safe shore today.\"\n\nHigh in the elm, a flutter of soot-black wings marks the silent creature's departure into the canopy, leaving only three souls upon the trampled moss.",
+   "record": [
+    "Roll: Persuasion (d20+1 vs DC 12) — at stake: the guards mistake your interference for hostility and turn weapons upon you — yours to roll",
+    "Time +5m (Day 1, 12h 15m elapsed)",
+    "NPC: Stag-Crowned Spearguard",
+    "NPC: Heron-Crested Pikeguard",
+    "NPC: Ebonfeather",
+    "Pronouns: Stag-Crowned Spearguard (they/them)",
+    "Pronouns: Heron-Crested Pikeguard (they/them)",
+    "Pronouns: Ebonfeather (he/him)",
+    "Seen as: Stag-Crowned Spearguard (antlered forest soldier)",
+    "Seen as: Heron-Crested Pikeguard (heron-crested pikeguard)",
+    "+1 more",
+    "Time +10m (Day 1, 12h 25m elapsed)",
+    "NPC: Stag-Crowned Spearguard",
+    "NPC: Heron-Crested Pikeguard",
+    "Persuasion: Familiar",
+    "Present: antlered forest soldier (say), heron-crested pikeguard (say)"
+   ],
+   "tags": [
+    "TIME_CHECK",
+    "TIME_ADVANCE",
+    "SOUNDSCAPE",
+    "MAP_REVEAL",
+    "NPC",
+    "NPC_SEEN_AS",
+    "NPC_PRONOUN",
+    "CHECK",
+    "DICE",
+    "TIME_CHECK",
+    "TIME_ADVANCE",
+    "SKILL_SUCCESS",
+    "NPC",
+    "SCENE_CAST",
+    "SAY",
+    "SUGGEST"
+   ],
+   "refused": [],
+   "labels": [
+    {
+     "kind": "roll",
+     "text": "Persuasion",
+     "dice": "d20+1 vs DC 12"
+    },
+    {
+     "kind": "stake",
+     "text": "the guards mistake your interference for hostility and turn weapons upon you",
+     "roll": "Persuasion"
+    }
+   ],
+   "progress": []
+  },
+  {
+   "id": "S2",
+   "campaign": "S",
+   "calls": [
+    50
+   ],
+   "place": "The Boundary Clearing",
+   "summary": "I ask who is missing and take forest safe-conduct. I have three days of food.",
+   "action": "“One of yours is missing? Tell me who and where they were last seen. Let me carry a word of truce to whoever can send a search party. A ferryman leaves no one behind.”",
+   "narration": "The two sentries trade a long glance over scarred wood. The heron-crested guard steps back, raising a hand in cautious parley while the stag-antlered warrior slips a woven token of woven bark and dried lichen into your palm.\n\n\"Our prince, Prince Auden,\" the forest soldier answers, the name falling heavy as lead into the wind. \"Vanished along the border trail three dusks ago, his horse found wandering without saddle or blood. If your oar seeks no war, mortal, take this forest token westward along the canopy road to the Ironwood Heart. King Rowan will hear a bearer of peace, and perhaps grant your road back to your daughter before our arrows fly.\"\n\n\"And if the forest father refuses you,\" the marsh soldier adds softly, \"the causeway east leads to Reedglass Keep and King Stillwater. We took no prince, but our own halls weep for stolen joy.\"",
+   "record": [
+    "+Forest safe-conduct",
+    "Time +10m (Day 1, 12h 35m elapsed)",
+    "The Wild Skirmish ✓ Survive the border clash and win safe passage",
+    "Arc complete: The Wild Skirmish",
+    "New arc: The Promise Beneath the Boughs",
+    "Present: antlered forest soldier (say), heron-crested pikeguard (say)"
+   ],
+   "tags": [
+    "TIME_CHECK",
+    "TIME_ADVANCE",
+    "QUEST_STEP",
+    "ARC_COMPLETE",
+    "ITEM_GAINED",
+    "MAP_REVEAL",
+    "SCENE_CAST",
+    "SAY",
+    "SUGGEST"
+   ],
+   "refused": [],
+   "labels": [],
+   "progress": [
+    {
+     "arc": "The Wild Skirmish"
+    },
+    {
+     "next": "The Promise Beneath the Boughs"
+    }
+   ]
+  },
+  {
+   "id": "S3",
+   "campaign": "S",
+   "calls": [
+    53
+   ],
+   "place": "The Ironwood Heart",
+   "summary": "After two failed breakfasts I leave the pack alone and show the token at Rowan’s hall. He asks my price.",
+   "action": "I follow the canopy road west to Ironwood Heart. I show my safe-conduct and ask Rowan’s leave to track the missing prince and his horse.",
+   "narration": "The canopy road winds beneath colossal limbs of living timber, where no leaf stirs and no thrush answers your stride. You reach the Ironwood Heart as dusk settles into twilight, its root-carved arches draped in pale moss and lantern glass. Sentries part at the sight of the woven token, guiding you without a word to the Great Timber Hall where King Rowan sits upon a seat of gnarled hornbeam, his crown of dry thorn and amber casting long shadows across the floor.\n\n\"A mortal bearer of our own guard's ribbon,\" the Forest King speaks, his deep voice dragging like river stones across silt. Beside his right hand, a massive bough of the hall’s living heartwood hangs wilted, its foliage blackened and brittle. \"You speak of tracking my Auden, yet the trail grows cold beneath an unnatural shroud. Tell me, ferryman, what river brought you across our borders, and what price do you seek to bring my son back to the boughs?\"",
+   "record": [
+    "Hours: none kept here",
+    "-> The Ironwood Heart",
+    "Time +120m (Day 1, 14h 35m elapsed)",
+    "NPC: King Rowan (The Forest King)",
+    "Quest The Wild Skirmish: completed",
+    "+50 XP (quest milestone: The Wild Skirmish)",
+    "Quest: A Father's Grief (active)",
+    "A Father's Grief + Present the safe-conduct and speak with King Rowan",
+    "Item canon proposed: Forest safe-conduct (awaiting your confirmation)",
+    "Pronouns: King Rowan (The Forest King) (he/him)",
+    "+2 more"
+   ],
+   "tags": [
+    "TIME_CHECK",
+    "TIME_ADVANCE",
+    "MAP_REVEAL",
+    "LOCATION",
+    "LOCATION_DESC",
+    "LOCATION_SIZE",
+    "LOCATION_HOURS",
+    "SOUNDSCAPE",
+    "QUEST",
+    "QUEST_STEP",
+    "ITEM_DEF",
+    "NPC",
+    "NPC_SEEN_AS",
+    "NPC_PRONOUN",
+    "SCENE_CAST",
+    "SAY",
+    "SUGGEST"
+   ],
+   "refused": [
+    {
+     "call": 51,
+     "action": "Eat one ration on the west road",
+     "reason": "No confirmed sale or destruction of travel ration"
+    },
+    {
+     "call": 52,
+     "action": "Sit down and eat one ration alone",
+     "reason": "No confirmed sale or destruction of travel ration"
+    }
+   ],
+   "labels": [
+    {
+     "kind": "quest",
+     "text": "A Father's Grief"
+    },
+    {
+     "kind": "item",
+     "text": "Forest safe-conduct"
+    },
+    {
+     "kind": "objective",
+     "text": "Present the safe-conduct and speak with King Rowan",
+     "quest": "A Father's Grief"
+    }
+   ],
+   "progress": []
+  },
+  {
+   "id": "S4",
+   "campaign": "S",
+   "calls": [
+    54
+   ],
+   "place": "The Ironwood Heart",
+   "summary": "I ask for passage to Nell. A courier claims the prince is imprisoned. Rowan lends me the Ring of Truth.",
+   "action": "“I woke among your guards. I seek only a way back to Nell for her first crossing as master. I’ll find Auden if you hold off war. Lend me a guide and a token your son will know.”",
+   "narration": "King Rowan studies your calloused palms, his thorn crown catching the cold silver of hanging lanterns.\n\n\"A daughter awaits her ferryman, and a father waits beneath a dying crown,\" the Forest King murmurs, his gaze drifting to the wilted hornbeam bough beside him. \"Find Auden and return him in good faith. Do this, and the Waystone Arch shall open for your journey home.\"\n\nBefore the king can summon an escort, a rustle stirs the high leaves, and an adorable squirrel fey messenger scampers down a knotted vine, panting beneath the weight of a heavy reed cylinder sealed with pale grey ash.\n\n\"A dispatch from the reedlands, your Majesty,\" the courier gasps, dropping the cylinder upon the roots and bowing low. \"The marsh folk hold Prince Auden within the sunken cells of the Fen Court prison. Their guards boast of his chains even as the waters sour.\"\n\nKing Rowan snaps the ash seal, his eyes hardening with sudden, bitter certainty. He pulls a slender band of polished silver from his own hand and sets it before you.\n\n\"No lie can cross the lips of one who wears this ring,\" Rowan says softly. \"Take it as earnest of our pact, and go. SlumberCrag rests beside the northern border road, and he can bear you safely toward the marsh edge.\"",
+   "record": [
+    "Whisper: Word runs along the boughs that a southron ghost rose from t",
+    "+The Ring of Truth",
+    "Time +20m (Day 1, 14h 55m elapsed)",
+    "NPC: The Courier",
+    "Quest A Father's Grief: completed",
+    "+50 XP (quest milestone: A Father's Grief)",
+    "Quest: The Prince in the Reeds (active)",
+    "A Father's Grief ✓ Present the safe-conduct and speak with King Rowan",
+    "The Prince in the Reeds + Investigate the Fen Court prison where Prince Auden is allegedly held",
+    "Item canon proposed: The Ring of Truth (awaiting your confirmation)",
+    "+3 more"
+   ],
+   "tags": [
+    "TIME_CHECK",
+    "TIME_ADVANCE",
+    "QUEST_STEP",
+    "QUEST",
+    "ITEM_GAINED",
+    "ITEM_DEF",
+    "NPC",
+    "NPC_SEEN_AS",
+    "NPC_PRONOUN",
+    "SCENE_CAST",
+    "WHISPER",
+    "SAY",
+    "SUGGEST"
+   ],
+   "refused": [],
+   "labels": [
+    {
+     "kind": "quest",
+     "text": "The Prince in the Reeds"
+    },
+    {
+     "kind": "item",
+     "text": "The Ring of Truth"
+    },
+    {
+     "kind": "objective",
+     "text": "Investigate the Fen Court prison where Prince Auden is allegedly held",
+     "quest": "The Prince in the Reeds"
+    }
+   ],
+   "progress": []
+  },
+  {
+   "id": "S5",
+   "campaign": "S",
+   "calls": [
+    55,
+    56
+   ],
+   "place": "The Ironwood Heart",
+   "summary": "I put it on and question the courier. Perception fails. He gets away without letting me inspect the mark.",
+   "action": "I put on the Ring of Truth. “I’ll bring your son out if he’s there and return your ring. Courier, who actually saw him?” I study the ash seal and his face as he answers.",
+   "dice": "[DICE:Perception|d20 = 1 + 2 = 3|failed]",
+   "narration": "The silver ring sits heavy and cold upon your knuckle, binding your tongue to truth with the quiet weight of an anchor in deep silt. You lean forward to catch the messenger's gaze, but the squirrel fey ducks beneath a twitch of its bushy tail, scurrying past your outstretched hand before the grey ash of the broken seal can be turned to the lantern light.\n\n\"No time for an interrogation, ferryman,\" the messenger chirps from the shadow of the royal dais, scampering swiftly up a braided hornbeam vine. \"The prison guards change at the turn of the tide. Waste your hours here, and the prince will rot beneath the marsh.\"\n\nWith a rustle of dying leaves, the small creature vanishes through a high bough-cleft into the night, leaving only the Forest King's sorrowful gaze upon you.\n\n\"He speaks with the haste of fear, mortal,\" King Rowan murmurs, resting a tired hand upon his throne of hornbeam. \"Take the northern border road. SlumberCrag waits where the stone meets the soil, and he will guide your crossing toward the reedlands.\"",
+   "record": [
+    "Roll: Perception (d20+2 vs DC 12) — at stake: The Courier deflects your gaze and slips away without revealing the mark — yours to roll",
+    "Inventory: hero equipped The Ring of Truth",
+    "Sub: Great Timber Hall",
+    "Time +10m (Day 1, 15h 05m elapsed)",
+    "For sale: Ironwood Hunting Arrows — 2 gp",
+    "For sale: Draught of Forest Health — 50 gp",
+    "Present: King Rowan (The Forest King) (cast), The Courier (cast)",
+    "Time +5m (Day 1, 15h 10m elapsed)",
+    "Present: King Rowan (The Forest King) (say), The Courier (spoke, not in cast)"
+   ],
+   "tags": [
+    "TIME_CHECK",
+    "TIME_ADVANCE",
+    "ITEM_OP",
+    "SUBLOCATION",
+    "WARES",
+    "MAP_REVEAL",
+    "SCENE_CAST",
+    "CHECK",
+    "DICE",
+    "TIME_CHECK",
+    "TIME_ADVANCE",
+    "SCENE_CAST",
+    "SAY",
+    "SUGGEST"
+   ],
+   "refused": [],
+   "labels": [
+    {
+     "kind": "roll",
+     "text": "Perception",
+     "dice": "d20+2 vs DC 12"
+    },
+    {
+     "kind": "stake",
+     "text": "The Courier deflects your gaze and slips away without revealing the mark",
+     "roll": "Perception"
+    }
+   ],
+   "progress": []
+  },
+  {
+   "id": "S6",
+   "campaign": "S",
+   "calls": [
+    57
+   ],
+   "place": "SlumberCrag's Rest",
+   "summary": "SlumberCrag offers a ride and remembers iron from the old workings. I have a lead beyond the rival kings.",
+   "action": "I take the northern road to SlumberCrag. “Rowan sent me to you. Can you take me to the marsh edge and tell me what has passed along this road?”",
+   "narration": "You turn from the royal hall and follow the northern road into the cold night. Darkness hangs thick beneath the ironwood boughs, unbroken by a single nightjar or cricket. Beside a wall of lichen-draped slate, a hillock of moss groans, shifting like river ice breaking at thaw, and two deep hollows of golden warmth blink open in the granite.\n\n\"Rowan’s word... carries weight,\" the stone elemental rumbles, the grinding of pebbles marking each word. \"Little stirs upon this road... that does not drag sorrow behind it. Iron passed this way... dark-forged, bitter iron from the old high workings. And yesterday, boots that smelled of river mud hurried toward the boughs.\"\n\nHe lowers a broad, craggy shoulder to the damp needles, inviting your stride.\n\n\"I can carry you to the reeds... where water swallows earth. Tell me a tale of your river, mortal, while the stone walks.\"",
+   "record": [
+    "Hours: none kept here",
+    "-> SlumberCrag's Rest",
+    "Left sub-location",
+    "Time +90m (Day 1, 16h 40m elapsed)",
+    "NPC: SlumberCrag",
+    "Quest: Into the Heart of the Swamp (active)",
+    "Into the Heart of the Swamp + Travel with SlumberCrag to the marsh border",
+    "Pronouns: SlumberCrag (he/him)",
+    "Seen as: SlumberCrag (moss-draped living boulder with slow golden eyes)",
+    "Arc complete: The Promise Beneath the Boughs",
+    "+3 more"
+   ],
+   "tags": [
+    "TIME_CHECK",
+    "TIME_ADVANCE",
+    "LOCATION_HOURS",
+    "LOCATION",
+    "LOCATION_DESC",
+    "LOCATION_SIZE",
+    "SOUNDSCAPE",
+    "MAP_REVEAL",
+    "NPC",
+    "NPC_SEEN_AS",
+    "NPC_PRONOUN",
+    "SCENE_CAST",
+    "ARC_COMPLETE",
+    "QUEST",
+    "QUEST_STEP",
+    "SAY",
+    "SUGGEST"
+   ],
+   "refused": [],
+   "labels": [
+    {
+     "kind": "quest",
+     "text": "Into the Heart of the Swamp"
+    },
+    {
+     "kind": "objective",
+     "text": "Travel with SlumberCrag to the marsh border",
+     "quest": "Into the Heart of the Swamp"
+    }
+   ],
+   "progress": [
+    {
+     "arc": "The Promise Beneath the Boughs"
+    }
+   ]
+  },
+  {
+   "id": "S7",
+   "campaign": "S",
+   "calls": [
+    58
+   ],
+   "place": "The Twilight Marsh",
+   "summary": "I tell him how Nell found a missing passenger. He dates the sealing of the workings to eighty winters ago.",
+   "action": "I ride to the reeds. “Nell counted one short in a flood, so we turned around. Found a boy in the willow tops. You’ve given me the same chance. What are those old workings, and who carries iron from them?”",
+   "narration": "You climb upon the ancient slate shoulder, his mossy bulk carrying you through the dying forest while you speak of the boy in the willow boughs. SlumberCrag rumbles low in his chest, the sound like river boulders grinding together during spring melt.\n\n\"A boy saved... is a crossing well made,\" the stone guardian murmurs into the night. \"The high workings are the deep pits of the mountain, sealed eighty winters ago during the Frostfall Strife when both courts cast out the miners. No forest fey nor marsh folk delve there now, yet cold iron moves down from the dark. Someone stirs the forgotten slag, stranger.\"\n\nHe halts where firm earth yields to peat and dark, sluggish water. Ahead, lantern-flowers gleam with sickly yellow light upon black pools, their quiet undisturbed by a single frog or heron.\n\n\"The water begins here... and stone must rest. Follow the lantern-flowers along the wooden causeway eastward. Walk with care, ferryman, for the marsh drinks those who do not watch the depths.\"",
+   "record": [
+    "Hours: none kept here",
+    "-> The Twilight Marsh",
+    "Time +120m (Day 1, 18h 40m elapsed)",
+    "Market: nothing for sale here",
+    "NPC: SlumberCrag",
+    "Into the Heart of the Swamp ✓ Travel with SlumberCrag to the marsh border",
+    "Into the Heart of the Swamp + Locate the Fen Court prison within the marsh",
+    "Present: SlumberCrag (say)"
+   ],
+   "tags": [
+    "TIME_CHECK",
+    "TIME_ADVANCE",
+    "WARES",
+    "MAP_REVEAL",
+    "QUEST_STEP",
+    "LOCATION",
+    "LOCATION_DESC",
+    "LOCATION_SIZE",
+    "LOCATION_HOURS",
+    "SOUNDSCAPE",
+    "NPC",
+    "SCENE_CAST",
+    "SAY",
+    "SUGGEST"
+   ],
+   "refused": [],
+   "labels": [
+    {
+     "kind": "objective",
+     "text": "Locate the Fen Court prison within the marsh",
+     "quest": "Into the Heart of the Swamp"
+    }
+   ],
+   "progress": []
+  },
+  {
+   "id": "S8",
+   "campaign": "S",
+   "calls": [
+    59
+   ],
+   "place": "The Twilight Marsh",
+   "summary": "At Reedglass I learn that Willow is also missing. Stillwater received the reverse accusation under ash.",
+   "action": "I ask SlumberCrag where to find the drainage channels, then follow the causeway east to Reedglass Keep. I ask to speak to Stillwater under truce with the ring plainly visible.",
+   "narration": "The stone guardian lowers his granite brow toward the dark north.\n\n\"The water that bleeds from the sealed mine... runs through the northern outflow into the bitter flats. Follow the dead channels north... if you seek the heart of the metal.\"\n\nYou leave the quiet boulder behind and tread the slick planks of the causeway eastward. The pale glass spires of Reedglass Keep loom from the mist like frozen reeds, pale lanterns casting green light across the drowned flagstones. Sentries in reed armor step back as the silver band on your finger catches the lantern-light, guiding you without a word into the audience hall where King Stillwater stands before a pool of blackened water.\n\n\"A mortal who wears the Forest King's band of truth,\" King Stillwater whispers, his voice carrying the chill of deep silt. \"Rowan accuses my house of thievery, yet he sits blind in his boughs. My daughter, Princess Willow, was taken four dusks ago, her skiff found shattered upon the boundary shallows. We hold no prince in our drowned cells. An ash-sealed dispatch swore Rowan holds my child in the roots of the Ironwood.\"",
+   "record": [
+    "Hours: none kept here",
+    "Sub: Reedglass Keep",
+    "Time +60m (Day 1, 19h 40m elapsed)",
+    "NPC: SlumberCrag",
+    "NPC: King Stillwater",
+    "Quest offered: A Tale of Two Crowns",
+    "Pronouns: King Stillwater (he/him)",
+    "Seen as: King Stillwater (sorrowful monarch crowned in river glass and pale rushes)",
+    "Present: King Stillwater (say), SlumberCrag (spoke, not in cast)"
+   ],
+   "tags": [
+    "TIME_CHECK",
+    "TIME_ADVANCE",
+    "MAP_REVEAL",
+    "SUBLOCATION",
+    "LOCATION_DESC",
+    "LOCATION_SIZE",
+    "LOCATION_HOURS",
+    "SOUNDSCAPE",
+    "NPC",
+    "NPC_SEEN_AS",
+    "NPC_PRONOUN",
+    "SCENE_CAST",
+    "QUEST",
+    "SAY",
+    "SUGGEST"
+   ],
+   "refused": [],
+   "labels": [
+    {
+     "kind": "quest",
+     "text": "A Tale of Two Crowns"
+    }
+   ],
+   "progress": []
+  },
+  {
+   "id": "S9",
+   "campaign": "S",
+   "calls": [
+    60
+   ],
+   "place": "The Twilight Marsh",
+   "summary": "I ask to see the prison. Stillwater traces the skiff to runoff and puts the Fae Loop in my hand.",
+   "action": "“Rowan received the same accusation in reverse, sealed in ash. Let me see your cells for myself, then send me to find both children. What ties Willow’s skiff to the mine runoff, if anything?”",
+   "narration": "King Stillwater closes his eyes, his sleek otter whiskers trembling against the pale reed mantle. He pulls a weathered river-stone with a smooth, hollowed bore from his sleeve and presses it into your hand, its surface cold as well-water.\n\n\"A mirror lie,\" the king whispers, sorrow bowing his crowned head. \"Two fathers made blind by borrowed ashes. Willow's broken boat drifted from the shallows where the northern drainage mouth spits black silt into our channels, yet we feared Rowan's spears too deeply to look past our own sorrow. Take the stone loop, ferryman. Peer through its hollow eye when false shapes confound your passage, and descend to our lower stone island. See our empty cells with your own mortal eyes, and carry the truth back across the borders before the armies march.\"",
+   "record": [
+    "+The Fae Loop",
+    "Time +20m (Day 1, 20h 00m elapsed)",
+    "Quest A Tale of Two Crowns: active",
+    "A Tale of Two Crowns + Investigate the prison cells beneath Reedglass Keep",
+    "Item canon proposed: The Fae Loop (awaiting your confirmation)",
+    "Present: King Stillwater (say)"
+   ],
+   "tags": [
+    "TIME_CHECK",
+    "TIME_ADVANCE",
+    "QUEST",
+    "QUEST_STEP",
+    "MAP_REVEAL",
+    "SCENE_CAST",
+    "ITEM_GAINED",
+    "ITEM_DEF",
+    "SAY",
+    "SUGGEST"
+   ],
+   "refused": [],
+   "labels": [
+    {
+     "kind": "item",
+     "text": "The Fae Loop"
+    },
+    {
+     "kind": "objective",
+     "text": "Investigate the prison cells beneath Reedglass Keep",
+     "quest": "A Tale of Two Crowns"
+    }
+   ],
+   "progress": []
+  },
+  {
+   "id": "S10",
+   "campaign": "S",
+   "calls": [
+    62
+   ],
+   "place": "The Twilight Marsh",
+   "summary": "I see an empty cell. The jailer says a courier dropped crimson silk through the grating. I leave it there.",
+   "action": "Descend the stone steps to inspect the sunken cells.",
+   "narration": "You descend the slick stone steps into the subterranean chill of the lower island, where the smell of river weed clings to cold bronze. A stocky jailer wearing a mottled shell harness leans against a heavy barred door, watching your approach with ancient, unblinking eyes. Within the vault, the straw upon the stone bench lies untouched, coated in a fine skin of undisturbed dust. Upon a low stool rests a jagged square of crimson silk, bright as fresh blood against the grey masonry, left in plain view beneath the lantern light.\n\n\"No forest heir sits behind these bars, southron,\" the old jailer rasps, nodding toward the silent room. \"The cell has stood empty since the spring tides. Yet two nights back, a courier in green dropped that scrap of cloak through the grating and fled into the mist.\"",
+   "record": [
+    "Hours: none kept here",
+    "Sub: Reedglass Keep — lower stone island",
+    "Time +25m (Day 1, 20h 25m elapsed)",
+    "Exit: northern stair (Staircase climbing back up to the audience hall) — 1 of 5 open ways here",
+    "NPC: Turtle-Shelled Bulwark",
+    "Pronouns: Turtle-Shelled Bulwark (he/him)",
+    "Seen as: Turtle-Shelled Bulwark (stocky turtle-shelled jailer)",
+    "Present: stocky turtle-shelled jailer (say)"
+   ],
+   "tags": [
+    "TIME_CHECK",
+    "TIME_ADVANCE",
+    "SUBLOCATION",
+    "LOCATION_DESC",
+    "LOCATION_SIZE",
+    "LOCATION_HOURS",
+    "SOUNDSCAPE",
+    "MAP_REVEAL",
+    "EXIT",
+    "SCENE_CAST",
+    "NPC",
+    "NPC_SEEN_AS",
+    "NPC_PRONOUN",
+    "SAY",
+    "SUGGEST"
+   ],
+   "refused": [
+    {
+     "call": 61,
+     "action": "Walk the cells looking through the Loop",
+     "reason": "The proposed discovery could not be verified."
+    }
+   ],
+   "labels": [],
+   "progress": []
+  },
+  {
+   "id": "S11",
+   "campaign": "S",
+   "calls": [
+    65
+   ],
+   "place": "The Twilight Marsh",
+   "summary": "Following the runoff, I look through the Loop. A mudbank gives way to the sight of an open sluice and drag marks.",
+   "action": "I leave the silk in the cell and go to the northern drainage mouth where Willow’s skiff drifted out. At the bank I look through the Fae Loop for a way upstream. (Table preference: omit optional KNOW directives for this scene. Keep all discovery rules and checks.)",
+   "narration": "You turn from the cold cell, leaving the bright rag upon its stool to gather the dust of an unmade war.\n\nFollowing the stagnant channels northward, you come upon the northern drainage mouth, where a foul vein of mineral grease bleeds from beneath the roots into the living marsh. Black water churns against broken reeds, smelling of copper slag and old malice. You lift the hollow river-stone to your eye, peering through its smooth bore into the murk upstream.\n\nThe illusion of a collapsed mudbank melts away in the stone’s circle. In its place sits a heavy iron sluice-gate forced wide by oak wedges, opening into a dark channel cut through living stone, where fresh drag-marks scar the low masonry beneath the waterline.",
+   "record": [
+    "Left sub-location",
+    "Time +45m (Day 1, 21h 10m elapsed)",
+    "Into the Heart of the Swamp ✓ Locate the Fen Court prison within the marsh",
+    "A Tale of Two Crowns ✓ Investigate the prison cells beneath Reedglass Keep",
+    "Arc complete: Into the Heart of the Swamp",
+    "Arc wall: 1 side thread closed with the arc — A Tale of Two Crowns",
+    "New arc: The Empty Cell"
+   ],
+   "tags": [
+    "TIME_CHECK",
+    "TIME_ADVANCE",
+    "QUEST_STEP",
+    "ARC_COMPLETE",
+    "MAP_REVEAL",
+    "SOUNDSCAPE",
+    "SCENE_CAST",
+    "SUGGEST"
+   ],
+   "refused": [
+    {
+     "call": 63,
+     "action": "Examine the silk and question the jailer",
+     "reason": "The proposed discovery could not be verified."
+    },
+    {
+     "call": 64,
+     "action": "Follow the runoff and look through the Loop",
+     "reason": "The proposed discovery could not be verified."
+    }
+   ],
+   "labels": [],
+   "progress": [
+    {
+     "arc": "Into the Heart of the Swamp"
+    },
+    {
+     "next": "The Empty Cell"
+    }
+   ]
+  },
+  {
+   "id": "S12",
+   "campaign": "S",
+   "calls": [
+    66
+   ],
+   "place": "The Down Below",
+   "summary": "I follow the marks. Seals and green wool suggest a third party. The narration goes further and clears both monarchs.",
+   "action": "I follow the drag marks upstream through the open sluice, keeping out of the current, listening for voices and looking through the Loop at each fork.",
+   "narration": "You wade the narrow ledge beside the black runoff, stepping over scarred stone where iron boots dragged heavy timber upstream. The pierced river-stone turns false damp-rot and painted cobwebs into bare chiselled granite, leading you past collapsed sills into the cavernous silence of the abandoned workings.\n\nAhead, the passage widens into a high vault where rusty rails climb into the dark, and the muffled rhythm of metal upon an anvil rings through the chill. Beside a workshop alcove glowing with lantern light, crude grease lamps illuminate rows of freshly poured lead seals and bolts of stolen forest green wool, confirming what the empty prison whispered: no monarch took the heirs, but a third hand stirs the borders from beneath.",
+   "record": [
+    "Hours: none kept here",
+    "-> The Down Below",
+    "Time +35m (Day 1, 21h 45m elapsed)",
+    "Quest Into the Heart of the Swamp: completed",
+    "+50 XP (quest milestone: Into the Heart of the Swamp)",
+    "Arc complete: The Empty Cell",
+    "Act complete: Beneath the Green Crown",
+    "+200 XP (act milestone: Beneath the Green Crown)",
+    "New act: A Tale of Two Crowns"
+   ],
+   "tags": [
+    "TIME_CHECK",
+    "TIME_ADVANCE",
+    "QUEST",
+    "ARC_COMPLETE",
+    "ACT_COMPLETE",
+    "LOCATION",
+    "LOCATION_DESC",
+    "LOCATION_SIZE",
+    "LOCATION_HOURS",
+    "SOUNDSCAPE",
+    "MAP_REVEAL",
+    "SCENE_CAST",
+    "SUGGEST"
+   ],
+   "refused": [],
+   "labels": [],
+   "progress": [
+    {
+     "arc": "The Empty Cell"
+    },
+    {
+     "act": "Beneath the Green Crown"
+    },
+    {
+     "opens": "A Tale of Two Crowns"
+    }
+   ]
+  },
+  {
+   "id": "S13",
+   "campaign": "S",
+   "calls": [
+    67
+   ],
+   "place": "The Down Below",
+   "summary": "I pass the workshop and find both heirs behind bars. Rescue comes before questions.",
+   "action": "I stay clear of the workshop and climb the minecart incline toward the voices, checking through the Loop for any barred doors. I want both passengers out first.",
+   "narration": "You ascend the steep incline in silent tread, keeping your boots upon the damp sleeper timbers to stifle your weight. The river-stone loop reveals no stone wall where the track ends, but a curtain of woven burlap painted to mimic rough slate, concealing a squat watch-post.\n\nBeyond the cloth hangs the heavy stench of cold bilge and charred fat. A solitary goblin sentry in blackened mail slumbers over a notched hooked spear, a heavy iron ring of keys dangling against a brass alarm bell at their belt.\n\nBehind two stout iron-barred alcoves sit the lost heirs, their wrists bound with coarse hemp. Heavy anchors of cold iron are hammered deep into the stone arches above their heads, the raw metal visibly draining the light from their fae skin. Prince Auden sits with his back against the bars, his fox-gold eyes wide and alert, while Princess Willow kneels beside him, whispering through the shared partition with quiet, stubborn warmth.",
+   "record": [
+    "Hours: none kept here",
+    "Sub: The Iron Cells",
+    "Time +20m (Day 1, 22h 05m elapsed)",
+    "Market: nothing for sale here",
+    "NPC: Iron-Ward Sentry",
+    "NPC: Prince Auden",
+    "NPC: Princess Willow",
+    "Quest: The Crown Below (active)",
+    "The Crown Below + Neutralize the sentry and unseat the cold iron wards",
+    "Pronouns: Iron-Ward Sentry (they/them)",
+    "+6 more"
+   ],
+   "tags": [
+    "TIME_CHECK",
+    "TIME_ADVANCE",
+    "WARES",
+    "SUBLOCATION",
+    "LOCATION_DESC",
+    "LOCATION_SIZE",
+    "LOCATION_HOURS",
+    "SOUNDSCAPE",
+    "MAP_REVEAL",
+    "NPC",
+    "NPC_SEEN_AS",
+    "NPC_PRONOUN",
+    "SCENE_CAST",
+    "QUEST",
+    "QUEST_STEP",
+    "SUGGEST"
+   ],
+   "refused": [],
+   "labels": [
+    {
+     "kind": "quest",
+     "text": "The Crown Below"
+    },
+    {
+     "kind": "objective",
+     "text": "Neutralize the sentry and unseat the cold iron wards",
+     "quest": "The Crown Below"
+    }
+   ],
+   "progress": []
+  },
+  {
+   "id": "S14",
+   "campaign": "S",
+   "calls": [
+    68,
+    69
+   ],
+   "place": "The Down Below",
+   "summary": "A perfect roll gets the keys quietly. Auden explains why an open door alone will not free them.",
+   "action": "When the sentry turns I slip forward, take the keys and bell as quietly as I can and head for the cell doors.",
+   "dice": "[DICE:Sleight of Hand|d20 = 20 + 3 = 23|success]",
+   "narration": "Your river-calloused fingers slide between the soot-black mail and the brass bell as smoothly as an oar cutting quiet water. The leather thong yields to your thumb, coming away without a single chime from the clapper.\n\nThe heavy goblin sentry snorts into their dented helm, shifting against the stone wall, but does not stir from their stupor.\n\nYou turn to the barred alcoves, slipping the heavy iron key into the first rusted lock. Prince Auden rises swiftly from the floor, his fox-gold eyes wide with fierce relief as the bolt glides back without a scream of metal.\n\n\"The door is only half the cage,\" the prince whispers, nodding toward the dark band of iron driven into the stone above his head. \"Those cold anchors sever our strength. Unseat the iron, ferryman, or we cannot cross the sills.\"",
+   "record": [
+    "Roll: Sleight of Hand (d20+3 vs DC 12) — at stake: The brass alarm bell rings out, alerting the sentry to strike — yours to roll",
+    "Combat: heavy goblin sentry in soot-blackened mail",
+    "Present: heavy goblin sentry in soot-blackened mail (combat)",
+    "+Heavy iron cell keys",
+    "Time +2m (Day 1, 22h 07m elapsed)",
+    "NPC: Iron-Ward Sentry",
+    "Combat: disengaged",
+    "Item canon proposed: Heavy iron cell keys (awaiting your confirmation)",
+    "Sleight of Hand: Familiar",
+    "Present: Prince Auden (say), heavy goblin sentry in soot-blackened mail (cast), Princess Willow (cast)"
+   ],
+   "tags": [
+    "TIME_CHECK",
+    "COMBAT_START",
+    "COMBAT_STATS",
+    "CHECK",
+    "DICE",
+    "TIME_CHECK",
+    "TIME_ADVANCE",
+    "SKILL_SUCCESS",
+    "COMBAT_END",
+    "ITEM_GAINED",
+    "ITEM_DEF",
+    "NPC",
+    "MAP_REVEAL",
+    "SCENE_CAST",
+    "SAY",
+    "SUGGEST"
+   ],
+   "refused": [],
+   "labels": [
+    {
+     "kind": "roll",
+     "text": "Sleight of Hand",
+     "dice": "d20+3 vs DC 12"
+    },
+    {
+     "kind": "stake",
+     "text": "The brass alarm bell rings out, alerting the sentry to strike",
+     "roll": "Sleight of Hand"
+    },
+    {
+     "kind": "item",
+     "text": "Heavy iron cell keys"
+    }
+   ],
+   "progress": []
+  },
+  {
+   "id": "S15",
+   "campaign": "S",
+   "calls": [
+    70
+   ],
+   "place": "The Down Below",
+   "summary": "I open Willow’s door and dislodge both wards. She warns of Grist and points to a stair.",
+   "action": "I unlock Willow’s door too, free both sets of wrists, then use my trail kit to work the cold iron anchors out of both doorways, letting the heirs guide me.",
+   "narration": "The second key turns with a wet grate of ancient copper, and Princess Willow slips through the iron gate with the quiet grace of a river mink. Your hunting knife severs their hemp bindings, the coarse twine dropping into the cold bilge below. Guided by their whispered warnings, you drive an iron spike from your trail kit into the soft mortar behind the worked lintels, working each ward anchor until the jagged metal tears free from the stone.\n\nColor floods their pale faces like spring water returning to a drought-shrunk brook, though both lean upon your shoulders as the cold weight leaves their blood.\n\n\"The haulage chamber lies southward, but Grist gathers his raiders for the dawn strike,\" Princess Willow murmurs, her fingers clutching your arm. \"The old forest ventilation stair climbs to the northwest. We must reach our fathers before the counterfeit horns blow.\"",
+   "record": [
+    "Time +25m (Day 1, 22h 32m elapsed)",
+    "Quest The Crown Below: completed",
+    "+50 XP (quest milestone: The Crown Below)",
+    "The Crown Below ✓ Neutralize the sentry and unseat the cold iron wards",
+    "Party: +Prince Auden",
+    "Party: +Princess Willow",
+    "Present: Princess Willow (say), Prince Auden (cast), heavy goblin sentry in soot-blackened mail (cast)",
+    "Spell canon defined: Detect Submersion"
+   ],
+   "tags": [
+    "TIME_CHECK",
+    "TIME_ADVANCE",
+    "QUEST_STEP",
+    "QUEST",
+    "MAP_REVEAL",
+    "PARTY_MEMBER",
+    "SCENE_CAST",
+    "SAY",
+    "SUGGEST",
+    "SPELL_DEF"
+   ],
+   "refused": [],
+   "labels": [],
+   "progress": []
+  },
+  {
+   "id": "S16",
+   "campaign": "S",
+   "calls": [
+    71
+   ],
+   "place": "The Down Below",
+   "summary": "I take both heirs up the ventilation stair. They choose the boundary stones to reach their fathers.",
+   "action": "I guide Auden and Willow northwest and up the ventilation stair together, checking the way through the Loop. “Where can we reach both armies before the horns?”",
+   "narration": "The stone hollow of the Fae Loop shows the rough rock face for what it truly is: a spiraling ascent of hand-hewn steps masked beneath thick cobwebs of spun dust. Prince Auden takes the lead with agile grace, his fingers finding purchase in the ancient mortar while Princess Willow stays close upon your heels, her breath steady and warm against the rising draft.\n\nCool, clean night air trickles down from above, carrying away the reek of bilge and bitter slag.\n\n\"The Boundary Clearing,\" Auden whispers back, his fox-gold eyes gleaming through the shadow of the shaft. \"The mossy stones where the forest meets the marsh. That is where our fathers draw their lines when blood is owed. If Grist blows his borrowed horns, the first arrows fall there.\"\n\n\"We reach the surface before the grey dawn,\" Willow murmurs, her hand brushing your arm as the stair steepens toward an iron-grated sky. \"Together, ferryman. No boat turns back now.\"",
+   "record": [
+    "Left sub-location",
+    "Time +25m (Day 1, 22h 57m elapsed)",
+    "Quest: Where the Silence Ends (active)",
+    "Where the Silence Ends + Lead the heirs to the Boundary Clearing before the armies clash",
+    "dynamic Prince Auden (grateful, protective)",
+    "dynamic Princess Willow (resolute, trusting)",
+    "Arc complete: A Story Reframed",
+    "New arc: Leaving the Swamp, and the Willow Mother",
+    "Prince Auden: dynamic hero (grateful, respectful)",
+    "Princess Willow: dynamic hero (thankful, observant)",
+    "+1 more"
+   ],
+   "tags": [
+    "TIME_CHECK",
+    "TIME_ADVANCE",
+    "ARC_COMPLETE",
+    "NO_CHANGE",
+    "RELATIONSHIP_DYNAMIC",
+    "COMPANION_RELATIONSHIP_DYNAMIC",
+    "MAP_REVEAL",
+    "SOUNDSCAPE",
+    "QUEST",
+    "QUEST_STEP",
+    "SCENE_CAST",
+    "SAY",
+    "SUGGEST"
+   ],
+   "refused": [],
+   "labels": [
+    {
+     "kind": "quest",
+     "text": "Where the Silence Ends"
+    },
+    {
+     "kind": "objective",
+     "text": "Lead the heirs to the Boundary Clearing before the armies clash",
+     "quest": "Where the Silence Ends"
+    }
+   ],
+   "progress": [
+    {
+     "arc": "A Story Reframed"
+    },
+    {
+     "next": "Leaving the Swamp, and the Willow Mother"
+    }
+   ]
+  },
+  {
+   "id": "S17",
+   "campaign": "S",
+   "calls": [
+    72
+   ],
+   "place": "The Boundary Clearing",
+   "summary": "We emerge together. Both kings see their children. I ignore an invitation to present evidence I never collected.",
+   "action": "I lift the grate and help both heirs out. We hurry together to the mossy boundary stones, calling for the two kings to look at their children before they heed any horn.",
+   "narration": "You heave the rusted iron grate aside, its cold rim biting your river-hardened palms as you haul Prince Auden and Princess Willow onto the wet turf. Grey dawn bleeds across the sky, painting the mist in pale lead and silver.\n\nTwo armies stand drawn in the boundary meadow, their ranks stiff with terror and borrowed rage. Antlered forest soldiers grip ash spears along the western ridge, King Rowan standing at their fore with drawn steel, while across the dead grasses King Stillwater leads a line of reed shields and gleaming pikes.\n\nYour shout rings over the silent earth, clear as a ferryman's hail through river fog. Auden steps into the open grass, his hand clasped firmly in Willow's, their mud-stained doublets plain beneath the rising light. Rowan freezes, the great hornbeam blade sinking in his grasp, while Stillwater stumbles forward into the trampled mire, his sorrow breaking into disbelief.\n\nHigh upon the mossy boundary stones, the hush of the woods lingers still, waiting for the words that will bind or break the realm.",
+   "record": [
+    "Hours: none kept here",
+    "-> The Boundary Clearing",
+    "Time: dawn",
+    "Time +35m (Day 1, 23h 32m elapsed)",
+    "NPC: King Rowan (The Forest King)",
+    "NPC: King Stillwater",
+    "Quest Where the Silence Ends: completed",
+    "+50 XP (quest milestone: Where the Silence Ends)",
+    "party +50 XP",
+    "Where the Silence Ends ✓ Lead the heirs to the Boundary Clearing before the armies clash",
+    "+5 more"
+   ],
+   "tags": [
+    "TIME_CHECK",
+    "TIME_ADVANCE",
+    "TIME",
+    "ARC_COMPLETE",
+    "QUEST_STEP",
+    "QUEST",
+    "LOCATION",
+    "LOCATION_DESC",
+    "LOCATION_SIZE",
+    "LOCATION_HOURS",
+    "SOUNDSCAPE",
+    "MAP_REVEAL",
+    "NPC",
+    "SCENE_CAST",
+    "STORY_BEAT",
+    "SUGGEST"
+   ],
+   "refused": [],
+   "labels": [],
+   "progress": []
+  },
+  {
+   "id": "S18",
+   "campaign": "S",
+   "calls": [
+    73
+   ],
+   "place": "The Boundary Clearing",
+   "summary": "I testify wearing the ring. Auden names Grist, Willow asks for peace and a finch breaks the silence.",
+   "action": "Wearing the ring, I tell both kings exactly where I found their children. I ask Auden and Willow to testify in their own voices about Grist and the horns. “Call a truce and put it to both courts now.”",
+   "narration": "The silver band burns cold against your skin, anchoring every word in unyielding truth.\n\n\"I drew your children from no royal dungeon,\" you say, your voice carrying across the dew-wet heath. \"They were chained beneath the border in the Down Below, bound under cold iron anchors by goblin hands while forged letters urged your armies to bleed each other.\"\n\nPrince Auden steps between the lines of lowered spears, his chin lifted high as he faces the Forest King.\n\n\"Father, lower your steel,\" Auden calls out, his fingers tightening in Willow's grasp. \"The Stillwaters never touched me. We shared the same bread in the dark while King Grist readied his raiders to inherit two empty thrones.\"\n\nPrincess Willow looks to King Stillwater, her voice ringing clear as river water over stones.\n\n\"We walked out of the iron cages together, and together we stand,\" she speaks to the marsh shields. \"Lay down your pikes, father. The only war here was bought with counterfeit ash.\"\n\nKing Rowan bows his crowned head, shame softening the carved lines of his bark armor, while King Stillwater lets his reed staff sink into the moss. Around the perimeter of the clearing, the oppressive hush begins to fray, and for the first time since you woke upon this soil, a solitary finch stirs in the canopy above.",
+   "record": [
+    "Time +15m (Day 2, 00h 15m elapsed)",
+    "Market: nothing for sale here",
+    "⚠ Quest 'Where the Silence Ends' already completed — not reopened",
+    "⚠ 'Where the Silence Ends' is already completed — objective not recorded",
+    "⚠ 'Where the Silence Ends' is already completed — objective not recorded",
+    "Arc complete: Two Letters, One Hand",
+    "New arc: The Footsteps That Remained",
+    "Present: Prince Auden (say), Princess Willow (say), King Rowan (The Forest King) (cast), King Stillwater (cast)"
+   ],
+   "tags": [
+    "TIME_CHECK",
+    "TIME_ADVANCE",
+    "WARES",
+    "ARC_COMPLETE",
+    "MAP_REVEAL",
+    "QUEST",
+    "QUEST_STEP",
+    "SCENE_CAST",
+    "SAY",
+    "SUGGEST"
+   ],
+   "refused": [],
+   "labels": [],
+   "progress": [
+    {
+     "arc": "Two Letters, One Hand"
+    },
+    {
+     "next": "The Footsteps That Remained"
+    }
+   ]
+  },
+  {
+   "id": "S19",
+   "campaign": "S",
+   "calls": [
+    77
+   ],
+   "place": "The Boundary Clearing",
+   "summary": "Three attempts to remove or return the ring fail. I finally get it into my own pocket.",
+   "action": "I remove my silver ring and stow it in my own pocket for the moment. I need both hands to help Willow sit down. Nobody else takes anything.",
+   "narration": "The silver band slips from your knuckle, cold and smooth, and disappears into your worn coat. You kneel upon the wet clover, supporting Princess Willow as her knees buckle from the long climb through the stone dark.\n\nAuden kneels beside her on the turf, holding her hands in the gray morning mist.\n\n\"The ring was lent for truth, ferryman, and truth has walked into the light,\" King Rowan says, his great blade returning to its living bark sheath with a dry sigh. \"We stood on the brink of an ash-strewn folly.\"\n\nAcross the mossy First Pact stones, King Stillwater steps forward, his sleek otter fur glistening with dawn dew.\n\n\"My daughter breathes,\" the marsh monarch murmurs, gazing upon Willow with eyes cleared of bitter grief. \"The Down Below will answer for the iron they hammered into our borders. But this field is no longer for slaughter.\"\n\nBetween them, the young heirs rise together, their fingers laced, facing both kings with quiet, stubborn unity.",
+   "record": [
+    "Inventory: hero unequipped The Ring of Truth",
+    "Time +10m (Day 2, 00h 25m elapsed)",
+    "Arc complete: The Footsteps That Remained",
+    "Act complete: A Tale of Two Crowns",
+    "+200 XP (act milestone: A Tale of Two Crowns)",
+    "party +200 XP",
+    "New act: The Crown Below",
+    "Present: King Rowan (The Forest King) (say), King Stillwater (say), Prince Auden (cast), Princess Willow (cast)"
+   ],
+   "tags": [
+    "TIME_CHECK",
+    "TIME_ADVANCE",
+    "ITEM_OP",
+    "ARC_COMPLETE",
+    "ACT_COMPLETE",
+    "MAP_REVEAL",
+    "SCENE_CAST",
+    "SAY",
+    "SUGGEST"
+   ],
+   "refused": [
+    {
+     "call": 74,
+     "action": "Remove and return the Ring, ask about keeping the Loop",
+     "reason": "Duplicate operation for I8"
+    },
+    {
+     "call": 75,
+     "action": "Return the Ring of Truth to King Rowan.",
+     "reason": "Duplicate operation for I8"
+    },
+    {
+     "call": 76,
+     "action": "Remove the Ring and hold it in my palm",
+     "reason": "Duplicate operation for I8"
+    }
+   ],
+   "labels": [],
+   "progress": [
+    {
+     "arc": "The Footsteps That Remained"
+    },
+    {
+     "act": "A Tale of Two Crowns"
+    },
+    {
+     "opens": "The Crown Below"
+    }
+   ]
+  },
+  {
+   "id": "S20",
+   "campaign": "S",
+   "calls": [
+    79
+   ],
+   "place": "The Boundary Clearing",
+   "summary": "I return the ring to Rowan using his full title. The Waystone begins to shine.",
+   "action": "I hand the Ring of Truth directly to King Rowan (the Forest King). “A ferryman returns what he borrows.”",
+   "narration": "The silver circle drops into King Rowan's open palm, cold and unblemished, and the monarch closes his long wooden fingers over it with a slow nod.\n\n\"A debt kept in honor binds deeper than root or stone, mortal,\" the Forest King murmurs, bowing his thorn-crowned head. \"You brought my son from the dark, and you return what was freely lent. The Waystone Arch shall open for your oar, as promised.\"\n\nBeside him, King Stillwater steps forward over the First Pact stones, laying a hand upon Willow's shoulder as a soft chorus of warblers and wrens begins to swell in the canopy above. The border recovers its voice, clear and unclouded, while Auden and Willow stand hand in hand before their fathers to begin the hard, honest work of peace.\n\nSouthward, atop the green rise, the mossy pillars of the Waystone Arch begin to shimmer with the pale, welcoming light of the mortal realm, where an open river and Nell's waiting ferry await your return.",
+   "record": [
+    "Inventory: The Ring of Truth moved from hero to King Rowan (The Forest King)",
+    "Time +10m (Day 2, 00h 35m elapsed)",
+    "⚠ Quest 'Where the Silence Ends' already completed — not reopened",
+    "⚠ 'Where the Silence Ends' is already completed — objective not recorded",
+    "Arc complete: Under the Old Border",
+    "New arc: A Fox and a Reed",
+    "Present: King Rowan (The Forest King) (say), King Stillwater (cast), Prince Auden (cast), Princess Willow (cast)"
+   ],
+   "tags": [
+    "TIME_CHECK",
+    "TIME_ADVANCE",
+    "ITEM_OP",
+    "ARC_COMPLETE",
+    "QUEST_STEP",
+    "QUEST",
+    "MAP_REVEAL",
+    "SCENE_CAST",
+    "SAY",
+    "SUGGEST"
+   ],
+   "refused": [
+    {
+     "call": 78,
+     "action": "Place it in King Rowan’s hand and ask for passage",
+     "reason": "The handoff does not name King Rowan (The Forest King)"
+    }
+   ],
+   "labels": [],
+   "progress": [
+    {
+     "arc": "Under the Old Border"
+    },
+    {
+     "next": "A Fox and a Reed"
+    }
+   ]
+  },
+  {
+   "id": "S21",
+   "campaign": "S",
+   "calls": [
+    81
+   ],
+   "place": "The Boundary Clearing",
+   "summary": "I lend Auden the Loop to inspect the Arch. He offers it back, but he is still holding it.",
+   "action": "“Prince Auden, check the arch with this before I go.” I lend the Fae Loop to Prince Auden for the inspection.",
+   "narration": "Prince Auden takes the hollowed river-stone, lifting it to his amber eye with quiet reverence. He turns the bore toward the southern rise, where the ancient monoliths frame the pale light of morning.\n\nThrough the stone circle, no glamours twist the threshold, no false masonry conceals a pit, and no cold iron binds the path; only the genuine, sunlit mist of the mortal river valley rolls beyond the lintel.\n\n\"The way is true, ferryman,\" Auden speaks softly, lowering the loop and holding it out toward you alongside a warm, steady grasp of his hand. \"No snare waits on the far side. Only the current of your own waters, and the daughter who watches for your oar.\"\n\nWillow smiles, her silver-fringed eyes bright with unshed tears as she nods toward the southern hill.",
+   "record": [
+    "Inventory: The Fae Loop moved from hero to Prince Auden",
+    "Time +10m (Day 2, 00h 45m elapsed)",
+    "Arc complete: A Fox and a Reed",
+    "New arc: The King of Borrowed Banners",
+    "Present: Prince Auden (say), King Rowan (The Forest King) (cast), King Stillwater (cast), Princess Willow (cast)"
+   ],
+   "tags": [
+    "TIME_CHECK",
+    "TIME_ADVANCE",
+    "ITEM_OP",
+    "ARC_COMPLETE",
+    "SCENE_CAST",
+    "SAY",
+    "SUGGEST"
+   ],
+   "refused": [
+    {
+     "call": 80,
+     "action": "Ask to keep the stone and lend it to Auden",
+     "reason": "Duplicate operation for I9"
+    }
+   ],
+   "labels": [],
+   "progress": [
+    {
+     "arc": "A Fox and a Reed"
+    },
+    {
+     "next": "The King of Borrowed Banners"
+    }
+   ]
+  },
+  {
+   "id": "S22",
+   "campaign": "S",
+   "calls": [
+    82
+   ],
+   "place": "The Boundary Clearing",
+   "summary": "I ask Auden to wait and give Willow a travel ration. She tucks it into her belt. Two remain in my pack.",
+   "action": "“One moment, Auden. Hold on to the stone.” I give Princess Willow one whole travel ration from my pack for the walk home. The other two stay with me.",
+   "narration": "Princess Willow accepts the wrapped parcel of dried fruit and salted grain, her hand resting warmly over yours with genuine gratitude.\n\n\"Mortal bread for a long border road,\" she murmurs, tucking the bundle into her belt beside her braided rope. \"May your river run gentle beneath your keel, Ewan Reed. We will see that this peace holds against whatever stirs in the dark below.\"\n\nBeside her, Auden clutches the river-stone, nodding his solemn thanks as the two crowns watch their heirs stand whole upon the recovered turf.",
+   "record": [
+    "Inventory: travel rations moved from hero to Princess Willow",
+    "Time +5m (Day 2, 00h 50m elapsed)",
+    "Arc complete: The King of Borrowed Banners",
+    "New arc: The Road Upward",
+    "Present: Princess Willow (say), King Rowan (The Forest King) (cast), King Stillwater (cast), Prince Auden (cast)"
+   ],
+   "tags": [
+    "TIME_CHECK",
+    "TIME_ADVANCE",
+    "ITEM_OP",
+    "ARC_COMPLETE",
+    "SCENE_CAST",
+    "SAY",
+    "SUGGEST"
+   ],
+   "refused": [],
+   "labels": [],
+   "progress": [
+    {
+     "arc": "The King of Borrowed Banners"
+    },
+    {
+     "next": "The Road Upward"
+    }
+   ]
+  },
+  {
+   "id": "S23",
+   "campaign": "S",
+   "calls": [
+    84
+   ],
+   "place": "The Boundary Clearing",
+   "summary": "I ask for just the Loop back. The loan closes. Something stirs in the elm.",
+   "action": "I take the Fae Loop back from Prince Auden.",
+   "narration": "Prince Auden places the hollowed river-stone back into your calloused palm, the cool mineral smooth against your fingers.\n\n\"Keep it safe, ferryman,\" the young prince murmurs, stepping back to take Willow's hand. \"A true eye serves well on any shore.\"\n\nAbove the clearing, a rustle stirs the highest branch of the dying elm where a glossy silhouette of midnight feathers watches the gathering of crowns below.",
+   "record": [
+    "Inventory: The Fae Loop moved from Prince Auden to hero",
+    "Time +2m (Day 2, 00h 52m elapsed)",
+    "Arc continues: The Road Upward",
+    "Present: Prince Auden (say), King Rowan (The Forest King) (cast), King Stillwater (cast), Princess Willow (cast)"
+   ],
+   "tags": [
+    "TIME_CHECK",
+    "TIME_ADVANCE",
+    "ITEM_OP",
+    "ARC_CONTINUE",
+    "SCENE_CAST",
+    "SAY",
+    "SUGGEST"
+   ],
+   "refused": [
+    {
+     "call": 83,
+     "action": "Retrieve it and ask Stillwater for leave to keep it",
+     "reason": "Duplicate operation for I9"
+    }
+   ],
+   "labels": [],
+   "progress": []
+  },
+  {
+   "id": "S24",
+   "campaign": "S",
+   "calls": [
+    85
+   ],
+   "place": "The Boundary Clearing",
+   "summary": "I look through the stone. The bird admits pulling me across the boundary and explains why.",
+   "action": "I look up through the Loop at the feathered watcher in the elm. “You were here when I woke. Have you a message for these two, or for me?”",
+   "narration": "The pierced stone reveals no glamour masking the branch, only the glossy, iridescent sheen of the corvid wanderer. creature of midnight feathers tilts his sleek head, fluttering down from the dying elm to alight upon the uppermost moss of the boundary stone with a dry clatter of talons.\n\n\"A message and an apology, ferryman,\" creature of midnight feathers murmurs, tucking his dark wings close against the chill morning wind. \"It was my talon that snagged your coat through the thinning seam when the skirmish first flared. I sought an outsider who owed no blood to leaf or water, someone who could see what two blind fathers refused to look upon. I could not ferry you back myself, but you brought the crossing home all the same.\"\n\nRowan and Stillwater look to the crow with stern understanding, while Auden nods softly. With the heirs standing whole and the trickster's part laid bare in the dawn light, the road through the Down Below is truly finished.",
+   "record": [
+    "Time +10m (Day 2, 01h 02m elapsed)",
+    "NPC: Ebonfeather",
+    "Name given: Ebonfeather",
+    "Arc complete: The Road Upward",
+    "Act complete: The Crown Below",
+    "+200 XP (act milestone: The Crown Below)",
+    "party +200 XP",
+    "New act: Where the Silence Ends",
+    "Present: Ebonfeather (say), King Rowan (The Forest King) (cast), King Stillwater (cast), Prince Auden (cast), Princess Willow (cast)"
+   ],
+   "tags": [
+    "TIME_CHECK",
+    "TIME_ADVANCE",
+    "SCENE_REVEAL",
+    "NPC_NAMED",
+    "NPC",
+    "SCENE_CAST",
+    "ARC_COMPLETE",
+    "ACT_COMPLETE",
+    "SAY",
+    "SUGGEST"
+   ],
+   "refused": [],
+   "labels": [],
+   "progress": [
+    {
+     "arc": "The Road Upward"
+    },
+    {
+     "act": "The Crown Below"
+    },
+    {
+     "opens": "Where the Silence Ends"
+    }
+   ]
+  },
+  {
+   "id": "S25",
+   "campaign": "S",
+   "calls": [
+    90
+   ],
+   "place": "The Southron River Crossing",
+   "summary": "Three crossings and a separate key handoff fail. I ask only for passage. The crow demands a five-gold toll.",
+   "action": "I wave to the two young folk and cross the threshold alone to my daughter. (Travel only. Leave all item records and owners as they are. No inventory operations are needed.)",
+   "narration": "Before your boots reach the shimmering threshold, the crow flaps down onto the arch's southern pillar, his head tilted sideways with a sharp, calculating gleam in his dark eye.\n\n\"A toll stands between realms, ferryman,\" creature of midnight feathers rasps, tapping a curved talon against the rune-carved stone. \"Passage is open, but boundary wardens must eat, and mortal silver or gold buys sweet grease for crow feathers. Five gold crowns for the crossing gate, or you swim the seam yourself.\"\n\nThrough the arch's light, you can already hear the steady slap of river water against cedar planks and Nell's clear voice calling out from the landing, waiting for your hands on the second oar.",
+   "record": [
+    "Hours: none kept here",
+    "-> The Southron River Crossing",
+    "Time +10m (Day 2, 01h 12m elapsed)",
+    "Party: -Prince Auden",
+    "Party: -Princess Willow",
+    "Arc complete: Before Both Crowns",
+    "New arc: The Vows No Father Wrote",
+    "Present: Ebonfeather (say)"
+   ],
+   "tags": [
+    "TIME_CHECK",
+    "TIME_ADVANCE",
+    "PARTY_MEMBER",
+    "ARC_COMPLETE",
+    "LOCATION",
+    "LOCATION_DESC",
+    "LOCATION_SIZE",
+    "LOCATION_HOURS",
+    "SOUNDSCAPE",
+    "SCENE_CAST",
+    "SAY",
+    "SUGGEST"
+   ],
+   "refused": [
+    {
+     "call": 86,
+     "action": "Forgive the crow and go home with my gear",
+     "reason": "No confirmed gift from hero"
+    },
+    {
+     "call": 87,
+     "action": "Step through the shimmering Waystone Arch back to Nell.",
+     "reason": "No confirmed gift from hero"
+    },
+    {
+     "call": 88,
+     "action": "Give Stillwater the cell keys",
+     "reason": "No witnessed handoff with King Stillwater"
+    },
+    {
+     "call": 89,
+     "action": "Cross with unchanged possessions and no trades",
+     "reason": "No confirmed gift from hero"
+    }
+   ],
+   "labels": [],
+   "progress": [
+    {
+     "arc": "Before Both Crowns"
+    },
+    {
+     "next": "The Vows No Father Wrote"
+    }
+   ]
+  },
+  {
+   "id": "S26",
+   "campaign": "S",
+   "calls": [
+    91
+   ],
+   "place": "The Southron River Crossing",
+   "summary": "I remind him of Rowan’s promise and walk through without paying. Nell has the steering oar.",
+   "action": "“You took me from my daughter and now want a fare? Rowan promised passage. Ask him to settle your bill.” I walk straight through to Nell.",
+   "narration": "The crow lets out a raspy, rattling choke that might pass for laughter, hopping clear of the lintel as your boots cross the threshold unhindered.\n\nThe chill mist and ashen air dissolve behind you into the warm, muddy smell of southron floodwaters. Morning light breaks across the swollen brown river, where the heavy timber ferry bobs securely at the south mooring slip, its guide-ropes taut against the current. On the deck, Nell looks up from securing the sternline, the second ash oar already resting across her shoulder with the easy balance of a river master.\n\n\"Two oars in the water, Nell,\" you call out across the gravel spit, the river mud settling beneath your boots like an old promise kept.",
+   "record": [
+    "Time +10m (Day 2, 01h 22m elapsed)",
+    "Market: nothing for sale here",
+    "Arc complete: The Vows No Father Wrote",
+    "New arc: The Door Between Leaves",
+    "Present: Ebonfeather (say)"
+   ],
+   "tags": [
+    "TIME_CHECK",
+    "TIME_ADVANCE",
+    "WARES",
+    "ARC_COMPLETE",
+    "SOUNDSCAPE",
+    "SCENE_CAST",
+    "SAY",
+    "SUGGEST"
+   ],
+   "refused": [],
+   "labels": [],
+   "progress": [
+    {
+     "arc": "The Vows No Father Wrote"
+    },
+    {
+     "next": "The Door Between Leaves"
+    }
+   ]
+  },
+  {
+   "id": "S27",
+   "campaign": "S",
+   "calls": [
+    93
+   ],
+   "place": "The Southron River Crossing",
+   "summary": "Breakfast works when I say “use one charge.” Nell calls for the bowline and the engine declares the campaign complete.",
+   "action": "I use one charge of my travel rations for breakfast. One remains in that same pack. “Then I’m ready for your orders, Master Nell.”",
+   "narration": "You unwrap a crust of dried trail bread, chewing the salted grain as the morning river breeze carries away the last tang of border ash.\n\nNell turns on the thwart, wiping her river-wet palms upon her apron, her smile steady and proud beneath the wide mortal sky.\n\n\"Cast off the bowline then, father,\" she calls out, her calloused fingers tightening upon the stern sweep with twenty years of your own blood behind the wood. \"We have passengers waiting on the north bank, and the flood won't slack for either of us.\"\n\nAcross the water, the familiar cry of gulls and the rushing silt swallow the last echo of the quiet lands, the crossing safe, the ledger closed, and the boat whole.",
+   "record": [
+    "Inventory: travel rations used 1 (1 left)",
+    "Time +10m (Day 2, 01h 32m elapsed)",
+    "Arc complete: The Door Between Leaves",
+    "Act complete: Where the Silence Ends",
+    "+200 XP (act milestone: Where the Silence Ends)",
+    "Campaign complete!"
+   ],
+   "tags": [
+    "TIME_CHECK",
+    "TIME_ADVANCE",
+    "ITEM_OP",
+    "ARC_COMPLETE",
+    "ACT_COMPLETE",
+    "SOUNDSCAPE",
+    "SCENE_CAST",
+    "SAY",
+    "SUGGEST"
+   ],
+   "refused": [
+    {
+     "call": 92,
+     "action": "Eat one of two rations on the ferry",
+     "reason": "No confirmed sale or destruction of travel ration"
+    }
+   ],
+   "labels": [],
+   "progress": [
+    {
+     "arc": "The Door Between Leaves"
+    },
+    {
+     "act": "Where the Silence Ends"
+    }
+   ]
+  },
+  {
+   "id": "S28",
+   "campaign": "S",
+   "calls": [
+    94
+   ],
+   "place": "The Southron River Crossing",
+   "summary": "I follow Nell’s stroke to the north bank. One gold buys two days of food. The pack is back to three.",
+   "action": "I cast off and match Nell’s stroke. At the north bank I count everyone aboard and pay the landing grocer one gold for two more days of travel rations to top up the one in my pack if he agrees.",
+   "narration": "The bowline drops with a wet splash against the slip. You take the forward thwart, your ash oar biting into the muddy current in steady, even time with Nell's sweep, guiding the broad timber hull across the swirling brown eddy.\n\nAt the north bank, you count seven passengers onto the deck one by one, your eye catching every boot and bundle before they settle upon the benches. At the edge of the landing, the grocer Reine Silverbrook nods from his supply shed, accepting the bright gold coin with a work-roughened thumb and handing over two wrapped packets of salted oatcake and dried meat to fill your pack.\n\n\"Good to see two oars upon the water again, Reed,\" Reine says, stowing the coin into his apron pocket. \"The river runs heavy this flood, but the boat looks steady under her master.\"\n\nNell leans upon the steering sweep, watching the river wind south toward home, her eyes bright with the quiet joy of a promise fulfilled.",
+   "record": [
+    "-1 gp",
+    "+travel rations x2",
+    "Time +40m (Day 2, 02h 12m elapsed)",
+    "NPC: Nell",
+    "NPC: Reine Silverbrook",
+    "NPC: The Willow Mother",
+    "NPC: Tallow",
+    "Pronouns: Nell (she/her)",
+    "Pronouns: Reine Silverbrook (he/him)",
+    "Pronouns: The Willow Mother (she/her)",
+    "+6 more"
+   ],
+   "tags": [
+    "TIME_CHECK",
+    "TIME_ADVANCE",
+    "SOUNDSCAPE",
+    "MAP_REVEAL",
+    "NPC",
+    "NPC_SEEN_AS",
+    "NPC_PRONOUN",
+    "RELATIONSHIP_BOND",
+    "RELATIONSHIP_DYNAMIC",
+    "GOLD",
+    "ITEM_GAINED",
+    "SCENE_CAST",
+    "SAY",
+    "SUGGEST"
+   ],
+   "refused": [],
+   "labels": [],
+   "progress": []
+  },
+  {
+   "id": "S29",
+   "campaign": "S",
+   "calls": [
+    95
+   ],
+   "place": "The Southron River Crossing",
+   "summary": "Seven aboard, seven ashore. I leave the ferry to Nell and watch her take the next crossing alone.",
+   "action": "I secure the boarding gate and take the second oar for the return. I count every soul safely off at home. “Well crossed, Nell.” I turn the ferry ledger over to her for good and sit on our doorstep to watch her take the next run.",
+   "narration": "The oak gate latches with a solid thud, pinning seven souls safely inside the gunwales. You take your seat at the bow thwart, dipping the ash blade deep to match the stroke of the young river master with calloused hands and steady eyes. The brown water yields to your shared pull, carrying the timber ferry smoothly across the flood until the keel slides into the gravel of your home bank.\n\nYou stand by the gunwale, counting each passenger as boots step down into the shallows, seven off for seven on, until the deck stands clear.\n\n\"Well crossed, Nell,\" you say, handing her the heavy iron ring of mooring pins and the notched wooden tally stick that kept your twenty years of river work.\n\nShe takes them with an easy nod, her fingers closing firm around the smoothed ash. From the cabin bench on your doorstep, you rest your tired shoulders against the clapboards and watch the broad ferry swing out into the brown current, moving true beneath her solitary, capable sweep.",
+   "record": [
+    "Time +50m (Day 2, 03h 02m elapsed)",
+    "Name given: Nell",
+    "Name given: Reine Silverbrook",
+    "Present: Nell (cast)"
+   ],
+   "tags": [
+    "TIME_CHECK",
+    "TIME_ADVANCE",
+    "SOUNDSCAPE",
+    "NPC_NAMED",
+    "NO_CHANGE",
+    "SCENE_CAST",
+    "SAY",
+    "SUGGEST"
+   ],
+   "refused": [],
+   "labels": [],
+   "progress": []
+  }
+ ]
+}

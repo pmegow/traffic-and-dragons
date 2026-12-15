@@ -43,6 +43,7 @@ var SUITES = [
   "dev/tests-777-prompt.js",/* audit 2026-11-19 (#777) batch 4: what the prompt carries (P6-P12, K1, K2, H3) and what a campaign is built from (C1, C2, C13-C15) */
   "dev/tests-777-tags.js",/* audit 2026-11-19 (#777) sections T and P: the tag parser, durations, schedule bounds and the applyMuts boundary */
   "dev/tests-777-gates.js",/* audit 2026-11-19 (#777): the dev servers, the tracker gates over TODO_Atlas.md and the storage-key census */
+  "dev/tests-869-field-replay.js",/* #869 step 7: the 95 saved calls of the 2026-12-13 field review replayed both ways against a hand-written key */
   "dev/tests-869-knowledge-intake.js",/* #869 step 3: one claim per record; the story restates a long secret as claims and every claim is verified; the earliest text gives the gate */
   "dev/tests-869-knowledge-judge.js",/* #869 step 1: the story is asked what a scene established; every row is verified mechanically; two doors, loud failures */
   "dev/tests-874-story-feed.js",/* #874: what the GM is told of the story it has not reached; one predicate for what the prompt holds, the private note, statements only, the premise's secrets, later acts by title */

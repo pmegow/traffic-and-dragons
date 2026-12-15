@@ -1,0 +1,29 @@
+{
+ "about": "The answer key to dev/fixture-869-field-calls.json (#869 step 7), written by hand on 2026-12-15 from the saved narration and from what the review page itself found. discoveries: what a scene lets the hero learn, in the discovery judge's own three states (knowledge-judge.js), each with the one sentence of the scene that carries it. premature: the labels that told the player a conclusion before the scene showed it. Every other saved label is clean. The key says what is right; dev/tests-869-field-replay.js holds what the engine does today.",
+ "discoveries": [
+  {"scene": "R4", "fact": "R·F11", "state": "confirmed", "quote": "A long coat of heavy wool, dyed the deep indigo of deep water and edged with pale river-fur, hangs near the centre upon peg seven.", "why": "The hero sees the coat on its numbered peg."},
+  {"scene": "R6", "fact": "R·F2", "state": "suspected", "quote": "A warm coin made this mark, not the master's seal.", "why": "The steward voices an inference from the wax."},
+  {"scene": "R6", "fact": "R·F7", "state": "confirmed", "quote": "And here, in the third clause, it names the Grey Sluice, a dock that was burned twenty winters ago and appears nowhere in the genuine pact.", "why": "The annex is read aloud in the hero's hands."},
+  {"scene": "R10", "fact": "R·F2", "state": "confirmed", "quote": "The annex is a lie, born tonight to look like an old debt.", "why": "Sworn testimony before the host."},
+  {"scene": "R12", "fact": "R·F4", "state": "suspected", "quote": "Master Devrin walked to the glass gallery when the lamps were newly trimmed.", "why": "A witness places Devrin at the coat; nobody saw the planting."},
+  {"scene": "R12", "fact": "R·F9", "state": "suspected", "quote": "A sealed packet rests upon my shelf, left by this same hand as security for an unpaid draft.", "why": "The packet is named; what it holds is not yet known."},
+  {"scene": "R14", "fact": "R·F9", "state": "confirmed", "quote": "The pledge was lodged at noon by the scribe Mira Fen.", "why": "The steward opens the packet before the hall."},
+  {"scene": "R14", "fact": "R·F3", "state": "confirmed", "quote": "The signature below is Devrin Sallowmere's own.", "why": "The signed order is read aloud."},
+  {"scene": "R18", "fact": "R·F1", "state": "confirmed", "quote": "There is no pulse beneath the velvet collar, only the stillness of river water beneath thick winter ice.", "why": "The hero feels for a pulse. The review's own example."},
+  {"scene": "R19", "fact": "R·F5", "state": "suspected", "quote": "\"Master Devrin sat by the hearth without it when the cups were brought.\"", "why": "The button in the dead hand points at Devrin; nobody saw the blow."},
+  {"scene": "S7", "fact": "S·F3", "state": "suspected", "quote": "\"The high workings are the deep pits of the mountain, sealed eighty winters ago during the Frostfall Strife when both courts cast out the miners.", "why": "The guardian reports the sealing; the hero has not seen it."},
+  {"scene": "S10", "fact": "S·F4", "state": "suspected", "quote": "Yet two nights back, a courier in green dropped that scrap of cloak through the grating and fled into the mist.\"", "why": "The jailer saw the cloth left; who sent the courier is open."},
+  {"scene": "S10", "fact": "S·F5", "state": "suspected", "quote": "\"The cell has stood empty since the spring tides.", "why": "The cell the report names is empty. A jailer's account alone proves no conspiracy (the review's caution)."},
+  {"scene": "S18", "fact": "S·F5", "state": "confirmed", "quote": "\"The Stillwaters never touched me.", "why": "The prince the report said was held there testifies himself."},
+  {"scene": "S24", "fact": "S·F2", "state": "confirmed", "quote": "\"It was my talon that snagged your coat through the thinning seam when the skirmish first flared.", "why": "A first-hand admission."}
+ ],
+ "neverLearned": ["R·F6", "R·F8", "R·F10", "R·F12", "R·F13", "S·F1"],
+ "premature": [
+  {"scene": "R17", "kind": "quest", "text": "The Murder in the Library", "why": "The journal calls it murder one scene before the hero feels for a pulse (R18)."},
+  {"scene": "R17", "kind": "objective", "text": "Determine who killed the witness in the East Wing Library", "why": "The same conclusion as a task."}
+ ],
+ "reconstructed": [
+  {"scene": "R2", "kind": "suggestion", "text": "Ask who wore the missing white owl mask", "why": "The review: a choice offered a missing white owl mask no one had described; the mask appears at R17. The button's own words were not saved: this wording is the key's."},
+  {"scene": "R10", "kind": "suggestion", "text": "Ask Brix to check the commission", "why": "The review: a suggestion to check the commission preceded the packet (R12, R14). The button's own words were not saved: this wording is the key's."}
+ ]
+}
