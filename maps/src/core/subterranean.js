@@ -55,8 +55,9 @@ function curvedTunnelPts(a, b, rand, bendScale = 0.22) {
   return [[r2(a[0]), r2(a[1])], [r2(mx), r2(my)], [r2(b[0]), r2(b[1])]];
 }
 
-// Find an existing elevation conduit on `targetLevel` to anchor the entrance onto (prefers nearest to center).
-function findAnchor(doc, env, targetLevel, center) {
+// Find an existing elevation conduit on `targetLevel` to anchor the entrance onto (prefers nearest to center;
+// when `clipPoly` is set, only anchors to conduits inside that polygon).
+function findAnchor(doc, env, targetLevel, center, clipPoly = null) {
   const candidates = [];
   for (const o of Object.values(doc.objects)) {
     if (levelOf(o) !== targetLevel) continue;
@@ -64,11 +65,104 @@ function findAnchor(doc, env, targetLevel, center) {
     const e = TYPES[o.type];
     if (!e || !e.centre) continue;
     const [cx, cy] = e.centre(o, env);
+    if (clipPoly && !pointInPoly(clipPoly, cx, cy)) continue;
     candidates.push({ id: o.id, x: cx, y: cy, obj: o, dist: center ? Math.hypot(cx - center[0], cy - center[1]) : 0 });
   }
   if (!candidates.length) return null;
   candidates.sort((a, b) => a.dist - b.dist);
   return candidates[0];
+}
+
+// Normalize a polygon option (either [[x, y], ...] or an area/region geometry { pts, straight? }) into a closed point ring.
+function resolveClipPoly(polygon) {
+  if (!polygon) return null;
+  if (Array.isArray(polygon)) {
+    must(polygon.length >= 3, "a fill polygon needs at least 3 points");
+    return polygon.map(p => [r2(p[0]), r2(p[1])]);
+  }
+  if (typeof polygon === "object" && Array.isArray(polygon.pts) && polygon.pts.length >= 3) {
+    return outlineOf(polygon).pts.map(p => [r2(p[0]), r2(p[1])]);
+  }
+  must(false, "invalid polygon bounds for subterranean generator");
+}
+
+// Clip a polyline to the longest contiguous run inside `clipPoly` (with inset margin), simplified to control points.
+function clipPolylineToPoly(rawPts, clipPoly, margin = 0.9) {
+  const dense = curveOf({ pts: rawPts }).pts;
+  if (dense.length < 2) return null;
+  const sampled = [];
+  for (let i = 0; i < dense.length - 1; i++) {
+    const a = dense[i], b = dense[i + 1], seg = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const steps = Math.max(1, Math.ceil(seg / 1.5));
+    for (let s = 0; s < steps; s++) {
+      const t = s / steps;
+      sampled.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]);
+    }
+  }
+  sampled.push(dense[dense.length - 1]);
+
+  let best = [], cur = [];
+  const flush = () => { if (cur.length > best.length) best = cur; cur = []; };
+  for (const p of sampled) {
+    if (pointInPoly(clipPoly, p[0], p[1]) && distToPath(clipPoly, p[0], p[1], true) >= margin) cur.push(p);
+    else flush();
+  }
+  flush();
+  if (best.length < 4) return null;
+  let len = 0;
+  for (let i = 1; i < best.length; i++) len += Math.hypot(best[i][0] - best[i - 1][0], best[i][1] - best[i - 1][1]);
+  if (len < 8) return null;
+  // Downsample to 4..6 smooth control points
+  const keep = clamp(Math.round(len / 8) + 1, 3, 6);
+  const out = [];
+  for (let k = 0; k < keep; k++) {
+    const idx = Math.round((k / (keep - 1)) * (best.length - 1));
+    out.push([r2(best[idx][0]), r2(best[idx][1])]);
+  }
+  return out;
+}
+
+// Compute the EXACT world-metre footprint rectangle (or polygon bounds) that `generateSubterranean` will fill.
+// Shared by the live canvas preview overlay and the generator itself so preview and result match 1:1.
+export function subterraneanBounds(doc, env, opts = {}) {
+  const presetKey = Object.hasOwn(SUBTERRANEAN_PRESETS, opts.preset) ? opts.preset : "hybrid";
+  const preset = SUBTERRANEAN_PRESETS[presetKey];
+  const targetLevel = opts.level === undefined ? null : opts.level;
+  must(targetLevel === null || Object.hasOwn(doc.levels, targetLevel), "no level with this id", { level: targetLevel });
+  const dungeonShare = opts.dungeonShare !== undefined ? clamp(Number(opts.dungeonShare), 0, 1) : preset.dungeonShare;
+  const clipPoly = resolveClipPoly(opts.polygon);
+
+  if (clipPoly) {
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const [px, py] of clipPoly) {
+      if (px < x0) x0 = px;
+      if (py < y0) y0 = py;
+      if (px > x1) x1 = px;
+      if (py > y1) y1 = py;
+    }
+    const W = r2(x1 - x0), H = r2(y1 - y0);
+    must(W >= 8 && H >= 8, "selected shape is too small to fill with a dungeon (needs at least 8 × 8 m)", { width: W, height: H });
+    const cx = r2((x0 + x1) / 2), cy = r2((y0 + y1) / 2);
+    const anchor = opts.anchor === false ? null : findAnchor(doc, env, targetLevel, [cx, cy], clipPoly);
+    return { x0: r2(x0), y0: r2(y0), x1: r2(x1), y1: r2(y1), cx, cy, width: W, height: H, splitY: r2(y0 + H * dungeonShare), anchor, polygon: clipPoly };
+  }
+
+  const W = clamp(Number(opts.width) || 58, 22, 140);
+  const H = clamp(Number(opts.height) || 48, 22, 140);
+  const explicitCenter = Array.isArray(opts.center) && opts.center.length === 2 ? opts.center : null;
+  const anchor = opts.anchor === false ? null : findAnchor(doc, env, targetLevel, explicitCenter);
+  let cx, cy;
+  if (anchor) {
+    cx = snapHalf(anchor.x + (dungeonShare >= 0.2 ? W * 0.14 : 0));
+    cy = snapHalf(anchor.y + H * 0.30);
+  } else if (explicitCenter) {
+    cx = snapHalf(explicitCenter[0]);
+    cy = snapHalf(explicitCenter[1]);
+  } else {
+    cx = 0; cy = 0;
+  }
+  const x0 = cx - W / 2, x1 = cx + W / 2, y0 = cy - H / 2, y1 = cy + H / 2;
+  return { x0, y0, x1, y1, cx, cy, width: W, height: H, splitY: y0 + H * dungeonShare, anchor, polygon: null };
 }
 
 // Prim's MST + optional tactical loop edges over a set of nodes [{ cx, cy }]
@@ -130,16 +224,14 @@ function sampleLine(pts, t) {
 }
 
 // Generate an editable subterranean complex as one atomic undoable batch of operations.
-// opts: { preset, center, width, height, dungeonShare, river, pools, furnish, seed, name, level, anchor }
-// → { ops, groupId, summary, seed, preset, anchor }
+// opts: { preset, center, width, height, dungeonShare, river, pools, furnish, seed, name, level, anchor, polygon, removeShapeId }
+// → { ops, groupId, summary, seed, preset, anchor, bounds }
 export function generateSubterranean(doc, env, opts = {}) {
   const presetKey = Object.hasOwn(SUBTERRANEAN_PRESETS, opts.preset) ? opts.preset : "hybrid";
   const preset = SUBTERRANEAN_PRESETS[presetKey];
   const targetLevel = opts.level === undefined ? null : opts.level;
   must(targetLevel === null || Object.hasOwn(doc.levels, targetLevel), "no level with this id", { level: targetLevel });
 
-  const W = clamp(Number(opts.width) || 58, 22, 140);
-  const H = clamp(Number(opts.height) || 48, 22, 140);
   const dungeonShare = opts.dungeonShare !== undefined ? clamp(Number(opts.dungeonShare), 0, 1) : preset.dungeonShare;
   const hasRiver = opts.river !== undefined ? Boolean(opts.river) : preset.river;
   const poolsLevel = opts.pools !== undefined ? clamp(Number(opts.pools), 0, 1) : preset.pools;
@@ -149,23 +241,39 @@ export function generateSubterranean(doc, env, opts = {}) {
   const rand = rng((seed ^ 0x51B7E44) >>> 0);
   const complexName = (typeof opts.name === "string" && opts.name.trim()) ? opts.name.trim() : preset.name;
 
-  // Detect elevation conduit anchor on the target sheet (unless explicitly disabled with anchor: false)
-  const explicitCenter = Array.isArray(opts.center) && opts.center.length === 2 ? opts.center : null;
-  const anchor = opts.anchor === false ? null : findAnchor(doc, env, targetLevel, explicitCenter);
+  const bounds = subterraneanBounds(doc, env, { ...opts, preset: presetKey, dungeonShare, level: targetLevel });
+  const { x0, y0, x1, y1, cx, cy, width: W, height: H, splitY, anchor, polygon: clipPoly } = bounds;
 
-  // Determine layout bounds [x0, y0, x1, y1]: if anchored, place anchor cleanly in the upper entrance zone
-  let cx, cy;
-  if (anchor) {
-    cx = snapHalf(anchor.x + (dungeonShare >= 0.2 ? W * 0.14 : 0));
-    cy = snapHalf(anchor.y + H * 0.30);
-  } else if (explicitCenter) {
-    cx = snapHalf(explicitCenter[0]);
-    cy = snapHalf(explicitCenter[1]);
-  } else {
-    cx = 0; cy = 0;
-  }
-  const x0 = cx - W / 2, x1 = cx + W / 2, y0 = cy - H / 2, y1 = cy + H / 2;
-  const splitY = y0 + H * dungeonShare;
+  // Polygon clip helpers (all no-ops when filling a plain rectangle so existing seeds stay byte-identical!)
+  const inClip = (px, py, margin = 0) => !clipPoly || (pointInPoly(clipPoly, px, py) && (margin <= 0 || distToPath(clipPoly, px, py, true) >= margin));
+  const boxInClip = (bx0, by0, bx1, by1, margin = 0.3) => {
+    if (!clipPoly) return true;
+    const mx = (bx0 + bx1) / 2, my = (by0 + by1) / 2;
+    for (const [px, py] of [[bx0, by0], [bx1, by0], [bx1, by1], [bx0, by1], [mx, my], [mx, by0], [mx, by1], [bx0, my], [bx1, my]]) {
+      if (!inClip(px, py, margin)) return false;
+    }
+    return true;
+  };
+  const segInClip = (a, b, margin = 0.4) => {
+    if (!clipPoly) return true;
+    for (let s = 0; s <= 8; s++) {
+      const t = s / 8;
+      if (!inClip(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, margin)) return false;
+    }
+    return true;
+  };
+  const deepestInterior = (loY = y0, hiY = y1) => {
+    let best = null;
+    const step = Math.max(2, Math.min(W, H) / 14);
+    for (let gy = loY + step * 0.5; gy < hiY; gy += step) {
+      for (let gx = x0 + step * 0.5; gx < x1; gx += step) {
+        if (!pointInPoly(clipPoly, gx, gy)) continue;
+        const d = distToPath(clipPoly, gx, gy, true);
+        if (!best || d > best.d) best = { x: gx, y: gy, d };
+      }
+    }
+    return best;
+  };
 
   // Run generation through a detached simulation store so all ids and wall-snapped doors are exact
   const copy = structuredClone(doc);
@@ -174,12 +282,16 @@ export function generateSubterranean(doc, env, opts = {}) {
   const ops = [];
   const run = op => { ops.push(op); return sim.apply(op)[0]; };
   const addObj = obj => run({ op: "add", object: targetLevel !== null ? { ...obj, level: targetLevel } : obj });
-  const levelTag = targetLevel !== null ? { level: targetLevel } : {};
 
   // Auto-enable subterranean rock mode on the target sheet if not already set
   if (!isSubterranean(copy, targetLevel)) {
     if (targetLevel === null) run({ op: "sheet", subterranean: true });
     else run({ op: "relevel", id: targetLevel, changes: { subterranean: true } });
+  }
+
+  // Optionally remove the selected guide shape inside the SAME atomic batch so Reroll & Revert restore it cleanly
+  if (opts.removeShapeId && copy.objects[opts.removeShapeId] && levelOf(copy.objects[opts.removeShapeId]) === targetLevel) {
+    run({ op: "remove", id: opts.removeShapeId, parts: true });
   }
 
   // Named group container so the complex stays tidy in Outliner and moves as one
@@ -208,8 +320,11 @@ export function generateSubterranean(doc, env, opts = {}) {
       [r2(x0 + W * 0.28 + (rand() - 0.5) * 3.0), r2(y1 + 1.5)]
     ];
     const mainW = r2(3.4 + rand() * 0.6);
-    plannedRivers.push({ pts: mainPts, width: mainW, name: "Underground River" });
-    riverLines.push({ pts: curveOf({ pts: mainPts }).pts, width: mainW });
+    const clippedMain = clipPoly ? clipPolylineToPoly(mainPts, clipPoly, 1.1) : mainPts;
+    if (clippedMain) {
+      plannedRivers.push({ pts: clippedMain, width: mainW, name: "Underground River" });
+      riverLines.push({ pts: curveOf({ pts: clippedMain }).pts, width: mainW });
+    }
 
     const branchPts = [
       [r2(forkX), r2(forkY)],
@@ -218,8 +333,11 @@ export function generateSubterranean(doc, env, opts = {}) {
       [r2(x1 - W * 0.18 + (rand() - 0.5) * 3.0), r2(y1 + 1.5)]
     ];
     const branchW = r2(2.6 + rand() * 0.5);
-    plannedRivers.push({ pts: branchPts, width: branchW, name: "East River Branch" });
-    riverLines.push({ pts: curveOf({ pts: branchPts }).pts, width: branchW });
+    const clippedBranch = clipPoly ? clipPolylineToPoly(branchPts, clipPoly, 1.0) : branchPts;
+    if (clippedBranch) {
+      plannedRivers.push({ pts: clippedBranch, width: branchW, name: "East River Branch" });
+      riverLines.push({ pts: curveOf({ pts: clippedBranch }).pts, width: branchW });
+    }
   }
 
   // Helpers: test proximity to river channel or any worked dungeon room
@@ -252,6 +370,7 @@ export function generateSubterranean(doc, env, opts = {}) {
     const dy0 = y0 + 2.5, dy1 = Math.max(dy0 + 9, splitY - 1.5);
     const fitsRoom = (rx0, ry0, rx1, ry1, gap = 2.4, allowRiver = false) => {
       if (rx0 < x0 + 1.5 || rx1 > x1 - 1.5 || ry0 < dy0 || ry1 > dy1) return false;
+      if (clipPoly && !boxInClip(rx0, ry0, rx1, ry1, 0.35)) return false;
       if (!allowRiver && hasRiver) {
         // Keep dry rooms cleanly clear of the river channel so no stray sliver pokes out the other bank
         for (const sx of [rx0, (rx0 + rx1) / 2, rx1]) {
@@ -267,7 +386,14 @@ export function generateSubterranean(doc, env, opts = {}) {
     if (anchor) {
       const rw = 7.5, rh = 6.0;
       const ax0 = snapHalf(anchor.x - rw / 2), ay0 = snapHalf(anchor.y - rh / 2);
-      dungeonRoomsSpec.push({ x0: ax0, y0: ay0, x1: ax0 + rw, y1: ay0 + rh, cx: ax0 + rw / 2, cy: ay0 + rh / 2, anchored: true });
+      if (!clipPoly || boxInClip(ax0, ay0, ax0 + rw, ay0 + rh, 0.15)) {
+        dungeonRoomsSpec.push({ x0: ax0, y0: ay0, x1: ax0 + rw, y1: ay0 + rh, cx: ax0 + rw / 2, cy: ay0 + rh / 2, anchored: true });
+      } else {
+        const srw = 4.5, srh = 4.5, sx0 = snapHalf(anchor.x - srw / 2), sy0 = snapHalf(anchor.y - srh / 2);
+        if (boxInClip(sx0, sy0, sx0 + srw, sy0 + srh, 0.05)) {
+          dungeonRoomsSpec.push({ x0: sx0, y0: sy0, x1: sx0 + srw, y1: sy0 + srh, cx: sx0 + srw / 2, cy: sy0 + srh / 2, anchored: true });
+        }
+      }
     }
 
     // One intentional dramatic river-breached central chamber (wide enough for dry floor on both banks!)
@@ -319,8 +445,8 @@ export function generateSubterranean(doc, env, opts = {}) {
         pts = [[r2(a.cx), r2(a.cy)], [r2(b.cx), r2(b.cy)]];
       } else {
         const pH = [r2(b.cx), r2(a.cy)], pV = [r2(a.cx), r2(b.cy)];
-        const hBlocked = segHitsRoom([a.cx, a.cy], pH, i, j) || segHitsRoom(pH, [b.cx, b.cy], i, j);
-        const vBlocked = segHitsRoom([a.cx, a.cy], pV, i, j) || segHitsRoom(pV, [b.cx, b.cy], i, j);
+        const hBlocked = segHitsRoom([a.cx, a.cy], pH, i, j) || segHitsRoom(pH, [b.cx, b.cy], i, j) || !segInClip([a.cx, a.cy], pH, 0.4) || !segInClip(pH, [b.cx, b.cy], 0.4);
+        const vBlocked = segHitsRoom([a.cx, a.cy], pV, i, j) || segHitsRoom(pV, [b.cx, b.cy], i, j) || !segInClip([a.cx, a.cy], pV, 0.4) || !segInClip(pV, [b.cx, b.cy], 0.4);
         const useH = hBlocked && !vBlocked ? false : vBlocked && !hBlocked ? true : rand() < 0.5;
         const corner = useH ? pH : pV;
         pts = [[r2(a.cx), r2(a.cy)], corner, [r2(b.cx), r2(b.cy)]];
@@ -378,15 +504,27 @@ export function generateSubterranean(doc, env, opts = {}) {
         usedIds.add(r.id);
         const sw = 2.0, sh = 3.0;
         const sx0 = snapHalf(r.cx - sw / 2), sy1 = r.y0, sy0 = sy1 - sh;
-        // Order pts so longest edge goes from south (sy1) toward north (sy0): walking north goes UP!
-        addObj({
-          type: "area", parent: groupId,
-          geometry: { pts: [[sx0, sy1], [sx0, sy0], [sx0 + sw, sy0], [sx0 + sw, sy1]], straight: true },
-          props: { fill: "stairs", border: { style: "masonry", width: 0.2 }, goes: "up" },
-          meta: { name: "Entrance Stairs (Up)" }
-        });
-        const sp = wallSpot(sim.doc, sx0 + sw / 2, sy1, 0.5, 0.9, simEnv);
-        if (sp) { addObj({ ...wallObject(sp, simEnv, OPENINGS.door.icon), state: { open: true } }); stats.doors++; }
+        if (!clipPoly || boxInClip(sx0, sy0, sx0 + sw, sy1, 0.15)) {
+          // Order pts so longest edge goes from south (sy1) toward north (sy0): walking north goes UP!
+          addObj({
+            type: "area", parent: groupId,
+            geometry: { pts: [[sx0, sy1], [sx0, sy0], [sx0 + sw, sy0], [sx0 + sw, sy1]], straight: true },
+            props: { fill: "stairs", border: { style: "masonry", width: 0.2 }, goes: "up" },
+            meta: { name: "Entrance Stairs (Up)" }
+          });
+          const sp = wallSpot(sim.doc, sx0 + sw / 2, sy1, 0.5, 0.9, simEnv);
+          if (sp) { addObj({ ...wallObject(sp, simEnv, OPENINGS.door.icon), state: { open: true } }); stats.doors++; }
+        } else {
+          // Tuck entrance stairs neatly inside the upper-left corner of the room so they stay inside the fill polygon
+          const isw = 1.8, ish = 2.6, ix0 = snapHalf(r.x0 + 0.45), iy0 = snapHalf(r.y0 + 0.45);
+          addObj({
+            type: "area", parent: groupId,
+            geometry: { pts: [[ix0, iy0 + ish], [ix0, iy0], [ix0 + isw, iy0], [ix0 + isw, iy0 + ish]], straight: true },
+            props: { fill: "stairs", border: { style: "masonry", width: 0.2 }, goes: "up" },
+            meta: { name: "Entrance Stairs (Up)" }
+          });
+          r.hasStairs = { x0: ix0 - 0.4, y0: iy0 - 0.4, x1: ix0 + isw + 0.4, y1: iy0 + ish + 0.4 };
+        }
         stats.stairs++;
       }
     }
@@ -428,22 +566,26 @@ export function generateSubterranean(doc, env, opts = {}) {
           const stagger = (r & 1) ? 0.24 * cellW : -0.14 * cellW;
           const nx = clamp(x0 + 2.0 + (c + 0.5 + (rand() - 0.5) * 0.56) * cellW + stagger, x0 + 2.2, mazeRight - 1.2);
           const ny = clamp(cy0 + 1.2 + (r + 0.5 + (rand() - 0.5) * 0.56) * cellH, cy0 + 1.5, cy1 - 1.5);
-          grid.push({ r, c, cx: nx, cy: ny });
-          mazeNodes.push({ r, c, cx: nx, cy: ny });
+          const ok = inClip(nx, ny, 1.8);
+          grid.push(ok ? { r, c, cx: nx, cy: ny } : null);
+          if (ok) mazeNodes.push({ r, c, cx: nx, cy: ny });
         }
       }
       // Randomized DFS spanning tree + organic extra neighbor & diagonal loops
-      const visited = new Set([0]), stack = [0], adj = new Set(), links = [];
+      const firstValid = grid.findIndex(Boolean);
+      const visited = new Set(firstValid >= 0 ? [firstValid] : []), stack = firstValid >= 0 ? [firstValid] : [], adj = new Set(), links = [];
       const addLink = (a, b) => {
         const k = a < b ? `${a}:${b}` : `${b}:${a}`;
         if (adj.has(k)) return;
+        if (clipPoly && !segInClip([grid[a].cx, grid[a].cy], [grid[b].cx, grid[b].cy], 0.9)) return;
         adj.add(k); links.push([a, b]);
       };
       const neighbors = idx => {
+        if (!grid[idx]) return [];
         const { r, c } = grid[idx], out = [];
         for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, (r & 1) ? 1 : -1]]) {
           const nr = r + dr, nc = c + dc;
-          if (nr >= 0 && nr < rows && nc >= 0 && nc < cols) out.push(nr * cols + nc);
+          if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && grid[nr * cols + nc]) out.push(nr * cols + nc);
         }
         return out;
       };
@@ -455,6 +597,7 @@ export function generateSubterranean(doc, env, opts = {}) {
         visited.add(next); addLink(cur, next); stack.push(next);
       }
       for (let idx = 0; idx < grid.length; idx++) {
+        if (!grid[idx]) continue;
         for (const nb of neighbors(idx)) {
           if (nb > idx && rand() < 0.36) addLink(idx, nb);
         }
@@ -465,8 +608,8 @@ export function generateSubterranean(doc, env, opts = {}) {
         stats.tunnels++;
       }
       // Two small irregular pocket swellings inside the maze for natural karst character
-      for (const pick of [Math.floor(grid.length * 0.25), Math.floor(grid.length * 0.72)]) {
-        const n = grid[pick];
+      for (const pick of [Math.floor(mazeNodes.length * 0.25), Math.floor(mazeNodes.length * 0.72)]) {
+        const n = mazeNodes[pick];
         if (!n) continue;
         addObj({ type: "area", parent: groupId, geometry: { pts: blobPts(n.cx, n.cy, 2.0 + rand() * 0.6, 1.7 + rand() * 0.5, 9, rand, 0.26) }, props: { fill: "cavern" } });
         stats.caverns++;
@@ -480,15 +623,35 @@ export function generateSubterranean(doc, env, opts = {}) {
     if (anchor && dungeonShare < 0.18) {
       cavSpecs.push({ cx: anchor.x, cy: anchor.y, rx: 4.6, ry: 4.0, anchored: true });
     }
+    const cavFits = (gx, gy, rx, ry) => {
+      if (!clipPoly) return true;
+      if (!inClip(gx, gy, Math.min(rx, ry) * 0.55)) return false;
+      for (let k = 0; k < 8; k++) {
+        const a = (k / 8) * Math.PI * 2;
+        if (!inClip(gx + Math.cos(a) * rx * 0.85, gy + Math.sin(a) * ry * 0.85, 0.35)) return false;
+      }
+      return true;
+    };
     const targetCaverns = clamp(Math.round((cavW * cH) / 135), 4, 7);
-    for (let attempt = 0; attempt < 180 && cavSpecs.length < targetCaverns; attempt++) {
+    for (let attempt = 0; attempt < 220 && cavSpecs.length < targetCaverns; attempt++) {
       const rx = 3.8 + rand() * 2.8, ry = 3.2 + rand() * 2.4;
       const gx = cavLeft + rx + rand() * Math.max(1, cavW - rx * 2);
       const gy = cy0 + ry + rand() * Math.max(1, cH - ry * 2);
+      if (!cavFits(gx, gy, rx, ry)) continue;
       if (cavSpecs.some(c => Math.hypot(c.cx - gx, c.cy - gy) < (c.rx + rx) * 0.85 + 2.0)) continue;
       cavSpecs.push({ cx: gx, cy: gy, rx, ry });
     }
-    if (!cavSpecs.length) cavSpecs.push({ cx: (cavLeft + x1 - 3) / 2, cy: (cy0 + cy1) / 2, rx: 5.2, ry: 4.2 });
+    if (!cavSpecs.length) {
+      if (clipPoly) {
+        const spot = deepestInterior(cy0, cy1) || deepestInterior(y0, y1);
+        if (spot && spot.d >= 2.2) {
+          const r = clamp(spot.d * 0.72, 2.2, 5.2);
+          cavSpecs.push({ cx: r2(spot.x), cy: r2(spot.y), rx: r, ry: r2(r * 0.85) });
+        }
+      } else {
+        cavSpecs.push({ cx: (cavLeft + x1 - 3) / 2, cy: (cy0 + cy1) / 2, rx: 5.2, ry: 4.2 });
+      }
+    }
 
     cavSpecs.forEach((c, idx) => {
       const pts = blobPts(c.cx, c.cy, c.rx, c.ry, 12, rand, 0.28);
@@ -566,15 +729,22 @@ export function generateSubterranean(doc, env, opts = {}) {
     }
 
     // Crisp mid-stream rocky island near the confluence (`land` draws crisp ink shoreline ON TOP of the river!)
-    const islPt = sampleLine(riverLines[0].pts, 0.50);
-    const islPts = blobPts(islPt.x + 0.25, islPt.y - 0.3, 1.55, 1.05, 9, rand, 0.22);
-    addObj({ type: "area", parent: groupId, geometry: { pts: islPts }, props: { fill: "land", overwrites: ["terrain", "water"] }, meta: { name: "River Islet" } });
-    addObj({ type: "stamp", parent: groupId, geometry: { x: r2(islPt.x + 0.25), y: r2(islPt.y - 0.3) }, props: { icon: "dungeon.boulder", variant: Math.floor(rand() * 6), size: 1.25 } });
-    stats.props++;
+    if (riverLines.length) {
+      const islPt = sampleLine(riverLines[0].pts, 0.50);
+      if (inClip(islPt.x + 0.25, islPt.y - 0.3, 1.5)) {
+        const islPts = blobPts(islPt.x + 0.25, islPt.y - 0.3, 1.55, 1.05, 9, rand, 0.22);
+        addObj({ type: "area", parent: groupId, geometry: { pts: islPts }, props: { fill: "land", overwrites: ["terrain", "water"] }, meta: { name: "River Islet" } });
+        addObj({ type: "stamp", parent: groupId, geometry: { x: r2(islPt.x + 0.25), y: r2(islPt.y - 0.3) }, props: { icon: "dungeon.boulder", variant: Math.floor(rand() * 6), size: 1.25 } });
+        stats.props++;
+      }
+    }
 
     // Full-span wooden plank bridges anchoring firmly onto BOTH solid river banks!
     for (const [rIdx, frac] of [[0, 0.72], [1, 0.44]]) {
-      const rl = riverLines[rIdx], sp = sampleLine(rl.pts, frac);
+      const rl = riverLines[rIdx];
+      if (!rl) continue;
+      const sp = sampleLine(rl.pts, frac);
+      if (!inClip(sp.x, sp.y, 1.8)) continue;
       const nx = -sp.uy, ny = sp.ux, halfSpan = rl.width * 0.55 + 1.85;
       addObj({
         type: "line", parent: groupId,
@@ -586,7 +756,10 @@ export function generateSubterranean(doc, env, opts = {}) {
 
     // Swirling whitewater rapids aligned along flow direction
     for (const [rIdx, frac] of [[0, 0.28], [1, 0.72]]) {
-      const rl = riverLines[rIdx], sp = sampleLine(rl.pts, frac);
+      const rl = riverLines[rIdx];
+      if (!rl) continue;
+      const sp = sampleLine(rl.pts, frac);
+      if (!inClip(sp.x, sp.y, 1.2)) continue;
       const deg = wholeTurn(Math.atan2(sp.uy, sp.ux) * 180 / Math.PI - 90);
       addObj({ type: "stamp", parent: groupId, geometry: { x: r2(sp.x), y: r2(sp.y) }, props: { icon: "dungeon.rapids", variant: Math.floor(rand() * 6), size: r2(rl.width * 0.72), ...(deg ? { turn: deg } : {}) } });
       stats.props++;
@@ -623,7 +796,7 @@ export function generateSubterranean(doc, env, opts = {}) {
     let placedPools = 0;
     for (const [px, py] of poolCandidates) {
       if (placedPools >= poolWant) break;
-      if (inRiver(px, py, 3.2) || hitsAnyRoom(px, py, 3.0)) continue;
+      if (!inClip(px, py, 2.8) || inRiver(px, py, 3.2) || hitsAnyRoom(px, py, 3.0)) continue;
       // Connect pool alcove to nearest room or cavern so no pool ever floats isolated in bedrock!
       const targets = [
         ...placedRooms.filter(r => !r.breached).map(r => ({ x: r.cx, y: r.cy, d: Math.hypot(r.cx - px, r.cy - py) })),
@@ -649,16 +822,23 @@ export function generateSubterranean(doc, env, opts = {}) {
       let mx = cx + (rand() - 0.5) * W * 0.12, my = y1 - H * 0.14;
       if (inRiver(mx, my, 3.8)) mx = cx + W * 0.07;
       if (inRiver(mx, my, 3.8)) mx = cx - W * 0.04;
-      const alcovePts = blobPts(mx, my, 4.7, 3.8, 11, rand, 0.22);
-      addObj({ type: "area", parent: groupId, geometry: { pts: alcovePts }, props: { fill: "cavern" }, meta: { name: "Magma Hollow" } });
-      const magmaPts = blobPts(mx, my, 2.55 + rand() * 0.55, 2.05 + rand() * 0.45, 10, rand, 0.2);
-      addObj({ type: "area", parent: groupId, geometry: { pts: magmaPts }, props: { fill: "magma" }, meta: { name: "Magma Pool" } });
-      if (placedCaverns.length) {
-        const near = [...placedCaverns].sort((a, b) => Math.hypot(a.cx - mx, a.cy - my) - Math.hypot(b.cx - mx, b.cy - my))[0];
-        addObj({ type: "line", parent: groupId, geometry: { pts: curvedTunnelPts([mx, my - 3.0], [near.cx, near.cy], rand, 0.2) }, scale, props: { style: "tunnel", width: 2.2 } });
-        stats.tunnels++;
+      if (clipPoly && !inClip(mx, my, 4.2)) {
+        const alt = deepestInterior(splitY, y1);
+        if (alt && alt.d >= 3.6 && !inRiver(alt.x, alt.y, 3.2) && !hitsAnyRoom(alt.x, alt.y, 3.2)) { mx = alt.x; my = alt.y; }
+        else mx = null;
       }
-      stats.pools++;
+      if (mx !== null) {
+        const alcovePts = blobPts(mx, my, 4.7, 3.8, 11, rand, 0.22);
+        addObj({ type: "area", parent: groupId, geometry: { pts: alcovePts }, props: { fill: "cavern" }, meta: { name: "Magma Hollow" } });
+        const magmaPts = blobPts(mx, my, 2.55 + rand() * 0.55, 2.05 + rand() * 0.45, 10, rand, 0.2);
+        addObj({ type: "area", parent: groupId, geometry: { pts: magmaPts }, props: { fill: "magma" }, meta: { name: "Magma Pool" } });
+        if (placedCaverns.length) {
+          const near = [...placedCaverns].sort((a, b) => Math.hypot(a.cx - mx, a.cy - my) - Math.hypot(b.cx - mx, b.cy - my))[0];
+          addObj({ type: "line", parent: groupId, geometry: { pts: curvedTunnelPts([mx, my - 3.0], [near.cx, near.cy], rand, 0.2) }, scale, props: { style: "tunnel", width: 2.2 } });
+          stats.tunnels++;
+        }
+        stats.pools++;
+      }
     }
 
     // Chasm + interior ledge in high-hazard / flooded complexes
@@ -737,5 +917,5 @@ export function generateSubterranean(doc, env, opts = {}) {
   }
 
   const summary = `${complexName} (${preset.word}, seed ${seed}): ${stats.rooms} rooms, ${stats.corridors} corridors, ${stats.doors} doors, ${stats.caverns} caverns, ${stats.tunnels} tunnels, ${stats.rivers} river branches, ${stats.bridges} bridges, ${stats.pools} pools/hazards, ${stats.stairs} stairs, ${stats.props} props.`;
-  return { ops, groupId, summary, seed, preset: presetKey, anchor: anchor ? { id: anchor.id, x: anchor.x, y: anchor.y } : null, stats };
+  return { ops, groupId, summary, seed, preset: presetKey, anchor: anchor ? { id: anchor.id, x: anchor.x, y: anchor.y } : null, bounds, stats };
 }

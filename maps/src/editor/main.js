@@ -181,6 +181,7 @@ function frame() {
   app.portalBadges = drawPortals(ctx, portalsOf(app.store.doc, app.env, app.level, { gm: true, layers: visLayers }), app.toScreen, size, { pal: app.pal, hoverId: app.hoverPortal, selectedIds: app.selection });
   reset();
   if (app.tool.overlay) { app.tool.overlay(app, o); reset(); }
+  if (app.subterraneanGen) { app.subterraneanGen.drawOverlay(o); reset(); }
   if (app.ghost) { drawGhost(app, o); reset(); }
   const bar = scaleBar(app.cam);
   $("scaleLine").style.width = bar.px + "px"; $("scaleText").textContent = bar.text; $("zoomText").textContent = zoomText(app.cam);
@@ -300,6 +301,7 @@ function changed() {
   $("copy").disabled = !all.length; $("paste").disabled = !app.clip;
   if (app.cameraRenderer) app.cameraRenderer.sync();
   if (app.assistant) app.assistant.sync();
+  if (app.subterraneanGen) app.subterraneanGen.sync();
   redraw(true);
 }
 

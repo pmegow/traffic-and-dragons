@@ -5,7 +5,7 @@ export { applyOp, createStore } from "./ops.js";
 export { TYPES, PASSES, stackOf, typeOf, inDoc, statesOf, lookOf, lengthOf } from "./types.js";
 export { TRAVEL, HANDLE, SUBTERRANEAN_GROUND, FILLS, FALLS, LINES, PENS, BORDERS, LABELS, LAYERS, PLACES, INTERIORS, WAYS, CONDUIT_ICONS, ICON_PINS, SLIP_WEAR, LORE, TINTS, MARKERS, LINK_WORDS, STATES, ICON_LOOKS } from "./tables.js";
 export { hatchOf, drawHatch, roughOutline } from "./hatch.js";
-export { SUBTERRANEAN_PRESETS, generateSubterranean } from "./subterranean.js";
+export { SUBTERRANEAN_PRESETS, subterraneanBounds, generateSubterranean } from "./subterranean.js";
 export { SPOT_SCALE } from "./spotty.js";
 export { shoreLines } from "./shore.js";
 export { flakesOf } from "./fall.js";
