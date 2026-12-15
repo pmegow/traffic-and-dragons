@@ -294,7 +294,7 @@ function trimStoryDom(story){
     story.removeChild(oldest);
   }
 }
-function switchTab(tab){activeChatTab=tab;var sn=document.getElementById("story-narrative"),st=document.getElementById("story-tabletalk");var tn=document.getElementById("tab-narrative"),tt=document.getElementById("tab-tabletalk"),badge=document.getElementById("tab-tt-badge");sn.style.display=tab==="narrative"?"flex":"none";st.style.display=tab==="tabletalk"?"flex":"none";tn.className="chat-tab"+(tab==="narrative"?" active":"");tt.className="chat-tab"+(tab==="tabletalk"?" active":"");if(tab==="tabletalk"&&badge)badge.className="tab-badge";if(tab==="narrative"){var _nnb=tn.querySelector(".tab-narr-badge");if(_nnb)_nnb.className="tab-badge tab-narr-badge";}/* clear the story badge on switch-in (E68) */}
+function switchTab(tab){activeChatTab=tab;var sn=document.getElementById("story-narrative"),st=document.getElementById("story-tabletalk");var tn=document.getElementById("tab-narrative"),tt=document.getElementById("tab-tabletalk"),badge=document.getElementById("tab-tt-badge");sn.style.display=tab==="narrative"?"flex":"none";st.style.display=tab==="tabletalk"?"flex":"none";tn.className="chat-tab"+(tab==="narrative"?" active":"");tt.className="chat-tab"+(tab==="tabletalk"?" active":"");if(tab==="tabletalk"&&badge)badge.className="tab-badge";if(tab==="narrative"){var _nnb=tn.querySelector(".tab-narr-badge");if(_nnb)_nnb.className="tab-badge tab-narr-badge";}/* clear the story badge on switch-in (E68) */storyJumpPaint();}
 // Collapsing/expanding the right panel changes the story frame's WIDTH, which re-wraps every
 // paragraph and therefore changes its height — so the reader silently drifts away from the live
 // end of the narrative (a narrower frame wraps TALLER, pushing the bottom down past the viewport).
@@ -310,6 +310,14 @@ function storyAtBottom(el){
   if(!el)return false;
   return (el.scrollHeight-el.scrollTop-el.clientHeight)<=PANEL_BOTTOM_SLACK;
 }
+/* THE JUMP TO THE LATEST (owner 2026-12-14): a reader who scrolled back keeps their place when narration lands
+   (#312), so the way back to the end is one button. It shows over the pane on screen (the story or Table Talk)
+   only while that pane is away from its end by the measure storyAtBottom already uses, and sits in the middle
+   of the pane, whatever the side panel takes. Painted on scroll, on a resize and on a tab switch. */
+function storyJumpPane(){var sn=document.getElementById("story-narrative"),st=document.getElementById("story-tabletalk");return (st&&st.style.display!=="none")?st:sn;}
+function storyJumpPaint(){var b=document.getElementById("story-jump");if(!b)return false;var p=storyJumpPane(),show=!!p&&!storyAtBottom(p);b.style.display=show?"flex":"none";if(show)b.style.left=Math.round(p.offsetLeft+p.clientWidth/2)+"px";return show;}
+function storyJumpGo(){var p=storyJumpPane();if(!p)return;p.scrollTop=p.scrollHeight;storyJumpPaint();}
+function storyJumpWire(){var b=document.getElementById("story-jump");if(!b)return;b.addEventListener("click",storyJumpGo);["story-narrative","story-tabletalk"].forEach(function(id){var el=document.getElementById(id);if(el)el.addEventListener("scroll",storyJumpPaint,{passive:true});});window.addEventListener("resize",storyJumpPaint);storyJumpPaint();}
 function stickStoryBottomAfterPanel(resize){
   var pinned=STORY_PANES.filter(function(id){return storyAtBottom(document.getElementById(id));});
   resize();

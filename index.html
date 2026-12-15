@@ -134,6 +134,8 @@ html,body{height:100%;background:var(--bg0);color:var(--t0);font-family:var(--fo
 .hbw{flex:1;height:6px;background:var(--bg2);border-radius:3px;overflow:hidden}.hb{height:100%;border-radius:3px;transition:width .4s}.hb.eb{background:var(--red)}.hb.pb{background:var(--grn)}
 .hpt{font-size:11px;color:var(--t1);width:48px;text-align:right}.mbdg{font-size:10px;padding:2px 7px;border-radius:10px;border:1px solid var(--brd);color:var(--t2)}
 #story-area{flex:1;display:flex;overflow:hidden;position:relative}
+#story-jump{position:absolute;bottom:14px;transform:translateX(-50%);width:36px;height:36px;min-height:0;border-radius:50%;display:none;align-items:center;justify-content:center;padding:0;background:var(--bg2);border:1px solid var(--brd);color:var(--t0);font-size:18px;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.35);z-index:5}
+#story-jump:hover,#story-jump:focus-visible{border-color:var(--acc);color:var(--acc);outline:none}
 /* #669: the live dice (ui-dice.js over dice-sim's embed, roller/): one layer over the story for the session, shown while dice
    are out — the dice and their shadows float over the text (no backdrop: owner 2026-10-21, a dark band in light mode), the
    screen's edges their walls; a click dismisses them */
@@ -530,6 +532,7 @@ button, a, .sc, .fp, .qa, label, select, input, textarea {
   <div id="story-area">
     <div id="story-narrative"></div>
     <div id="story-tabletalk" style="display:none"></div>
+    <button type="button" id="story-jump" title="Jump to the latest" aria-label="Jump to the latest">&#8595;</button>
     <div class="rpanel" id="rpanel">
       <div class="ptog" id="panel-tog"><span class="ptog-l">Panels</span><span class="ptog-a">&#9664;</span></div>
       <div class="pss" id="pss-party" style="display:none;"><div class="psh" id="psh-party"><span class="psic">Pty</span><span class="pst">Party</span><div class="psrt"><span class="psbdg" id="party-cnt">0</span><span class="psa">&#9660;</span></div></div><div class="psb"><div id="party-list"></div></div></div>

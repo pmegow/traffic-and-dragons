@@ -117,6 +117,8 @@ jobs:
         run: node dev/tests-221-cambion-browser.js
       - name: The console collects the popups (#772)
         run: node dev/tests-772-console-browser.js
+      - name: The story pane (the jump to the latest, a tap that raises no keyboard, the Appearance editor)
+        run: node dev/tests-story-pane-notes-browser.js
       - name: An unreadable save boots to the refusal screen, never the wizard (audit S3, #777)
         run: node dev/tests-777-sync-browser.js
       - name: A late model answer writes nothing to another blueprint (audit X6 and X7, #777)
