@@ -19,7 +19,9 @@ function openAsk(seedFinding){
     +'<p>Ask for ideas or changes to this blueprint. Review proposed changes, then apply them to your draft.</p>'
     +(seedFinding?'<p>Review finding: '+esc(seedFinding.issue)+'</p>':'')
     +'<label for="ask-inp">What would you like help with?</label><textarea id="ask-inp" maxlength="4000" rows="4" placeholder="Add 5 forest fey soldiers and 5 swamp fey soldiers. Or: any ideas for Act 3? Design two custom classes."></textarea>'
-    +'<div class="assistant-actions"><button class="tbtn primary" id="ask-send">Send request</button><button class="tbtn primary" id="ask-apply" hidden>Apply changes</button></div>'
+    +'<div class="assistant-actions"><button class="tbtn primary" id="ask-send">Send request</button><button class="tbtn primary" id="ask-apply" hidden>Apply changes</button>'
+    /* #880: which model answers. The same choice as the File menu's picker, under the same names. */
+    +'<label class="assistant-model" for="ask-model">Model<select id="ask-model">'+llmOptionsHtml()+'</select></label></div>'
     +'<div id="ask-status" role="status" aria-live="polite"></div><div id="ask-log" class="assistant-result"><div id="ask-reply"></div><div id="ask-changes"></div></div>'
     /* #874: what an author should know of how the game reads a blueprint, one press away and out of the way. */
     +'<div class="assistant-foot"><button class="tbtn" id="ask-tips-btn" aria-expanded="false" aria-controls="ask-tips">Tips</button></div><div id="ask-tips" class="assistant-tips" hidden>'+DesignerGuidance.tipsHtml()+'</div>';
@@ -58,6 +60,9 @@ function openAsk(seedFinding){
     try{var mapped=session.proposal.map.length,next=DesignerAssistant.apply(session.proposal,bp,host);bp=next;session.proposal=null;applyButton.hidden=true;markDirty();render();status.textContent='Applied to your draft.'+(mapped?' The map changed: open the Maps tab, read it, and approve it again.':'')+' Save or publish when ready.';status.className='ok';}
     catch(e){session.proposal=null;applyButton.hidden=true;error(e);}
   });
+  var modelPick=modal.querySelector('#ask-model'),menuPick=document.getElementById('llm-sel');
+  modelPick.value=menuPick?menuPick.value:'';
+  modelPick.addEventListener('change',function(){designerPickModel(modelPick.value);});
   var tipsButton=modal.querySelector('#ask-tips-btn'),tipsPanel=modal.querySelector('#ask-tips');
   tipsButton.addEventListener('click',function(){
     tipsPanel.hidden=!tipsPanel.hidden;tipsButton.setAttribute('aria-expanded',tipsPanel.hidden?'false':'true');

@@ -214,7 +214,7 @@ textarea.bpf{resize:vertical;line-height:21px;height:65px;min-height:65px;paddin
 .creature-act-options input[type=checkbox],#creature-gen-modal .creature-act-options input[type=checkbox]{width:18px;height:18px;min-height:18px;flex:0 0 18px;accent-color:var(--acc);}
 @media(max-width:540px){.creature-act-options{grid-template-columns:1fr;}}
 
-.assistant-head,.assistant-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.assistant-head h2{flex:1;margin:0}.assistant-actions{margin:12px 0}.assistant-x{min-width:36px;padding:6px 0;font-size:18px;line-height:1}.assistant-foot{display:flex;justify-content:flex-end;margin-top:14px}.assistant-tips{border-top:1px solid var(--brd);margin-top:12px}.assistant-tips h3{font-size:13px;color:var(--t0);margin:14px 0 4px}.assistant-tips p{font-size:12.5px;line-height:1.55;color:var(--t2);margin:0}#ask-inp{width:100%;box-sizing:border-box;resize:vertical;min-height:100px}.assistant-result{margin-top:16px;overflow-wrap:anywhere}#ask-reply,.assistant-change{white-space:pre-wrap}.assistant-result details{margin-top:12px;border-top:1px solid var(--brd);padding-top:8px}.assistant-result summary{min-height:44px;cursor:pointer;display:flex;align-items:center}.assistant-result h3{font-size:12px;color:var(--acc);margin:10px 0 4px}.assistant-change{font-size:13px;color:var(--t1)}#ask-status.err{color:var(--dng)}#ask-status.ok{color:var(--grn)}#ask-apply[hidden]{display:none}
+.assistant-head,.assistant-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.assistant-head h2{flex:1;margin:0}.assistant-actions{margin:12px 0}.assistant-model{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--t2)}.assistant-model select{width:auto;min-width:120px;min-height:36px}.assistant-x{min-width:36px;padding:6px 0;font-size:18px;line-height:1}.assistant-foot{display:flex;justify-content:flex-end;margin-top:14px}.assistant-tips{border-top:1px solid var(--brd);margin-top:12px}.assistant-tips h3{font-size:13px;color:var(--t0);margin:14px 0 4px}.assistant-tips p{font-size:12.5px;line-height:1.55;color:var(--t2);margin:0}#ask-inp{width:100%;box-sizing:border-box;resize:vertical;min-height:100px}.assistant-result{margin-top:16px;overflow-wrap:anywhere}#ask-reply,.assistant-change{white-space:pre-wrap}.assistant-result details{margin-top:12px;border-top:1px solid var(--brd);padding-top:8px}.assistant-result summary{min-height:44px;cursor:pointer;display:flex;align-items:center}.assistant-result h3{font-size:12px;color:var(--acc);margin:10px 0 4px}.assistant-change{font-size:13px;color:var(--t1)}#ask-status.err{color:var(--dng)}#ask-status.ok{color:var(--grn)}#ask-apply[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -297,7 +297,7 @@ textarea.bpf{resize:vertical;line-height:21px;height:65px;min-height:65px;paddin
 // Designer version — SEPARATE from the game's APP_VERSION (user call 2026-07-05; the designer
 // is its own tool). Bump on every designer change; the engine version rides as a suffix in the
 // header because blueprint schema compatibility tracks the ENGINE, not this page.
-var BP_DESIGNER_VERSION="v1.16";
+var BP_DESIGNER_VERSION="v1.17";
 var ARC_TYPES=["","combat","investigation","exploration","social"];
 var bp=null,dirty=false,editionBaseline=null,editionSaving=false;
 /* audit 2026-11-19, X6/X7: bpDoc counts the DOCUMENTS this page has held — it goes up when the working copy is replaced by
@@ -1130,11 +1130,15 @@ function llmReady(){
 // calls — the GAME's stored provider settings are never written (hard rule: this page
 // never writes the game's state keys).
 var LLM_PICK_K="bpd_llm_v1";
-// Authoring has a separate catalog from the sweep-certified gameplay menu.
-// The Anthropic id moved to claude-fable-5-2 on 2026-11-27 (owner; the server's allow-list accepts it from 1.16.1).
-// IDs verified 2026-10-01 against developers.openai.com/api/docs/models,
-// platform.claude.com/docs/en/models/overview and ai.google.dev/gemini-api/docs/models.
+// Authoring has a separate catalog from the sweep-certified gameplay menu: the THREE models an author may pick
+// (#880, owner 2026-12-15), in the order both pickers show them, each under the name the owner gave it.
+// The server's allow-list accepts gemini-4-neon and gpt-6.3-astra from 1.16.3, claude-fable-5-2 from 1.16.1.
+// The two new ids were read off ai.google.dev/gemini-api/docs/models and developers.openai.com/api/docs/models on
+// 2026-12-15; the server's smoke-designer-models.mjs is the call that proves them.
+var DESIGNER_MODEL_NAMES={"gemini-4-neon":"Neon","claude-fable-5-2":"Fable5.2","gpt-6.3-astra":"Astra6.3"};
+function designerModelName(model){return Object.prototype.hasOwnProperty.call(DESIGNER_MODEL_NAMES,model)?DESIGNER_MODEL_NAMES[model]:model;}
 var DESIGNER_MODELS={
+  gemini:{models:["gemini-4-neon"],prepare:function(body){return body;}},
   anthropic:{
     models:["claude-fable-5-2"],
     prepare:function(body){
@@ -1144,15 +1148,14 @@ var DESIGNER_MODELS={
     }
   },
   openai:{
-    models:["gpt-6-astra"],
+    models:["gpt-6.3-astra"],
     prepare:function(body){
       body.max_completion_tokens=Math.max(body.max_completion_tokens||body.max_tokens||0,8192);
       delete body.max_tokens;
       body.reasoning_effort="low";
       return body;
     }
-  },
-  gemini:{models:["gemini-3.8-flash"],prepare:function(body){return body;}}
+  }
 };
 function designerProviders(providers){
   var out={};
@@ -1180,7 +1183,7 @@ function llmChoices(){
     if(!(providerKeys[id]||(id==="anthropic"&&apiKey)||_viaServer))continue; // same key test as llmReady; the gateway serves every listed provider
     // Gameplay overrides cannot add choices to the authoring catalog.
     var seen={},ms=p.models||[];
-    for(j=0;j<ms.length;j++){if(!seen[ms[j]]){seen[ms[j]]=1;out.push({provider:id,label:p.label||id,model:ms[j]});}}
+    for(j=0;j<ms.length;j++){if(!seen[ms[j]]){seen[ms[j]]=1;out.push({provider:id,label:p.label||id,model:ms[j],name:designerModelName(ms[j])});}}
   }
   return out;
 }
@@ -1190,29 +1193,38 @@ function designerModel(){
   var s=document.getElementById("llm-sel");
   return (s&&s.value)?s.value.split("|")[1]:null;
 }
-function wireLlmSelect(){
-  var s=document.getElementById("llm-sel"),ch=llmChoices(),i,h="",byProv={},order=[];
-  if(!ch.length){s.innerHTML="<option value=''>LLM: no API key</option>";s.disabled=true;return;}
-  for(i=0;i<ch.length;i++){var c=ch[i];if(!byProv[c.provider]){byProv[c.provider]=[];order.push(c.provider);}byProv[c.provider].push(c);}
-  for(i=0;i<order.length;i++){
-    var g=byProv[order[i]],j;h+="<optgroup label='"+esc(g[0].label)+"'>";
-    for(j=0;j<g.length;j++)h+="<option value='"+esc(g[j].provider+"|"+g[j].model)+"'>"+esc(g[j].model)+"</option>";
-    h+="</optgroup>";
+// ONE CHOICE, TWO PICKERS (#880): the File menu's and the AI assistant dialog's (designer-assistant-ui.js) list the
+// same models under the same names and set the same choice through designerPickModel.
+function llmOptionsHtml(){
+  var ch=llmChoices(),i,h="";
+  for(i=0;i<ch.length;i++)h+="<option value='"+esc(ch[i].provider+"|"+ch[i].model)+"'>"+esc(ch[i].name)+"</option>";
+  return h;
+}
+// Picks a listed model for every AI feature of this page and shows it in both pickers. False for a model that is
+// not listed: nothing changes. kept=false restores a choice without writing it or saying so.
+function designerPickModel(value,kept){
+  var ch=llmChoices(),i,hit=null,s=document.getElementById("llm-sel"),other=document.getElementById("ask-model");
+  for(i=0;i<ch.length;i++)if(ch[i].provider+"|"+ch[i].model===value){hit=ch[i];break;}
+  if(!hit)return false;
+  if(s)s.value=value;
+  if(other)other.value=value;
+  activeProvider=hit.provider; // in-memory only — keys/endpoint must match the picked model
+  if(kept!==false){
+    try{localStorage.setItem(LLM_PICK_K,value);}catch(e){}
+    setStatus("Designer LLM: "+hit.name+" ("+hit.model+")","");
   }
-  s.innerHTML=h;
-  // Restore the persisted pick if its provider still has a key; else default to the app's
-  // current provider's authoring model when an older selection is no longer listed.
+  return true;
+}
+function wireLlmSelect(){
+  var s=document.getElementById("llm-sel"),ch=llmChoices();
+  if(!ch.length){s.innerHTML="<option value=''>LLM: no API key</option>";s.disabled=true;return;}
+  s.innerHTML=llmOptionsHtml();
+  // Restore the kept pick. One that is no longer offered goes to the same maker's model (gpt-6-astra to Astra6.3),
+  // never to another maker's; with nothing kept, the game's current provider decides.
   var want="";try{want=localStorage.getItem(LLM_PICK_K)||"";}catch(e){}
-  var valid=false;for(i=0;i<ch.length;i++)if(ch[i].provider+"|"+ch[i].model===want){valid=true;break;}
-  if(!valid)want=activeProvider+"|"+((PROVIDERS[activeProvider]||{}).defaultModel||"");
-  for(i=0;i<ch.length;i++)if(ch[i].provider+"|"+ch[i].model===want){s.value=want;break;}
-  if(!s.value)s.value=ch[0].provider+"|"+ch[0].model;
-  activeProvider=s.value.split("|")[0]; // in-memory only — keys/endpoint must match the picked model
-  s.addEventListener("change",function(){
-    activeProvider=s.value.split("|")[0];
-    try{localStorage.setItem(LLM_PICK_K,s.value);}catch(e){}
-    setStatus("Designer LLM: "+s.value.split("|")[1]+" ("+((PROVIDERS[activeProvider]||{}).label||activeProvider)+")","");
-  });
+  var maker=want.split("|")[0],mine=Object.prototype.hasOwnProperty.call(DESIGNER_MODELS,maker)?DESIGNER_MODELS[maker].models[0]:"";
+  if(!designerPickModel(want,false)&&!designerPickModel(maker+"|"+mine,false)&&!designerPickModel(activeProvider+"|"+((PROVIDERS[activeProvider]||{}).defaultModel||""),false))designerPickModel(ch[0].provider+"|"+ch[0].model,false);
+  s.addEventListener("change",function(){designerPickModel(s.value);});
 }
 // Compact story context — what the model needs to invent IN SERVICE to this campaign,
 // nothing else. Existing creatures included so it complements instead of duplicating.
