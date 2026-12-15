@@ -40,7 +40,7 @@ var ops = [
   { label: "the assistant is not told a description changes no map", find: "never by a patch, and a changed description changes no map). Return", replace: "never by a patch). Return", mustFail: TOLD }
 ];
 var assistant = [
-  { label: "the assistant is not sent the map's operations", find: "+(mapSays?' '+mapSays:'');}", replace: ";}", mustFail: ASK },
+  { label: "the assistant is not sent the map's operations", find: "+(mapSays?' '+mapSays:'')+(guidance", replace: "+(guidance", mustFail: ASK },
   { label: "Apply leaves the map's operations out", find: "return prepare(bp,proposal.patches,host,ops).candidate;", replace: "return prepare(bp,proposal.patches,host,[]).candidate;", mustFail: ASK },
   { label: "a Designer with no map door drops the operations without a word", find: "if(typeof host.mapOps!=='function')throw new Error('This Designer cannot change the map. Edit it in the Maps tab.');", replace: "if(typeof host.mapOps!=='function')return {candidate:candidate,changes:changes,warnings:[]};", mustFail: ALONE },
   { label: "operations alone are read as advice", find: "(parsed.patches.length||ops.length)?prepare(bp,parsed.patches,host,ops)", replace: "(parsed.patches.length)?prepare(bp,parsed.patches,host,ops)", mustFail: ALONE }
@@ -48,7 +48,7 @@ var assistant = [
 var ui = [
   { label: "the review does not count the map's changes", find: "var count=proposal.patches.length+proposal.map.length;", replace: "var count=proposal.patches.length;", mustFail: REVIEW },
   { label: "Apply does not say the map must be approved again", find: "(mapped?' The map changed: open the Maps tab, read it, and approve it again.':'')", replace: "''", mustFail: APPLY },
-  { label: "the page asks for the operations of a blueprint that has a map, whatever it is sent", find: "mapSays:function(source){return DesignerMapOps.saysFor(source);}};", replace: "mapSays:function(source){return DesignerMapOps.says;}};", mustFail: NOMAP }
+  { label: "the page asks for the operations of a blueprint that has a map, whatever it is sent", find: "mapSays:function(source){return DesignerMapOps.saysFor(source);},", replace: "mapSays:function(source){return DesignerMapOps.says;},", mustFail: NOMAP }
 ];
 var pageCases = [
   { label: "the page does not load the map's operations", find: '<script src="designer-map-ops.js"></script>\n', replace: "", mustFail: REVIEW }

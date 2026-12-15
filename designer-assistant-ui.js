@@ -15,19 +15,22 @@ function assistantValue(value){
 function openAsk(seedFinding){
   if(!llmReady())return;closeAsk();
   var opener=document.activeElement,session={busy:false,proposal:null,timer:null,modal:null,opener:opener,previous:null};designerAssistantSession=session;
-  var html='<div class="assistant-head"><h2>AI assistant</h2><button class="tbtn" id="ask-x">Close</button></div>'
+  var html='<div class="assistant-head"><h2>AI assistant</h2><button class="tbtn assistant-x" id="ask-x" aria-label="Close" title="Close">&#215;</button></div>'
     +'<p>Ask for ideas or changes to this blueprint. Review proposed changes, then apply them to your draft.</p>'
     +(seedFinding?'<p>Review finding: '+esc(seedFinding.issue)+'</p>':'')
     +'<label for="ask-inp">What would you like help with?</label><textarea id="ask-inp" maxlength="4000" rows="4" placeholder="Add 5 forest fey soldiers and 5 swamp fey soldiers. Or: any ideas for Act 3? Design two custom classes."></textarea>'
     +'<div class="assistant-actions"><button class="tbtn primary" id="ask-send">Send request</button><button class="tbtn primary" id="ask-apply" hidden>Apply changes</button></div>'
-    +'<div id="ask-status" role="status" aria-live="polite"></div><div id="ask-log" class="assistant-result"><div id="ask-reply"></div><div id="ask-changes"></div></div>';
+    +'<div id="ask-status" role="status" aria-live="polite"></div><div id="ask-log" class="assistant-result"><div id="ask-reply"></div><div id="ask-changes"></div></div>'
+    /* #874: what an author should know of how the game reads a blueprint, one press away and out of the way. */
+    +'<div class="assistant-foot"><button class="tbtn" id="ask-tips-btn" aria-expanded="false" aria-controls="ask-tips">Tips</button></div><div id="ask-tips" class="assistant-tips" hidden>'+DesignerGuidance.tipsHtml()+'</div>';
   var modal=modalShell('ask-modal',html,{maxWidth:780,boxBg:'var(--bg1)',boxExtra:'max-height:90vh;overflow:auto;',closeId:'ask-x',onClose:closeAsk});session.modal=modal;
   var input=modal.querySelector('#ask-inp'),sendButton=modal.querySelector('#ask-send'),applyButton=modal.querySelector('#ask-apply'),status=modal.querySelector('#ask-status'),reply=modal.querySelector('#ask-reply'),changes=modal.querySelector('#ask-changes');
   function live(){return designerAssistantSession===session;}
   var host={previous:function(){return session.previous;},current:function(){return live()?bp:null;},key:BlueprintEdition.key,merge:applyPatches,normalize:function(value){return normalizeBlueprint(value,{preserveProse:true});},validate:validateBlueprintDraft/* #777 review: unnamed rows in progress do not refuse a proposal */,fields:blueprintTextFields,caps:IMPORT_CAPS,repair:repairModelJson,model:designerModel,ask:function(msg,sys,tokens,model,opts){return callGM(msg,sys,tokens,model,opts);},
     /* #826: the assistant may change the module's map, by operations the map's own checker passes whole. With no map yet it is told so, and to send the author to the Maps tab. */
     mapOps:function(candidate,ops){return DesignerMapOps.into(candidate,ops);},
-    mapSays:function(source){return DesignerMapOps.saysFor(source);}};
+    mapSays:function(source){return DesignerMapOps.saysFor(source);},
+    guidance:DesignerGuidance.secrets};/* #874: where a hidden truth lives, the one rule the Review is sent too */
   function error(e){console.warn('[designer assistant] '+e.message);status.textContent=e.message;status.className='err';}
   async function send(){
     if(!live()||session.busy)return;
@@ -54,6 +57,11 @@ function openAsk(seedFinding){
     if(!live()||!session.proposal||session.busy)return;
     try{var mapped=session.proposal.map.length,next=DesignerAssistant.apply(session.proposal,bp,host);bp=next;session.proposal=null;applyButton.hidden=true;markDirty();render();status.textContent='Applied to your draft.'+(mapped?' The map changed: open the Maps tab, read it, and approve it again.':'')+' Save or publish when ready.';status.className='ok';}
     catch(e){session.proposal=null;applyButton.hidden=true;error(e);}
+  });
+  var tipsButton=modal.querySelector('#ask-tips-btn'),tipsPanel=modal.querySelector('#ask-tips');
+  tipsButton.addEventListener('click',function(){
+    tipsPanel.hidden=!tipsPanel.hidden;tipsButton.setAttribute('aria-expanded',tipsPanel.hidden?'false':'true');
+    if(!tipsPanel.hidden&&tipsPanel.scrollIntoView)tipsPanel.scrollIntoView({block:'nearest'});
   });
   input.focus();
 }

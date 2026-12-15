@@ -19,6 +19,7 @@ var SUITES = [
   "dev/tests-727-sunburst-portraits.js",
   "dev/tests-725-designer-drafts.js",
   "dev/tests-723-designer-acts.js",
+  "dev/tests-874-designer-guidance.js",
   "dev/tests-724-designer-assistant.js",
   "dev/tests-730-designer-abilities.js",
   "dev/tests-722-silence-opening.js",
