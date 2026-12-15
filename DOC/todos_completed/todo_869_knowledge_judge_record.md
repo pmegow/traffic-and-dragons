@@ -8,6 +8,16 @@ The task as the row states it:
 
 > **Check when a suggestion, objective or roll first tells the player a conclusion (extends #862).** Replay the false annex before Mira speaks (R12), the false alibi before Devrin speaks (R18), fabricated trail before Insight (S7) and sealed mine road before the stone speaks (S9). Preserve stakes, ordinary suspicion and later warranted conclusions.
 
+## v1.1586, 2026-12-15: the independent review's findings (TODO #882)
+
+The owner authorized one independent review of #874 and of v1.1584, then its fixes ("Yes, fix them"). Two of the five touch this row.
+
+**A locked fact is confirmed only by a sentence that states it.** v1.1584 tied a confirmation to its fact by shared words: two, or one for a two-word fact. The reviewer's judge, which confirms every locked fact from any sentence the tie accepts, got 8 locked facts confirmed on the 51 saved scenes, all wrong by the key ("A seal barks on the rocks" for "The seal is forged"). `knowledgeShownAnchor` now asks the engine's own test of a statement (`knowledgeMatch`) of one sentence that holds no hedge. That judge now confirms none. The cost, with the key as the judge: the 3 early confirmations are suspicions (R4 R·F11, R10 R·F2, R14 R·F9), so 10 of 15 discoveries are in the key's state (was 13); 14 of 15 are still on record and no scene is refused. The honest quotes share one or two words with their facts, the wrong ones up to four: words cannot separate them. Since a sentence the engine reads as stating a locked fact is refused before it is shown, a locked fact is in practice recorded ahead of its arc as a suspicion and confirmed once the arc opens.
+
+**A held fact the hero knows is not also ordered held** (`heldFactLearned`, api.js).
+
+Not adopted: dropping a row that shares no word with its fact. 3 of the 8 real early discoveries are such paraphrases.
+
 ## v1.1584, 2026-12-15: shown ahead of its arc
 
 **Owner ruling ("Yes, build it"): a discovery the player was actually shown is recorded while its fact is still locked.** Step 7's replay had lost 8 of 15 real discoveries to the lock: the hero reached the thing before the arc it was written in had opened, the scene was shown, and nothing was recorded.

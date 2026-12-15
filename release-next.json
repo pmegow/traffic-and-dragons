@@ -1,6 +1,7 @@
 {
-  "version": "v1.1585",
+  "version": "v1.1586",
   "actions": [
+    "Later twists and a story's opening secrets are guarded more strictly, and a wrong guess can no longer mark a hidden fact as known.",
     "Map Maker can now extract editable maps directly from Traffic & Dragons blueprints and campaign saves via Import from TnD.",
     "A discovery your character makes ahead of the story's plan is now remembered, instead of being lost until its chapter opens.",
     "On the Home page, Curated blueprints, My blueprint library, and Extras now start collapsed and expand on click.",

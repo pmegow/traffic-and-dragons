@@ -3008,6 +3008,14 @@ function heldFactRows(arc){
   for(k=0;k<hf.length;k++){h=hf[k];if(h&&typeof h==="object"&&typeof h.fact==="string"&&h.fact.trim())out.push({fact:heldFactText(h.fact),shows:heldFactText(h.shows)});}
   return out;
 }
+/* Row 882, W2 (review of 46567421). Whether the hero already knows the held fact at this place of the skeleton: every
+   record the registry filed from that row is confirmed for the hero. Such a fact is the player's knowledge (it was
+   shown ahead of its arc), and the private note says so; ordering it held as well gave the GM two opposite orders.
+   false without a registry, or while any claim of the row is still unlearned. */
+function heldFactLearned(ws,path){
+  var reg=ws&&ws.knowledge,mine=reg&&reg.facts instanceof Array?reg.facts.filter(function(f){return f&&f.source&&f.source.kind==="authored"&&f.source.path===path;}):[];
+  return mine.length>0&&mine.every(knowledgeKnown);
+}
 function buildHeldFactsLines(heroName){
   var sk=(typeof worldState!=="undefined"&&worldState)?worldState.skeleton:null,acts=(sk&&sk.acts instanceof Array)?sk.acts:[],out=[],used=0,cut=0,i,j,k;
   for(i=0;i<acts.length;i++){var act=acts[i];if(!act||act.status==="completed")continue;
@@ -3015,6 +3023,7 @@ function buildHeldFactsLines(heroName){
     for(j=0;j<arcs.length;j++){var arc=arcs[j];if(!arc||arc.status==="active"||arc.status==="completed")continue;
       var rows=heldFactRows(arc);
       for(k=0;k<rows.length;k++){
+        if(heldFactLearned(worldState,"acts."+i+".arcs."+j+".heldFacts."+k))continue;
         var e="- HELD until \""+heldFactText(""+arc.title)+"\" opens (Act "+(i+1)+", arc "+(j+1)+"): "+rows[k].fact+(rows[k].shows?"\n  UNTIL THEN, all that any look, question or roll finds: "+rows[k].shows:"");
         if(cut||(out.length&&used+e.length>HELD_FACTS_CAP)){cut++;continue;}
         out.push(e);used+=e.length;

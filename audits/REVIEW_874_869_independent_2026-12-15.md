@@ -2,7 +2,7 @@
 
 **Reviewed:** `3e644fda` (#874 R1, R2, R5), `c4360449` (#874 R4), `46567421` (v1.1584, a discovery shown ahead of its arc), and lightly the Designer commits `86c5ee7a` and `dbffccb7`.
 **How:** one reviewer agent read the commits cold in a read-only checkout at `46567421`, with no model call and no battery, and ran nine probe scripts. The author then reproduced every defect and weakness below with a separate script before recording it. The owner authorized the review ("Yes, review"); no fix is built.
-**Tracker row:** TODO #882.
+**Tracker row:** TODO #882. **Status 2026-12-15:** the owner said "Yes, fix them"; D1, D2 and W1 to W3 are fixed in v1.1586 (each status below). W4, W5 and the nits are TODO #884.
 
 ## Verdict
 
@@ -17,7 +17,7 @@ Two defects, one in each of the first two commits. The third commit kept its mai
 - **Reproduced** (fixture: act 2 pending, turning point "The seal is forged."). Refused: "The seal is forged." Not refused: "There is no doubt about it: the seal is forged." · "You check the wax against the lamp, and the seal is forged." · "The seal is forged, which is why the king never answered." · `[SUGGEST:Tell the court the seal is forged|Check the door]` · `[CHECK:Insight|+2|DC 12|The clerk hides that the seal is forged]` · `[QUEST:Prove the seal is forged before the king asks|active]`. The same sentences about a locked fact the GM does hold are all refused.
 - **Reach:** the GM has to improvise a later act's twist it was never sent. Frequency unmeasured.
 - **Proposed remedy:** test the clause that holds the fact, not the sentence; drop the tag's name before testing a label; test each `[SUGGEST:]` option alone. The questions and hedges R2 set free must stay free.
-- **Status:** open.
+- **Status:** fixed in v1.1586. `knowledgeStatedFlat` cuts the sentence into its parts and judges the smallest run that holds the fact; `knowledgeLabelFlat` reads a tag field by field. All six inputs are refused; the hedges, questions and denials of R2's own tests still pass. One departure from the remedy: a sentence that OPENS as a condition or a guess ("If ...", "Perhaps ...") counts as hedged as a whole, because the saved field scene R13 reads "If the packet carries the draft ..., the false annex is pinned to his chest" and the clause rule alone refused it. Known limit: "If you doubt it, look: the seal is forged." passes. The same sentence-wide test still applies to a fact the story has reached (TODO #884).
 
 ### D2. The premise pass files things that are not one flat statement naming its subject (`c4360449`, R4)
 
@@ -27,7 +27,7 @@ Two defects, one in each of the first two commits. The third commit kept its mai
 - **Consequence (reviewer's end-to-end run, stubbed answer):** the bare name is filed as a fact, so an ordinary scene that names the captain is refused as a spoiler until a judge "confirms" it; the falsehood is printed in the GM's private note as an eligible fact, that is, as canon.
 - **Reach:** a real model has to return such a clause. R4 has never run on a real model. All 13 bundled blueprints owe the pass and 10 carry no "GM truth" mark.
 - **Proposed remedy:** accept only a whole part of a sentence (from one boundary to the next), never a cut; add the missing denial words. A whole-part rule refuses all five cases above.
-- **Status:** open.
+- **Status:** fixed in v1.1586. A clause is filed only when it is one whole sentence of the private part, or one whole part between semicolons. That refuses four of the five; "Fix these facts before play" is a whole sentence, so an instruction to the storyteller is refused by its opening word, a sentence with no lowercase word (a name, a heading) states nothing, and a belief or a denial frame ("is sure", "a lie", "untrue") is set aside. The request now asks for whole sentences. The private review of every text (`knowledgeExtract`) still accepts a cut clause (TODO #884).
 
 ## Weaknesses
 
@@ -37,19 +37,19 @@ Two defects, one in each of the first two commits. The third commit kept its mai
 - **Reproduced.** A two-word name is enough: "Captain Dorn killed Orris." is confirmed by "Captain Dorn nods to you from behind the desk." A two-word fact needs one word: "The seal is forged." is confirmed by "A seal barks on the rocks below the quay.", after which "The seal is forged." passes the spoiler check. The words are counted across a quote of up to four sentences. A row with no shared word is not dropped but filed as a suspicion.
 - **Measured by the reviewer** on the 51 saved scenes: a judge that answers "confirmed" for every locked fact from any single sentence the tie accepts gets 8 locked facts confirmed; by the hand-written key 3 were never learned, 4 were learned only later, 1 was only suspected there. (The author's own worst case, each scene's first sentence only, had found 2.)
 - **Proposed remedy:** confirm a locked fact only when one sentence of the quote states it by the engine's own test (`knowledgeMatch`); drop, not demote, a row that shares no word. Measure the cost on the replay before shipping. Until then `KNOWLEDGE_SHOWN_LOCKED=false` restores the old rule.
-- **Status:** open.
+- **Status:** fixed in v1.1586, measured first. `knowledgeShownAnchor` is now: one sentence of the quote states the fact by `knowledgeMatch` and holds no hedge. On the 51 scenes the reviewer's judge confirmed 8 locked facts under the word rule and confirms 0 now; a judge that confirms from the first sentence leaves 13 suspicions and no confirmation. Cost with the key as the judge: 14 of 15 discoveries are still on record and no scene is refused, but the 3 early confirmations the word rule kept are suspicions (10 of 15 in the key's state, was 13). The honest quotes share one or two words with their facts and the wrong ones up to four, so no count of words separates them. In practice a locked fact is now confirmed ahead of its arc almost never: a sentence the engine reads as stating it is refused before it is shown. **Not adopted:** dropping a row that shares no word. 3 of the 8 real early discoveries are such paraphrases, and a suspicion permits nothing.
 
 ### W2. After a held fact is confirmed ahead of its arc the prompt gives two opposite orders
 
 - **Reproduced:** the prompt holds both `F1 CONFIRMED | The trail is fabricated.` and `HELD until "Later" opens (Act 1, arc 2): The trail is fabricated.` `buildHeldFactsLines` (api.js) never reads the registry.
 - **Proposed remedy:** the held-facts block leaves out, or marks as already learned, a fact the hero has confirmed.
-- **Status:** open.
+- **Status:** fixed in v1.1586. `heldFactLearned` (api.js): a held row is left out of the block once every record filed from it is confirmed for the hero; a suspicion lifts nothing; a campaign without a registry is unchanged.
 
 ### W3. One authored held fact cancels the premise pass, and the Designer's Tips promise otherwise
 
 - **Reproduced:** the same campaign with no held fact: `premiseOwed` true; with one `heldFacts` row anywhere: false. The Tips and the `secrets` rule (`designer-guidance.js`) say the game files each "GM truth" secret, with no condition. An author who follows both tips gets no premise pass.
 - **Proposed remedy:** an owner's choice: correct the text, or let the premise pass run beside authored held facts.
-- **Status:** open, needs a ruling.
+- **Status:** fixed in v1.1586 by the owner's ruling of 2026-12-15, "Run both": the premise pass is owed beside authored held facts; they still cancel the private review of every text.
 
 ### W4. Rows carried from the first door are settled without a campaign check (low)
 

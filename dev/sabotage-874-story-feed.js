@@ -10,6 +10,7 @@ var TP = P + "one predicate says what of the skeleton is in the prompt, and it a
   T2 = P + "R2: a locked fact the GM was never sent refuses a flat statement only; a question, a hedge and a denial pass, in prose and on a button",
   TS = P + "R2: a locked fact the GM does hold stays strict, and so does an authored held fact",
   T5 = P + "R5: a later act is sent by its title alone; the act in play and a finished act keep their goal; one switch puts the goals back",
+  TD1 = P + "review D1: a flat statement of a fact the GM was never sent is refused whatever stands beside it in the sentence or the tag",
   TW = P + "wiring: the suite is in the gate, and the note and the check read the one predicate";
 var prompt = [
   { label: "the predicate says the premise is withheld", find: "  if(path===\"premise\")return true;\n  var m=/^acts", replace: "  if(path===\"premise\")return false;\n  var m=/^acts", mustFail: TP },
@@ -29,10 +30,20 @@ var registry = [
   { label: "an open fact counts as never sent", find: "f.source.kind===\"extracted\"&&!knowledgeOpen(ws,f)&&!skeletonTextSent(", replace: "f.source.kind===\"extracted\"&&!skeletonTextSent(", mustFail: T1 },
   { label: "a locked fact the GM holds counts as never sent", find: "&&!knowledgeOpen(ws,f)&&!skeletonTextSent(ws.skeleton,f.source.path);", replace: "&&!knowledgeOpen(ws,f);", mustFail: T1 },
   { label: "the private note prints a fact the GM was never sent", find: "if(!open&&(f.source.kind===\"npc\"||knowledgeUnsent(ws,f)))return;", replace: "if(!open&&(f.source.kind===\"npc\"))return;", mustFail: T1 },
-  { label: "a hedge at a fact the GM was never sent is refused", find: "if(knowledgeMatch(f,s)&&(strict||!knowledgeUncertain(s)))told.push(n);", replace: "if(knowledgeMatch(f,s)&&(!knowledgeOpen(ws,f)||!knowledgeUncertain(s)))told.push(n);", mustFail: T2 },
-  { label: "a question on a button about a fact the GM was never sent is refused", find: "return knowledgeMatch(f,tag)&&!(soft&&knowledgeUncertain(tag));", replace: "return knowledgeMatch(f,tag);", mustFail: T2 },
-  { label: "a flat statement of a fact the GM was never sent passes", find: "if(knowledgeMatch(f,s)&&(strict||!knowledgeUncertain(s)))", replace: "if(knowledgeMatch(f,s)&&(strict||!soft&&!knowledgeUncertain(s)))", mustFail: T2 },
-  { label: "a statement on a button about a fact the GM was never sent passes", find: "knowledgeMatch(f,tag)&&!(soft&&knowledgeUncertain(tag))", replace: "knowledgeMatch(f,tag)&&!soft", mustFail: T2 },
+  { label: "a hedge at a fact the GM was never sent is refused", find: "(strict||(soft?knowledgeStatedFlat(f,s):!knowledgeUncertain(s)))", replace: "(!knowledgeOpen(ws,f)||!knowledgeUncertain(s))", mustFail: T2 },
+  { label: "a question on a button about a fact the GM was never sent is refused", find: "return knowledgeMatch(f,tag)&&!(soft&&!knowledgeLabelFlat(f,tag));", replace: "return knowledgeMatch(f,tag);", mustFail: T2 },
+  { label: "a flat statement of a fact the GM was never sent passes", find: "(soft?knowledgeStatedFlat(f,s):!knowledgeUncertain(s))", replace: "(!soft&&!knowledgeUncertain(s))", mustFail: T2 },
+  { label: "a statement on a button about a fact the GM was never sent passes", find: "knowledgeMatch(f,tag)&&!(soft&&!knowledgeLabelFlat(f,tag))", replace: "knowledgeMatch(f,tag)&&!soft", mustFail: T2 },
+  /* row 882, D1: the statement is judged in the part that holds it */
+  { label: "a sentence is judged whole again: one everyday word excuses it", find: "(soft?knowledgeStatedFlat(f,s):!knowledgeUncertain(s))", replace: "!knowledgeUncertain(s)", mustFail: TD1 },
+  { label: "a label is judged whole again, its name and every button together", find: "!(soft&&!knowledgeLabelFlat(f,tag))", replace: "!(soft&&knowledgeUncertain(tag))", mustFail: TD1 },
+  { label: "punctuation no longer parts a sentence", find: "/[,;:()—–]+|\\s-\\s|", replace: "/\\s-\\s|", mustFail: TD1 },
+  { label: "a joining word no longer parts a sentence", find: "|\\s+(?=(?:and|but|which|because|while|though|although|yet|before|after|until|unless|when|once)\\s)/i;", replace: "/i;", mustFail: TD1 },
+  { label: "a flat part beside a hedged one is not a statement", find: "      if(!knowledgeUncertain(run))return true;\n", replace: "", mustFail: TD1 },
+  { label: "a sentence that opens as a condition is cut like any other", find: "  if(KNOWLEDGE_CLAUSE_OPENS.test(s))return false;\n", replace: "", mustFail: TD1 },
+  { label: "a guess no longer opens a sentence", find: "(?:if|unless|suppose|supposing|perhaps|maybe|", replace: "(?:if|unless|suppose|supposing|", mustFail: TD1 },
+  { label: "the buttons of one tag are read together", find: "var fields=String(tag).split(\"|\").filter(", replace: "var fields=[String(tag)].filter(", mustFail: TD1 },
+  { label: "a fact that only the whole tag holds is not a statement", find: "  return !fields.length||fields.some(", replace: "  return fields.some(", mustFail: TD1 },
   { label: "a hedge at a locked fact the GM holds passes", find: ",strict=!knowledgeOpen(ws,f)&&!soft;", replace: ",strict=false;", mustFail: TS },
   { label: "a hedge at an open fact is refused", find: ",strict=!knowledgeOpen(ws,f)&&!soft;", replace: ",strict=!soft;", mustFail: TS }
 ];

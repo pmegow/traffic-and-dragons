@@ -100,6 +100,44 @@ test('R2: a locked fact the GM does hold stays strict, and so does an authored h
   assert.equal(disclosureRisk('Perhaps Orris is dead.'), false, 'an open fact was never strict about a hedge');
 });
 
+/* Review of 3e644fda (row 882, D1). "Flat" was decided on the whole sentence and the whole tag: one everyday word
+   anywhere (no, never, check, thinks) excused a statement beside it, and a [CHECK:] tag excused itself by its name. */
+test('review D1: a flat statement of a fact the GM was never sent is refused whatever stands beside it in the sentence or the tag', () => {
+  setup(); const seal = fact(/seal/);
+  ['There is no doubt about it: the seal is forged.',
+    'You check the wax against the lamp, and the seal is forged.',
+    'The seal is forged, which is why the king never answered.',
+    'The seal is forged; the clerk thinks you knew already.',
+    'You do not move until the seal is forged before your eyes.',
+    'Brix nods. [SUGGEST:Tell the court the seal is forged|Check the door]',
+    'Brix nods. [CHECK:Insight|+2|DC 12|The clerk hides that the seal is forged]',
+    'Brix nods. [QUEST:Prove the seal is forged before the king asks|active]',
+    'Brix nods. [CHECK:The seal is forged|+2|DC 12|You miss the join in the wax]',
+    'Brix nods. [QUEST:The seal|is forged]'].forEach(t => assert.equal(disclosureRisk(t), true, 'refused: ' + t));
+  /* what R2 set free stays free: the hedge, the question or the denial stands in the part that holds the fact */
+  ['Perhaps the seal is forged.',
+    'You wonder, not for the first time, whether the seal is forged.',
+    'If the seal is forged, the king is in danger.',
+    'Nobody here would say the seal is forged, and Brix least of all.',
+    'Brix shakes his head. It is not true that the seal is forged.',
+    'Brix nods. [SUGGEST:Ask whether the seal is forged|Check the door]',
+    'Brix nods. [CHECK:Insight|+2|DC 12|You cannot tell whether the seal is forged]',
+    'Brix nods. [QUEST:Find out if the seal is forged|active]'].forEach(t => assert.equal(disclosureRisk(t), false, 'free: ' + t));
+  assert.equal(knowledgeStatedFlat(seal, 'There is no doubt about it: the seal is forged.'), true);
+  assert.equal(knowledgeStatedFlat(seal, 'Nobody would say the seal is forged, and Brix least of all.'), false);
+  assert.equal(knowledgeStatedFlat(seal, 'The seal, Brix thinks, is forged.'), false, 'a fact spread over the parts is judged over the parts that hold it');
+  assert.equal(knowledgeStatedFlat(seal, 'Nobody would say the seal is forged, yet the seal is forged.'), true, 'one flat statement beside a hedged one is a statement');
+  /* a sentence that opens as a condition or a guess is one as a whole (the saved field scene R13 reads this way) */
+  assert.equal(disclosureRisk('If the packet carries the draft and his own hand, the forged seal is pinned to his chest before the cups can be filled.'), false);
+  assert.equal(disclosureRisk('Perhaps, Brix says, the seal is forged.'), false);
+  assert.equal(disclosureRisk('"If the seal is forged," Brix says, "we are done."'), false);
+  assert.equal(disclosureRisk('Brix nods. [SUGGEST:Wait|If the seal is forged, tell the court]'), false);
+  assert.equal(disclosureRisk('The wax is wrong, if you look closely, and the seal is forged.'), true, 'a condition inside the sentence governs its own part only');
+  /* the other facts are read as before */
+  assert.equal(disclosureRisk('There is no doubt about it: the deed is forged.'), true, 'a locked fact the GM holds was always strict');
+  assert.equal(disclosureRisk('Perhaps Orris is dead.'), false);
+});
+
 test('R5: a later act is sent by its title alone; the act in play and a finished act keep their goal; one switch puts the goals back', () => {
   setup(); assert.equal(LATER_ACT_GOALS, false, 'the switch ships off');
   worldState.skeleton.acts[1].goal = 'The ledger is forged.'; delete worldState.knowledge; knowledgeAdmit(worldState, memory); delete worldState.knowledge.pending;
@@ -135,7 +173,7 @@ function premiseWorld(premise, change) {
 }
 const secrets = list => JSON.stringify({ secrets: list });
 
-test('R4: what is owed: a new registry of a campaign that has not begun, whose premise is long enough; never a campaign in play, an authored one, or with the switch off', () => {
+test('R4: what is owed: a new registry of a campaign that has not begun, whose premise is long enough, with authored held facts or without; never a campaign in play or with the switch off', () => {
   premiseWorld(PREM);
   assert.equal(worldState.knowledge.pending, true); assert.equal(worldState.knowledge.premiseOwed, true); assert.equal(knowledgePremiseOwed(worldState), true);
   assert.equal(knowledgeAdmit(worldState, memory), false); assert.equal(worldState.knowledge.premiseOwed, true, 'admitting it again changes nothing');
@@ -145,7 +183,10 @@ test('R4: what is owed: a new registry of a campaign that has not begun, whose p
   premiseWorld(PREM, () => { worldState.transcript = [{ r: 'gm', t: 3, x: 'Rain falls on the quay.' }]; });
   assert.equal(worldState.knowledge.premiseOwed, undefined, 'a campaign in play is never asked: what the player already learned could not be told apart');
   premiseWorld(PREM, () => { worldState.skeleton.acts[0].arcs[0].heldFacts = [{ fact: 'The trail is fabricated.', shows: 'Two prints.' }]; });
-  assert.equal(worldState.knowledge.pending, undefined); assert.equal(worldState.knowledge.premiseOwed, undefined, 'an author who holds facts by hand is not second-guessed, as for the private review');
+  assert.equal(worldState.knowledge.pending, undefined, 'an author who holds facts by hand is not second-guessed by the private review');
+  assert.equal(worldState.knowledge.premiseOwed, true, 'owner 2026-12-15 (row 882, W3): the premise\'s own secrets are filed beside authored held facts, as the Designer\'s Tips say'); assert.equal(knowledgePremiseOwed(worldState), true);
+  premiseWorld('A baron burned the granary and blames the miller.', () => { worldState.skeleton.acts[0].arcs[0].heldFacts = [{ fact: 'The trail is fabricated.', shows: 'Two prints.' }]; });
+  assert.equal(worldState.knowledge.premiseOwed, undefined, 'a short premise is not asked about, held facts or none');
   KNOWLEDGE_PREMISE = false;
   try {
     premiseWorld(PREM); assert.equal(worldState.knowledge.premiseOwed, undefined, 'the switch');
@@ -160,7 +201,7 @@ test('R4: every clause is checked mechanically; one that fails is set aside alon
     ['Devrin stabbed Orris in the library', /not the premise's own words/],
     ['River-Lord Ossvane hosts a masquerade for five river-holds', /stands before the premise's private part/],
     ['Petrell never agreed to the annex', /not one flat statement/],
-    ['agreed to the annex', /not one flat statement/],
+    ['agreed to the annex', /not a whole sentence/],
     ['evrin planted it in the blue coat', /cuts a word in two/],
     ['Devrin planted it in the blue coat at 20:4', /cuts a word in two/],
     ['Devrin planted it in the blue coat at 20:40; Orris Vale saw him do it', /not one flat statement/],
@@ -171,7 +212,9 @@ test('R4: every clause is checked mechanically; one that fails is set aside alon
   bad.forEach(([q, why]) => assert.match(knowledgePremiseClause(PREM, q), why, JSON.stringify(q)));
   GOOD.forEach(q => assert.equal(knowledgePremiseClause(PREM, q), '', q));
   assert.equal(knowledgePremiseClause(PREM, '  ' + GOOD[0] + ' '), '', 'space around a clause is not part of it');
-  assert.equal(knowledgePremiseClause(PLAIN, 'The baron of Hollow Reach hired the Grey Hand to burn the granary'), '', 'a premise without the mark is read from its start');
+  assert.equal(knowledgePremiseClause(PLAIN, 'The baron of Hollow Reach hired the Grey Hand to burn the granary, and the village blames the miller for it'), '', 'a premise without the mark is read from its start');
+  assert.equal(knowledgePremiseClause(PLAIN, 'The baron of Hollow Reach hired the Grey Hand to burn the granary, and the village blames the miller for it.'), '', 'with its full stop or without');
+  assert.match(knowledgePremiseClause(PLAIN, 'The baron of Hollow Reach hired the Grey Hand to burn the granary'), /not a whole sentence/, 'a sentence cut short is not the premise\'s statement');
   assert.equal(knowledgePremiseClause(PREM.replace('GM TRUTH:', 'GM truth:'), GOOD[0]), ''); assert.equal(knowledgePremiseClause(PREM.replace('GM TRUTH:', 'GM-truths'), GOOD[0]), '');
   const before = JSON.stringify(worldState.knowledge), n = worldState.knowledge.facts.length;
   const got = knowledgePremiseRead(worldState, secrets([GOOD[0], bad[0][0], GOOD[1], bad[1][0], bad[2][0], GOOD[2], GOOD[0]]), null);
@@ -194,6 +237,34 @@ test('R4: every clause is checked mechanically; one that fails is set aside alon
   assert.equal(knowledgePremiseRead(worldState, secrets([]), null).ok, true, 'the story may answer that a premise holds no secret');
   premiseWorld(PREM); const full = worldState.knowledge; while (full.facts.length < KNOWLEDGE_CAP) full.facts.push({ uuid: 'u' + full.facts.length, ref: 'F' + (full.facts.length + 1), fact: 'Filler ' + full.facts.length + ' is here.', shows: '', source: { kind: 'improvised' }, gate: null, claim: null, links: [], observers: {} });
   assert.deepEqual(knowledgePremiseRead(worldState, secrets([GOOD[0]]), null).aside, ['the registry is full']);
+});
+
+/* Review of c4360449 (row 882, D2). A clause had only to be the premise's own words inside a part that does not hedge:
+   a bare name, a fragment and a clause cut out of a sentence that says the opposite were all filed. */
+const PREM2 = 'The city of Vael mourns its steward, and the hall has gathered. GM truth: The whole hall is sure that Captain Halvard Dorn poisoned the wine, which is exactly what Devrin wants. It is a lie that Lady Threnna sold the river charter. The tale that Mira Fen fled the city is untrue. The charge against Petrell is a lie. Devrin plans to counterfeit a treaty annex; Mira Fen cut the seal for him. Captain Halvard Dorn. Fix these facts before play. Never let Devrin confess early.';
+test('review D2: only a whole sentence of the premise is filed, never a cut; a name, an instruction to the storyteller and a belief or a denial are set aside', () => {
+  [['Captain Halvard Dorn poisoned the wine', /not a whole sentence/],
+    ['Lady Threnna sold the river charter', /not a whole sentence/],
+    ['Mira Fen fled the city', /not a whole sentence/],
+    ['to counterfeit a treaty annex', /not a whole sentence/],
+    ['Devrin plans to counterfeit', /not a whole sentence/],
+    ['Captain Halvard Dorn', /states nothing/],
+    ['Fix these facts before play', /an instruction to the storyteller/],
+    ['Never let Devrin confess early', /not one flat statement|an instruction to the storyteller/],
+    ['The whole hall is sure that Captain Halvard Dorn poisoned the wine, which is exactly what Devrin wants', /not one flat statement/],
+    ['The tale that Mira Fen fled the city is untrue', /not one flat statement/],
+    ['The charge against Petrell is a lie', /not one flat statement/],
+    ['It is a lie that Lady Threnna sold the river charter', /does not name its subject/],
+    ['Devrin plans to counterfeit a treaty annex; Mira Fen cut the seal for him', /not one flat statement/]
+  ].forEach(([q, why]) => assert.match(knowledgePremiseClause(PREM2, q), why, JSON.stringify(q)));
+  ['Devrin plans to counterfeit a treaty annex', 'Mira Fen cut the seal for him', 'Mira Fen cut the seal for him.'].forEach(q => assert.equal(knowledgePremiseClause(PREM2, q), '', q));
+  premiseWorld(PREM2);
+  const got = knowledgePremiseRead(worldState, secrets(['Captain Halvard Dorn', 'Lady Threnna sold the river charter', 'Captain Halvard Dorn poisoned the wine', 'Devrin plans to counterfeit a treaty annex', 'Mira Fen cut the seal for him.']), null);
+  assert.deepEqual(got.draft.facts.filter(f => f.source.by === 'premise').map(f => f.fact), ['Devrin plans to counterfeit a treaty annex', 'Mira Fen cut the seal for him.'], 'a name and a falsehood never become a record');
+  worldState.knowledge = got.draft;
+  assert.equal(disclosureRisk('Captain Halvard Dorn nods to you from behind the desk.'), false, 'so a scene that only names the captain is no spoiler');
+  assert.equal(knowledgeBrief(worldState).indexOf('Threnna sold'), -1, 'and the GM is never told the lie as canon');
+  assert.match(KNOWLEDGE_PREMISE_PROMPT, /whole sentence/, 'the story is asked for what the check accepts');
 });
 
 test('R4: the envelope is read whole or refused, and a refusal changes nothing', () => {
@@ -258,6 +329,18 @@ test('R4 wiring: the premise is asked about before the private review, long clau
   const g = read('game.js');
   assert.ok(g.indexOf('(worldState.knowledge.pending||knowledgePremiseOwed(worldState)||knowledgeSplitOwed(worldState.knowledge).length)') >= 0, 'a turn prepares the registry while the premise is still owed');
   assert.match(read('knowledge.js'), /if\(ws\.knowledge\.pending\)await knowledgeReview\(ws,mem\);/);
+});
+
+test('review W3: a campaign with authored held facts is asked for its premise\'s secrets and is not put to the private review', async () => {
+  premiseWorld(PREM, () => { worldState.skeleton.acts[0].arcs[0].heldFacts = [{ fact: 'The trail is fabricated.', shows: 'Two prints.' }]; });
+  const order = [], real = global.callGM;
+  try {
+    global.callGM = async (user, sys) => { order.push(sys === KNOWLEDGE_PREMISE_PROMPT ? 'premise' : sys === KNOWLEDGE_SPLIT_PROMPT ? 'split' : 'review'); return sys === KNOWLEDGE_PREMISE_PROMPT ? secrets([GOOD[0], 'The trail is fabricated']) : JSON.stringify({ split: [] }); };
+    await knowledgePrepare(worldState, memory);
+  } finally { global.callGM = real; }
+  assert.deepEqual(order, ['premise'], 'one request: the premise');
+  assert.deepEqual(worldState.knowledge.facts.map(f => f.source.kind + ':' + f.fact), ['authored:The trail is fabricated.', 'extracted:' + GOOD[0]], 'the held fact stands, the premise\'s secret is filed beside it, and nothing is filed twice');
+  assert.equal(knowledgeOpen(worldState, worldState.knowledge.facts[0]), true); assert.equal(worldState.knowledge.premiseOwed, undefined);
 });
 
 test('wiring: the suite is in the gate, and the note and the check read the one predicate', () => {

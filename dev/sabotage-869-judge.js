@@ -20,7 +20,8 @@ var T1 = P + "the gap this closes: the word lists see no discovery in a pulse ch
   T8 = P + "what is sent: the facts the hero has not confirmed, those at risk first, the eligible before the locked, within the caps; never a durable id",
   /* owner 2026-12-15: a discovery the player was shown is recorded while its fact is locked */
   TSHOWN = P + "a discovery the player was shown is recorded while its fact is locked: asked after the eligible facts, filed only after the scene is shown, and it permits nothing before",
-  TANCHOR = P + "a locked fact is confirmed only by a sentence that shares its words; any other confirmation is kept as a suspicion",
+  TANCHOR = P + "a locked fact is confirmed only by a sentence that states it; any other confirmation is kept as a suspicion",
+  TW2 = P + "review W2: a held fact the hero has confirmed is no longer ordered held; one only suspected, and every other held fact, still is",
   TSETTLE = P + "the door after the commit asks about a locked fact and files it; rows the first door carried are filed with no second request; a fact the GM was never sent stays out of its note; the switch puts the old rule back",
   T9 = P + "before the commit: asked only when the local check would refuse for a fact a confirmation could settle; a failure changes no verdict",
   T10 = P + "after the commit: what the scene established is recorded once through the plan; nothing owed, nothing asked; a failure writes nothing",
@@ -53,8 +54,12 @@ var rows = [
   { label: "the switch does not put the old rule back", find: '&&!(shown&&KNOWLEDGE_SHOWN_LOCKED))return "fact not yet eligible";', replace: '&&!shown)return "fact not yet eligible";', mustFail: TSETTLE },
   { label: "a locked fact is confirmed by any sentence", find: 'if(state==="confirmed"&&!knowledgeOpen(ws,found)&&!knowledgeShownAnchor(found,span))state="suspected";', replace: "", mustFail: TANCHOR },
   { label: "an eligible fact needs the word tie too", find: 'if(state==="confirmed"&&!knowledgeOpen(ws,found)&&!knowledgeShownAnchor(found,span))state="suspected";', replace: 'if(state==="confirmed"&&!knowledgeShownAnchor(found,span))state="suspected";', mustFail: TANCHOR },
-  { label: "one word ties a long fact", find: "return n>=(mine.length<=2?1:2);", replace: "return n>=1;", mustFail: TANCHOR },
-  { label: "a short fact needs two words", find: "return n>=(mine.length<=2?1:2);", replace: "return n>=2;", mustFail: TSHOWN },
+  /* row 882, W1: the sentence must state the fact */
+  { label: "a sentence that shares a word with a locked fact confirms it", find: "return knowledgeSentences(span).some(function(s){return knowledgeMatch(f,s)&&!knowledgeUncertain(s);});", replace: "return knowledgeSplitWords(f.fact).some(function(w){return knowledgeSplitWords(span).indexOf(w)>=0;});", mustFail: TANCHOR },
+  { label: "a sentence that shares a word with a locked fact makes it sayable", find: "return knowledgeSentences(span).some(function(s){return knowledgeMatch(f,s)&&!knowledgeUncertain(s);});", replace: "return knowledgeSplitWords(f.fact).some(function(w){return knowledgeSplitWords(span).indexOf(w)>=0;});", mustFail: TSHOWN },
+  { label: "a denial of a locked fact confirms it", find: "return knowledgeMatch(f,s)&&!knowledgeUncertain(s);});\n}", replace: "return knowledgeMatch(f,s);});\n}", mustFail: TANCHOR },
+  { label: "the words of a locked fact spread over two sentences confirm it", find: "return knowledgeSentences(span).some(function(s){return knowledgeMatch(f,s)&&!knowledgeUncertain(s);});", replace: "return knowledgeMatch(f,span)&&!knowledgeUncertain(span);", mustFail: TANCHOR },
+  { label: "a sentence that states a locked fact does not confirm it", find: "return knowledgeSentences(span).some(function(s){return knowledgeMatch(f,s)&&!knowledgeUncertain(s);});", replace: "return false;", mustFail: TSHOWN },
   { label: "the draft ignores that the scene was shown", find: "judged,turn==null?ws.turn:turn,shown);", replace: "judged,turn==null?ws.turn:turn);", mustFail: TSHOWN },
   { label: "an absent character learns", find: 'if(!knowledgeObserver(ws,row.who))return "observer not present";', replace: "", mustFail: T2 },
   { label: "a question confirms", find: '(knowledgeFailedRoll(text)||span.indexOf("?")>=0||KNOWLEDGE_HEDGE_RE.test(span))', replace: "(knowledgeFailedRoll(text)||KNOWLEDGE_HEDGE_RE.test(span))", mustFail: T2 },
@@ -146,7 +151,16 @@ var aside = [
 var ride = [
   { label: "a set-aside directive still rides to the commit", find: "clean.knowledge=sorted.kept;", replace: "clean.knowledge=proposal.ops;", mustFail: "#869 beliefs are separate per observer" }
 ];
+/* row 882, W2: the held-facts block reads the registry */
+var heldBlock = [
+  { label: "a held fact the hero knows is still ordered held", find: "        if(heldFactLearned(worldState,\"acts.\"+i+\".arcs.\"+j+\".heldFacts.\"+k))continue;\n", replace: "", mustFail: TW2 },
+  { label: "a suspicion lifts the order", find: "return mine.length>0&&mine.every(knowledgeKnown);", replace: "return mine.length>0&&mine.every(function(f){return !!f.observers.hero;});", mustFail: TW2 },
+  { label: "a held fact with no record counts as known", find: "return mine.length>0&&mine.every(knowledgeKnown);", replace: "return mine.every(knowledgeKnown);", mustFail: TW2 },
+  { label: "one known claim of a held row lifts the whole row", find: "return mine.length>0&&mine.every(knowledgeKnown);", replace: "return mine.length>0&&mine.some(knowledgeKnown);", mustFail: TW2 },
+  { label: "a record of another row counts for this one", find: "f.source.kind===\"authored\"&&f.source.path===path;}):[];", replace: "f.source.kind===\"authored\";}):[];", mustFail: TW2 }
+];
 var failed = sabotage.prove({ file: "knowledge.js", command: CMD, only: P, cases: rows });
+if (!failed) failed = sabotage.prove({ file: "api.js", command: CMD, only: P, cases: heldBlock });
 if (!failed) failed = sabotage.prove({ file: "knowledge-judge.js", command: CMD, only: P, cases: judge });
 if (!failed) failed = sabotage.prove({ file: "game.js", command: CMD, only: P, cases: game });
 if (!failed) failed = sabotage.prove({ file: "story-disclosure.js", command: CMD, only: P, cases: hold });
