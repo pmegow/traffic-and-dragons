@@ -4318,6 +4318,15 @@ async function callGM(msg,sysOverride,maxTok,modelOverride,opts){
 // sent the live scene (status, recent events), and a wound of the hour was written into fields that every later prompt and
 // picture reads as permanent. ONE line, carried by both requests (ui-sheets.js generateNpcSheet, game.js buildCompanionSheetPrompt).
 var SHEET_LASTING_RULE="APPEARANCE IS CANON, NOT A SNAPSHOT. \"appear\" (and \"mark\", where the sheet has one) is re-read for the whole campaign and drawn into every picture, so write ONLY what lasts: face shape and features, hair, eyes, build and bearing, complexion, apparent age, and PERMANENT marks (an old scar, a tattoo, a broken nose, a missing finger). Never a passing condition taken from the events above: no fresh wound, blood, bandage, bruise, burn, illness, exhaustion, dirt, mood, pose or expression, and no named garment or item worn or carried right now. A wound this character has just taken is not a distinguishing mark; when nothing permanent is known, \"mark\" is an empty string.\n";
+/* #878 (owner 2026-12-15): a sheet written from the story starts as hurt as the story has the character. The model answers ONE
+   word; the engine does the sum, so a number never comes from the model. Anything else is full health, and said. */
+var SHEET_HEALTH_SHARE={healthy:1,wounded:0.6,critical:0.3,dying:0.1};
+var SHEET_HEALTH_RULE="\"health\" is how hurt this character is AT THIS MOMENT of the story, one word: \"healthy\", \"wounded\", \"critical\" or \"dying\". Anything but \"healthy\" only when the events above show an injury, poison or illness that has not yet healed; a character who is tired, afraid, bound or marked by an old scar is \"healthy\", and so is one whose wound has been healed since.\n";
+function sheetHealthHp(word,maxHp){
+  var mx=Math.max(1,parseInt(maxHp,10)||1),k=typeof word==="string"?word.trim().toLowerCase():"";
+  if(!Object.prototype.hasOwnProperty.call(SHEET_HEALTH_SHARE,k)){console.warn("[sheet] the health answered for a new sheet is none of the four words, so it starts at full health: "+JSON.stringify(word===undefined?null:word));return mx;}
+  return Math.max(1,Math.floor(mx*SHEET_HEALTH_SHARE[k]));
+}
 var PORTRAIT_DESC_SYS="You are a character artist's eye for a dark fantasy RPG. Look at the portrait and write a vivid 2-3 sentence physical description for a character sheet.\n"
  +"DESCRIBE ONLY WHAT IS DURABLE. This entry is re-read as canon for the whole campaign, long after the character has changed clothes: face shape and features, hair colour and texture, eye colour, build and bearing, complexion, apparent age, and PERMANENT marks (scars, tattoos, a broken nose, a missing finger).\n"
  +"DO NOT tie the description to this one image. No specific garments, garment colours, armour pieces or accessories (never 'an olive hood', 'a red cloak', 'a silver brooch'), and no pose, gesture, facial expression, background, weather or lighting.\n"

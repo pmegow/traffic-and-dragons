@@ -66,5 +66,33 @@ test('the sheet edits its text fields through one table: the appearance and the 
   assert.equal(appearanceEditText('  a pale   scar\n\nacross the brow '), 'a pale scar across the brow', 'the mark is kept as the appearance is: one trimmed paragraph');
 });
 
+test('health: the story says how hurt they are, in one of four words, and the engine does the sum (owner 2026-12-15)', () => {
+  const at = (word, max) => sheetHealthHp(word, max);
+  assert.deepEqual([at('healthy', 20), at('wounded', 20), at('critical', 20), at('dying', 20)], [20, 12, 6, 2]);
+  assert.deepEqual([at(' Wounded ', 9), at('wounded', 1), at('dying', 4), at('wounded', 2)], [5, 1, 1, 1], 'never full when hurt, never below one');
+  const warn = console.warn, said = []; console.warn = m => said.push(m);
+  try { ['', undefined, null, 7, 'wounded badly', 'toString', '__proto__'].forEach(w => assert.equal(at(w, 20), 20, 'an answer that is none of the four is full health: ' + w)); } finally { console.warn = warn; }
+  assert.equal(said.length, 7, 'and is said');
+  ['healthy', 'wounded', 'critical', 'dying'].forEach(w => assert.ok(SHEET_HEALTH_RULE.indexOf('"' + w + '"') >= 0, w));
+  assert.ok(/not yet healed/.test(SHEET_HEALTH_RULE) && /tired/.test(SHEET_HEALTH_RULE) && /old scar/.test(SHEET_HEALTH_RULE), 'what does not count is said');
+});
+
+test('health: a companion\'s new sheet starts as hurt as the story has them, and at full otherwise', () => {
+  engine.makeTestWorld(); worldState.npcs.push({ name: 'Sable', status: 'bleeding', rel: 'ally' });
+  const p = buildCompanionSheetPrompt('Sable').msg;
+  assert.ok(p.indexOf(SHEET_HEALTH_RULE) > p.indexOf('WHAT IS KNOWN ABOUT') && p.indexOf(SHEET_HEALTH_RULE) < p.indexOf('"health":'), 'the rule, then the field');
+  const full = normalizeCompanionSheet({ cls: 'Warrior', stats: { CON: 10 } }, 'Sable'), hurt = normalizeCompanionSheet({ cls: 'Warrior', stats: { CON: 10 }, health: 'wounded' }, 'Sable');
+  assert.equal(full.hp, full.maxHp); assert.equal(hurt.maxHp, full.maxHp); assert.equal(hurt.hp, sheetHealthHp('wounded', full.maxHp)); assert.ok(hurt.hp < hurt.maxHp);
+  assert.equal('health' in hurt, false, 'the word is not kept on the sheet');
+});
+
+test('health: the Generate sheet request asks the word, not a number, and a sheet made again keeps the health it had', () => {
+  const fn = /async function generateNpcSheet\(name,doneCb\)\{[\s\S]*?\n\}\n/.exec(read('ui-sheets.js'))[0];
+  assert.ok(fn.indexOf('+SHEET_HEALTH_RULE') > fn.indexOf('Known information:') && fn.indexOf('+SHEET_HEALTH_RULE') < fn.indexOf('"health":'));
+  assert.equal(/"hp":20/.test(fn), false, 'the model is not asked for a number');
+  const set = fn.indexOf('sheet.hp=sheetHealthHp(sheet.health,sheet.maxHp);delete sheet.health;'), prior = fn.indexOf('sheet.hp=_prior.hp');
+  assert.ok(set > 0 && prior > set, 'the earlier sheet\'s health is laid over the new one');
+});
+
 if (only && !ran) { console.error('matched 0 tests for ' + JSON.stringify(only)); process.exit(1); }
 if (!process.exitCode) console.log('ALL GREEN — ' + passed + ' #878 lasting appearance assertions');

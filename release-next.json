@@ -1,6 +1,7 @@
 {
-  "version": "v1.1603",
+  "version": "v1.1604",
   "actions": [
+    "A new character sheet starts below full health when the story has that character wounded.",
     "In a fight, companions' rows show conditions and open their sheets, and your orders to companions are followed.",
     "A quest named after the act is filed under the current arc, and slow scenes get new developments instead of early endings.",
     "The Console notes a payment that looks like one a finished quest already made; the gold stays in the purse.",

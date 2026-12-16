@@ -463,12 +463,13 @@ async function generateNpcSheet(name,doneCb){
   var prompt="Generate a full D&D-style character sheet for an NPC of this world (they may be a townsperson, an official, a merchant — not necessarily an adventurer; choose class and stats that fit who they actually are). Use the game world, tone, and lore you already know. "
     +"Be creative but strictly consistent with all known facts listed below.\n\nKnown information:\n"+ctx+"\n"
     +SHEET_LASTING_RULE+"\n"/* #878: the events above are the hour's; the two appearance fields are for good */
+    +SHEET_HEALTH_RULE+"\n"
     +"Output ONLY a single valid JSON object — no markdown, no code fences, no commentary:\n"
     +'{"gender":"M/F/NB","age":"age as string","appear":"lasting physical description, 2-3 sentences","mark":"a PERMANENT distinguishing mark or empty string","backstory":"2-3 sentence backstory consistent with known events",'
     +'"ancestry":"Human/Elf/Dwarf/Gnome/Cambion/Hollow-Born/Half-Blood","subraceNm":"specific subrace name",'
     +'"cls":"Warrior/Rogue/Sorcerer/Ranger/Primal/Paladin/Cleric/Druid","archetypeNm":"archetype or empty string",'
     +'"stats":{"STR":10,"DEX":10,"CON":10,"INT":10,"WIS":10,"CHA":10},'
-    +'"hp":20,"maxHp":20,"gold":10,"level":1,"xp":0,'
+    +'"maxHp":20,"health":"healthy or wounded or critical or dying","gold":10,"level":1,"xp":0,'
     +'"trait":"personality trait","flaw":"character flaw","motivation":"core motivation",'
     +'"statedAlignment":"alignment string","actualAlignment":"alignment string","deity":"deity name or empty string",'
     +'"abilities":[{"nm":"ability name","ds":"description"}],'
@@ -484,7 +485,7 @@ async function generateNpcSheet(name,doneCb){
     sheet.name=name;
     if(!sheet.stats||typeof sheet.stats!=="object")sheet.stats={STR:10,DEX:10,CON:10,INT:10,WIS:10,CHA:10};
     ["STR","DEX","CON","INT","WIS","CHA"].forEach(function(s){sheet.stats[s]=parseInt(sheet.stats[s])||10;});
-    sheet.hp=parseInt(sheet.hp)||8;sheet.maxHp=parseInt(sheet.maxHp)||8;
+    sheet.maxHp=Math.max(1,parseInt(sheet.maxHp)||8);sheet.hp=sheetHealthHp(sheet.health,sheet.maxHp);delete sheet.health;/* #878 */
     sheet.level=parseInt(sheet.level)||1;if(typeof coinHeal==="function")coinHeal(sheet);sheet.xp=parseInt(sheet.xp)||0;/* #598 */
     if(!sheet.abilities)sheet.abilities=[];
     if(!sheet.spells)sheet.spells=[];

@@ -55,4 +55,22 @@ rc |= sabotage.prove({ file: "ui-sheets.js", command: SUITE, only: P, cases: [
     mustFail: P + "the sheet edits its text fields through one table" }
 ] });
 
+/* The starting health of a new sheet (owner 2026-12-15). */
+var SUM = P + "health: the story says how hurt they are", MATE = P + "health: a companion's new sheet starts", GEN = P + "health: the Generate sheet request asks the word";
+rc |= sabotage.prove({ file: "api.js", command: SUITE, only: P, cases: [
+  { label: "a wounded character starts whole", find: "wounded:0.6,", replace: "wounded:1,", mustFail: SUM },
+  { label: "a dying character can start at zero", find: "  return Math.max(1,Math.floor(mx*SHEET_HEALTH_SHARE[k]));", replace: "  return Math.floor(mx*SHEET_HEALTH_SHARE[k]);", mustFail: SUM },
+  { label: "an answer that is none of the four words passes in silence", find: "console.warn(\"[sheet] the health answered", replace: "void(\"[sheet] the health answered", mustFail: SUM },
+  { label: "an inherited name is read as a word of the table", find: "if(!Object.prototype.hasOwnProperty.call(SHEET_HEALTH_SHARE,k)){", replace: "if(!(k in SHEET_HEALTH_SHARE)){", mustFail: SUM }
+] });
+rc |= sabotage.prove({ file: "game.js", command: SUITE, only: P, cases: [
+  { label: "the companion request is not told what the word means", find: "    +SHEET_HEALTH_RULE+\"\\n\"\n", replace: "", mustFail: MATE },
+  { label: "a companion always starts at full health", find: "  s.hp=sheetHealthHp(raw.health,s.maxHp);", replace: "  s.hp=s.maxHp;", mustFail: MATE }
+] });
+rc |= sabotage.prove({ file: "ui-sheets.js", command: SUITE, only: P, cases: [
+  { label: "the Generate sheet request is not told what the word means", find: "    +SHEET_HEALTH_RULE+\"\\n\"\n", replace: "", mustFail: GEN },
+  { label: "the word stays on the generated sheet", find: "delete sheet.health;", replace: "", mustFail: GEN },
+  { label: "the model is asked for a number again", find: "+'\"maxHp\":20,\"health\"", replace: "+'\"hp\":20,\"maxHp\":20,\"health\"", mustFail: GEN }
+] });
+
 process.exit(rc);
