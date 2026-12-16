@@ -219,12 +219,21 @@ function namesObserve(raw,clean,turn){
    opens with a word that takes none. The record is not changed. */
 var NAME_SEEN_OPENS=/^(?:the|a|an|my|your|his|her|their|our|its|some|this|that|these|those|another|several|many|both|each|every|any|all|no|someone|somebody)(?=\s|$)|^(?:one|two|three|four|five|six)\s|^[A-Z][^\s]*['\u2019]s\s/i;
 var NAME_SEEN_POSSESSIVE=/^(?!(?:some|any|every)(?:one|body))[a-z][^\s]*['\u2019]s\s/;
+/* Row 894: does a description open with the name of a known place or faction ("Harrowgate merchant")? Then its capital stays. */
+function nameSeenProper(d){
+  if(typeof memory==="undefined"||!memory)return false;
+  var g=memory.npcGraph||{},names=Object.keys((memory.map&&memory.map.nodes)||{}).concat(Object.keys(g.factions||{}));
+  return names.some(function(k){
+    var n=String(k).split("|").pop().replace(/^the\s+/i,"").trim();
+    return n.length>2&&d.indexOf(n)===0&&/^[\s-]/.test(d.slice(n.length));
+  });
+}
 function nameSeenPhrase(seen){
   var d=String(seen||"").trim();
   if(/^all in\s/i.test(d))return "the one "+d.charAt(0).toLowerCase()+d.slice(1);
   if(!d||(NAME_SEEN_OPENS.test(d)&&!NAME_SEEN_POSSESSIVE.test(d)))return d;
   if(/^(?:wearing|carrying|dressed|clad|armed|in|with)\s/i.test(d))return "the one "+d.charAt(0).toLowerCase()+d.slice(1);
-  return "the "+(/^[A-Z][a-z]+[\s-]/.test(d)?d.charAt(0).toLowerCase()+d.slice(1):d);
+  return "the "+(/^[A-Z][a-z]+[\s-]/.test(d)&&!nameSeenProper(d)?d.charAt(0).toLowerCase()+d.slice(1):d);
 }
 /* What the GM is told, every turn of a gated world (volatile half). It also teaches the two tags: they are engine-only
    in the standing doc (tag_table.js TAG_DOC_ENGINE_ONLY), so the stable half is byte-identical. */

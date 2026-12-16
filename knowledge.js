@@ -449,11 +449,23 @@ function knowledgeSceneHolds(ws,f,text,prose){
   var dead=knowledgeVictims(ws,f);
   return !dead.length||dead.some(function(n){return knowledgeSceneHas(ws,n,text,prose);});
 }
+/* Row 894: "Lord Vale lies dead", when Marta is a Vale too. A shared name tells nobody apart, so it counts only when the
+   quoted sentence itself states that name's death and no other bearer is in the scene; the hero always is. */
+function knowledgeNamedDead(ws,f,text,prose,span){
+  return knowledgeVictims(ws,f).some(function(n){
+    var own=nameWords(knowledgeOwnName(ws,n));
+    return nameWords(n.name).some(function(w){
+      if(own.indexOf(w)>=0||(ws.character&&nameWords(ws.character.name).indexOf(w)>=0))return false;
+      if((ws.npcs||[]).some(function(x){return x&&x!==n&&x.name&&[x.name].concat(Array.isArray(x.aliases)?x.aliases:[]).some(function(a){return typeof a==="string"&&nameWords(a).indexOf(w)>=0;})&&knowledgeSceneHas(ws,x,text,prose);}))return false;
+      return knowledgeSentences(span).some(function(s){return !knowledgeUncertain(s)&&!knowledgeSplitNot(s)&&knowledgeVictims({npcs:[{name:w}]},{fact:s}).length>0;});
+    });
+  });
+}
 /* THE state a verified row is worth: the record and the permit both read it. A confirmation that does not hold is a
    suspicion: of a locked fact when its sentence does not state it, of an open one when it is a death and the dead are not in the scene. text: the reply with its tags. */
 function knowledgeJudgedState(ws,f,text,prose,span,state){
   if(state!=="confirmed")return state;
-  return (knowledgeOpen(ws,f)?knowledgeSceneHolds(ws,f,text,prose):knowledgeShownAnchor(f,span))?state:"suspected";
+  return (knowledgeOpen(ws,f)?knowledgeSceneHolds(ws,f,text,prose)||knowledgeNamedDead(ws,f,text,prose,span):knowledgeShownAnchor(f,span))?state:"suspected";
 }
 /* "" when the row stands, else the private reason it is set aside. reg: the registry the row would be filed in.
    shown: the player has read this scene (the door after the commit); only then may a locked fact's row stand. */
@@ -691,10 +703,11 @@ function knowledgeSplitAbout(f){
   return link?String(link.id):"";
 }
 /* The words of a text that carry meaning, each once, its ending dropped. */
-function knowledgeSplitWords(s){
-  var out=[],found=String(s||"").toLowerCase().replace(/[‘’]/g,"'").replace(/'s\b/g,"").match(/[a-z]{4,}/g)||[];
+var KNOWLEDGE_SPLIT_SHORT=/^(?:the|and|but|for|nor|not|was|are|has|had|his|her|him|its|she|who|you|our|all|any|one|yet|out|off|own|how|why|may|can|did|too|now)$/;
+function knowledgeSplitWords(s,short){/* short: words of three letters too (row 894) */
+  var out=[],found=String(s||"").toLowerCase().replace(/[‘’]/g,"'").replace(/'s\b/g,"").match(short?/[a-z]{3,}/g:/[a-z]{4,}/g)||[];
   found.forEach(function(w){
-    if(KNOWLEDGE_SPLIT_SMALL.test(w))return;
+    if(KNOWLEDGE_SPLIT_SMALL.test(w)||(short&&KNOWLEDGE_SPLIT_SHORT.test(w)))return;
     w=w.replace(/(?:ing|ed|es|s)$/,"");
     if(w.length>=3&&out.indexOf(w)<0)out.push(w);
   });
@@ -705,20 +718,21 @@ function knowledgeSplitWords(s){
    denies: "nobody poisoned the king" never becomes "Devrin poisoned the king". Strict on purpose: a claim refused
    wrongly costs nothing, the record stays whole. "Not only" and "none other than" deny nothing, and what
    someone has no idea of is still so. */
-var KNOWLEDGE_SPLIT_NOT=/\b(?:not|no|nor|never|neither|none|nobody|nothing|cannot|without)\b|n't\b/i;
+var KNOWLEDGE_SPLIT_NOT=/\b(?:not|no|nor|never|neither|none|nobody|nothing|cannot|without|(?:fail(?:s|ed|ing)?|unable|refus(?:e|es|ed|ing))\s+to)\b|n't\b/i;/* row 894: a deed that failed or was refused was not done */
+var KNOWLEDGE_SPLIT_AFTER=/\b(?:by|to|for|from|of|with)\s+(?:no one|nobody|none|nothing)\b/i;/* row 894: "guarded by no one" denies the whole of its part */
 var KNOWLEDGE_SPLIT_IDIOM=/\b(?:not (?:only|just|merely|simply)|none other than|no (?:fewer|less|more) than)\b/gi;
 function knowledgeSplitPlain(s){return String(s||"").replace(/[\u2018\u2019]/g,"'").replace(KNOWLEDGE_SPLIT_IDIOM," ");}
 function knowledgeSplitNot(s){return KNOWLEDGE_SPLIT_NOT.test(knowledgeSplitPlain(s));}
 function knowledgeSplitTurns(fact,claim){
-  var own=knowledgeSplitWords(fact),said=knowledgeSplitWords(claim).filter(function(w){return own.indexOf(w)>=0;}),denies=knowledgeSplitNot(claim);
+  var words=function(x){return knowledgeSplitWords(x,true);},own=words(fact),said=words(claim).filter(function(w){return own.indexOf(w)>=0;}),denies=knowledgeSplitNot(claim);
   var share=function(of,among){return of.length?of.filter(function(w){return among.indexOf(w)>=0;}).length/of.length:0;};
   /* "did not, as the court believes, poison": the aside goes, or its comma would part the not from its deed */
   var parts=knowledgeSplitPlain(fact).replace(/((?:\b(?:not|never|cannot)\b|n't))\s*,[^,;.]*,/gi,"$1").split(/[;:,.]|\b(?:and|but|so|because)\b/i).filter(function(p){return KNOWLEDGE_SPLIT_NOT.test(p);});
-  if(denies)return !parts.length||(said.length>0&&!parts.some(function(p){return share(said,knowledgeSplitWords(p))>=0.5;}));
+  if(denies)return !parts.length||(said.length>0&&!parts.some(function(p){return share(said,words(p))>=0.5;}));
   return parts.some(function(p){
     p=p.replace(/\bno idea\b/gi," ");
-    var at=p.search(KNOWLEDGE_SPLIT_NOT);
-    return at>=0&&p.slice(at).split(/\b(?:or|nor)\b/i).some(function(what){return share(knowledgeSplitWords(what),said)>=0.5;});
+    var at=KNOWLEDGE_SPLIT_AFTER.test(p)?0:p.search(KNOWLEDGE_SPLIT_NOT);
+    return at>=0&&p.slice(at).split(/\b(?:or|nor)\b/i).some(function(what){return share(words(what),said)>=0.5;});
   });
 }
 /* Row 891: the name a claim opens with, taken from the note: a run of capitalised words ("King Stillwater", "Old Tam"),

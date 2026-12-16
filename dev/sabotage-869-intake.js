@@ -12,6 +12,7 @@ var TO = P + "what is owed: a record that holds several claims, once; never a sh
   TA = P + "the ask: sent once with the character each secret belongs to; a failure is said, changes nothing and is tried again, three times in all",
   TN = P + "row 891: a clause of the private review that opens with a pronoun is asked about once, with the note it stands in, and takes the name that note gives",
   TK = P + "row 891: the name must come from the note, and nothing else may be added or left out; a clause that cannot be named is kept as it is",
+  T894 = P + "row 894: short words count, a denial may stand after its deed, and a deed that failed or was refused was not done",
   TD = P + "row 891: a claim never turns a secret round: no denial is added, and what the record denies is not stated; a denial only left out is no fault",
   TG = P + "gate at intake: a clause that stands in two of the campaign's own texts takes the earliest, whatever source the answer names",
   TW = P + "wiring: the registry is prepared before play, the split follows the private review, and an existing campaign is asked at its next turn";
@@ -100,15 +101,18 @@ var row891 = [
   { label: "row 891: half of the clause may be left out", find: "(note?KNOWLEDGE_NAMED_COVER:KNOWLEDGE_SPLIT_COVER)", replace: "KNOWLEDGE_SPLIT_COVER", mustFail: TK },
   { label: "row 891: a note that is gone is still asked about", find: "return at<0?\"\":src.text.slice(", replace: "return at<0?f.fact:src.text.slice(", mustFail: TK },
   { label: "row 891: a claim may deny what the record states", find: "  if(denies)return !parts.length||(", replace: "  if(denies)return (parts.length>0)&&(", mustFail: TD },
-  { label: "review 891: a not may be put on another part's deed", find: "!parts.some(function(p){return share(said,knowledgeSplitWords(p))>=0.5;})", replace: "false", mustFail: TD },
-  { label: "row 891: a claim may state what the record denies", find: "share(knowledgeSplitWords(what),said)>=0.5", replace: "false", mustFail: TD },
-  { label: "review 891: nearly all of a denial must be stated to count", find: "share(knowledgeSplitWords(what),said)>=0.5", replace: "share(knowledgeSplitWords(what),said)>=1.01", mustFail: TD },
+  { label: "review 891: a not may be put on another part's deed", find: "!parts.some(function(p){return share(said,words(p))>=0.5;})", replace: "false", mustFail: TD },
+  { label: "row 891: a claim may state what the record denies", find: "share(words(what),said)>=0.5", replace: "false", mustFail: TD },
+  { label: "review 891: nearly all of a denial must be stated to count", find: "share(words(what),said)>=0.5", replace: "share(words(what),said)>=1.01", mustFail: TD },
   { label: "review 891: only a plain not denies", find: ".filter(function(p){return KNOWLEDGE_SPLIT_NOT.test(p);});", replace: ".filter(function(p){return /\\bnot\\b/i.test(p);});", mustFail: TD },
   { label: "review 891: neither A nor B is one denial", find: ".split(/\\b(?:or|nor)\\b/i).some(", replace: ".split(/@/).some(", mustFail: TD },
   { label: "review 891: an aside parts the not from its deed", find: ".replace(/((?:\\b(?:not|never|cannot)\\b|n't))\\s*,[^,;.]*,/gi,\"$1\")", replace: "", mustFail: TD },
   { label: "review 891: what someone has no idea of is not so", find: "    p=p.replace(/\\bno idea\\b/gi,\" \");\n", replace: "", mustFail: TD },
   { label: "review 891: a not only counts as a denial", find: "\\b(?:not (?:only|just|merely|simply)|none other than", replace: "\\b(?:none other than", mustFail: TD },
-  { label: "review 891: none other than is a denial", find: "|none other than|", replace: "|", mustFail: TD }
+  { label: "review 891: none other than is a denial", find: "|none other than|", replace: "|", mustFail: TD },
+  { label: "row 894: words of three letters are not compared", find: "return knowledgeSplitWords(x,true);", replace: "return knowledgeSplitWords(x);", mustFail: T894 },
+  { label: "row 894: a denial after its deed is missed", find: "KNOWLEDGE_SPLIT_AFTER.test(p)?0:", replace: "", mustFail: T894 },
+  { label: "row 894: a deed that failed counts as done", find: "|(?:fail(?:s|ed|ing)?|unable|refus(?:e|es|ed|ing))\\s+to)\\b", replace: ")\\b", mustFail: T894 }
 ];
 if (!failed) failed = sabotage.prove({ file: "knowledge.js", command: CMD, only: P, cases: row891 });
 if (!failed) failed = sabotage.prove({ file: "game.js", command: CMD, only: P, cases: game });

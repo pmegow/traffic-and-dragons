@@ -157,6 +157,17 @@ test('row 891: a claim never turns a secret round: no denial is added, and what 
   assert.equal(of('He hid the key where no guard looks; he sold the grain to the raiders.', ['Devrin hid the key.', 'Devrin sold the grain to the raiders.']), '');
 });
 
+test('row 894: short words count, a denial may stand after its deed, and a deed that failed or was refused was not done', () => {
+  setup();
+  const of = (fact, claims) => knowledgeSplitClaims({ fact: fact, source: { kind: 'npc', name: 'Devrin' }, links: [] }, claims), TURNS = 'claim turns the record round', REST = 'Devrin sold the gate key.';
+  [['Mara is not the spy; he sold the gate key.', 'Mara is the spy.'], ['The vault is guarded by no one; he sold the gate key.', 'The vault is guarded.'], ['The letter was read by nobody; he sold the gate key.', 'The letter was read.'],
+    ['He failed to poison the king; he sold the gate key.', 'Devrin poisoned the king.'], ['He refused to sign the treaty; he sold the gate key.', 'Devrin signed the treaty.'], ['Mara was unable to open the vault; he sold the gate key.', 'Mara opened the vault.']].forEach(x =>
+    assert.equal(of(x[0], [x[1], REST]), TURNS, x[1]));
+  [['Mara is not the spy; he sold the gate key.', 'Mara is not the spy.'], ['The vault is guarded by no one; he sold the gate key.', 'The vault is guarded by no one.'], ['He failed to poison the king; he sold the gate key.', 'Devrin failed to poison the king.'],
+    ['He refused to sign the treaty; he sold the gate key.', 'Devrin refused to sign the treaty.'], ['The spy is Mara; he sold the gate key.', 'The spy is Mara.']].forEach(x =>
+    assert.equal(of(x[0], [x[1], REST]), '', x[1]));
+});
+
 test('the envelope is read whole or refused: nothing is marked and nothing changes', () => {
   setup(); const owed = knowledgeSplitOwed(worldState.knowledge), before = JSON.stringify(worldState.knowledge);
   const good = answer([{ ref: MARA, claims: CLAIMS }]);

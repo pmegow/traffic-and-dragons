@@ -522,8 +522,19 @@ function itemCanonicalText(ws,text,pairAll){
     var names=holders.filter(function(h){return h.name===name&&h.npc&&h.npc.partyMember&&!npcIsDead(h.npc);});
     return names.length===1?name:null;
   }
-  function resolve(who,name){
-    var keys=Object.keys(idx).filter(function(k){return idx[k].holder===who&&itemKey(idx[k].name)===itemKey(name);});
+  /* An equipment change in the newer tag, as [update, ref, holder, equipped, state]; null for any other tag. */
+  function equipOf(value){
+    var q=/^\[ITEM_OP:/.test(value)?itemFields(value.slice(9,-1)):[];
+    return q.length===5&&q[0]==="update"&&q[3]==="equipped"?q:null;
+  }
+  var said=(text.match(/\[ITEM_OP:[^\[\]]+\]/g)||[]).map(equipOf).filter(Boolean);
+  /* state (an equipment change): of several copies with one name, the one the reply's newer tag says the same of (#895) */
+  function resolve(who,name,state){
+    var keys=Object.keys(idx).filter(function(k){return idx[k].holder===who&&itemKey(idx[k].name)===itemKey(name);}),named;
+    if(keys.length>1&&state){
+      named=keys.filter(function(k){return said.some(function(q){return q[1]===k&&q[2]===who&&q[4]===state;});});
+      if(named.length===1)keys=named;
+    }
     if(keys.length>1)itemIssue("ambiguous item "+name+" with "+who);
     return keys.length===1?keys[0]:null;
   }
@@ -549,7 +560,7 @@ function itemCanonicalText(ws,text,pairAll){
     }
     if(part.op==="EQUIPPED"||part.op==="WORN"){
       var state=/^(?:on|donned|worn|wear|equipped|equip|true|yes)$/i.test(f[2])?"on":/^(?:off|doffed|removed|remove|unequipped|unequip|false|no)$/i.test(f[2])?"off":null;
-      var who=owner(f[0]),ref=who&&resolve(who,f[1]);
+      var who=owner(f[0]),ref=who&&resolve(who,f[1],state);
       if(f.length===3&&state&&ref)part.eq=["equip",ref,who,state];
       else if(typed)itemIssue("unresolved equipment change for "+m[2]);
       continue;
@@ -588,22 +599,22 @@ function itemCanonicalText(ws,text,pairAll){
      and holder is one change: the first stands. Two that disagree both stay, and itemBatch refuses them. */
   var out="",end=0,equips=keyedDict();
   parts.forEach(function(p){
-    if(p.eq){
-      var off=p.eq[3]==="off"&&losses.some(function(l){return l.block===p.block&&l.ref===p.eq[1]&&l.q.n===1&&idx[l.ref].kind!=="stack";});
-      if(p.eq[3]==="off"&&parts.some(function(o){
-        var op=o.f;
-        return o.block===p.block&&o.op==="ITEM_OP"&&op[0]==="move"&&op[1]===p.eq[1]&&op[2]===p.eq[2]&&op[3]!==op[2]&&idx[op[1]].kind!=="stack";
-      }))off=true;
-      p.value=off?"":"[ITEM_OP:"+p.eq.join("|")+"]";
-    }
+    if(p.eq)p.value="[ITEM_OP:"+p.eq.join("|")+"]";
     if(p.op==="ITEM_OP"&&p.f[0]==="move"&&p.f[2]===p.f[3]&&open.length){
       itemBatch(ws,[p.f.join("|")],false);
       if(open.some(function(o){return itemKey(o.q.base)===itemKey(idx[p.f[1]].name);}))itemIssue("conflicting keep for "+p.f[1]);
       p.value="";
     }
-    var eq=/^\[ITEM_OP:/.test(p.value)?itemFields(p.value.slice(9,-1)):[];
-    if(eq.length===5&&eq[0]==="update"&&eq[3]==="equipped"){
-      if(equips[eq.join("|")])p.value="";
+    var eq=equipOf(p.value);
+    if(eq){
+      /* taken off and gone in one telling: the move or the loss takes it off anyway (#895: whichever tag says the off) */
+      var gone=eq[4]==="off"&&idx[eq[1]]&&idx[eq[1]].kind!=="stack"&&(
+        losses.some(function(l){return l.block===p.block&&l.ref===eq[1]&&l.who===eq[2]&&l.q.n===1;})||
+        parts.some(function(o){
+          var op=o.f;
+          return o.block===p.block&&o.op==="ITEM_OP"&&op[0]==="move"&&op[1]===eq[1]&&op[2]===eq[2]&&op[3]!==op[2];
+        }));
+      if(gone||equips[eq.join("|")])p.value="";
       equips[eq.join("|")]=true;
     }
     out+=text.slice(end,p.at)+p.value;end=p.at+p.raw.length;

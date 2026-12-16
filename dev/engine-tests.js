@@ -34751,6 +34751,35 @@ t("genderLabel: F→Female, NB→Non-binary, else Male (incl. unset)",function()
     pack868();op868("move|I4|hero|Hilde");q=prepareStoryCustody("Hilde raises the lamp. [EQUIPPED:Hilde|Cloud lamp|on][ITEM_OP:update|I4|Hilde|equipped|on]","I ask Hilde to raise the lamp.");applyMuts(q.text,{deferSave:true});
     return by868("I4").equipped&&by868("I4").holder==="Hilde"?true:"a companion's change told twice is not applied";
   });
+  t("#895 a change told twice is one change when another copy shares its name, and an item taken off and handed over in the newer tags moves once",function(){
+    var U="[ITEM_OP:update|I4|hero|equipped|on]",E="[EQUIPPED:hero|Cloud lamp|on]",i,q,c,before;
+    function two(){pack868();worldState.character.inventory.push({name:"Cloud lamp",qty:1,equipped:false});itemRegistryAdmit(worldState);}
+    two();if(!by868("I5")||by868("I5").name!=="Cloud lamp")return "fixture: no second lamp";
+    var same=[U+E,E+U,"[ITEM_OP:equip|I4|hero|on]"+E];
+    for(i=0;i<same.length;i++){
+      two();q=prepareStoryCustody("You raise the lamp. "+same[i],"I raise the lamp.");applyMuts(q.text,{deferSave:true});
+      if(!by868("I4").equipped||by868("I5").equipped)return "not the copy that was named: "+same[i];
+    }
+    var bad=[E,"[ITEM_OP:update|I4|hero|equipped|off]"+E,U+"[ITEM_OP:update|I5|hero|equipped|on]"+E,"[ITEM_OP:use|I4|1]"+E,"[ITEM_OP:update|I4|Hilde|equipped|on]"+E];
+    for(i=0;i<bad.length;i++){
+      two();before=JSON.stringify(worldState);c=null;
+      try{prepareStoryCustody("You raise the lamp. "+bad[i],"I raise the lamp.");}catch(x){if(!x.custody)throw x;c=x;}
+      if(!c||!/ambiguous item/.test(c.message))return "no other tag says which copy, yet: "+bad[i]+": "+(c&&c.message);
+      if(JSON.stringify(worldState)!==before)return "a refused reply changed the campaign: "+bad[i];
+    }
+    var O="[ITEM_OP:update|I4|hero|equipped|off]",M="[ITEM_OP:move|I4|hero|Hilde]",act="I take off the lamp and give it to Hilde.",give=[O+M,M+O,O+"[EQUIPPED:hero|Cloud lamp|off]"+M,"[ITEM_OP:equip|I4|hero|off]"+M,O+"[ITEM_LOST:Cloud lamp][COMPANION_ITEM_GAINED:Hilde|Cloud lamp]"];
+    for(i=0;i<give.length;i++){
+      pack868();op868("equip|I4|hero|on");q=prepareStoryCustody("You unhook the lamp and hand it to Hilde. "+give[i],act);applyMuts(q.text,{deferSave:true});
+      if(by868("I4").holder!=="Hilde"||by868("I4").equipped)return "not handed over, unworn: "+give[i];
+    }
+    var still=["[ITEM_OP:update|I4|hero|equipped|on]"+M,"[ITEM_OP:update|I4|Hilde|equipped|off]"+M,O+"[ITEM_OP:use|I4|1]","[ITEM_OP:update|I4|hero|name|Sky lamp]"+M,"[ITEM_OP:update|I1|hero|equipped|off][ITEM_OP:move|I1|hero|Hilde|10]"];
+    for(i=0;i<still.length;i++){
+      pack868();op868("equip|I4|hero|on");c=null;
+      try{prepareStoryCustody("You unhook the lamp and hand it to Hilde. "+still[i],act+" I rename the Cloud lamp Sky lamp and give Hilde ten travel rations.");}catch(x){if(!x.custody)throw x;c=x;}
+      if(!c||!(i===1?/wrong holder/:/duplicate operation/).test(c.message))return "folded away: "+still[i]+": "+(c&&c.message);
+    }
+    return true;
+  });
   t("#868 a nonparty holder cannot be looted on mention or from another scene",function(){
     pack868();startNodeStamp();worldState.npcs.push({name:"Rowan"});op868("move|I4|hero|Rowan");
     var bad="Rowan offers the Cloud lamp. [ITEM_OP:move|I4|Rowan|hero]";
@@ -38843,6 +38872,12 @@ t("#527(15) own speaker stays exempt and current memories remain available",func
     if(cleanTxt("A [NPC_NAMED:x] B [NPC_SEEN_AS:x|y] C")!=="A  B  C")return "not stripped: "+cleanTxt("A [NPC_NAMED:x] B [NPC_SEEN_AS:x|y] C");
     if(TAG_DOC_ENGINE_ONLY.indexOf("NPC_NAMED")<0||TAG_DOC_ENGINE_ONLY.indexOf("NPC_SEEN_AS")<0)return "both tags are engine-only";
     return buildStateTagsDoc()===d0&&d0.indexOf("NPC_NAMED")<0&&d0.indexOf("NPC_SEEN_AS")<0?true:"the standing doc must not carry them";
+  });
+  t("#894 a description that opens with the name of a known place or faction keeps its capital; any other opening word loses it",function(){
+    names786();memory.map.nodes["Harrowgate"]=newMapNode(1,null);memory.map.nodes["Harrowgate|Old Mill"]=newMapNode(1,"Harrowgate");memory.npcGraph.factions["The Iron Collar"]={name:"The Iron Collar"};
+    var pairs=[["Harrowgate merchant","the Harrowgate merchant"],["Iron Collar guard","the Iron Collar guard"],["Old Mill keeper","the Old Mill keeper"],["Old man","the old man"],["Iron-shod rider","the iron-shod rider"],["Tall guard from Harrowgate","the tall guard from Harrowgate"]],i;
+    for(i=0;i<pairs.length;i++)if(nameSeenPhrase(pairs[i][0])!==pairs[i][1])return "'"+pairs[i][0]+"' gave '"+nameSeenPhrase(pairs[i][0])+"'";
+    return true;
   });
   t("#892 a description is given to the GM the way a sentence uses it, with its article - the live check read 'scarred slaver in spiked iron grunts' - in the block and in the correction",function(){
     names786();var far=wsNpcByName("Farren Rushmere"),b,n,i,pairs=[["scarred slaver in spiked iron","the scarred slaver in spiked iron"],["the heron-crested guard","the heron-crested guard"],["a hooded woman","a hooded woman"],["An old man","An old man"],["your brother's killer","your brother's killer"],["two robed twins","two robed twins"],["  Tall guard ","the tall guard"],["",""],["one-eyed sailor","the one-eyed sailor"],["two-headed ogre","the two-headed ogre"],["one of the twins","one of the twins"],["another guard","another guard"],["several masked men","several masked men"],["guard's widow","the guard's widow"],["somebody's child","somebody's child"],["Mara's brother","Mara's brother"],["wearing a grey hood","the one wearing a grey hood"],["all in black","the one all in black"],["no-nonsense matron","the no-nonsense matron"]];

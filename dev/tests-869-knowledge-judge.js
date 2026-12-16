@@ -582,6 +582,34 @@ test('row 891: the judge is told whom a secret that opens with a pronoun is abou
   assert.match(KNOWLEDGE_JUDGE_PROMPT, /some with about: whom its he or she is/);
 });
 
+test('row 894: a shared surname names the dead when its sentence states the death and nobody else of that name is in the scene', () => {
+  const vale = (extra, hero) => { setup(); worldState.npcs.push({ name: 'Orris Vale' }, Object.assign({ name: 'Marta Vale' }, extra)); if (hero) worldState.character.name = hero; };
+  const DEADQ = 'Lord Vale lies dead on the archive floor.', OPEN = 'Brix lifts the lantern. ';
+  const state = (prose, q) => (fact(knowledgeJudgedDraft(worldState, prose, [row(DEAD, 'confirmed', q)], 9, true), DEAD).observers.hero || {}).state;
+  vale(); assert.equal(state(OPEN + DEADQ, DEADQ), 'confirmed');
+  const f = fact(worldState.knowledge, DEAD), label = OPEN + DEADQ;
+  assert.equal(knowledgeJudged(worldState, worldState.knowledge, label, cleanTxt(label), [row(DEAD, 'confirmed', DEADQ)], f), true, 'the permit reads the same answer');
+  assert.equal(state(OPEN + 'She has found the body of Lord Vale.', 'She has found the body of Lord Vale.'), 'confirmed');
+  assert.equal(state(OPEN + 'Marta weeps. ' + DEADQ, DEADQ), 'suspected', 'the other Vale is in the scene: which of them?');
+  vale({ seenAs: 'the grey widow' }); assert.equal(state(OPEN + 'The grey widow weeps. ' + DEADQ, DEADQ), 'suspected', 'by her description too');
+  vale({}, 'Tess Vale'); assert.equal(state(OPEN + DEADQ, DEADQ), 'suspected', 'the hero bears the name and is in every scene');
+  vale(); ['Lord Vale kneels beside the dead man.', 'Lord Vale\'s seal is on the letter.', 'Perhaps Lord Vale is dead.', 'Lord Vale is not dead.'].forEach(q =>
+    assert.notEqual(state(OPEN + q, q), 'confirmed', q));
+  assert.equal(state(OPEN + DEADQ + ' ' + SLUICE_Q, SLUICE_Q), 'suspected', 'the quoted sentence itself must state it');
+});
+
+test('row 894: the judge is told how the scene may speak of a person whose name the story has not given', () => {
+  setup(); worldState.nameGate = 1; worldState.npcs.push({ name: 'Orris Vale', seenAs: 'the old archivist' }, { name: 'Devrin Holt', seenAs: 'the scarred clerk' });
+  const ask = () => JSON.parse(knowledgeJudgeAsk(worldState, knowledgeJudgeOwed(worldState), PULSE).user).facts.filter(x => x.ref === DEAD)[0];
+  assert.deepEqual(ask().called, ['Orris Vale: the old archivist'], 'only the people of the fact');
+  worldState.npcs[2].nameGiven = 4; assert.equal(ask().called, undefined, 'a name the story has given needs none');
+  delete worldState.npcs[2].nameGiven; delete worldState.npcs[2].seenAs; assert.equal(ask().called, undefined, 'and neither does one with no description');
+  worldState.npcs[2].seenAs = 'the old archivist'; delete worldState.nameGate; assert.equal(ask().called, undefined, 'a world without the rule of names sends what it sent before');
+  worldState.nameGate = 1; worldState.knowledge.facts.push({ uuid: 'u9', ref: 'F90', fact: 'He keeps the vault key in his boot.', shows: '', source: { kind: 'npc', name: 'Devrin Holt', index: 0 }, gate: null, claim: null, links: [], observers: {} });
+  assert.deepEqual(JSON.parse(knowledgeJudgeAsk(worldState, [fact(worldState.knowledge, 'F90')], PULSE).user).facts[0].called, ['Devrin Holt: the scarred clerk'], 'nor only the named: the one a pronoun stands for');
+  assert.match(KNOWLEDGE_JUDGE_PROMPT, /some with called: a person of the fact whose name the character has not been given/);
+});
+
 /* Review of 46567421 (row 882, W2). The held-facts block never read the registry: after a held fact was confirmed the
    prompt said both "F2 CONFIRMED" and "HELD until its arc opens". */
 test('review W2: a held fact the hero has confirmed is no longer ordered held; one only suspected, and every other held fact, still is', () => {

@@ -83,6 +83,8 @@ rc|=sabotage.prove({file:"npc-names.js",command:CMD,cases:[
   {label:"#892 Mr. ends a sentence",find:"||/\\b(?:Mr|Mrs|Ms|St|Dr)\\.\\s+$/.test(before))return false;",replace:")return false;",mustFail:MASKED},
   {label:"#892 an adjective alone drops the article",find:"|its)\\s+(?:(?:poor|old|young|big|wounded|dying|dead)\\s+)?$/i",replace:"|its|poor|old|young|big|wounded|dying|dead)\\s+$/i",mustFail:MASKED},
   {label:"#892 a hyphened number takes no article",find:"^(?:one|two|three|four|five|six)\\s|",replace:"^(?:one|two|three|four|five|six)\\b|",mustFail:SEEN},
+  {label:"#894 the name of a place loses its capital",find:"&&!nameSeenProper(d)?",replace:"?",mustFail:"#894 a description that opens with the name of a known place"},
+  {label:"#894 a longer word is the place",find:"d.indexOf(n)===0&&/^[\\s-]/.test(d.slice(n.length))",replace:"d.charAt(0)===n.charAt(0)",mustFail:"#894 a description that opens with the name of a known place"},
   {label:"#892 a widow loses her article",find:"&&!NAME_SEEN_POSSESSIVE.test(d)",replace:"",mustFail:SEEN}
 ]});
 rc|=sabotage.prove({file:"api.js",command:CMD,cases:[

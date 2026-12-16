@@ -1,6 +1,7 @@
 {
-  "version": "v1.1599",
+  "version": "v1.1600",
   "actions": [
+    "Fewer true scenes refused over equipment told twice or a shared surname; secrets keep their meaning when split.",
     "A reply that equips the same item twice in two ways now goes through instead of being refused.",
     "An unnamed character's description is capitalized only where a sentence begins, and no secret is ever recorded as its opposite.",
     "A scene that proves a secret about an object is no longer turned away, and an unnamed character's description reads as proper prose.",
