@@ -35645,6 +35645,36 @@ t("genderLabel: F→Female, NB→Non-binary, else Male (incl. unset)",function()
     if(p2.held.some(function(m){return /\[ARC_COMPLETE:|\[ARC_CONTINUE:/i.test(m);}))return "raw ARC tag leaked into held progress: "+p2.held.join(" | ");
     return r1.muts.some(function(m){return /not re-registered/.test(m);})&&p2.held.length===1&&!/ACT_COMPLETE/.test(p2.text)?true:"missing refusal receipts";
   });
+  t("#861 a quest opened under the act's name opens under the one current arc's title, its steps with it, and the Console says so; every other title stands",function(){
+    var raw="The magistrate swears you in. [QUEST:The Court|active|Find who opened the gate][QUEST_STEP: the court |Question the warden|false][QUEST_STEP:The Court|Read the gate book|true]",p,r,i;
+    function w(){progress861("x");worldState.questLog=[];}
+    w();p=prepareStoryProgress(raw,"I swear.");
+    if(p.held.length||cleanTxt(p.text).trim()!=="The magistrate swears you in.")return "the scene changed: "+JSON.stringify(p);
+    if(!/under the current arc.s title, .The Inquiry./.test(p.filed||"")||!/The Court/.test(p.filed))return "not said: "+p.filed;
+    quiet(function(){applyMuts(p.text);});
+    var q=worldState.questLog;if(q.length!==1||q[0].title!=="The Inquiry"||q[0].desc!=="Find who opened the gate"||q[0].objectives.length!==2||!q[0].objectives[1].done)return "filed: "+JSON.stringify(q);
+    p=prepareStoryProgress("You press on. [QUEST_STEP:The Court|Question the warden|true]","I ask.");
+    if(p.text.indexOf("[QUEST_STEP:The Inquiry|Question the warden|true]")<0||p.filed)return "a later step under the act's name goes to the quest, unsaid: "+JSON.stringify(p);
+    w();p=prepareStoryProgress("Act 1: [QUEST:Act 1: The Court|offered|x]","");if(p.text.indexOf("[QUEST:The Inquiry|offered|x]")<0)return "the numbered title is the act's too: "+p.text;
+    w();p=prepareStoryProgress("Talk. [QUEST:The Court|active|x][QUEST:The Baker's Cat|active|y]","").text;if(p!=="Talk. [QUEST:The Inquiry|active|x][QUEST:The Baker's Cat|active|y]")return "a side quest beside it was touched: "+p;
+    var same=[["a side quest","[QUEST:The Baker's Cat|active|x]"],["the arc's own title","[QUEST:The Inquiry|active|x]"],["a closing tag alone","[QUEST:The Court|failed]"]];
+    for(i=0;i<same.length;i++){w();r="Talk. "+same[i][1];p=prepareStoryProgress(r,"");if(p.text!==r||p.filed)return same[i][0]+" was touched: "+JSON.stringify(p);}
+    raw="Talk. [QUEST:The Court|active|x]";
+    w();worldState.questLog=[{title:"The Court",status:"active",objectives:[]}];if(prepareStoryProgress(raw,"").text!==raw)return "a quest that already bears the act's name keeps it";
+    w();memory.quests["The Inquiry"]={title:"The Inquiry",status:"completed",turn:1,objectives:[]};p=prepareStoryProgress(raw,"").text;delete memory.quests["The Inquiry"];if(p!==raw)return "a finished quest is not opened again";
+    w();worldState.skeleton.acts[0].arcs[1].status="active";if(prepareStoryProgress(raw,"").text!==raw)return "two arcs at once: the engine cannot say which";
+    w();worldState.skeleton.acts[0].title="The Inquiry";if(prepareStoryProgress("[QUEST:The Inquiry|active|x]","").filed)return "one name for both is no mistake";
+    w();worldState.skeleton=null;if(prepareStoryProgress(raw,"").text!==raw)return "a story without a plan is untouched";
+    var said=[],oT=showToast;w();worldState.turn=3;p=prepareStoryProgress(raw,"I swear.");showToast=function(m){said.push(String(m));};
+    try{quiet(function(){commitGmTurn(p.text,{logPlayer:true,playerTxt:"I swear.",userMsg:"I swear.",progress:p});});}finally{showToast=oT;}
+    return said.filter(function(x){return x===p.filed;}).length===1?true:"the Console was told "+JSON.stringify(said);
+  });
+  t("#861 the pacing note asks for a new development in a slow scene, never for a close, and an arc closes on an outcome shown in play",function(){
+    progress861("x");var b=buildSkeletonBlock();
+    if(!/4\+ turns without advancing the arc, bring in a new development/.test(b))return "no new development: "+b.slice(-900);
+    if(!/A slow scene is never a reason to close an arc/.test(b)||/push toward a transition or resolution/.test(b))return "the old leave to resolve stands";
+    return /When the story has SHOWN that objective met/.test(b)&&/a promise, a plan or someone agreeing to do it is not yet the outcome/.test(b)?true:"what closes an arc is not said";
+  });
   t("#867 story turn and opening preflight through prepareStoryProgress instead of throwing reviewProgress",function(){
     var g=__fsForTests.readFileSync(__rootForTests+"/game.js","utf8");
     return (g.match(/prepareStoryProgress\(resp,/g)||[]).length===2?true:"missing prepareStoryProgress wiring in game.js";

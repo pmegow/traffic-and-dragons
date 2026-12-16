@@ -2997,7 +2997,7 @@ function commitGmTurn(resp,opts){
   if(_spMap&&narEl)narEl._sp=_spMap;   // the per-message replay button reads this at click time
   var _heldSpeech=_held&&!(typeof carMode!=="undefined"&&carMode);/* #767: held prose is not read out either; Car Mode has no page to hold it on and its loop waits on the narration, so a drive hears it as before */
   speakNarration(_heldSpeech?"":clean,_heldSpeech?null:_spMap);/* #96: map derived from the response's own [SAY:] tags; #177: entry + owning array were captured together at the stamp */
-  if(!_refusal&&o.progress){if(o.progress.ping&&!worldState.skelTitlePing)worldState.skelTitlePing=o.progress.ping;if(o.progress.held&&o.progress.held.length&&typeof consolePush==="function"){consolePush("Progress held: "+o.progress.held.join("; "),"notice",false);if(typeof consoleDotPaint==="function")consoleDotPaint();}}
+  if(!_refusal&&o.progress){if(o.progress.filed&&typeof showToast==="function")showToast(o.progress.filed);/* #861: a quest named after the act */if(o.progress.ping&&!worldState.skelTitlePing)worldState.skelTitlePing=o.progress.ping;if(o.progress.held&&o.progress.held.length&&typeof consolePush==="function"){consolePush("Progress held: "+o.progress.held.join("; "),"notice",false);if(typeof consoleDotPaint==="function")consoleDotPaint();}}
   if(!_refusal&&o.custody&&o.custody.notice)addMsg("system",o.custody.notice);
   generateActions(narEl);
   processPendingCompanionSheets();// draw up sheets for any narrative-path join this turn (audit P2)

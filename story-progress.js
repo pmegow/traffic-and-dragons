@@ -93,11 +93,32 @@ function reviewProgress(raw,action){
     if(task)check(task.want);
   }
 }
+/* #861 (owner 2026-12-15): the GM opened "The Iron Collar", the act's name, as the quest of the arc in play; the arc's own
+   close then found no quest of its title. A quest OPENED under the active act's name, with no quest of that name on
+   record, opens under the title of the one arc in play, and so does every other tag of the reply that names it. A later
+   step under the act's name goes to that arc's live quest. Left alone: two arcs at once (nothing says which), an arc
+   whose quest is on record as finished, one name for both, and a closing tag with no opening. Returns {text, filed}:
+   filed is the Console's line, said when a quest was opened so. Pure. */
+function questActTitleFix(text){
+  var acts=worldState&&worldState.skeleton&&worldState.skeleton.acts||[],act=acts.filter(function(a){return a&&a.status==="active";})[0],out={text:text,filed:""};
+  if(!act||!act.title)return out;
+  var live=(act.arcs||[]).filter(function(a){return a&&a.status==="active";}),from=skeletonTitleKey(act.title),to=live.length===1&&live[0].title?String(live[0].title).trim():"";
+  if(!from||!to||/[|\[\]\r\n]/.test(to)||skeletonTitleKey(to)===from)return out;
+  function named(list,t){return list.some(function(x){return skeletonTitleKey(x)===t;});}
+  var log=(worldState.questLog||[]).map(function(q){return q&&q.title;}),past=Object.keys(typeof memory!=="undefined"&&memory&&memory.quests||{}),arcKey=skeletonTitleKey(to),open=false;
+  if(named(log.concat(past),from)||(named(past,arcKey)&&!named(log,arcKey)))return out;
+  text.replace(/\[QUEST:([^|\]]+)\|\s*(?:active|offered)\s*(?:\|[^\]]*)?\]/gi,function(tag,t){if(skeletonTitleKey(t)===from)open=true;return tag;});
+  if(!open&&!named(log,arcKey))return out;
+  out.text=text.replace(open?/\[(QUEST|QUEST_STEP):([^|\]]+)\|/g:/\[(QUEST_STEP):([^|\]]+)\|/g,function(tag,key,t){return skeletonTitleKey(t)===from?"["+key+":"+to+"|":tag;});
+  if(open)out.filed="Quest filed under the current arc's title, \""+to+"\": the story had named it after the act, \""+act.title+"\".";
+  return out;
+}
 /* #867: hold disputed or mistitled progression tags instead of throwing away a playable
    story scene. reviewProgress stays the fail-closed boundary inside commitGmTurn. */
 function prepareStoryProgress(raw,action){
   var text=String(raw||"");
-  if(!/\[(?:QUEST(?:_STEP)?|ARC_COMPLETE|ACT_COMPLETE|COMPANION_AGENDA_DONE):/.test(text))return {text:text,held:[],ping:null};
+  if(!/\[(?:QUEST(?:_STEP)?|ARC_COMPLETE|ACT_COMPLETE|COMPANION_AGENDA_DONE):/.test(text))return {text:text,held:[],ping:null,filed:""};
+  var _named=questActTitleFix(text);text=_named.text;/* #861 */
   var log=typeof sessionLog!=="undefined"&&sessionLog||[],prev="",i,j,k,m;
   for(i=log.length-1;i>=0&&i>=log.length-4;i--)if(log[i]&&log[i].role==="assistant"){prev=log[i].content;break;}
   var ctx={action:String(action||""),prose:cleanTxt(text),rest:/\[REST:/i.test(text),paid:goldRewardIn(text)>0,
@@ -194,7 +215,7 @@ function prepareStoryProgress(raw,action){
     next=next.replace(/\[XP:\s*\+?\d+[^\]]*\]/g,"");
   }
   if(held.length&&typeof console!=="undefined")console.warn("[progress] #867 held "+held.length+" disputed progression tag(s) so the scene plays once: "+held.join("; "));
-  return {text:next,held:held,ping:ping};
+  return {text:next,held:held,ping:ping,filed:_named.filed};
 }
 /* An exact later achievement is evidence for a question, never a transition.
    Use the existing drift cooldown so failed sends restore it with the other notes. */
