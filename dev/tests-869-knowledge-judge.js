@@ -528,12 +528,58 @@ test('row 890: an open fact that names someone of the cast is confirmed only by 
   assert.match(KNOWLEDGE_JUDGE_PROMPT, /about the very person or thing the fact is about/, 'and the request says so');
 });
 
+/* Review of 1965b0ac. The first rule asked for the person whatever the fact was about, and for the whole description. */
+const openFact = (text, npcs, extra, from) => { setup(); delete worldState.nameGate; worldState.npcs = npcs; if (extra) Object.assign(worldState, extra);
+  worldState.knowledge.facts.push({ uuid: 'r890', ref: 'F95', fact: text, shows: '', source: from || { kind: 'arc', path: 'x' }, gate: null, claim: (knowledgeClaims(text)[0] || {}).key || null, links: [], observers: {} }); return worldState.knowledge.facts.slice(-1)[0]; };
+const worth = (f, prose, quote) => knowledgeJudgedState(worldState, f, prose, quote || prose, 'confirmed');
+test('review 890: a fact about a thing is proven by the thing, its owner away; a place and the hero are judged as before; a death needs the one who died', () => {
+  const LETTER = 'You tilt the letter to the lamp. The wax is a day old and the hand is a copyist\'s.';
+  assert.equal(worth(openFact('Devrin\'s letter is forged.', [{ name: 'Devrin Holt' }]), LETTER), 'confirmed');
+  assert.equal(worth(openFact('Devrin\'s letter is forged.', [{ name: 'Devrin Holt' }]), 'Rain falls on the empty quay.'), 'suspected', 'neither the man nor the letter');
+  assert.equal(worth(openFact('The Willow Gate is sealed.', [{ name: 'Willow' }]), 'Mortar fills the arch from sill to keystone.'), 'confirmed', 'a place that bears a name is no person');
+  const heir = openFact('Korrag Voss is the lost heir.', [{ name: 'Maren Voss' }]); worldState.character.name = 'Korrag Voss';
+  assert.equal(worth(heir, 'Your own name stands beside the royal seal.'), 'confirmed', 'the hero is you');
+  const slain = [{ name: 'Devrin Holt' }, { name: 'Orris Vale' }];
+  assert.equal(worth(openFact('Devrin murdered Orris.', slain), SLUICE), 'suspected', 'the killer speaks, the dead man is not there');
+  assert.equal(worth(openFact('Devrin murdered Orris.', slain), 'Orris lies on the stones, the knife still in him.'), 'confirmed');
+  assert.equal(worth(openFact('Orris was murdered by Devrin.', slain), 'Orris lies on the stones.'), 'confirmed');
+  const own = openFact('He sold the gate key to the raiders.', [{ name: 'Brix Talmer' }], null, { kind: 'npc', name: 'Brix Talmer', index: 0 });
+  assert.equal(worth(own, 'The wind turns.'), 'suspected', 'a secret that opens with a pronoun is about its owner'); assert.equal(worth(own, 'Brix cannot meet your eye. "I took their silver."'), 'confirmed');
+  assert.equal(worth(openFact('Orris is dead.', slain), SLUICE), 'suspected', 'and the field case still is');
+});
+test('review 890: a person is in the scene by an alias or by any telling word of the description; one nobody has named or described is judged as before, and the judge is told who the description is', () => {
+  const gaunt = 'You press two fingers to the gaunt archivist\'s throat. There is no pulse beneath the collar.';
+  assert.equal(worth(openFact('Orris is dead.', [{ name: 'Orris Vale', seenAs: 'the gaunt archivist in ink-stained robes' }], { nameGate: 1 }), gaunt), 'confirmed');
+  assert.equal(worth(openFact('Theodric is dead.', [{ name: 'Theodric Vance', aliases: ['Ricard'] }]), 'Ricard lies cold on the bier.'), 'confirmed');
+  assert.equal(worth(openFact('Orris is dead.', [{ name: 'Orris Vale' }], { nameGate: 1 }), 'You find no pulse in the stranger\'s throat.'), 'confirmed', 'the engine keeps the name out of the scene, so it asks for nothing it took away');
+  const f = openFact('Orris is dead.', [{ name: 'Orris Vale', seenAs: 'the gaunt archivist' }, { name: 'Farren Rushmere', seenAs: 'a crested guard' }], { nameGate: 1 });
+  const sent = JSON.parse(knowledgeJudgeAsk(worldState, [f], gaunt).user);
+  assert.deepEqual(sent.people, [{ name: 'Orris Vale', seen: 'the gaunt archivist' }], 'only the people of the facts sent');
+  worldState.npcs[0].nameGiven = 3; assert.equal(JSON.parse(knowledgeJudgeAsk(worldState, [f], gaunt).user).people, undefined);
+  assert.match(KNOWLEDGE_JUDGE_PROMPT, /people \(characters the scene calls by what is seen of them/);
+});
+test('review 890: a scene that proves the forgery with the letter in hand is not refused before the commit, whatever the reply adds', async () => {
+  const real = global.callGM, SAY = 'You tilt the letter to the lamp. The wax is a day old and the hand is a copyist\'s.';
+  try {
+    for (const tail of [' The letter is forged.', '\n[CHECK:Expose the forged letter|+3|DC 14|the captain laughs]', '\n[ITEM_GAINED:Forged letter]']) {
+      setup(); worldState.turn = 9; worldState.npcs = [{ name: 'Devrin Holt' }];
+      worldState.skeleton = { premise: '', acts: [{ title: 'A', status: 'active', arcs: [{ title: 'Open', status: 'active', heldFacts: [{ fact: 'Devrin\'s letter is forged.', shows: '' }] }] }] };
+      delete worldState.knowledge; knowledgeAdmit(worldState, memory); delete worldState.knowledge.pending;
+      const ref = worldState.knowledge.facts[0].ref; global.callGM = async () => JSON.stringify({ found: [{ ref: ref, who: 'hero', state: 'confirmed', quote: 'The wax is a day old and the hand is a copyist\'s.' }] });
+      let resp = prepareStoryDisclosure(SAY + tail).text; const j = await knowledgeJudgeAtRisk(resp); if (j && j.length) resp = disclosureHoldLabels(resp, j).text;
+      assert.doesNotThrow(() => reviewDisclosure(resp, false, j), tail);
+    }
+  } finally { global.callGM = real; }
+});
+
 test('row 891: the judge is told whom a secret that opens with a pronoun is about', () => {
   setup(); worldState.knowledge.facts.push({ uuid: 'u1', ref: 'F90', fact: 'He keeps the vault key in his boot.', shows: '', source: { kind: 'npc', name: 'Brix', index: 0 }, gate: null, claim: null, links: [], observers: {} },
     { uuid: 'u2', ref: 'F91', fact: 'Brix keeps two ledgers.', shows: '', source: { kind: 'npc', name: 'Brix', index: 1 }, gate: null, claim: null, links: [], observers: {} });
   const sent = JSON.parse(knowledgeJudgeAsk(worldState, knowledgeJudgeOwed(worldState), PULSE).user).facts;
   assert.deepEqual(sent.filter(x => x.ref === 'F90')[0], { ref: 'F90', fact: 'He keeps the vault key in his boot.', about: 'Brix' });
   assert.deepEqual(sent.filter(x => x.ref === 'F91')[0], { ref: 'F91', fact: 'Brix keeps two ledgers.' }, 'a fact that names its subject needs none');
+  const linked = { uuid: 'u3', ref: 'F92', fact: 'His daughter is missing.', shows: '', source: { kind: 'extracted', path: 'x' }, gate: null, claim: null, links: [{ type: 'npc', id: 'Willow' }], observers: {} };
+  assert.equal(JSON.parse(knowledgeJudgeAsk(worldState, [linked], PULSE).user).facts[0].about, undefined, 'a link is someone the fact touches, not whose it is');
   assert.match(KNOWLEDGE_JUDGE_PROMPT, /some with about: whom its he or she is/);
 });
 

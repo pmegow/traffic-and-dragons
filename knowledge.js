@@ -398,17 +398,46 @@ function knowledgeShownAnchor(f,span){
   return knowledgeSentences(span).some(function(s){return knowledgeMatch(f,s)&&!knowledgeUncertain(s);});
 }
 /* Row 890 (live check 2026-12-15): the real model confirmed "Orris is dead" from "not for a dead man's sluice", five
-   scenes before anyone found Orris: for an OPEN fact nothing tied the quoted sentence to the fact, and nothing should
-   tie it by words (the pulse check that truly proves it shares none). What the two scenes differ in is the person:
-   the true one names Orris, the false one never does. So a fact that names people of the cast is confirmed only by a
-   scene that names one of them, or holds the description on record for one; any other confirmation is a suspicion.
-   A fact about a thing, or about the hero (whom the scene calls you), is judged as before. */
-function knowledgeSceneHolds(ws,f,prose){
-  var cast=(ws.npcs||[]).filter(function(n){return n&&n.name&&!!nameHit(f.fact,n.name);}),scene=knowledgeQuoteKey(prose).toLowerCase();
-  return !cast.length||cast.some(function(n){
-    var seen=knowledgeQuoteKey(n.seenAs).replace(/^(?:the|an|a)\s+/i,"").toLowerCase();
-    return !!nameHit(prose,n.name)||(seen.length>3&&scene.indexOf(seen)>=0);
+   scenes before anyone found Orris: for an OPEN fact nothing tied the quoted sentence to the fact, and no count of
+   shared words may (the pulse check that truly proves it shares none). What the two scenes differ in is the person.
+   So a fact about someone of the cast needs a scene that has that person (knowledgeSceneHas), or, when it is not a
+   death, the thing it speaks of ("Devrin's letter is forged" is proven by the letter, Devrin away). A secret that opens
+   with a pronoun is about the character it belongs to. Judged as before: a fact about a thing or a place, one that
+   names the hero (whom the scene calls you), and a person whose name the story has not given and nobody described.
+   Any other confirmation is a suspicion. */
+var KNOWLEDGE_DEATH=/\b(?:dead|died|death|killed|murdered|slain|slew|corpse)\b/i;
+function knowledgeFactNames(fact,name){
+  return nameWords(name).some(function(w){
+    var at=-1,hit;
+    while((at=fact.indexOf(w,at+1))>=0){
+      hit=nameHit(fact.slice(at,at+w.length+1),name)&&(at===0||!/[A-Za-z\u00C0-\u024F]/.test(fact.charAt(at-1)));
+      if(hit&&!nameIsPlaceSpan(fact,at,w))return true;
+    }
+    return false;
   });
+}
+function knowledgePeople(ws,f){
+  var fact=String(f.fact||""),hero=ws.character&&ws.character.name,cast=(ws.npcs||[]).filter(function(n){return n&&n.name;});
+  if(hero&&knowledgeFactNames(fact,hero))return [];
+  var owner=knowledgeOwner(f),named=cast.filter(function(n){return knowledgeFactNames(fact,n.name)||(n.name===owner&&nameWords(owner).length>0&&KNOWLEDGE_PRONOUN.test(fact));});
+  /* of a death, the one who died */
+  var slain=fact.match(/\b(?:killed|murdered|slew)\s+(?!by\b)([\s\S]*)$/i),dead=named.filter(function(n){
+    return slain?knowledgeFactNames(slain[1],n.name):!!f.claim&&f.claim.indexOf("dead ")===0&&nameWords(n.name).some(function(w){return f.claim.slice(5).split(" ").indexOf(w.toLowerCase())>=0;});
+  });
+  return dead.length?dead:named;
+}
+function knowledgeSceneHas(n,prose,words){
+  if([n.name].concat(Array.isArray(n.aliases)?n.aliases:[]).some(function(a){return typeof a==="string"&&!!nameHit(prose,a);}))return true;
+  if(!n.seenAs)return !npcNameKnown(n);
+  var seen=knowledgeSplitWords(n.seenAs);
+  return seen.some(function(w){return words.indexOf(w)>=0;})||(!seen.length&&knowledgeQuoteKey(prose).toLowerCase().indexOf(knowledgeQuoteKey(n.seenAs).toLowerCase())>=0);
+}
+function knowledgeSceneHolds(ws,f,prose){
+  var people=knowledgePeople(ws,f),words=knowledgeSplitWords(prose);
+  if(!people.length||people.some(function(n){return knowledgeSceneHas(n,prose,words);}))return true;
+  if(KNOWLEDGE_DEATH.test(f.fact))return false;
+  var names=knowledgeSplitWords((ws.npcs||[]).map(function(n){return n&&n.name||"";}).join(" "));
+  return knowledgeSplitWords(f.fact).some(function(w){return names.indexOf(w)<0&&words.indexOf(w)>=0;});
 }
 /* THE state a verified row is worth: the record and the permit both read it. A confirmation that does not hold is a
    suspicion: of a locked fact when its sentence does not state it, of an open one when its scene lacks the person. */
@@ -619,16 +648,19 @@ function knowledgeCompound(f){
    bundled stories open with a pronoun ("His daughter is missing"). Read alone nobody can tell who is meant, the GM and
    the judge included. The name stands in the note the clause was cut from, so the split request is sent that note and
    puts the name in the pronoun's place; knowledgeSplitClaims verifies it. A character's own secret says whose it is
-   (knowledgeSplitAbout) and is not asked about for this. */
-var KNOWLEDGE_PRONOUN=/^["'\s]*(?:he|she|they|it|his|her|hers|their|its|this|these|those)\b/i;
-var KNOWLEDGE_CONTEXT_BEFORE=900,KNOWLEDGE_CONTEXT_AFTER=240,KNOWLEDGE_NAME_WORDS=3,KNOWLEDGE_NAMED_COVER=0.75;
+   (knowledgeOwner) and is not asked about for this. */
+var KNOWLEDGE_PRONOUN=/^["'\s]*(?:(?:he|she|they|it|his|her|hers|their|its)\b|(?:this|these|those)\s+(?:is|are|was|were|has|have|had|will|can|must)\b)/i;
+var KNOWLEDGE_CONTEXT_BEFORE=900,KNOWLEDGE_CONTEXT_AFTER=240,KNOWLEDGE_NAME_WORDS=5,KNOWLEDGE_NAMED_COVER=0.75;
+/* The character a secret belongs to, by its source alone. A link names someone the GM tied to the fact, who need not be
+   the one its pronoun means ("His daughter is missing" linked to the daughter). */
+function knowledgeOwner(f){return f&&f.source&&f.source.kind==="npc"&&typeof f.source.name==="string"?f.source.name:"";}
 function knowledgeUnnamed(f){
-  return !!f&&knowledgeKind(f)==="extracted"&&KNOWLEDGE_PRONOUN.test(String(f.fact||""))&&!knowledgeSplitAbout(f);
+  return !!f&&knowledgeKind(f)==="extracted"&&KNOWLEDGE_PRONOUN.test(String(f.fact||""));
 }
 /* The note such a clause was cut from, bounded around the clause; "" when the campaign no longer holds it. */
 function knowledgeSplitContext(f){
   if(!knowledgeUnnamed(f)||typeof worldState==="undefined"||!worldState)return "";
-  var src=knowledgeSources(worldState).filter(function(s){return s.path===f.source.path;})[0],at=src?src.text.indexOf(f.source.quote||f.fact):-1;
+  var src=knowledgeSources(worldState).filter(function(s){return s.path===f.source.path;})[0],at=src?src.text.toLowerCase().indexOf(String(f.source.quote||f.fact).toLowerCase()):-1;
   return at<0?"":src.text.slice(Math.max(0,at-KNOWLEDGE_CONTEXT_BEFORE),at+f.fact.length+KNOWLEDGE_CONTEXT_AFTER).trim();
 }
 /* The records the story is still to be asked about, within the caps. A read: nothing is written. */
@@ -658,35 +690,68 @@ function knowledgeSplitWords(s){
   });
   return out;
 }
-/* A claim that says not where the record never does, or claims that lose the record's only not, turn a secret round. */
+/* Two ways a claim turns a secret round: it says not where the record never does; or it states what a part of the
+   record denies ("not to make the mortal a prisoner" restated as "was built to make the mortal a prisoner"). The second
+   is read part by part: a claim that holds most of what follows the part's not must say not itself. A denial that is
+   only left out is no fault, and neither is "not only", "nothing but" or "none other than", which deny nothing. */
 var KNOWLEDGE_SPLIT_NOT=/\b(?:not|no|nor|never|neither|none|nobody|nothing|cannot|without)\b|n't\b/i;
-function knowledgeSplitNot(s){return KNOWLEDGE_SPLIT_NOT.test(String(s||"").replace(/[\u2018\u2019]/g,"'"));}
+var KNOWLEDGE_SPLIT_IDIOM=/\b(?:not (?:only|just|merely|simply)|none other than|nothing but|no (?:fewer|less|more) than)\b/gi;
+function knowledgeSplitPlain(s){return String(s||"").replace(/[\u2018\u2019]/g,"'").replace(KNOWLEDGE_SPLIT_IDIOM," ");}
+function knowledgeSplitNot(s){return KNOWLEDGE_SPLIT_NOT.test(knowledgeSplitPlain(s));}
+function knowledgeSplitTurns(fact,claim){
+  if(KNOWLEDGE_SPLIT_NOT.test(String(claim).replace(/[\u2018\u2019]/g,"'")))return false;
+  var said=knowledgeSplitWords(claim);
+  return knowledgeSplitPlain(fact).split(/[;:,.]|\b(?:and|but|so|because)\b/i).some(function(part){
+    var m=part.match(/(?:\b(?:not|never|cannot)\b|n't\b)([\s\S]*)$/i),denied=m?m[1].split(/\b(?:or|nor)\b/i):[];
+    return denied.some(function(what){
+      var ws=knowledgeSplitWords(what);
+      return ws.length>0&&ws.filter(function(w){return said.indexOf(w)>=0;}).length/ws.length>0.5;
+    });
+  });
+}
+/* Row 891: the name a claim opens with, taken from the note: a run of capitalised words ("King Stillwater", "Old Tam"),
+   or, for an it or a they, "the" and the note's own words for the thing ("The green annex"). "" when there is none. The
+   rest of the claim may then hold nothing but the clause's own words, so a name may not be added anywhere else. */
+function knowledgeClaimName(f,c,note){
+  var plain=function(x){return String(x||"").replace(/[\u2018\u2019]/g,"'");},has=function(x){
+    var at=-1,n=plain(note);while((at=n.indexOf(x,at+1))>=0)if(!/[A-Za-z]/.test(n.charAt(at-1)||" ")&&!/[A-Za-z]/.test(n.charAt(at+x.length)||" "))return true;
+    return false;
+  },tokens=plain(c).replace(/^(?:the|an|a)\s+/i,"").split(/\s+/),article=/^the\s/i.test(c),i,run;
+  for(i=Math.min(KNOWLEDGE_NAME_WORDS,tokens.length);i>0;i--){
+    run=tokens.slice(0,i).join(" ").replace(/'s$|[,.]$/,"");
+    if(!has(run))continue;
+    if(/^[A-Z]/.test(run)&&tokens.slice(0,i).every(function(t){return /^(?:[A-Z]|of\b|the\b)/.test(t);}))return run;
+    if(article&&!/^["'\s]*(?:he|she|his|her|hers)\b/i.test(f.fact)&&knowledgeSplitWords(run).length)return run;
+  }
+  return "";
+}
 /* "" when these claims may stand for the record, else the private reason they may not. The reason never quotes them.
-   A clause with a pronoun for its subject (row 891) may take the words of a name, at most KNOWLEDGE_NAME_WORDS a claim,
-   from the note it stands in; each claim must take one, and together they must hold nearly all of the clause. */
+   A clause with a pronoun for its subject (row 891): each claim opens with a name of the note (knowledgeClaimName), and
+   together they hold nearly all of the clause. Nothing mechanical tells the right name of a note from a wrong one; the
+   record keeps its old words in source.whole. */
 function knowledgeSplitClaims(f,claims){
   if(!Array.isArray(claims)||!claims.length)return "no claims";
   if(claims.length>KNOWLEDGE_SPLIT_MAX)return "too many claims";
-  var note=knowledgeSplitContext(f),names=note?knowledgeSplitWords(note):[],denies=false;
+  var note=knowledgeSplitContext(f);
   if(claims.length===1&&!note)return "one claim";
-  var own=knowledgeSplitWords(f.fact),may=own.concat(knowledgeSplitWords(knowledgeSplitAbout(f))),used=[],keys=[],i,c,words;
+  var own=knowledgeSplitWords(f.fact),about=note?[]:knowledgeSplitWords(knowledgeSplitAbout(f)),used=[],keys=[],i,c,words,name;
   for(i=0;i<claims.length;i++){
     if(typeof claims[i]!=="string")return "malformed claim";
     c=heldFactText(claims[i]);
     if(c.length<9||c.length>KNOWLEDGE_CLAIM_MAX||/[\[\]|]/.test(c))return "claim out of bounds";
     if(c.indexOf(";")>=0||knowledgeSentences(c).length!==1)return "claim is not one sentence";
     if(/^(?:he|she|they|it|his|her|hers|their|its|him|them|this|that|these|those)\b/i.test(c))return "claim does not name its subject";
+    name=note?knowledgeClaimName(f,c,note):"";
+    if(note&&!name)return "claim does not name its subject";
     words=knowledgeSplitWords(c);
-    var added=words.filter(function(w){return may.indexOf(w)<0;});
-    if(added.some(function(w){return names.indexOf(w)<0;})||added.length>KNOWLEDGE_NAME_WORDS)return "claim adds what the record does not say";
-    if(note&&!added.length)return "claim does not name its subject";
-    if(knowledgeSplitNot(c)){if(!knowledgeSplitNot(f.fact))return "claim denies what the record states";denies=true;}
+    var may=own.concat(about,knowledgeSplitWords(name)),rest=name?c.slice(c.replace(/[\u2018\u2019]/g,"'").indexOf(name)+name.length):"";
+    if(words.some(function(w){return may.indexOf(w)<0;})||(note&&knowledgeSplitWords(rest).some(function(w){return own.indexOf(w)<0;})))return "claim adds what the record does not say";
+    if((knowledgeSplitNot(c)&&!knowledgeSplitNot(f.fact))||knowledgeSplitTurns(f.fact,c))return "claim turns the record round";
     if(keys.indexOf(knowledgeKey(c))>=0)return "repeated claim";
     keys.push(knowledgeKey(c));
     words.forEach(function(w){if(own.indexOf(w)>=0&&used.indexOf(w)<0)used.push(w);});
   }
   if(own.length&&used.length/own.length<(note?KNOWLEDGE_NAMED_COVER:KNOWLEDGE_SPLIT_COVER))return "claims leave out too much of the record";
-  if(!denies&&knowledgeSplitNot(f.fact))return "claims leave out what the record denies";
   return "";
 }
 /* Replaces record f of the draft reg by its verified claims. The first claim keeps the record's place, uuid and ref. */
@@ -749,7 +814,7 @@ async function knowledgeSplitSettle(ws,mem){
   function whole(){owed.forEach(function(f){f.intake="whole";});delete reg.splitTries;}
   try{
     reply=await callGM(JSON.stringify({records:owed.map(function(f){
-      var row={ref:f.ref,text:f.fact},about=knowledgeSplitAbout(f),note=knowledgeSplitContext(f);
+      var row={ref:f.ref,text:f.fact},note=knowledgeSplitContext(f),about=note?"":knowledgeSplitAbout(f);
       if(about)row.about=about;
       if(note)row.context=note;
       return row;

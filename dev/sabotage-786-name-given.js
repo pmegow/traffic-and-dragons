@@ -66,14 +66,20 @@ var ASKS="#786 the block asks for a description where a met character has none";
 rc|=sabotage.prove({file:"npc-names.js",command:CMD,cases:[
   {label:"#786 the mask hides a given name too",find:"      if(!n||npcNameKnown(n)||!nameHit(s,n.name))return;",replace:"      if(!n||!nameHit(s,n.name))return;",mustFail:MASK},
   {label:"#786 a title alone is replaced",find:"        if(!nameHit(run,n.name))return m;",replace:"        ",mustFail:MASK},
-  {label:"#786 the description is ignored - every name reads 'the stranger'",find:"label=String(n.seenAs||\"\").trim()||NAME_MASK_LABEL;",replace:"label=NAME_MASK_LABEL;",mustFail:MASK},
+  {label:"#786 the description is ignored - every name reads 'the stranger'",find:"label=nameSeenPhrase(n.seenAs)||NAME_MASK_LABEL;",replace:"label=NAME_MASK_LABEL;",mustFail:MASK},
   {label:"#786 a met character with no description is never asked for one",find:"(typeof npcDiscovered===\"function\"&&npcDiscovered(n,null)?",replace:"(false?",mustFail:ASKS}
 ]});
+var MASKED="#892 the mask writes the description into the story as a sentence uses it";
 var SEEN="#892 a description is given to the GM the way a sentence uses it";
 rc|=sabotage.prove({file:"npc-names.js",command:CMD,cases:[
   {label:"#892 the block hands the GM the bare words",find:"(write: \"+nameSeenPhrase(n.seenAs)+\")",replace:"(write: \"+n.seenAs+\")",mustFail:SEEN},
-  {label:"#892 a description that has its article gets a second",find:"  if(!d||NAME_SEEN_OPENS.test(d))return d;",replace:"  if(!d)return d;",mustFail:SEEN},
-  {label:"#892 the rule does not say a description is no name",find:", and as a description: with its article, never bare as if it were a name: ",replace:": ",mustFail:SEEN}
+  {label:"#892 a description that has its article gets a second",find:"  if(!d||(NAME_SEEN_OPENS.test(d)&&!NAME_SEEN_POSSESSIVE.test(d)))return d;",replace:"  if(!d)return d;",mustFail:SEEN},
+  {label:"#892 the rule does not say a description is no name",find:", and as a description: with its article, never bare as if it were a name: ",replace:": ",mustFail:SEEN},
+  {label:"#892 the mask writes the bare words into the story",find:"label=nameSeenPhrase(n.seenAs)||NAME_MASK_LABEL;",replace:"label=String(n.seenAs||\"\").trim()||NAME_MASK_LABEL;",mustFail:MASKED},
+  {label:"#892 a sentence the mask opens has no capital",find:"(?:^|[.!?][\"'\\u201d\\u2019)*_]*\\s+|\\n\\s*)[\"'\\u201c",replace:"(?:^)[\"'\\u201c",mustFail:MASKED},
+  {label:"#892 your the scarred slaver",find:"\\b(?:the|a|an|my|your|his|their|our|its|poor|old|young|big|wounded|dying|dead)\\s+$/i.test(before)",replace:"\\b(?:the|a|an)\\s+$/i.test(before)",mustFail:MASKED},
+  {label:"#892 a hyphened number takes no article",find:"^(?:one|two|three|four|five|six)\\s|",replace:"^(?:one|two|three|four|five|six)\\b|",mustFail:SEEN},
+  {label:"#892 a widow loses her article",find:"&&!NAME_SEEN_POSSESSIVE.test(d)",replace:"",mustFail:SEEN}
 ]});
 rc|=sabotage.prove({file:"api.js",command:CMD,cases:[
   {label:"#892 the correction hands the GM the bare words",find:"; write: \"+nameSeenPhrase(n.seenAs):",replace:"; write: \"+n.seenAs:",mustFail:SEEN}

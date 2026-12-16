@@ -12,7 +12,7 @@ var TO = P + "what is owed: a record that holds several claims, once; never a sh
   TA = P + "the ask: sent once with the character each secret belongs to; a failure is said, changes nothing and is tried again, three times in all",
   TN = P + "row 891: a clause of the private review that opens with a pronoun is asked about once, with the note it stands in, and takes the name that note gives",
   TK = P + "row 891: the name must come from the note, and nothing else may be added or left out; a clause that cannot be named is kept as it is",
-  TD = P + "row 891: a claim never turns a secret round: no denial is added, and the record's own denial is not dropped",
+  TD = P + "row 891: a claim never turns a secret round: no denial is added, and what the record denies is not stated; a denial only left out is no fault",
   TG = P + "gate at intake: a clause that stands in two of the campaign's own texts takes the earliest, whatever source the answer names",
   TW = P + "wiring: the registry is prepared before play, the split follows the private review, and an existing campaign is asked at its next turn";
 var registry = [
@@ -30,10 +30,10 @@ var registry = [
   { label: "a claim does not say which record it is part of", find: "src.part=k;src.of=f.uuid;", replace: "", mustFail: TS },
   { label: "a claim is not marked as a part", find: "observers:copy(f.observers),intake:\"part\"});", replace: "observers:copy(f.observers)});", mustFail: TS },
   { label: "reading an answer writes the registry in play", find: "var draft=JSON.parse(JSON.stringify(ws.knowledge)),sent=keyedDict()", replace: "var draft=ws.knowledge,sent=keyedDict()", mustFail: TS },
-  { label: "the character's name counts as an added word", find: "may=own.concat(knowledgeSplitWords(knowledgeSplitAbout(f)))", replace: "may=own", mustFail: TS },
+  { label: "the character's name counts as an added word", find: "may=own.concat(about,", replace: "may=own.concat(", mustFail: TS },
   { label: "the first claim keeps the whole paragraph as its text", find: "src.whole=whole;f.fact=c;f.claim=claim;", replace: "src.whole=whole;f.claim=claim;", mustFail: TL },
   { label: "a claim may open with a pronoun", find: "if(/^(?:he|she|they|it|his|her|hers|their|its|him|them|this|that|these|those)\\b/i.test(c))", replace: "if(false)", mustFail: TC },
-  { label: "a claim may add what the record does not say", find: "if(added.some(function(w){return names.indexOf(w)<0;})||added.length>KNOWLEDGE_NAME_WORDS)", replace: "if(false)", mustFail: TC },
+  { label: "a claim may add what the record does not say", find: "if(words.some(function(w){return may.indexOf(w)<0;})||(", replace: "if((", mustFail: TC },
   { label: "a claim may hold two sentences", find: "if(c.indexOf(\";\")>=0||knowledgeSentences(c).length!==1)", replace: "if(c.indexOf(\";\")>=0)", mustFail: TC },
   { label: "a claim may join two clauses with a semicolon", find: "c.indexOf(\";\")>=0||knowledgeSentences(c).length!==1", replace: "knowledgeSentences(c).length!==1", mustFail: TC },
   { label: "a claim of any length or with tag marks is taken", find: "if(c.length<9||c.length>KNOWLEDGE_CLAIM_MAX||/[\\[\\]|]/.test(c))", replace: "if(false)", mustFail: TC },
@@ -88,13 +88,17 @@ var row891 = [
   { label: "row 891: a clause that names its subject is asked about for a name", find: "knowledgeKind(f)===\"extracted\"&&KNOWLEDGE_PRONOUN.test(String(f.fact||\"\"))", replace: "knowledgeKind(f)===\"extracted\"", mustFail: TN },
   { label: "row 891: the note is not sent", find: "      if(note)row.context=note;\n", replace: "", mustFail: TN },
   { label: "row 891: the one claim that names the subject is refused", find: "if(claims.length===1&&!note)return \"one claim\";", replace: "if(claims.length===1)return \"one claim\";", mustFail: TN },
-  { label: "row 891: the name may come from nowhere", find: "added.some(function(w){return names.indexOf(w)<0;})||", replace: "(!note&&added.length)||", mustFail: TK },
-  { label: "row 891: the rest of the note may be added", find: "||added.length>KNOWLEDGE_NAME_WORDS)", replace: ")", mustFail: TK },
-  { label: "row 891: a claim that names nobody is taken", find: "    if(note&&!added.length)return \"claim does not name its subject\";\n", replace: "", mustFail: TK },
+  { label: "row 891: the name may come from nowhere", find: "    if(!has(run))continue;\n", replace: "", mustFail: TK },
+  { label: "review 891: a thing may stand for a he or a she", find: "if(article&&!/^[\"'\\s]*(?:he|she|his|her|hers)\\b/i.test(f.fact)&&", replace: "if(article&&", mustFail: TK },
+  { label: "review 891: a name of the note may stand anywhere in the claim", find: "(note&&knowledgeSplitWords(rest).some(function(w){return own.indexOf(w)<0;}))", replace: "false", mustFail: TK },
+  { label: "row 891: a claim that names nobody is taken", find: "    if(note&&!name)return \"claim does not name its subject\";\n", replace: "", mustFail: TK },
+  { label: "review 891: capitals hide the note", find: "src.text.toLowerCase().indexOf(String(f.source.quote||f.fact).toLowerCase())", replace: "src.text.indexOf(String(f.source.quote||f.fact))", mustFail: TK },
+  { label: "review 891: a this with its noun is a pronoun", find: "|(?:this|these|those)\\s+(?:is|are|was|were|has|have|had|will|can|must)\\b)/i;", replace: "|(?:this|these|those)\\b)/i;", mustFail: TK },
   { label: "row 891: half of the clause may be left out", find: "(note?KNOWLEDGE_NAMED_COVER:KNOWLEDGE_SPLIT_COVER)", replace: "KNOWLEDGE_SPLIT_COVER", mustFail: TK },
   { label: "row 891: a note that is gone is still asked about", find: "return at<0?\"\":src.text.slice(", replace: "return at<0?f.fact:src.text.slice(", mustFail: TK },
-  { label: "row 891: a claim may deny what the record states", find: "if(!knowledgeSplitNot(f.fact))return \"claim denies what the record states\";", replace: "", mustFail: TD },
-  { label: "row 891: the record's denial may be dropped", find: "  if(!denies&&knowledgeSplitNot(f.fact))return \"claims leave out what the record denies\";\n", replace: "", mustFail: TD }
+  { label: "row 891: a claim may deny what the record states", find: "(knowledgeSplitNot(c)&&!knowledgeSplitNot(f.fact))||", replace: "", mustFail: TD },
+  { label: "row 891: a claim may state what the record denies", find: "||knowledgeSplitTurns(f.fact,c))return", replace: "||false)return", mustFail: TD },
+  { label: "review 891: a not only counts as a denial", find: "\\b(?:not (?:only|just|merely|simply)|none other than", replace: "\\b(?:none other than", mustFail: TD }
 ];
 if (!failed) failed = sabotage.prove({ file: "knowledge.js", command: CMD, only: P, cases: row891 });
 if (!failed) failed = sabotage.prove({ file: "game.js", command: CMD, only: P, cases: game });

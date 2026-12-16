@@ -45,7 +45,7 @@ rc |= sabotage.prove({
     },
     {
       label: "article deduplication in nameMaskText is disabled (doubled 'the the stranger')",
-      find: "if(/^(?:the|a|an)\\s+/i.test(outLbl)&&/\\b(?:the|a|an)\\s+$/i.test(s.slice(0,at+pre.length)))outLbl=outLbl.replace(/^(?:the|a|an)\\s+/i,\"\");",
+      find: "if(/^(?:the|a|an)\\s+/i.test(outLbl)&&/\\b(?:the|a|an|my|your|his|their|our|its|poor|old|young|big|wounded|dying|dead)\\s+$/i.test(before))outLbl=outLbl.replace(/^(?:the|a|an)\\s+/i,\"\");",
       replace: "if(false)outLbl=outLbl;",
       mustFail: "#870 S13/S33 article deduplication"
     }

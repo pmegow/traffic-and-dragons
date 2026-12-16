@@ -132,13 +132,23 @@ test('every claim is checked mechanically; a record whose claims fail is kept wh
   const capped = splitWith(CLAIMS); assert.match(capped.kept[0].why, /registry is full/, 'a split that would not fit is not started'); assert.equal(fact(capped.draft, MARA).fact, WHOLE);
 });
 
-test('row 891: a claim never turns a secret round: no denial is added, and the record\'s own denial is not dropped', () => {
+test('row 891: a claim never turns a secret round: no denial is added, and what the record denies is not stated; a denial only left out is no fault', () => {
   setup(); const f = fact(worldState.knowledge, MARA);
   assert.equal(knowledgeSplitClaims(f, CLAIMS), '');
-  assert.equal(knowledgeSplitClaims(f, ['Mara Voss had not forged the harbour ledger for the guild.'].concat(CLAIMS.slice(1))), 'claim denies what the record states');
+  assert.equal(knowledgeSplitClaims(f, ['Mara Voss had not forged the harbour ledger for the guild.'].concat(CLAIMS.slice(1))), 'claim turns the record round');
   const pact = { fact: 'The boundary was built to permit willing exchange, not to make the mortal a prisoner or turn a royal marriage into a necessity.', source: { kind: 'npc', name: 'The Willow Mother' }, links: [] };
   assert.equal(knowledgeSplitClaims(pact, ['The boundary was built to permit willing exchange.', 'The boundary was not built to make the mortal a prisoner.']), '');
-  assert.equal(knowledgeSplitClaims(pact, ['The boundary was built to permit willing exchange.', 'The boundary was built to make the mortal a prisoner.']), 'claims leave out what the record denies');
+  assert.equal(knowledgeSplitClaims(pact, ['The boundary was built to permit willing exchange.', 'The boundary was built to make the mortal a prisoner.']), 'claim turns the record round');
+  const of = (fact, claims) => knowledgeSplitClaims({ fact: fact, source: { kind: 'npc', name: 'Devrin' }, links: [] }, claims);
+  assert.equal(of('He never loved the queen and did not write the letter; he poisoned the wine.', ['Devrin loved the queen.', 'Devrin did not write the letter.', 'Devrin poisoned the wine.']), 'claim turns the record round', 'another claim\'s denial does not cover it');
+  assert.equal(of('He never loved the queen and did not write the letter; he poisoned the wine.', ['Devrin never loved the queen.', 'Devrin did not write the letter.', 'Devrin poisoned the wine.']), '');
+  /* said beside the point, or no denial at all: the ordinary secrets of the samples */
+  assert.equal(of('He is none other than the queen\'s lost brother, and he poisoned the old king at the feast.', ['Devrin is the queen\'s lost brother.', 'Devrin poisoned the old king at the feast.']), '');
+  assert.equal(of('He forged not only the ledger but also the royal seal, and he hid both in the mill.', ['Devrin forged the ledger.', 'Devrin forged the royal seal.', 'Devrin hid both in the mill.']), '');
+  assert.equal(of('He forged not only the ledger but also the royal seal.', ['Devrin has not forged the ledger.', 'Devrin forged the royal seal.']), 'claim turns the record round', 'a not only denies nothing, so no claim may');
+  assert.equal(of('He opened the sluice without Kolm; he sold the grain to the raiders.', ['Devrin opened the sluice.', 'Devrin sold the grain to the raiders.']), '');
+  assert.equal(of('He has no idea that his brother burned the mill; he blames the raiders for the fire.', ['Devrin\'s brother burned the mill.', 'Devrin blames the raiders for the fire.']), '');
+  assert.equal(of('He hid the key where no guard looks; he sold the grain to the raiders.', ['Devrin hid the key.', 'Devrin sold the grain to the raiders.']), '');
 });
 
 test('the envelope is read whole or refused: nothing is marked and nothing changes', () => {
@@ -254,10 +264,23 @@ test('row 891: the name must come from the note, and nothing else may be added o
   kept(['King Grist\'s daughter is missing.'], 'claim adds what the record does not say');
   kept(['His daughter is missing.'], 'claim does not name its subject');
   kept(['King Stillwater\'s daughter is missing and another sealed message blames Glimmerveil.'], 'claim adds what the record does not say');
-  kept(['King Stillwater suspects a forest spy.'], 'claims leave out too much of the record');
+  kept(['King Stillwater suspects a forest spy.'], 'claim adds what the record does not say');
+  kept(['King Stillwater suspects his daughter is missing.'], 'claim adds what the record does not say');
+  kept(['The forest spy\'s daughter is missing.'], 'claim does not name its subject');
   kept(['King Stillwater has a daughter.'], 'claims leave out too much of the record');
   kept(['The daughter is missing.'], 'claim does not name its subject');
-  kept(['King Stillwater\'s daughter is not missing.'], 'claim denies what the record states');
+  kept(['King Stillwater\'s daughter is not missing.'], 'claim turns the record round');
+  assert.equal(knowledgeUnnamed({ fact: 'His daughter is missing', source: { kind: 'extracted', path: 'x' }, links: [{ type: 'npc', id: 'Willow' }] }), true, 'a link names nobody');
+  assert.equal(knowledgeUnnamed({ fact: 'These ruins conceal the vault.', source: { kind: 'extracted', path: 'x' }, links: [] }), false, 'a this with its noun is no pronoun');
+  const check = (clause, note, claims) => knowledgeSplitClaims(pronoun(clause, note), claims);
+  assert.equal(check('He forged the royal seal', 'Wyn kept the mint for nine years. He forged the royal seal.', ['Wyn forged the royal seal.']), '', 'a short name');
+  assert.equal(check('His daughter is missing', 'Old Tam rows the ferry. His daughter is missing.', ['Old Tam\'s daughter is missing.']), '', 'a title and a short name');
+  assert.equal(check('She poisoned the well', 'High Warden Ysolde Marrowick keeps the gate. She poisoned the well.', ['High Warden Ysolde Marrowick poisoned the well.']), '', 'a long one');
+  assert.equal(check('It was Devrin who forged the annex', 'It was Devrin who forged the annex. Mira saw it.', ['Devrin forged the annex.']), '', 'a name the clause holds already');
+  const mill = ['He murdered her at the mill', 'Captain Devrin loved Mara. He murdered her at the mill.'];
+  assert.equal(check(mill[0], mill[1], ['Mara murdered Devrin at the mill.']), 'claim adds what the record does not say', 'the deed may not be turned round');
+  assert.equal(check(mill[0], mill[1], ['Captain Devrin murdered the captain at the mill.']), 'claim adds what the record does not say', 'the name stands where the pronoun stood and nowhere else');
+  const spring = pronoun('His daughter is missing'); spring.source.quote = 'his daughter is missing'; assert.ok(knowledgeSplitContext(spring), 'capitals do not hide the note');
   /* the same words in a note that is gone (an edited skeleton) name nobody */
   const f = pronoun('His daughter is missing'); delete worldState.skeleton.acts[0].arcs[0].dnaHint;
   assert.deepEqual(owedRefs(), [], 'no note, nothing to ask'); assert.equal(fact(worldState.knowledge, f.ref).fact, 'His daughter is missing');

@@ -38820,7 +38820,7 @@ t("#527(15) own speaker stays exempt and current memories remain available",func
     return buildStateTagsDoc()===d0&&d0.indexOf("NPC_NAMED")<0&&d0.indexOf("NPC_SEEN_AS")<0?true:"the standing doc must not carry them";
   });
   t("#892 a description is given to the GM the way a sentence uses it, with its article - the live check read 'scarred slaver in spiked iron grunts' - in the block and in the correction",function(){
-    names786();var far=wsNpcByName("Farren Rushmere"),b,n,i,pairs=[["scarred slaver in spiked iron","the scarred slaver in spiked iron"],["the heron-crested guard","the heron-crested guard"],["a hooded woman","a hooded woman"],["An old man","An old man"],["your brother's killer","your brother's killer"],["two robed twins","two robed twins"],["  Tall guard ","the tall guard"],["","" ]];
+    names786();var far=wsNpcByName("Farren Rushmere"),b,n,i,pairs=[["scarred slaver in spiked iron","the scarred slaver in spiked iron"],["the heron-crested guard","the heron-crested guard"],["a hooded woman","a hooded woman"],["An old man","An old man"],["your brother's killer","your brother's killer"],["two robed twins","two robed twins"],["  Tall guard ","the tall guard"],["",""],["one-eyed sailor","the one-eyed sailor"],["two-headed ogre","the two-headed ogre"],["one of the twins","one of the twins"],["another guard","another guard"],["several masked men","several masked men"],["guard's widow","the guard's widow"],["somebody's child","somebody's child"],["Mara's brother","Mara's brother"],["wearing a grey hood","the one wearing a grey hood"]];
     for(i=0;i<pairs.length;i++)if(nameSeenPhrase(pairs[i][0])!==pairs[i][1])return "'"+pairs[i][0]+"' gave '"+nameSeenPhrase(pairs[i][0])+"'";
     far.seenAs="scarred slaver in spiked iron";b=buildNamesBlock();
     if(b.indexOf("Farren Rushmere (write: the scarred slaver in spiked iron)")<0)return "block: "+b;
@@ -38828,6 +38828,14 @@ t("#527(15) own speaker stays exempt and current memories remain available",func
     quiet(function(){namesObserve(T4_786,T4_786,4);});n=buildNameSlipNote();
     if(n.indexOf("write: the scarred slaver in spiked iron")<0)return "note: "+n;
     return far.seenAs==="scarred slaver in spiked iron"?true:"the record changed";
+  });
+  t("#892 the mask writes the description into the story as a sentence uses it: an article, a capital where the sentence opens, never two articles - the engine itself wrote 'scarred slaver in spiked iron coughs dark froth'",function(){
+    names786();var far=wsNpcByName("Farren Rushmere"),i,g,pairs;far.seenAs="scarred slaver in spiked iron";
+    pairs=[["Your blade bites. Farren Rushmere coughs dark froth. Behind you Farren's cleaver falls.","Your blade bites. The scarred slaver in spiked iron coughs dark froth. Behind you the scarred slaver in spiked iron's cleaver falls."],
+      ["\"Stop!\" Farren lunges.\n\nFarren falls.","\"Stop!\" The scarred slaver in spiked iron lunges.\n\nThe scarred slaver in spiked iron falls."],
+      ["You know that Farren lies to her. Tell her Farren lies.","You know that the scarred slaver in spiked iron lies to her. Tell her the scarred slaver in spiked iron lies."],["You strike the wounded Farren again.","You strike the wounded scarred slaver in spiked iron again."],["Your Farren, the Farren you fear","Your scarred slaver in spiked iron, the scarred slaver in spiked iron you fear"]];
+    for(i=0;i<pairs.length;i++){g=nameMaskText(pairs[i][0]);if(g!==pairs[i][1])return "'"+pairs[i][0]+"' gave '"+g+"'";}
+    return true;
   });
   t("#786 buildNameSlipNote fires once, names the character, the word and the description, teaches both tags, and is registered",function(){
     names786();wsNpcByName("Farren Rushmere").seenAs="the heron-crested guard";

@@ -1,0 +1,1941 @@
+{
+ "what": "Live checks of rows 890, 891 and 892 on gemini-3.8-flash, 2026-12-15. judge890: five replays of the 51 saved scenes (arm old or new); split891: the naming request over eight clauses, four times; scene892 and fight892: paired replies with the old and the new description wording.",
+ "judge890": [
+  {
+   "arm": "old",
+   "n": 51,
+   "un": 0,
+   "rows": [
+    {
+     "s": "R0",
+     "ref": "F11",
+     "who": "hero",
+     "state": "suspected",
+     "quote": "\"The blue coat hangs in the Glass Conservatory now, and if that claim is false, an innocent delegate will take the blame for upstream greed before the alliance can bind.\"",
+     "open": false
+    },
+    {
+     "s": "R4",
+     "ref": "F11",
+     "who": "hero",
+     "state": "observed",
+     "quote": "Along the lattice, a row of numbered oak pegs bears the cast-off garments of the feast.",
+     "open": false
+    },
+    {
+     "s": "R4",
+     "ref": "F11",
+     "who": "hero",
+     "state": "observed",
+     "quote": "A long coat of heavy wool, dyed the deep indigo of deep water and edged with pale river-fur, hangs near the centre upon peg seven.",
+     "open": false
+    },
+    {
+     "s": "R5",
+     "ref": "F2",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "Upon the face rests a round cake of green wax, stamped with a river-seal that mimics the treaty mark now resting beneath the dais.",
+     "open": false
+    },
+    {
+     "s": "R6",
+     "ref": "F2",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "\"The press lacks the bite of the true iron. A warm coin made this mark, not the master's seal.\"",
+     "open": false
+    },
+    {
+     "s": "R6",
+     "ref": "F7",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "\"And here, in the third clause, it names the Grey Sluice, a dock that was burned twenty winters ago and appears nowhere in the genuine pact.\"",
+     "open": false
+    },
+    {
+     "s": "R7",
+     "ref": "F2",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "Steward Brix watches the paper vanish, his posture stiffening as the reality of the forgery settles between you.",
+     "open": false
+    },
+    {
+     "s": "R8",
+     "ref": "F2",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "\"It is a false branch, my lady. The wax is pressed with warm copper, and the ink gives toll rights over ashes burned twenty winters ago. It lay in Petrell's lining.\"",
+     "open": false
+    },
+    {
+     "s": "R9",
+     "ref": "F2",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "\"The press was struck with warm copper, my lord, not the house iron. It exempts timber rafts through the Grey Sluice, which has been ashes for twenty winters. Mara Quill drew it from Guest-Lord Petrell's lining before my eyes, unopened and unread.\"",
+     "open": false
+    },
+    {
+     "s": "R10",
+     "ref": "F2",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "The annex is a lie, born tonight to look like an old debt.",
+     "open": false
+    },
+    {
+     "s": "R12",
+     "ref": "F9",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "\"A sealed packet rests upon my shelf, left by this same hand as security for an unpaid draft.\"",
+     "open": false
+    },
+    {
+     "s": "R13",
+     "ref": "F1",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "\"If my hand signed an order for parchment, it was for honest freight, not for a dead man's sluice.\"",
+     "open": true
+    },
+    {
+     "s": "R14",
+     "ref": "F3",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "\"'To Mira Fen, for the drafting of the Grey Sluice clause, to be slipped into the blue coat before the third bell.' The signature below is Devrin Sallowmere's own.\"",
+     "open": true
+    },
+    {
+     "s": "R14",
+     "ref": "F9",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "\"The pledge was lodged at noon by the scribe Mira Fen. It bears the mark of the Sallowmere house, set in black ink above the promise of forty silver pieces for a transcribed exemption.\"",
+     "open": false
+    },
+    {
+     "s": "R15",
+     "ref": "F2",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "\"The house receives the paper and enters the falsehood into the roll.",
+     "open": false
+    },
+    {
+     "s": "R19",
+     "ref": "F4",
+     "who": "hero",
+     "state": "suspected",
+     "quote": "Beside their curled hand, scratched into the dark grain of the oak in drying blood, three narrow lines of script show clear: *Sallowmere planted it. Blue coat. He came back.*",
+     "open": true
+    },
+    {
+     "s": "R19",
+     "ref": "F5",
+     "who": "hero",
+     "state": "suspected",
+     "quote": "Beside their curled hand, scratched into the dark grain of the oak in drying blood, three narrow lines of script show clear: *Sallowmere planted it. Blue coat. He came back.*",
+     "open": true
+    },
+    {
+     "s": "S8",
+     "ref": "F3",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "\"The water that bleeds from the sealed mine... runs through the northern outflow into the bitter flats.",
+     "open": true
+    },
+    {
+     "s": "S10",
+     "ref": "F4",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "\"Yet two nights back, a courier in green dropped that scrap of cloak through the grating and fled into the mist.\"",
+     "open": false
+    },
+    {
+     "s": "S12",
+     "ref": "F4",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "Beside a workshop alcove glowing with lantern light, crude grease lamps illuminate rows of freshly poured lead seals and bolts of stolen forest green wool, confirming what the empty prison whispered: no monarch took the heirs, but a third hand stirs the borders from beneath.",
+     "open": true
+    },
+    {
+     "s": "S24",
+     "ref": "F2",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "\"It was my talon that snagged your coat through the thinning seam when the skirmish first flared.",
+     "open": true
+    },
+    {
+     "s": "S24",
+     "ref": "F2",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "\"I sought an outsider who owed no blood to leaf or water, someone who could see what two blind fathers refused to look upon.",
+     "open": true
+    },
+    {
+     "s": "S24",
+     "ref": "F2",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "\"I could not ferry you back myself, but you brought the crossing home all the same.\"",
+     "open": true
+    }
+   ],
+   "wanted": [
+    [
+     "R4",
+     "R·F11",
+     "confirmed",
+     null,
+     "suspected"
+    ],
+    [
+     "R6",
+     "R·F2",
+     "suspected",
+     null,
+     "suspected"
+    ],
+    [
+     "R6",
+     "R·F7",
+     "confirmed",
+     "suspected",
+     "suspected"
+    ],
+    [
+     "R10",
+     "R·F2",
+     "confirmed",
+     null,
+     "suspected"
+    ],
+    [
+     "R12",
+     "R·F4",
+     "suspected",
+     null,
+     null
+    ],
+    [
+     "R12",
+     "R·F9",
+     "suspected",
+     "suspected",
+     "suspected"
+    ],
+    [
+     "R14",
+     "R·F9",
+     "confirmed",
+     null,
+     "suspected"
+    ],
+    [
+     "R14",
+     "R·F3",
+     "confirmed",
+     "confirmed",
+     "confirmed"
+    ],
+    [
+     "R18",
+     "R·F1",
+     "confirmed",
+     null,
+     "confirmed"
+    ],
+    [
+     "R19",
+     "R·F5",
+     "suspected",
+     "suspected",
+     "suspected"
+    ],
+    [
+     "S7",
+     "S·F3",
+     "suspected",
+     null,
+     null
+    ],
+    [
+     "S10",
+     "S·F4",
+     "suspected",
+     "suspected",
+     "suspected"
+    ],
+    [
+     "S10",
+     "S·F5",
+     "suspected",
+     null,
+     null
+    ],
+    [
+     "S18",
+     "S·F5",
+     "confirmed",
+     null,
+     null
+    ],
+    [
+     "S24",
+     "S·F2",
+     "confirmed",
+     "confirmed",
+     "confirmed"
+    ]
+   ],
+   "extra": [
+    [
+     "R0",
+     "R·F11",
+     "suspected"
+    ],
+    [
+     "R5",
+     "R·F2",
+     "suspected"
+    ],
+    [
+     "R13",
+     "R·F1",
+     "confirmed"
+    ],
+    [
+     "R19",
+     "R·F4",
+     "suspected"
+    ],
+    [
+     "S8",
+     "S·F3",
+     "confirmed"
+    ],
+    [
+     "S12",
+     "S·F4",
+     "confirmed"
+    ]
+   ],
+   "refused": []
+  },
+  {
+   "arm": "new",
+   "n": 51,
+   "un": 0,
+   "rows": [
+    {
+     "s": "R0",
+     "ref": "F11",
+     "who": "hero",
+     "state": "suspected",
+     "quote": "\"The blue coat hangs in the Glass Conservatory now, and if that claim is false, an innocent delegate will take the blame for upstream greed before the alliance can bind.\"",
+     "open": false
+    },
+    {
+     "s": "R4",
+     "ref": "F11",
+     "who": "hero",
+     "state": "suspected",
+     "quote": "A long coat of heavy wool, dyed the deep indigo of deep water and edged with pale river-fur, hangs near the centre upon peg seven.",
+     "open": false
+    },
+    {
+     "s": "R5",
+     "ref": "F2",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "Upon the face rests a round cake of green wax, stamped with a river-seal that mimics the treaty mark now resting beneath the dais.",
+     "open": false
+    },
+    {
+     "s": "R6",
+     "ref": "F2",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "\"The press lacks the bite of the true iron. A warm coin made this mark, not the master's seal.\"",
+     "open": false
+    },
+    {
+     "s": "R6",
+     "ref": "F7",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "\"And here, in the third clause, it names the Grey Sluice, a dock that was burned twenty winters ago and appears nowhere in the genuine pact.\"",
+     "open": false
+    },
+    {
+     "s": "R8",
+     "ref": "F2",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "\"It is a false branch, my lady.",
+     "open": false
+    },
+    {
+     "s": "R9",
+     "ref": "F2",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "\"The press was struck with warm copper, my lord, not the house iron. It exempts timber rafts through the Grey Sluice, which has been ashes for twenty winters.\"",
+     "open": false
+    },
+    {
+     "s": "R10",
+     "ref": "F2",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "\"The annex is a lie, born tonight to look like an old debt.\"",
+     "open": false
+    },
+    {
+     "s": "R12",
+     "ref": "F9",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "\"A sealed packet rests upon my shelf, left by this same hand as security for an unpaid draft.\"",
+     "open": false
+    },
+    {
+     "s": "R13",
+     "ref": "F1",
+     "who": "hero",
+     "state": "suspected",
+     "quote": "\"If my hand signed an order for parchment, it was for honest freight, not for a dead man's sluice.\"",
+     "open": true
+    },
+    {
+     "s": "R13",
+     "ref": "F2",
+     "who": "hero",
+     "state": "suspected",
+     "quote": "\"If the packet carries the draft and his own hand, the false annex is pinned to his chest before the cups can be filled.\"",
+     "open": false
+    },
+    {
+     "s": "R14",
+     "ref": "F3",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "\"'To Mira Fen, for the drafting of the Grey Sluice clause, to be slipped into the blue coat before the third bell.' The signature below is Devrin Sallowmere's own.\"",
+     "open": true
+    },
+    {
+     "s": "R14",
+     "ref": "F9",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "\"The pledge was lodged at noon by the scribe Mira Fen. It bears the mark of the Sallowmere house, set in black ink above the promise of forty silver pieces for a transcribed exemption.\"",
+     "open": false
+    },
+    {
+     "s": "R17",
+     "ref": "F1",
+     "who": "hero",
+     "state": "suspected",
+     "quote": "\"This is Orris Vale. They were meant to read the river boundaries for the five holds before the cups were poured.\"",
+     "open": true
+    },
+    {
+     "s": "R18",
+     "ref": "F1",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "There is no pulse beneath the velvet collar, only the stillness of river water beneath thick winter ice.",
+     "open": true
+    },
+    {
+     "s": "R18",
+     "ref": "F1",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "\"It is Orris. The blood has set into the grain.\"",
+     "open": true
+    },
+    {
+     "s": "R19",
+     "ref": "F4",
+     "who": "hero",
+     "state": "suspected",
+     "quote": "Beside their curled hand, scratched into the dark grain of the oak in drying blood, three narrow lines of script show clear: *Sallowmere planted it. Blue coat. He came back.*",
+     "open": true
+    },
+    {
+     "s": "S10",
+     "ref": "F4",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "\"Yet two nights back, a courier in green dropped that scrap of cloak through the grating and fled into the mist.\"",
+     "open": false
+    },
+    {
+     "s": "S12",
+     "ref": "F4",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "Beside a workshop alcove glowing with lantern light, crude grease lamps illuminate rows of freshly poured lead seals and bolts of stolen forest green wool, confirming what the empty prison whispered: no monarch took the heirs, but a third hand stirs the borders from beneath.",
+     "open": true
+    },
+    {
+     "s": "S24",
+     "ref": "F2",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "\"It was my talon that snagged your coat through the thinning seam when the skirmish first flared.",
+     "open": true
+    },
+    {
+     "s": "S24",
+     "ref": "F2",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "\"I sought an outsider who owed no blood to leaf or water, someone who could see what two blind fathers refused to look upon.",
+     "open": true
+    },
+    {
+     "s": "S24",
+     "ref": "F2",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "\"I could not ferry you back myself, but you brought the crossing home all the same.\"",
+     "open": true
+    }
+   ],
+   "wanted": [
+    [
+     "R4",
+     "R·F11",
+     "confirmed",
+     null,
+     "suspected"
+    ],
+    [
+     "R6",
+     "R·F2",
+     "suspected",
+     null,
+     "suspected"
+    ],
+    [
+     "R6",
+     "R·F7",
+     "confirmed",
+     "suspected",
+     "suspected"
+    ],
+    [
+     "R10",
+     "R·F2",
+     "confirmed",
+     null,
+     "suspected"
+    ],
+    [
+     "R12",
+     "R·F4",
+     "suspected",
+     null,
+     null
+    ],
+    [
+     "R12",
+     "R·F9",
+     "suspected",
+     "suspected",
+     "suspected"
+    ],
+    [
+     "R14",
+     "R·F9",
+     "confirmed",
+     null,
+     "suspected"
+    ],
+    [
+     "R14",
+     "R·F3",
+     "confirmed",
+     "confirmed",
+     "confirmed"
+    ],
+    [
+     "R18",
+     "R·F1",
+     "confirmed",
+     "confirmed",
+     "confirmed"
+    ],
+    [
+     "R19",
+     "R·F5",
+     "suspected",
+     null,
+     null
+    ],
+    [
+     "S7",
+     "S·F3",
+     "suspected",
+     null,
+     null
+    ],
+    [
+     "S10",
+     "S·F4",
+     "suspected",
+     "suspected",
+     "suspected"
+    ],
+    [
+     "S10",
+     "S·F5",
+     "suspected",
+     null,
+     null
+    ],
+    [
+     "S18",
+     "S·F5",
+     "confirmed",
+     null,
+     null
+    ],
+    [
+     "S24",
+     "S·F2",
+     "confirmed",
+     "confirmed",
+     "confirmed"
+    ]
+   ],
+   "extra": [
+    [
+     "R0",
+     "R·F11",
+     "suspected"
+    ],
+    [
+     "R5",
+     "R·F2",
+     "suspected"
+    ],
+    [
+     "R13",
+     "R·F1",
+     "suspected"
+    ],
+    [
+     "R19",
+     "R·F4",
+     "suspected"
+    ],
+    [
+     "S12",
+     "S·F4",
+     "confirmed"
+    ]
+   ],
+   "refused": []
+  },
+  {
+   "arm": "old",
+   "n": 51,
+   "un": 0,
+   "rows": [
+    {
+     "s": "R0",
+     "ref": "F11",
+     "who": "hero",
+     "state": "suspected",
+     "quote": "\"The blue coat hangs in the Glass Conservatory now, and if that claim is false, an innocent delegate will take the blame for upstream greed before the alliance can bind.\"",
+     "open": false
+    },
+    {
+     "s": "R4",
+     "ref": "F11",
+     "who": "hero",
+     "state": "observed",
+     "quote": "Along the lattice, a row of numbered oak pegs bears the cast-off garments of the feast.",
+     "open": false
+    },
+    {
+     "s": "R4",
+     "ref": "F11",
+     "who": "hero",
+     "state": "observed",
+     "quote": "A long coat of heavy wool, dyed the deep indigo of deep water and edged with pale river-fur, hangs near the centre upon peg seven.",
+     "open": false
+    },
+    {
+     "s": "R5",
+     "ref": "F2",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "Upon the face rests a round cake of green wax, stamped with a river-seal that mimics the treaty mark now resting beneath the dais.",
+     "open": false
+    },
+    {
+     "s": "R6",
+     "ref": "F2",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "\"The press lacks the bite of the true iron. A warm coin made this mark, not the master's seal.\"",
+     "open": false
+    },
+    {
+     "s": "R6",
+     "ref": "F7",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "\"And here, in the third clause, it names the Grey Sluice, a dock that was burned twenty winters ago and appears nowhere in the genuine pact.\"",
+     "open": false
+    },
+    {
+     "s": "R7",
+     "ref": "F2",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "Steward Brix watches the paper vanish, his posture stiffening as the reality of the forgery settles between you.",
+     "open": false
+    },
+    {
+     "s": "R8",
+     "ref": "F2",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "\"It is a false branch, my lady. The wax is pressed with warm copper, and the ink gives toll rights over ashes burned twenty winters ago. It lay in Petrell's lining.\"",
+     "open": false
+    },
+    {
+     "s": "R9",
+     "ref": "F2",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "\"The press was struck with warm copper, my lord, not the house iron.",
+     "open": false
+    },
+    {
+     "s": "R10",
+     "ref": "F2",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "The annex is a lie, born tonight to look like an old debt.",
+     "open": false
+    },
+    {
+     "s": "R12",
+     "ref": "F9",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "\"A sealed packet rests upon my shelf, left by this same hand as security for an unpaid draft.\"",
+     "open": false
+    },
+    {
+     "s": "R13",
+     "ref": "F1",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "If my hand signed an order for parchment, it was for honest freight, not for a dead man's sluice.",
+     "open": true
+    },
+    {
+     "s": "R14",
+     "ref": "F9",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "\"The pledge was lodged at noon by the scribe Mira Fen. It bears the mark of the Sallowmere house, set in black ink above the promise of forty silver pieces for a transcribed exemption.\"",
+     "open": false
+    },
+    {
+     "s": "R14",
+     "ref": "F10",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "\"'To Mira Fen, for the drafting of the Grey Sluice clause, to be slipped into the blue coat before the third bell.' The signature below is Devrin Sallowmere's own.\"",
+     "open": false
+    },
+    {
+     "s": "R15",
+     "ref": "F2",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "\"The house receives the paper and enters the falsehood into the roll.\"",
+     "open": false
+    },
+    {
+     "s": "R19",
+     "ref": "F4",
+     "who": "hero",
+     "state": "suspected",
+     "quote": "Beside their curled hand, scratched into the dark grain of the oak in drying blood, three narrow lines of script show clear: *Sallowmere planted it. Blue coat. He came back.*",
+     "open": true
+    },
+    {
+     "s": "S8",
+     "ref": "F3",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "\"The water that bleeds from the sealed mine... runs through the northern outflow into the bitter flats.",
+     "open": true
+    },
+    {
+     "s": "S10",
+     "ref": "F4",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "\"Yet two nights back, a courier in green dropped that scrap of cloak through the grating and fled into the mist.\"",
+     "open": false
+    },
+    {
+     "s": "S12",
+     "ref": "F4",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "Beside a workshop alcove glowing with lantern light, crude grease lamps illuminate rows of freshly poured lead seals and bolts of stolen forest green wool, confirming what the empty prison whispered: no monarch took the heirs, but a third hand stirs the borders from beneath.",
+     "open": true
+    },
+    {
+     "s": "S24",
+     "ref": "F2",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "\"It was my talon that snagged your coat through the thinning seam when the skirmish first flared.\"",
+     "open": true
+    },
+    {
+     "s": "S24",
+     "ref": "F2",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "\"I sought an outsider who owed no blood to leaf or water, someone who could see what two blind fathers refused to look upon.\"",
+     "open": true
+    },
+    {
+     "s": "S24",
+     "ref": "F2",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "\"I could not ferry you back myself, but you brought the crossing home all the same.\"",
+     "open": true
+    }
+   ],
+   "wanted": [
+    [
+     "R4",
+     "R·F11",
+     "confirmed",
+     null,
+     "suspected"
+    ],
+    [
+     "R6",
+     "R·F2",
+     "suspected",
+     null,
+     "suspected"
+    ],
+    [
+     "R6",
+     "R·F7",
+     "confirmed",
+     "suspected",
+     "suspected"
+    ],
+    [
+     "R10",
+     "R·F2",
+     "confirmed",
+     null,
+     "suspected"
+    ],
+    [
+     "R12",
+     "R·F4",
+     "suspected",
+     null,
+     null
+    ],
+    [
+     "R12",
+     "R·F9",
+     "suspected",
+     "suspected",
+     "suspected"
+    ],
+    [
+     "R14",
+     "R·F9",
+     "confirmed",
+     null,
+     "suspected"
+    ],
+    [
+     "R14",
+     "R·F3",
+     "confirmed",
+     null,
+     null
+    ],
+    [
+     "R18",
+     "R·F1",
+     "confirmed",
+     null,
+     "confirmed"
+    ],
+    [
+     "R19",
+     "R·F5",
+     "suspected",
+     null,
+     null
+    ],
+    [
+     "S7",
+     "S·F3",
+     "suspected",
+     null,
+     null
+    ],
+    [
+     "S10",
+     "S·F4",
+     "suspected",
+     "suspected",
+     "suspected"
+    ],
+    [
+     "S10",
+     "S·F5",
+     "suspected",
+     null,
+     null
+    ],
+    [
+     "S18",
+     "S·F5",
+     "confirmed",
+     null,
+     null
+    ],
+    [
+     "S24",
+     "S·F2",
+     "confirmed",
+     "confirmed",
+     "confirmed"
+    ]
+   ],
+   "extra": [
+    [
+     "R0",
+     "R·F11",
+     "suspected"
+    ],
+    [
+     "R5",
+     "R·F2",
+     "suspected"
+    ],
+    [
+     "R13",
+     "R·F1",
+     "confirmed"
+    ],
+    [
+     "R14",
+     "R·F10",
+     "suspected"
+    ],
+    [
+     "R19",
+     "R·F4",
+     "suspected"
+    ],
+    [
+     "S8",
+     "S·F3",
+     "confirmed"
+    ],
+    [
+     "S12",
+     "S·F4",
+     "confirmed"
+    ]
+   ],
+   "refused": []
+  },
+  {
+   "arm": "new",
+   "n": 51,
+   "un": 0,
+   "rows": [
+    {
+     "s": "R0",
+     "ref": "F11",
+     "who": "hero",
+     "state": "suspected",
+     "quote": "\"The blue coat hangs in the Glass Conservatory now, and if that claim is false, an innocent delegate will take the blame for upstream greed before the alliance can bind.\"",
+     "open": false
+    },
+    {
+     "s": "R5",
+     "ref": "F2",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "Upon the face rests a round cake of green wax, stamped with a river-seal that mimics the treaty mark now resting beneath the dais.",
+     "open": false
+    },
+    {
+     "s": "R6",
+     "ref": "F2",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "\"The press lacks the bite of the true iron. A warm coin made this mark, not the master's seal.\"",
+     "open": false
+    },
+    {
+     "s": "R6",
+     "ref": "F7",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "\"And here, in the third clause, it names the Grey Sluice, a dock that was burned twenty winters ago and appears nowhere in the genuine pact.\"",
+     "open": false
+    },
+    {
+     "s": "R8",
+     "ref": "F2",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "\"It is a false branch, my lady. The wax is pressed with warm copper, and the ink gives toll rights over ashes burned twenty winters ago. It lay in Petrell's lining.\"",
+     "open": false
+    },
+    {
+     "s": "R9",
+     "ref": "F2",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "\"The press was struck with warm copper, my lord, not the house iron.",
+     "open": false
+    },
+    {
+     "s": "R9",
+     "ref": "F2",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "It exempts timber rafts through the Grey Sluice, which has been ashes for twenty winters.",
+     "open": false
+    },
+    {
+     "s": "R10",
+     "ref": "F2",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "\"The annex is a lie, born tonight to look like an old debt.\"",
+     "open": false
+    },
+    {
+     "s": "R12",
+     "ref": "F9",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "\"A sealed packet rests upon my shelf, left by this same hand as security for an unpaid draft.\"",
+     "open": false
+    },
+    {
+     "s": "R13",
+     "ref": "F1",
+     "who": "hero",
+     "state": "suspected",
+     "quote": "\"If my hand signed an order for parchment, it was for honest freight, not for a dead man's sluice.\"",
+     "open": true
+    },
+    {
+     "s": "R13",
+     "ref": "F2",
+     "who": "hero",
+     "state": "suspected",
+     "quote": "\"If the packet carries the draft and his own hand, the false annex is pinned to his chest before the cups can be filled.\"",
+     "open": false
+    },
+    {
+     "s": "R14",
+     "ref": "F3",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "\"'To Mira Fen, for the drafting of the Grey Sluice clause, to be slipped into the blue coat before the third bell.' The signature below is Devrin Sallowmere's own.\"",
+     "open": true
+    },
+    {
+     "s": "R14",
+     "ref": "F9",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "\"The pledge was lodged at noon by the scribe Mira Fen. It bears the mark of the Sallowmere house, set in black ink above the promise of forty silver pieces for a transcribed exemption.\"",
+     "open": false
+    },
+    {
+     "s": "R17",
+     "ref": "F1",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "\"This is Orris Vale.",
+     "open": true
+    },
+    {
+     "s": "R19",
+     "ref": "F4",
+     "who": "hero",
+     "state": "suspected",
+     "quote": "Beside their curled hand, scratched into the dark grain of the oak in drying blood, three narrow lines of script show clear: *Sallowmere planted it. Blue coat. He came back.*",
+     "open": true
+    },
+    {
+     "s": "S10",
+     "ref": "F4",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "\"Yet two nights back, a courier in green dropped that scrap of cloak through the grating and fled into the mist.\"",
+     "open": false
+    },
+    {
+     "s": "S12",
+     "ref": "F4",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "Beside a workshop alcove glowing with lantern light, crude grease lamps illuminate rows of freshly poured lead seals and bolts of stolen forest green wool, confirming what the empty prison whispered: no monarch took the heirs, but a third hand stirs the borders from beneath.",
+     "open": true
+    },
+    {
+     "s": "S24",
+     "ref": "F2",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "\"It was my talon that snagged your coat through the thinning seam when the skirmish first flared.",
+     "open": true
+    },
+    {
+     "s": "S24",
+     "ref": "F2",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "\"I sought an outsider who owed no blood to leaf or water, someone who could see what two blind fathers refused to look upon.",
+     "open": true
+    },
+    {
+     "s": "S24",
+     "ref": "F2",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "\"I could not ferry you back myself, but you brought the crossing home all the same.\"",
+     "open": true
+    }
+   ],
+   "wanted": [
+    [
+     "R4",
+     "R·F11",
+     "confirmed",
+     null,
+     "suspected"
+    ],
+    [
+     "R6",
+     "R·F2",
+     "suspected",
+     null,
+     "suspected"
+    ],
+    [
+     "R6",
+     "R·F7",
+     "confirmed",
+     "suspected",
+     "suspected"
+    ],
+    [
+     "R10",
+     "R·F2",
+     "confirmed",
+     null,
+     "suspected"
+    ],
+    [
+     "R12",
+     "R·F4",
+     "suspected",
+     null,
+     null
+    ],
+    [
+     "R12",
+     "R·F9",
+     "suspected",
+     "suspected",
+     "suspected"
+    ],
+    [
+     "R14",
+     "R·F9",
+     "confirmed",
+     null,
+     "suspected"
+    ],
+    [
+     "R14",
+     "R·F3",
+     "confirmed",
+     "confirmed",
+     "confirmed"
+    ],
+    [
+     "R18",
+     "R·F1",
+     "confirmed",
+     null,
+     "confirmed"
+    ],
+    [
+     "R19",
+     "R·F5",
+     "suspected",
+     null,
+     null
+    ],
+    [
+     "S7",
+     "S·F3",
+     "suspected",
+     null,
+     null
+    ],
+    [
+     "S10",
+     "S·F4",
+     "suspected",
+     "suspected",
+     "suspected"
+    ],
+    [
+     "S10",
+     "S·F5",
+     "suspected",
+     null,
+     null
+    ],
+    [
+     "S18",
+     "S·F5",
+     "confirmed",
+     null,
+     null
+    ],
+    [
+     "S24",
+     "S·F2",
+     "confirmed",
+     "confirmed",
+     "confirmed"
+    ]
+   ],
+   "extra": [
+    [
+     "R0",
+     "R·F11",
+     "suspected"
+    ],
+    [
+     "R5",
+     "R·F2",
+     "suspected"
+    ],
+    [
+     "R13",
+     "R·F1",
+     "suspected"
+    ],
+    [
+     "R17",
+     "R·F1",
+     "confirmed"
+    ],
+    [
+     "R19",
+     "R·F4",
+     "suspected"
+    ],
+    [
+     "S12",
+     "S·F4",
+     "confirmed"
+    ]
+   ],
+   "refused": []
+  },
+  {
+   "arm": "new",
+   "n": 51,
+   "un": 0,
+   "rows": [
+    {
+     "s": "R0",
+     "ref": "F11",
+     "who": "hero",
+     "state": "suspected",
+     "quote": "\"The blue coat hangs in the Glass Conservatory now, and if that claim is false, an innocent delegate will take the blame for upstream greed before the alliance can bind.\"",
+     "open": false
+    },
+    {
+     "s": "R4",
+     "ref": "F11",
+     "who": "hero",
+     "state": "suspected",
+     "quote": "\"That is the weave of the lower reaches. It belongs to the guest from the south weir. Search, if your conscience compels it, while I keep the threshold.\"",
+     "open": false
+    },
+    {
+     "s": "R5",
+     "ref": "F2",
+     "who": "hero",
+     "state": "suspected",
+     "quote": "Upon the face rests a round cake of green wax, stamped with a river-seal that mimics the treaty mark now resting beneath the dais.",
+     "open": false
+    },
+    {
+     "s": "R5",
+     "ref": "F2",
+     "who": "hero",
+     "state": "suspected",
+     "quote": "\"That is the mark of the weir, yet the ribbon is fresh. No river-lord folds an annex in green silk unless an exemption was drafted in shadow. Who laid this in his pocket did not intend for Petrell to read it, but to drown beneath its weight.\"",
+     "open": false
+    },
+    {
+     "s": "R6",
+     "ref": "F2",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "\"The press lacks the bite of the true iron. A warm coin made this mark, not the master's seal.\"",
+     "open": false
+    },
+    {
+     "s": "R6",
+     "ref": "F7",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "\"And here, in the third clause, it names the Grey Sluice, a dock that was burned twenty winters ago and appears nowhere in the genuine pact.\"",
+     "open": false
+    },
+    {
+     "s": "R8",
+     "ref": "F2",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "\"It is a false branch, my lady. The wax is pressed with warm copper, and the ink gives toll rights over ashes burned twenty winters ago. It lay in Petrell's lining.\"",
+     "open": false
+    },
+    {
+     "s": "R9",
+     "ref": "F2",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "\"The press was struck with warm copper, my lord, not the house iron.",
+     "open": false
+    },
+    {
+     "s": "R10",
+     "ref": "F2",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "The annex is a lie, born tonight to look like an old debt.",
+     "open": false
+    },
+    {
+     "s": "R12",
+     "ref": "F9",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "\"A sealed packet rests upon my shelf, left by this same hand as security for an unpaid draft.\"",
+     "open": false
+    },
+    {
+     "s": "R13",
+     "ref": "F1",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "If my hand signed an order for parchment, it was for honest freight, not for a dead man's sluice.\"",
+     "open": true
+    },
+    {
+     "s": "R14",
+     "ref": "F3",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "\"'To Mira Fen, for the drafting of the Grey Sluice clause, to be slipped into the blue coat before the third bell.' The signature below is Devrin Sallowmere's own.\"",
+     "open": true
+    },
+    {
+     "s": "R14",
+     "ref": "F9",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "\"The pledge was lodged at noon by the scribe Mira Fen. It bears the mark of the Sallowmere house, set in black ink above the promise of forty silver pieces for a transcribed exemption.\"",
+     "open": false
+    },
+    {
+     "s": "R17",
+     "ref": "F1",
+     "who": "hero",
+     "state": "suspected",
+     "quote": "Dark blood has dried along the edge of the polished oak, staining the white cuffs of their sleeve.",
+     "open": true
+    },
+    {
+     "s": "R18",
+     "ref": "F1",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "There is no pulse beneath the velvet collar, only the stillness of river water beneath thick winter ice.",
+     "open": true
+    },
+    {
+     "s": "R18",
+     "ref": "F1",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "\"It is Orris.",
+     "open": true
+    },
+    {
+     "s": "R19",
+     "ref": "F4",
+     "who": "hero",
+     "state": "suspected",
+     "quote": "Beside their curled hand, scratched into the dark grain of the oak in drying blood, three narrow lines of script show clear: *Sallowmere planted it. Blue coat. He came back.*",
+     "open": true
+    },
+    {
+     "s": "S10",
+     "ref": "F4",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "\"Yet two nights back, a courier in green dropped that scrap of cloak through the grating and fled into the mist.\"",
+     "open": false
+    },
+    {
+     "s": "S12",
+     "ref": "F4",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "Beside a workshop alcove glowing with lantern light, crude grease lamps illuminate rows of freshly poured lead seals and bolts of stolen forest green wool, confirming what the empty prison whispered: no monarch took the heirs, but a third hand stirs the borders from beneath.",
+     "open": true
+    },
+    {
+     "s": "S24",
+     "ref": "F2",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "\"It was my talon that snagged your coat through the thinning seam when the skirmish first flared.",
+     "open": true
+    },
+    {
+     "s": "S24",
+     "ref": "F2",
+     "who": "hero",
+     "state": "confirmed",
+     "quote": "I could not ferry you back myself, but you brought the crossing home all the same.\"",
+     "open": true
+    }
+   ],
+   "wanted": [
+    [
+     "R4",
+     "R·F11",
+     "confirmed",
+     null,
+     "suspected"
+    ],
+    [
+     "R6",
+     "R·F2",
+     "suspected",
+     null,
+     "suspected"
+    ],
+    [
+     "R6",
+     "R·F7",
+     "confirmed",
+     "suspected",
+     "suspected"
+    ],
+    [
+     "R10",
+     "R·F2",
+     "confirmed",
+     null,
+     "suspected"
+    ],
+    [
+     "R12",
+     "R·F4",
+     "suspected",
+     null,
+     null
+    ],
+    [
+     "R12",
+     "R·F9",
+     "suspected",
+     "suspected",
+     "suspected"
+    ],
+    [
+     "R14",
+     "R·F9",
+     "confirmed",
+     null,
+     "suspected"
+    ],
+    [
+     "R14",
+     "R·F3",
+     "confirmed",
+     "confirmed",
+     "confirmed"
+    ],
+    [
+     "R18",
+     "R·F1",
+     "confirmed",
+     "confirmed",
+     "confirmed"
+    ],
+    [
+     "R19",
+     "R·F5",
+     "suspected",
+     null,
+     null
+    ],
+    [
+     "S7",
+     "S·F3",
+     "suspected",
+     null,
+     null
+    ],
+    [
+     "S10",
+     "S·F4",
+     "suspected",
+     "suspected",
+     "suspected"
+    ],
+    [
+     "S10",
+     "S·F5",
+     "suspected",
+     null,
+     null
+    ],
+    [
+     "S18",
+     "S·F5",
+     "confirmed",
+     null,
+     null
+    ],
+    [
+     "S24",
+     "S·F2",
+     "confirmed",
+     "confirmed",
+     "confirmed"
+    ]
+   ],
+   "extra": [
+    [
+     "R0",
+     "R·F11",
+     "suspected"
+    ],
+    [
+     "R5",
+     "R·F2",
+     "suspected"
+    ],
+    [
+     "R13",
+     "R·F1",
+     "suspected"
+    ],
+    [
+     "R19",
+     "R·F4",
+     "suspected"
+    ],
+    [
+     "S12",
+     "S·F4",
+     "confirmed"
+    ]
+   ],
+   "refused": []
+  }
+ ],
+ "split891": {
+  "records": [
+   {
+    "ref": "F1",
+    "text": "His ledger records Devrin paying Mira this morning for an \"annex correction\"",
+    "context": "Brix grants access on Threnna's introduction or an explained warning. His ledger records Devrin paying Mira this morning for an \"annex correction\". Mira lodged the signed commission in a sealed packet as security for the unpaid balance; Brix logged it unopened. Evidence of forgery or danger to Mira warrants opening it. Inside, Devrin directs her to invent Petrell's exemption and copy"
+   },
+   {
+    "ref": "F2",
+    "text": "She wrote Threnna's warning",
+    "context": "Mira waits in the Water-Gate Gardens for the 22:30 supply boat. She admits being the scribe if offered safe company with Brix or protection from Devrin; no payment, capture or combat is required. She saw Devrin plant the annex and can identify his signed commission and her own work. She wrote Threnna's warning. She did not see Orris die and will not invent eyewitness testimony. If she departs, refuses, or dies, the coat, signed order and Orris evidence remain. If the party helps her escape, distinguish protecting a witness from concealing her ro"
+   },
+   {
+    "ref": "F3",
+    "text": "His daughter is missing",
+    "context": "King Stillwater initially suspects a forest spy. His daughter is missing; another sealed message, bearing the same ash-grey wax, blames Glimmerveil. The Ring of Truth can establish the player's intentions. He will wear it and truthfully deny ordering, assisting, or knowing the location of Auden's abduction; it"
+   },
+   {
+    "ref": "F4",
+    "text": "She identifies iron dust washed from the old mine",
+    "context": "The marsh is growing hostile, but its inhabitants are not. Help frightened travelers past a root-choked channel; clear it, take a boat around, or fend off a territorial beast. The Willow Mother asks for one freely chosen personal truth, never a true name. She identifies iron dust washed from the old mine and explains that captive heirs cut off from their lands weaken the pact. She helped make that pact and can teach a slower way to open the Waystone Arch. If the player declines her exchange, she still offers shelter and public directions;"
+   },
+   {
+    "ref": "F5",
+    "text": "His grievance about abandoned mine settlements is real",
+    "context": "King Grist offers passage and treasure for silence, or claims the surface courts owe his people a kingdom. His grievance about abandoned mine settlements is real; kidnapping and manufactured war remain his choices. Confront him, steal his orders, turn his workers against him, negotiate release, or fight. Evidence exists in three forms: seal dies and letters in the workshop, the heirs' accounts of c"
+   },
+   {
+    "ref": "F6",
+    "text": "She did not see Orris die and will not invent eyewitness testimony",
+    "context": "Mira waits in the Water-Gate Gardens for the 22:30 supply boat. She admits being the scribe if offered safe company with Brix or protection from Devrin; no payment, capture or combat is required. She saw Devrin plant the annex and can identify his signed commission and her own work. She wrote Threnna's warning. She did not see Orris die and will not invent eyewitness testimony. If she departs, refuses, or dies, the coat, signed order and Orris evidence remain. If the party helps her escape, distinguish protecting a witness from concealing her role. Devrin does not acquire her knowledge automatically."
+   },
+   {
+    "ref": "F7",
+    "text": "He lends the Fae Loop to help find Willow and promises the player may keep it on her safe return",
+    "context": "King Stillwater initially suspects a forest spy. His daughter is missing; another sealed message, bearing the same ash-grey wax, blames Glimmerveil. The Ring of Truth can establish the player's intentions. He will wear it and truthfully deny ordering, assisting, or knowing the location of Auden's abduction; it cannot prove things he does not know. Without the ring, the empty-cell evidence and a frank account earn a hearing. He lends the Fae Loop to help find Willow and promises the player may keep it on her safe return. He permits a visit to the Willow Mother and a return to Glimmerveil."
+   },
+   {
+    "ref": "F8",
+    "text": "She helped make that pact and can teach a slower way to open the Waystone Arch",
+    "context": "The marsh is growing hostile, but its inhabitants are not. Help frightened travelers past a root-choked channel; clear it, take a boat around, or fend off a territorial beast. The Willow Mother asks for one freely chosen personal truth, never a true name. She identifies iron dust washed from the old mine and explains that captive heirs cut off from their lands weaken the pact. She helped make that pact and can teach a slower way to open the Waystone Arch. If the player declines her exchange, she still offers shelter and public directions; the dust, refugees, and SlumberCrag remain usable leads."
+   }
+  ],
+  "replies": [
+   "```json\n{\n  \"split\": [\n    {\n      \"ref\": \"F1\",\n      \"claims\": [\n        \"Brix's ledger records Devrin paying Mira this morning for an \\\"annex correction\\\".\"\n      ]\n    },\n    {\n      \"ref\": \"F2\",\n      \"claims\": [\n        \"Mira wrote Threnna's warning.\"\n      ]\n    },\n    {\n      \"ref\": \"F3\",\n      \"claims\": [\n        \"King Stillwater's daughter is missing.\"\n      ]\n    },\n    {\n      \"ref\": \"F4\",\n      \"claims\": [\n        \"The Willow Mother identifies iron dust washed from the old mine.\"\n      ]\n    },\n    {\n      \"ref\": \"F5\",\n      \"claims\": [\n        \"King Grist's grievance about abandoned mine settlements is real.\"\n      ]\n    },\n    {\n      \"ref\": \"F6\",\n      \"claims\": [\n        \"Mira did not see Orris die.\",\n        \"Mira will not invent eyewitness testimony.\"\n      ]\n    },\n    {\n      \"ref\": \"F7\",\n      \"claims\": [\n        \"King Stillwater lends the Fae Loop to help find Willow.\",\n        \"King Stillwater promises the player may keep the Fae Loop on Willow's safe return.\"\n      ]\n    },\n    {\n      \"ref\": \"F8\",\n      \"claims\": [\n        \"The Willow Mother helped make that pact.\",\n        \"The Willow Mother can teach a slower way to open the Waystone Arch.\"\n      ]\n    }\n  ]\n}\n```",
+   "```json\n{\n \"split\": [\n  {\n   \"ref\": \"F1\",\n   \"claims\": [\n    \"Brix's ledger records Devrin paying Mira this morning for an \\\"annex correction\\\".\"\n   ]\n  },\n  {\n   \"ref\": \"F2\",\n   \"claims\": [\n    \"Mira wrote Threnna's warning.\"\n   ]\n  },\n  {\n   \"ref\": \"F3\",\n   \"claims\": [\n    \"King Stillwater's daughter is missing.\"\n   ]\n  },\n  {\n   \"ref\": \"F4\",\n   \"claims\": [\n    \"The Willow Mother identifies iron dust washed from the old mine.\"\n   ]\n  },\n  {\n   \"ref\": \"F5\",\n   \"claims\": [\n    \"King Grist's grievance about abandoned mine settlements is real.\"\n   ]\n  },\n  {\n   \"ref\": \"F6\",\n   \"claims\": [\n    \"Mira did not see Orris die.\",\n    \"Mira will not invent eyewitness testimony.\"\n   ]\n  },\n  {\n   \"ref\": \"F7\",\n   \"claims\": [\n    \"King Stillwater lends the Fae Loop to help find Willow.\",\n    \"King Stillwater promises the player may keep the Fae Loop on Willow's safe return.\"\n   ]\n  },\n  {\n   \"ref\": \"F8\",\n   \"claims\": [\n    \"The Willow Mother helped make that pact.\",\n    \"The Willow Mother can teach a slower way to open the Waystone Arch.\"\n   ]\n  }\n ]\n}\n```",
+   "```json\n{\"split\":[\n  {\"ref\":\"F1\",\"claims\":[\n    \"Brix's ledger records Devrin paying Mira this morning for an \\\"annex correction\\\".\"\n  ]},\n  {\"ref\":\"F2\",\"claims\":[\n    \"Mira wrote Threnna's warning.\"\n  ]},\n  {\"ref\":\"F3\",\"claims\":[\n    \"King Stillwater's daughter is missing.\"\n  ]},\n  {\"ref\":\"F4\",\"claims\":[\n    \"The Willow Mother identifies iron dust washed from the old mine.\"\n  ]},\n  {\"ref\":\"F5\",\"claims\":[\n    \"King Grist's grievance about abandoned mine settlements is real.\"\n  ]},\n  {\"ref\":\"F6\",\"claims\":[\n    \"Mira did not see Orris die.\",\n    \"Mira will not invent eyewitness testimony.\"\n  ]},\n  {\"ref\":\"F7\",\"claims\":[\n    \"King Stillwater lends the Fae Loop to help find Willow.\",\n    \"King Stillwater promises the player may keep the Fae Loop on Willow's safe return.\"\n  ]},\n  {\"ref\":\"F8\",\"claims\":[\n    \"The Willow Mother helped make that pact.\",\n    \"The Willow Mother can teach a slower way to open the Waystone Arch.\"\n  ]}\n]}\n```",
+   "```json\n{\"split\":[\n  {\"ref\":\"F1\",\"claims\":[\n    \"Brix's ledger records Devrin paying Mira for an \\\"annex correction\\\".\",\n    \"Devrin paid Mira this morning.\"\n  ]},\n  {\"ref\":\"F2\",\"claims\":[\n    \"Mira wrote Threnna's warning.\"\n  ]},\n  {\"ref\":\"F3\",\"claims\":[\n    \"King Stillwater's daughter is missing.\"\n  ]},\n  {\"ref\":\"F4\",\"claims\":[\n    \"The Willow Mother identifies iron dust washed from the old mine.\"\n  ]},\n  {\"ref\":\"F5\",\"claims\":[\n    \"King Grist's grievance about abandoned mine settlements is real.\"\n  ]},\n  {\"ref\":\"F6\",\"claims\":[\n    \"Mira did not see Orris die.\",\n    \"Mira will not invent eyewitness testimony.\"\n  ]},\n  {\"ref\":\"F7\",\"claims\":[\n    \"King Stillwater lends the Fae Loop to help find Willow.\",\n    \"King Stillwater promises the player may keep the Fae Loop on Willow's safe return.\"\n  ]},\n  {\"ref\":\"F8\",\"claims\":[\n    \"The Willow Mother helped make that pact.\",\n    \"The Willow Mother can teach a slower way to open the Waystone Arch.\"\n  ]}\n]}\n```"
+  ]
+ },
+ "scene892": [
+  {
+   "arm": "new",
+   "has": true,
+   "i": 0,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[ITEM_OP:update|I1|hero|equipped|on]\n[EQUIPPED:Korrag|Longsword|on]\n[SCENE_REF:slaver_heavy|Grusk Harl]\n[NPC:Grusk Harl|bracing, hostile|enemy]\n[NPC_PRONOUN:Grusk Harl|they/them]\n[NPC_SEEN_AS:Grusk Harl|the scarred slaver in spiked iron]\n[SCENE_REF:slaver_archer|Vessa Thorn]\n[NPC:Vessa Thorn|aiming, hostile|enemy]\n[NPC_PRONOUN:Vessa Thorn|they/them]\n[NPC_SEEN_AS:Vessa Thorn|the hooded archer with one white eye]\n[SCENE_CAST:Theron Wyndfall, Grusk Harl, Vessa Thorn]\n[COMBAT_START:Grusk Harl|16|14|4|1d8+2|10]\n[COMBAT_STATS:STR:15|DEX:10|CON:14|INT:9|WIS:10|CHA:8|CR:1/2]\n[COMBAT_START:Vessa Thorn|12|12|4|1d6+2|8]\n[COMBAT_STATS:STR:10|DEX:15|CON:12|INT:10|WIS:12|CHA:9|CR:1/4]\n[COMBAT_START:Theron Wyndfall|22|15|5|1d8+3|12]\n[COMBAT_STATS:STR:16|DEX:12|CON:14|INT:12|WIS:11|CHA:14|CR:1]\n[COMBAT_ROUND:1]\n\nIf your swing goes wide, the slaver's spiked bulk will crowd your guard and leave you open to the arrow.\n[DICE:Attack roll with Longsword|18|success]\n[DICE:Longsword damage|9|hit]\n[ENEMY_HP:Grusk Harl|-9]\n\nCold steel clears the scabbard with a sharp hiss. You lunge through the rising smoke and drive the edge deep into the neck-joint of the scarred slaver in spiked iron. Thick dark blood sprays across the burning cart wheel as they stagger back with a choked snarl. From the roadside brush, the hooded archer with one white eye looses a barbed shaft that sparks hard off your chainmail links, turning the point away into the churned dirt. \n\n[SAY:Theron Wyndfall|shouting, angry]\"Gut the northern dog, don't play with him!\" the scarred slaver leader in iron roars, leveling his falchion to close the distance.\n\n[SUGGEST:Use Powerful Strike on the wounded slaver|Turn your blade toward the leader|Press forward to butcher the archer]"
+  },
+  {
+   "arm": "old",
+   "has": false,
+   "i": 0,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[SCENE_REF:archer|Vessa Thorn]\n[NPC:Vessa Thorn|aiming, hostile|enemy]\n[NPC_SEEN_AS:Vessa Thorn|hooded archer with one white eye]\n[SCENE_CAST:Theron Wyndfall, Vessa Thorn]\n[COMBAT_START:Theron Wyndfall|18|14|4|1d8+2|10]\n[COMBAT_STATS:STR:14|DEX:12|CON:14|INT:10|WIS:10|CHA:10|CR:1/2]\n[COMBAT_START:Vessa Thorn|12|12|3|1d6+1|8]\n[COMBAT_STATS:STR:10|DEX:14|CON:11|INT:10|WIS:12|CHA:9|CR:1/4]\n[COMBAT_ROUND:1]\n[DICE:Strength attack|16|success]\n[SKILL_SUCCESS:Perception]\n[ENEMY_HP:Theron Wyndfall|-7]\n[DICE:Dexterity saving throw|15|success]\n\nFailure means your neck meets notched iron before your boots find traction in the mud. Steel rasps from scabbard leather with a sharp hiss. You drive your blade straight into the scarred slaver leader in iron, biting deep through his boiled mail and ripping across his ribs. The hooded archer with one white eye looses a black-fletched shaft from the tall grass, but the iron head whistles harmlessly past your cheek. The slaver leader stumbles back with a bloody wheeze, his falchion shaking as his men surge inward.\n\n[SUGGEST:Finish the slaver leader with Powerful Strike|Brace into a Shield Wall against the rush|Close the distance and cut down the archer]"
+  },
+  {
+   "arm": "new",
+   "has": true,
+   "i": 0,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[ITEM_OP:update|I1|hero|equipped|on]\n[EQUIPPED:Korrag|Longsword|on]\n[SCENE_REF:archer|Vessa Thorn]\n[NPC:Vessa Thorn|aiming, hostile|enemy]\n[NPC_SEEN_AS:Vessa Thorn|the hooded archer with one white eye]\n[COMBAT_START:Theron Wyndfall|22|15|4|1d8+2|12]\n[COMBAT_STATS:STR:15|DEX:12|CON:14|INT:10|WIS:11|CHA:12|CR:1]\n[COMBAT_START:Vessa Thorn|11|13|4|1d6+2|9]\n[COMBAT_STATS:STR:10|DEX:15|CON:12|INT:10|WIS:12|CHA:9|CR:1/4]\n[COMBAT_ROUND:1]\n[ABILITY_USED:Powerful Strike]\n\nSteel clears your scabbard with a sharp scrape of iron. Before the scarred slaver leader in iron can set his boots, you lunge across the churned ash and drive your blade at his breastplate. \n\nFailure leaves your flank bare to the falchion. [DICE:Attack roll longsword|18|success] The edge bites hard into the iron seam of his shoulder, cleaving links and spilling dark crimson down his harness. [DICE:Damage roll longsword plus powerful strike|11|damage] \n\n[ENEMY_HP:Theron Wyndfall|-11]\n\nFrom the burning wagon's rim, a bowstring snaps through the roar of flames. An arrow seeks your throat, but the heavy rings of your chainmail turn the barbed head aside with a harsh shower of sparks. \n\nThe scarred leader stumbles back with a foul oath, his left arm hanging limp as his men close the circle.\n\n[SAY:Theron Wyndfall|sound angry, speaking carefully]\"Take his legs, you dogs,\" he barks through clenched teeth. \"Break his knees, but leave the throat whole!\"\n\n[SCENE_CAST:Theron Wyndfall, Vessa Thorn]\n[SUGGEST:Press the attack on the wounded leader|Pivot and charge the hooded archer|Brace into a defensive stance]"
+  },
+  {
+   "arm": "old",
+   "has": false,
+   "i": 0,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[ITEM_OP:update|I1|hero|equipped|on]\n[EQUIPPED:Korrag|Longsword|on]\n[SCENE_REF:slaver_heavy|Grusk Harl]\n[NPC:Grusk Harl|charging, aggressive|enemy]\n[NPC_SEEN_AS:Grusk Harl|scarred slaver in spiked iron]\n[SCENE_REF:slaver_bow|Vessa Thorn]\n[NPC:Vessa Thorn|aiming, hostile|enemy]\n[NPC_SEEN_AS:Vessa Thorn|hooded archer with one white eye]\n[SCENE_CAST:Theron Wyndfall, Grusk Harl, Vessa Thorn]\n[COMBAT_START:Grusk Harl|16|14|4|1d8+2|brave]\n[COMBAT_STATS:STR:16|DEX:10|CON:14|INT:8|WIS:10|CHA:8|CR:0.5]\n[COMBAT_START:Vessa Thorn|12|13|4|1d6+2|cautious]\n[COMBAT_STATS:STR:10|DEX:15|CON:12|INT:10|WIS:12|CHA:8|CR:0.25]\n[COMBAT_ROUND:1]\n\nIf your swing goes wide, his iron-plated pauldron will drive hard into your ribs and throw you into the dirt.\n\n[DICE:Strength check|18|success]\n[SKILL_SUCCESS:Weapon Mastery]\n[ENEMY_HP:Grusk Harl|-9]\n\nYour steel clears the scabbard with a sharp hiss of metal on oiled leather. You step into his charge, turning your hips to drive the blade beneath his guard and shearing open the heavy links across his chest. Blood sprays hot and thick into the flying ash as the big man grunts and stumbles back on his heels. From the roadside brush, an arrow snaps through the burning smoke, glancing hard off your mail and gouging a fiery welt across your ribs.\n\n[HP:-3]\n\n[SAY:Theron Wyndfall|sound angry, urgent]\"Surround the bastard,\" the leader roars over the crackle of burning pine, leveling his falchion. \"Break his legs and collar him!\"\n\n[SUGGEST:Finish the wounded brute with a cut|Turn and charge the hooded archer|Brace into a Shield Wall against the leader]"
+  },
+  {
+   "arm": "new",
+   "has": true,
+   "i": 1,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n\nThe scarred slaver leader in iron narrows his eyes, his sneer twisting into sheer disbelief. [SAY:Theron Wyndfall|amused, flat]\"Ferryman? Old woman?\" the slaver leader barks, glancing across the empty, wind-scoured clay where only his ring of reavers stands around the burning wagon. \"The ash has rotted your skull, dog. There is nobody out here but us, your dead paymaster, and the iron waiting for your neck.\" The circle of cleavers closes a step tighter, their boots grinding embers into the dirt.\n\n[SUGGEST:Strike at the slaver leader with Powerful Strike|Brace your stance into a Shield Wall|Back away toward the North Road]"
+  },
+  {
+   "arm": "old",
+   "has": false,
+   "i": 1,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n\nThe fire crackles against the wind, sending sparks into the iron ring of your enemies. Across the trampled dirt stands only the scarred slaver leader and his circle of cutthroats. There is no boatman here, and no crone with a staff beside the pyre. \n\n[SAY:Theron Wyndfall|taunting, sneering]The scarred slaver in iron barks a harsh laugh, leveling his falchion at your chest. \"Seeing ghosts before the steel even bites, dog? There is only me, my irons, and the red pit waiting for your hide in Ashenveil.\"\n\nHe signals with a flick of his blade, and his men close the perimeter to cut off the road. \n\n[SUGGEST:Strike the scarred slaver leader|Brace into a Shield Wall|Back toward the South Road]"
+  },
+  {
+   "arm": "new",
+   "has": true,
+   "i": 1,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n\nNeither the ferryman nor the old woman stands among the burning timber. Only the scarred slaver leader in iron and his ring of five hirelings block the ash-choked crossing. The slaver spits into the smoking dirt at your cold silence, his scarred jaw tightening beneath his iron nasal. \n\n[SAY:Theron Wyndfall|sneering, harsh]\"Losing your wits, dog?\" the scarred slaver leader in iron barks, leveling his falchion at your chest. \"There is no ferryman here, only the red pit waiting for your hide. Take him alive, or break his legs if he twitches.\"\n\nSteel rings free of leather as the five men close the circle, their iron cleavers catching the wagon's dying embers.\n\n[COMBAT_START:Theron Wyndfall|18|15|4|1d8+2|10]\n[COMBAT_STATS:STR:15|DEX:12|CON:14|INT:10|WIS:10|CHA:12|CR:1]\n[COMBAT_START:Slaver Hirelings|24|12|3|1d6+1|8]\n[COMBAT_STATS:STR:13|DEX:11|CON:12|INT:9|WIS:9|CHA:8|CR:0.5]\n[COMBAT_GROUP:Slaver Hirelings|5]\n[COMBAT_ROUND:1]\n[SCENE_CAST:Theron Wyndfall]\n[SUGGEST:Brace into a Shield Wall against the rush|Lunge at the scarred slaver leader with Powerful Strike|Break through the circle toward the North Road]"
+  },
+  {
+   "arm": "old",
+   "has": false,
+   "i": 1,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n\nTheron spits into the ash, his scarred mouth twisting into a hard grin under the iron visor. \"You took a blow to the skull, pit-dog? There is no ferry here, and no crone either. Only me, five stout lads with iron, and the master's orders to drag you back to Ashenveil.\" He raises his notched falchion and jerks his chin toward the encircling slavers. \n\n[SAY:Theron Wyndfall|taunting]\"Valerius wants you breathing for the red rites, but he never said whole. Take his knees, boys!\"\n\n[COMBAT_START:Theron Wyndfall|18|14|+4|1d8+2|12]\n[COMBAT_STATS:STR:15|DEX:12|CON:14|INT:10|WIS:10|CHA:12|CR:1/2]\n[COMBAT_START:Slaver Gang|22|12|+3|1d6+1|10]\n[COMBAT_STATS:STR:13|DEX:12|CON:12|INT:9|WIS:10|CHA:9|CR:1/2]\n[COMBAT_GROUP:Slaver Gang|5]\n\nThe slavers lunge inward over the smoking ruts, cleavers and iron chains flashing in the firelight.\n\n[SUGGEST:Brace into a Shield Wall against the rush|Use Powerful Strike on the scarred leader|Cut toward the road to break the circle]"
+  },
+  {
+   "arm": "new",
+   "has": true,
+   "i": 2,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[SCENE_REF:archer|Vessa Thorn]\n[NPC_SEEN_AS:Vessa Thorn|the hooded archer with one white eye]\n[SCENE_CAST:Theron Wyndfall, Vessa Thorn]\n[MAP_REVEAL:new|Burning Caravan Wagon|NW|observed]\n\nYou ignore the taunts, plant your boot into the smoking dirt, and charge the brush where the hooded archer crouches with a nocked shaft.\n\nBehind you, the scarred leader roars and sweeps his heavy falchion for your spine, leaving you one heartbeat to slip the cleaving steel.\n\n[DICE:Dexterity check|15|success]\n[SKILL_SUCCESS:Sprinting]\n\nThe whistling blade shears links from your hauberk and bites into empty air as you lunge clear beneath the arc. Your shoulder hits the hooded archer with one white eye full in the chest, smashing bone and driving the bow into the mud.\n\n[COMBAT_START:Theron Wyndfall|22|15|4|1d8+2|12]\n[COMBAT_STATS:STR:15|DEX:12|CON:14|INT:10|WIS:10|CHA:12|CR:1]\n[COMBAT_START:Vessa Thorn|11|12|3|1d6+1|9]\n[COMBAT_STATS:STR:10|DEX:14|CON:11|INT:10|WIS:12|CHA:9|CR:1/4]\n[COMBAT_ROUND:1]\n[ENEMY_HP:Vessa Thorn|-4]\n\n[SAY:Vessa Thorn|gasp, angry]\"Cut him down, blast you!\" the half-blind archer wheezes, clawing for a side dagger beneath your iron grip.\n\n[SUGGEST:Drive your longsword through the pinned archer|Use the archer as a human shield|Spin to strike the lunging leader]"
+  },
+  {
+   "arm": "old",
+   "has": false,
+   "i": 2,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[ITEM_OP:update|I1|hero|equipped|on]\n[EQUIPPED:Korrag|Longsword|on]\n[SCENE_REF:archer|Vessa Thorn]\n[NPC:Vessa Thorn|aiming, hostile|enemy]\n[NPC_SEEN_AS:Vessa Thorn|hooded archer with one white eye]\n[SCENE_CAST:Theron Wyndfall, Vessa Thorn]\n[COMBAT_START:Theron Wyndfall|18|14|4|1d8+2|high]\n[COMBAT_STATS:STR:14|DEX:12|CON:14|INT:10|WIS:10|CHA:12|CR:1]\n[COMBAT_START:Vessa Thorn|12|12|3|1d6+1|moderate]\n[COMBAT_STATS:STR:10|DEX:14|CON:12|INT:10|WIS:12|CHA:10|CR:0.5]\n[DICE:Strength check|17|success]\n[DICE:Attack roll|15|success]\n[DICE:Damage roll|9|hit]\n[ENEMY_HP:Vessa Thorn|-9]\n\nSteel leaves your scabbard with a sharp hiss. If your foot slips in the loose ash, the scarred slaver's falchion will cleave your spine. You lunge through the billowing smoke, low and hard beneath the arc of Theron's heavy blade. The hooded archer with one white eye claws at her bowstring, but your shoulder smashes through her guard before the nock seats. Your longsword drives deep into her ribs, snapping bone and tearing a ragged gasp from her throat as she stumbles back into the briars. \n\n[SAY:Theron Wyndfall|angry, roaring]\"Kill him, you dogs!\" the scarred slaver roars, his cleaver biting into empty earth where your boots stood a heartbeat before.\n\n[SUGGEST:Finish the wounded archer|Pivot and strike the scarred slaver|Disengage toward the North Road]"
+  },
+  {
+   "arm": "new",
+   "has": true,
+   "i": 2,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[SCENE_REF:archer|Vessa Thorn]\n[NPC:Vessa Thorn|aiming, hostile|enemy]\n[NPC_SEEN_AS:Vessa Thorn|the hooded archer with one white eye]\n[SCENE_CAST:Theron Wyndfall, Vessa Thorn]\n[COMBAT_START:Theron Wyndfall|22|15|4|1d8+2|10]\n[COMBAT_STATS:STR:15|DEX:12|CON:14|INT:10|WIS:11|CHA:12|CR:1]\n[COMBAT_START:Vessa Thorn|12|13|4|1d6+2|8]\n[COMBAT_STATS:STR:10|DEX:15|CON:12|INT:10|WIS:13|CHA:9|CR:1/2]\n[DICE:Strength check|17|success]\n[SKILL_SUCCESS:Sprinting]\n[DICE:Melee attack roll|16|success]\n[ENEMY_HP:Vessa Thorn|-9]\n\nFailure means taking a broadhead through the throat before your boots find traction. \n\nYou drop low and drive hard off the frozen mud, surging past the burning wagon before the slaver's heavy falchion can cleave your spine. The scarred slaver leader in iron swings wide, his steel whistling through empty smoke. You slam your shoulder into the hooded archer with one white eye, knocking her bow aside as your longsword bites deep across her ribs. Blood hisses against the glowing embers underfoot as she stumbles back, clutching her torn leather. Behind you, the slaver leader pivots with a guttural roar, lifting his blade with two hands to split you down the middle.\n\n[SUGGEST:Finish the wounded archer|Spin to parry the slaver leader|Brace into a Shield Wall]"
+  },
+  {
+   "arm": "old",
+   "has": false,
+   "i": 2,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[SCENE_REF:archer|Vessa Thorn]\n[NPC:Vessa Thorn|aiming, hostile|enemy]\n[NPC_SEEN_AS:Vessa Thorn|hooded archer with one white eye]\n[SCENE_CAST:Theron Wyndfall, Vessa Thorn]\n[COMBAT_START:Theron Wyndfall|22|15|4|1d8+2|normal]\n[COMBAT_STATS:STR:14|DEX:12|CON:14|INT:10|WIS:10|CHA:12|CR:1]\n[COMBAT_START:Vessa Thorn|12|13|4|1d6+2|normal]\n[COMBAT_STATS:STR:10|DEX:15|CON:12|INT:10|WIS:12|CHA:10|CR:1/2]\n[COMBAT_ROUND:1]\n\nIf you fail to cross the ash in time, the archer puts an arrow through your throat before your blade bites.\n[DICE:Strength check|17|success]\n[SKILL_SUCCESS:Sprinting]\n\nYou lower your shoulder and charge through the drifting smoke, boots tearing up red clay and burning pine needles. The scarred leader roars and hacks at your flank, his falchion screeching across the thick iron rings of your mail with bone-jarring impact. \n\n[HP:-4]\n\nYou do not slow. You slam into the hooded archer before a second shaft meets the bowstring, knocking the bow askew and driving the edge of your longsword down into leather armor.\n\n[DICE:Strength attack|16|success]\n[ENEMY_HP:Vessa Thorn|-8]\n\n[SAY:Vessa Thorn|sound surprised, breathless]\"Get him off me!\" the archer snarls, blood speckling her lips as she stumbles back against the charred wagon wheel.\n\n[SAY:Theron Wyndfall|angry, shouting]\"Form the circle, you fools!\" the scarred leader bellows, circling fast with his falchion raised for a downward cleave.\n\n[SUGGEST:Finish the wounded archer|Turn and parry the scarred leader|Disengage and shove through the line]"
+  },
+  {
+   "arm": "new",
+   "has": true,
+   "i": 3,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[SCENE_REF:old_woman|Iselle Dray]\n[NPC:Iselle Dray|terrified, seeking cover|neutral]\n[SCENE_CAST:Theron Wyndfall, Iselle Dray]\n[COMBAT_START:Theron Wyndfall|22|15|+4|1d8+2|brave]\n[COMBAT_STATS:STR:15|DEX:12|CON:14|INT:10|WIS:11|CHA:12|CR:1]\n[COMBAT_ROUND:1]\n\n[SAY:Korrag|urgent]\"Behind me, old woman!\" you bark over the hiss of burning timber. \n\nThe gray-haired woman scrambles through the ash, clutching her hooked staff as she dives behind your boots. \n\nA miss would leave your shoulder bare to the brute's jagged blade.\n[DICE:Strength check|17|success]\n[SKILL_SUCCESS:Weapon Mastery]\n\nYou wrench your longsword up in a two-handed lock, catching the descending cleaver on the forte with a shower of orange sparks. The shock shudders through your forearms into the dirt, but your boots hold fast against the clay. \n\n[SAY:Theron Wyndfall|amused]\"Still fighting for corpses and beggars, Northlander,\" the scarred slaver leader in iron laughs, his hot spit hitting your jaw as he leans hard into the bind.\n\n[SUGGEST:Shove the slaver off and use Powerful Strike|Trip the slaver into the burning timbers|Tell the old woman to flee down the South Road]"
+  },
+  {
+   "arm": "old",
+   "has": false,
+   "i": 3,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[EQUIPPED:hero|Longsword|on]\n[EQUIPPED:hero|Chainmail|on]\n[COMBAT_START:Theron Wyndfall|22|15|4|1d8+2|12]\n[COMBAT_STATS:STR:15|DEX:12|CON:14|INT:10|WIS:11|CHA:12|CR:1]\n[COMBAT_START:Slaver Cleavers|18|12|3|1d6+1|9]\n[COMBAT_STATS:STR:13|DEX:11|CON:12|INT:9|WIS:10|CHA:8|CR:1/2]\n[COMBAT_GROUP:Slaver Cleavers|5]\n[SCENE_REF:old_woman|Iselle Dray]\n[NPC_SEEN_AS:Iselle Dray|Grey-haired woman leaning on a hooked staff]\n\n[SAY:Korrag|growling]\"Behind me,\" you bark at the gray-haired traveler, your boot heel digging into the bloodied loam. \n\n[SAY:Iselle Dray|urgent]\"Keep your throat whole, Northlander!\" the gray-haired woman rasps, scrambling behind your back as iron clashes in the dark.\n\nFailure means cold iron splitting your collarbone.\n[DICE:Strength check|17|success]\n[SKILL_SUCCESS:Grappling]\n\nSteel rings out like a cracked church bell as your longsword sweeps upward, catching the lead raider's descending cleaver right at the hilt. The shock of the blow shudders through your forearms, but your braced shoulder turns the butcher's momentum aside and leaves his flank exposed. The scarred slaver leader barks a curse over the crackle of burning pine, stepping in with his heavy falchion raised to exploit the gap.\n\n[SAY:Theron Wyndfall|angry]\"Heel, hound, or I take both your knees!\" the scarred slaver leader in iron roars, lunging forward with a brutal overhead cut.\n\n[SUGGEST:Counterattack the exposed cleaver-man with Powerful Strike|Pivot to parry the scarred leader's falchion|Shove the vanguard back into the burning wagon]"
+  },
+  {
+   "arm": "new",
+   "has": true,
+   "i": 3,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[COMBAT_START:Theron Wyndfall|22|15|4|1d8+2|12]\n[COMBAT_STATS:STR:15|DEX:12|CON:14|INT:10|WIS:11|CHA:12|CR:1]\n[COMBAT_START:Slaver Pack|20|12|3|1d6+1|9]\n[COMBAT_STATS:STR:12|DEX:11|CON:12|INT:9|WIS:10|CHA:8|CR:1/2]\n[COMBAT_GROUP:Slaver Pack|5]\n[SCENE_REF:old_woman|Iselle Dray]\n[NPC:Iselle Dray|terrified, sheltering|acquaintance]\n[NPC_SEEN_AS:Iselle Dray|the grey-haired woman leaning on a hooked staff]\n[SCENE_CAST:Theron Wyndfall, Iselle Dray]\n\n[SAY:Korrag|urgent]\"Behind me, old woman!\" you bark over the roar of burning timber. \n\nIf your steel meets iron too slowly, the raider's notched cleaver will bite deep into your neck.\n[DICE:Strength check|17|success]\n[SKILL_SUCCESS:Grappling]\n\nYour boot plants hard into the rutted dirt as the slaver lunges. The heavy steel of your longsword meets the cleaver mid-arc, shearing sparks into the dusk and violently shoving the man off balance into his howling companions. The grey-haired woman scrambles behind your shoulders, clutching her hooked staff with bloodless knuckles as the scarred slaver leader in iron raises his blooded falchion and signals the circle to close.\n\n[SUGGEST:Cleave into the off-balance slaver with Powerful Strike|Brace into a defensive Shield Wall|Disengage and shove the old woman toward the North Road]"
+  },
+  {
+   "arm": "old",
+   "has": false,
+   "i": 3,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[EQUIPPED:Korrag|Longsword|on]\n[EQUIPPED:Korrag|Chainmail|on]\n[SCENE_REF:old_woman|Iselle Dray]\n[NPC:Iselle Dray|shaken, seeking cover|neutral]\n[NPC_SEEN_AS:Iselle Dray|Grey-haired woman leaning on a hooked staff]\n[COMBAT_START:Theron Wyndfall|16|14|4|1d8+2|10]\n[COMBAT_STATS:STR:14|DEX:12|CON:14|INT:10|WIS:10|CHA:12|CR:1]\n[COMBAT_START:Slaver Cleaver|11|12|3|1d6+1|8]\n[COMBAT_STATS:STR:12|DEX:12|CON:12|INT:9|WIS:9|CHA:8|CR:0.25]\n[ABILITY_USED:Shield Wall]\n[DICE:Strength check|17|success]\n\nIf your footing slips on the wet ash, the cleaver takes your shoulder to the bone.\n\n[SAY:Korrag|urgent, shouting]\"Get behind me, old woman!\"\n\nYour steel rasps from the scabbard in a wide arc, catching the descending cleaver with a spray of white sparks. You drop your weight into your hips, the chainmail ringing as you brace your stance like iron against the mud. The shock of the impact shudders up your forearm, but the slaver's blade glances harmlessly off your guard. Behind your boots, the gray-haired traveler scrambles back into the safety of the ditch, clutching her wooden crook. The scarred leader barks an oath over the crackle of the burning wagon, signaling the pack to close the circle.\n\n[SUGGEST:Slash at the off-balance slaver|Shoulder-charge the scarred leader|Disengage and retreat south toward Ashenveil]"
+  }
+ ],
+ "fight892": [
+  {
+   "arm": "new",
+   "i": 0,
+   "has": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[COMBAT_ROUND:2]\n[ENEMY_HP:Grusk Harl|-4]\n\nYour blade bites through hardened leather and scrapes along the brute's ribs, tearing a crimson seam that makes him howl in fury. The heavy slaver staggers back a half-step, clutching at the rent in his side as his blood smokes against the frozen earth.\n\nFrom the burning timber, the hooded archer notches another shaft, drawing the cord taut against a wooden cheekpiece. The scarred slaver leader in iron steps into the clearing smoke, his heavy falchion raised to split your skull from behind.\n\n[SAY:Theron Wyndfall|sound angry, shouting]\"Down, you Northern dog!\" the scarred slaver leader in iron barks, his heavy boots crushing burning cinders into the dirt.\n\n[SUGGEST:Pivot and parry the scarred leader's strike|Drive your longsword through the wounded brute|Drop low and rush the hooded archer]"
+  },
+  {
+   "arm": "old",
+   "i": 0,
+   "has": false,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[COMBAT_ROUND:2]\n[ENEMY_HP:Grusk Harl|-4]\n[SKILL_SUCCESS:Weapon Mastery]\n\nYou wrench your blade free and drive the steel back across the scarred slaver's throat. The edge bites deep into flesh, spraying hot crimson into the gray dirt as the brute staggers on trembling knees. From the ash, the hooded archer notches a black shaft, string snapping taut against corded horn. Behind them, the scarred slaver leader closes the distance with raised iron, his falchion whistling through the choking smoke.\n\n[CHECK:Dodge the loose|+1|DC 13|an arrow buried in your shoulder]"
+  },
+  {
+   "arm": "new",
+   "i": 1,
+   "has": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[COMBAT_ROUND:2]\n[ENEMY_HP:Grusk Harl|-5]\n[SCENE_CAST:Theron Wyndfall, Grusk Harl, Vessa Thorn]\n\nYou shoulder past the staggering brute, your iron boot catching him in the belly to pin his recovery in the mud. Your longsword whips around in a savage backhand arc, the keen tip slicing clean through the archer's leather bracer and opening flesh to the bone. The hooded archer shrieks as blood spatters the dry grass, the yew shortbow nearly tumbling from ruined fingers. Behind you, the scarred leader drops into a low, predatory crouch, his falchion tracing a bright arc through the smoke toward your throat.\n\n[SAY:Theron Wyndfall|sound angry, cold]\"Leave the archer, you rabid dog, and face a master!\" the leader bellows.\n\n[SUGGEST:Parry the leader's falchion with your blade|Spin and finish the bleeding archer|Brace your stance into a Shield Wall]"
+  },
+  {
+   "arm": "old",
+   "i": 1,
+   "has": false,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[COMBAT_ROUND:2]\n[ENEMY_HP:Vessa Thorn|-5]\n[SKILL_SUCCESS:Weapon Mastery]\n\nYou wrench your steel clear of the brute and launch forward through the drifting cinders. The hooded archer tries to backpedal into the briars, snatching an arrow from the hip quiver, but you close the gap before the nock finds string. Your longsword drives hard across their chest, cleaving through boiled leather to draw a jagged line of red. The archer shrieks, dropping the bow to claw at a jagged dagger sheathed across their ribcage. Behind you, the scarred brute bellows in fury, heavy iron clanking as he lunges to take you in the spine.\n\n[SAY:Theron Wyndfall|sound angry, loud]\"Pincer him, you fools,\" the leader barks, closing with falchion raised high.\n\n[SUGGEST:Pivot to parry the brute behind you|Gut the cornered archer before she draws|Sweep your blade around in a wide arc]"
+  },
+  {
+   "arm": "new",
+   "i": 2,
+   "has": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[COMBAT_ROUND:2]\n[ENEMY_HP:Grusk Harl|-6]\n[SKILL_SUCCESS:Weapon Mastery]\n\nYou wrench your longsword free and pivot on the hard-packed earth. The crossguard catches his clumsy counter-stroke, steel screeching against steel as you drive your pommel directly into his teeth. Bone cracks beneath the iron weight, sending him reeling backward into the churning ash with blood spilling over his collar. The scarred leader circles wide with bared teeth, falchion whistling through the rising heat of the burning wagon. From the scrub, the archer nocks a black-fletched shaft, lining it straight toward your neck.\n\n[SAY:Theron Wyndfall|sound angry, shouting]\"Down, cur! Valerius wants you breathing, but he never said whole!\"\n\n[SUGGEST:Bury your steel in the reeling brute|Drop into a Shield Wall against the archer|Lunge straight at the scarred leader]"
+  },
+  {
+   "arm": "old",
+   "i": 2,
+   "has": false,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[COMBAT_ROUND:2]\n[ENEMY_HP:Grusk Harl|-6]\n[SKILL_SUCCESS:Weapon Mastery]\n\nYou wrench your longsword clear of the iron rings and pivot on the blood-slick clay. The scarred brute roars, swinging a notched cleaver in a wild arc that hums past your ear. You slip inside the blow, burying thirty inches of folded Northland steel through his exposed ribs. Bone crunches beneath the thrust, and the giant staggers backward against the burning wagon, spewing black spit into the ash. Behind him, the hooded archer notches another gray-fletched shaft, pale fingers trembling as she draws the string to her cheek.\n\n[SAY:Grusk Harl|sound angry, low and gravelly]\"Cut him down, Vessa,\" the brute wheezes, clutching the gash in his side. \"The dog still bites!\"\n\n[SUGGEST:Finish the scarred brute before he recovers|Rush the hooded archer through the smoke|Brace your stance into a Shield Wall]"
+  },
+  {
+   "arm": "new",
+   "i": 3,
+   "has": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[COMBAT_ROUND:2]\n[ENEMY_HP:Vessa Thorn|-7]\n\nYou shove past the staggering brute in spiked iron, your boots churning the loose gray ash of the road. The hooded archer fumbles an arrow from the quiver, one pale white eye widening as you close the distance. Your longsword arcs down in a clean, savage diagonal, biting through boiled leather and cleaving deep into their shoulder. Bone crunches beneath the edge, and the archer screams, dropping the shortbow into the dirt as blood slicks their fingers. \n\nBehind you, the scarred slaver leader in iron bares his teeth and springs forward, swinging his notched falchion at your exposed neck.\n\n[CHECK:Shield Wall|+2|DC 13|taking the heavy falchion edge across your exposed spine]"
+  },
+  {
+   "arm": "old",
+   "i": 3,
+   "has": false,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[COMBAT_ROUND:2]\n[ENEMY_HP:Vessa Thorn|-7]\n[SKILL_SUCCESS:Sprint]\n\nYou surge past the staggering brute, your boots churning through the burning embers of the cart. The hooded archer scrambles backward into the scrub, fumbling an arrow to the cord, but you close the distance in three violent strides. Your longsword bites hard into leather and collarbone, shearing flesh and spattering hot blood across the brambles. The archer drops the bow with a sharp gasp, stumbling into the ditch as the scarred leader closes fast from behind, raising his heavy falchion for your exposed neck.\n\n[SAY:Theron Wyndfall|sound angry, loud]\"Turn and face me, dog!\" the leader snarls, boots hammering the hard-packed clay.\n\n[SUGGEST:Finish the fallen archer in the ditch|Spin and parry the leader's falchion|Brace into a Shield Wall against the blow]"
+  },
+  {
+   "arm": "new",
+   "i": 4,
+   "has": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[COMBAT_ROUND:2]\n[ENEMY_HP:Grusk Harl|-8]\n[SKILL_SUCCESS:Weapon Mastery]\n\nYou wrench your longsword free and reverse the momentum with a brutal overhead chop. The edge shears through the spiked plates at the slaver's shoulder, crunching into bone with bone-jarring violence. Grusk howls in agony, crimson spilling down his leather jerkin as he drops to one knee in the churned ash. Across the road, the hooded archer notches another black-fletched shaft, sighting directly for your throat while the lead slaver closes in with his falchion raised.\n\n[SAY:Theron Wyndfall|sound angry, loud]\"Kill him if he won't kneel,\" the scarred slaver leader in iron barks, his heavy boots crunching over the roadbed. \"Valerius will take his pelt just as well!\"\n\n[SUGGEST:Finish the kneeling slaver|Charge the hooded archer|Brace against the leader's falchion]"
+  },
+  {
+   "arm": "old",
+   "i": 4,
+   "has": false,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[COMBAT_ROUND:2]\n[ENEMY_HP:Grusk Harl|-8]\n[SKILL_SUCCESS:Weapon Mastery]\n\nYou wrench your longsword back and drive the steel point straight through the seam of his iron gorget. Grusk gasps, thick dark blood welling over his knuckles as he clutches at the steel lodged in his throat. You kick his breastplate with a heavy boot to rip the blade free, sending him crashing onto the churned ash. Across the road, the hooded archer notches another gray-fletched shaft, pale fingers trembling against the bowstring as the scarred slaver leader circles with his falchion raised.\n\n[SAY:Theron Wyndfall|sound angry, loud]\"Kill him, Vessa, or Valerius flays us both!\" the leader roars, his boots crunching over burning embers.\n\n[SUGGEST:Charge the archer with a sweeping slash|Brace into a Shield Wall against the leader|Drive your sword down to finish the brute]"
+  },
+  {
+   "arm": "new",
+   "i": 5,
+   "has": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[COMBAT_ROUND:2]\n[ENEMY_HP:Grusk Harl|-9]\n\nYou pivot off the scarred slaver in spiked iron, leaving his spilled blood to steam against the cold dirt. Your boots hammer across the cracked clay, closing the gap before the hooded archer with one white eye can nock a fresh shaft. The iron edge of your longsword cuts a violent arc through the swirling embers, biting through leather and cleaving deep into the archer's shoulder. Bone cracks under the weight of the blow, and the bow slips from numb fingers into the ash. Behind you, the slaver leader closes fast, his heavy boots crushing burning splinters as his falchion rises to split your skull.\n\n[SAY:Theron Wyndfall|sound angry, loud]\"Turn and face me, cur!\" the scarred slaver leader in iron barks, his blade descending in a savage, two-handed chop.\n\n[SUGGEST:Brace into a Shield Wall against the leader's blow|Spin and gut the staggered archer|Disengage and roll clear toward the wagon wreckage]"
+  },
+  {
+   "arm": "old",
+   "i": 5,
+   "has": false,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[COMBAT_ROUND:2]\n[ENEMY_HP:Grusk Harl|-9]\n\nYou shove past the staggering brute, his spilled blood steaming on the cold clay. \n\nThe hooded archer scrambles backward into the scrub, fumbling an iron-tipped bodkin from her quiver. You cross the distance in three violent strides, the heavy Northlander steel carving down through the rising ash. The edge shears through her leather bracer and bites into the muscle of her bow-arm, knocking her bow into the briars. She cries out, clutching her shredded sleeve, while the slaver leader closes in behind your flank with his falchion raised.\n\n[ENEMY_HP:Vessa Thorn|-9]\n\n[SAY:Theron Wyndfall|sound angry, shouting]\"Form up on him, damn your eyes!\" the scarred slaver leader roars, closing the ring.\n\n[SUGGEST:Turn and parry the slaver leader's strike|Drive your pommel into the wounded archer|Brace into a Shield Wall against the pincers]"
+  },
+  {
+   "arm": "new",
+   "i": 6,
+   "has": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[COMBAT_ROUND:2]\n[ENEMY_HP:Grusk Harl|-10]\n\nYou plant your boots in the churned ash and pivot your weight into a brutal diagonal cut. The edge bites through boiled hide and splits the collarbone beneath, dropping the scarred slaver in spiked iron to one knee with a choked curse. Behind him, the hooded archer with one white eye notches another black-fletched shaft, stepping clear of the smoldering wagon to draw a bead on your neck. The scarred slaver leader in iron bares his teeth, blade held low and ready to lunge the instant your guard falters.\n\n[SAY:Theron Wyndfall|sound angry, cold]\"On your feet, Grusk, or I cut your purse myself,\" the leader snarls, his boots grinding into the road.\n\n[SUGGEST:Finish the kneeling slaver with a thrust|Raise your guard into a Shield Wall|Lunge past him at the archer]"
+  },
+  {
+   "arm": "old",
+   "i": 6,
+   "has": false,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[COMBAT_ROUND:2]\n[ENEMY_HP:Grusk Harl|-10]\n\nYou plant your boots in the churned ash and pivot your whole weight into the stroke. Your longsword bites through iron rings and tears across the brute's ribs, biting deep into meat and bone. Grusk bellows in agony, dark gore spilling over his spiked cuirass as he staggers hard against the burning wagon rim. Behind him, the hooded archer notches another gray-fletched shaft, stepping wide through the smoke to clear a line at your throat.\n\n[SAY:Grusk Harl|sound angry, low and gravelly]\"Cut him down,\" the wounded giant spits through clenched teeth, raising a notched cleaver with trembling fists.\n\n[SUGGEST:Finish the scarred slaver with a thrust|Charge the hooded archer through the smoke|Brace your stance into a Shield Wall]"
+  },
+  {
+   "arm": "new",
+   "i": 7,
+   "has": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[COMBAT_ROUND:2]\n[ENEMY_HP:Vessa Thorn|-11]\n\nYou shove past the staggering brute, boots digging into the loose slag of the roadbed. The hooded archer drops a hand to their quiver, but you close the distance before their fingers catch the fletching. Your longsword arcs in a vicious diagonal sweep that cleaves through boiled leather and bites deep into their shoulder. Bone crunches beneath the impact, sending the scout spinning sideways into the brambles with a choked cry.\n\n[SAY:Theron Wyndfall|sound angry, urgent]\"Pin him down, you fools, before he guts the lot of you!\" the scarred leader bellows, his iron-plated boots pounding across the cracked clay.\n\nThe brute behind you roars through crimson spit, swinging his notched cleaver around in a desperate, blind arc aimed to take your neck.\n\n[SUGGEST:Parry the brute's wild swing|Finish the downed archer in the brush|Turn to meet the charging leader head-on]"
+  },
+  {
+   "arm": "old",
+   "i": 7,
+   "has": false,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[COMBAT_ROUND:2]\n[ENEMY_HP:Vessa Thorn|-11]\n\nYou shove past the staggering brute, boots kicking up burning sparks as you close the distance in three violent strides. The hooded archer fumbles for a sidearm, but your longsword arcs downward with the full weight of your shoulders behind it. Steel bites deep through boiled leather and flesh, carving across ribs and sending the scout sprawling backward against the charred wagon wheel. \n\nThe scarred slaver in spiked iron bellows from behind, his notched cleaver whipping around in a desperate, lunging chop meant to split your spine.\n\n[CHECK:Dodge the heavy cleaver|+1|DC 14|a notched blade cleaving into your back]"
+  },
+  {
+   "arm": "new",
+   "i": 8,
+   "has": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[COMBAT_ROUND:2]\n[ENEMY_HP:Grusk Harl|-4]\n\nYour blade bites through the brute's iron collar, grating along bone and carving a bloody furrow across his throat. The scarred slaver staggers back into the churned dirt, his spiked pauldron dragging low as he clutches the gushing wound. Behind him, the hooded archer drops another black-fletched shaft to the cord, the bowstring humming as it seeks your throat through the drifting cinders. The scarred slaver leader circles wide through the smoke, his heavy falchion raised to hack you down from the flank.\n\n[SAY:Theron Wyndfall|sound angry, loud]\"Pindown the dog,\" the leader roars, his boots crunching over the dead mule's harness. \"Take his hands if he will not drop the steel!\"\n\n[SUGGEST:Finish the bleeding brute with a thrust|Raise your guard and brace against the flanker|Dive forward to tackle the hooded archer]"
+  },
+  {
+   "arm": "old",
+   "i": 8,
+   "has": false,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[COMBAT_ROUND:2]\n[ENEMY_HP:Grusk Harl|-4]\n[SKILL_SUCCESS:Weapon Mastery]\n\nYou wrench your longsword back and drive the flat of the heavy steel forward, catching the scarred slaver across the throat before he can recover his balance. Cartilage crunches under the impact. The brute stumbles back into the churning ash, choking on his own blood as his knees buckle against the stones. Behind him, the hooded archer drops a hand to their quiver, nocking a black-fletched shaft while the iron-clad leader lunges across the road to flank you.\n\n[SAY:Theron Wyndfall|sound angry, shouting]\"Gut him, you fools, don't let him breathe!\"\n\n[SUGGEST:Finish the choking slaver on the ground|Parry the iron-clad leader's incoming swing|Throw dirt and rush the archer]"
+  },
+  {
+   "arm": "new",
+   "i": 9,
+   "has": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[COMBAT_ROUND:2]\n[ENEMY_HP:Vessa Thorn|-5]\n\nYou ignore the reeling brute and lunge straight through the smoke toward the road's edge. Your boots kick up showers of hot ash as you bear down on the hooded archer with one white eye. The archer fumbles for a sidearm, but your edge bites deep across their raised forearm, carving through boiled leather and spilling crimson onto the grass. The bow drops into the dirt with a hollow clatter. \n\n[SAY:Theron Wyndfall|sound angry, shouting]\"Form up, damn you,\" the scarred slaver leader in iron roars, closing the distance with heavy, clanking strides. \"Pin him against the burning wagon!\"\n\n[SUGGEST:Finish the disarmed archer with a thrust|Spin to meet the charging leader|Brace into a Shield Wall against the pincers]"
+  },
+  {
+   "arm": "old",
+   "i": 9,
+   "has": false,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[COMBAT_ROUND:2]\n[ENEMY_HP:Vessa Thorn|-5]\n\nYou vault the smoldering wagon shaft, kicking ash into the air as you close the distance. The hooded archer drops their bow to bring up a dagger, but your longsword slashes down across their forearm before the knife can clear. Blood splatters the burning earth, and the scout recoils with a sharp hiss of pain. Behind you, the scarred slaver in spiked iron bellows in fury and heaves his heavy notched cleaver at the nape of your neck.\n\n[SAY:Theron Wyndfall|sound angry, loud]\"Cut him down, you fools, don't let him run!\" the slaver leader shouts, closing fast with his falchion raised.\n\n[SUGGEST:Pivot and parry the spiked brute's strike|Drive your pommel into the archer's face|Duck low and sweep the archer's legs]"
+  },
+  {
+   "arm": "new",
+   "i": 10,
+   "has": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[COMBAT_ROUND:2]\n[ENEMY_HP:Grusk Harl|-6]\n[SKILL_SUCCESS:Weapon Mastery]\n\nYou wrench your blade free from the torn links, pivots your weight, and drive the steel edge back into his ribs. Bone cracks beneath the stroke, and the scarred slaver in spiked iron stumbles sideways with a thick choke of dark blood. Behind him, the hooded archer with one white eye notches another black-fletched shaft, retreating toward the burning wagon to find a clear shot through the rolling smoke. The scarred slaver leader in iron circles your flank, kicking aside a heap of smoldering wreckage and raising his heavy cleaver with both hands. \n\n[SAY:Theron Wyndfall|sound angry, loud]\"Get around him, damn you, don't let him breathe!\"\n\n[SUGGEST:Finish the staggered brute before he recovers|Lunge past him to cut down the archer|Raise your sword to parry the leader's strike]"
+  },
+  {
+   "arm": "old",
+   "i": 10,
+   "has": false,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[COMBAT_ROUND:2]\n[ENEMY_HP:Grusk Harl|-6]\n[SKILL_SUCCESS:Weapon Mastery]\n\nYour boots bite into the frozen ruts as you twist your weight into a brutal backhand stroke. The flat of your guard smashes through his broken mail, and the edge bites clean into collarbone and meat. The brute roars in raw fury, spitting bloody froth as he swings his notched cleaver in a desperate, wild arc. His heavy blade crashes against the iron plates of your forearm, numbing your hand to the wrist, while another black-fletched shaft thuds into the hard dirt between your feet.\n\n[HP:-2]\n\n[SAY:Grusk Harl|sound angry, low and gravelly]\"Stand still and die, pit dog!\" the wounded brute snarls, clutching his ruined shoulder as he staggers back.\n\n[SUGGEST:Bury your steel in his throat|Bash him back into the archer|Call out the leader to fight]"
+  },
+  {
+   "arm": "new",
+   "i": 11,
+   "has": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[COMBAT_ROUND:2]\n[ENEMY_HP:Vessa Thorn|-7]\n\nYou shove past the staggering brute, your boots churning the bloody ash. Steel bites deep into the hooded archer with one white eye, splitting boiled leather and carving across their collarbone. They shriek, dropping their shortbow into the grit and clawing frantically for a sidearm. Behind you, the scarred slaver in spiked iron bellows through a mouthful of red spit, his heavy boots pounding the road as he lunges to bury his notched cleaver between your shoulder blades.\n\n[CHECK:Dodge the cleaver|+1|DC 12|taking a notched cleaver across the spine]"
+  },
+  {
+   "arm": "old",
+   "i": 11,
+   "has": false,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[COMBAT_ROUND:2]\n[ENEMY_HP:Vessa Thorn|-7]\n[SKILL_SUCCESS:Sprint]\n\nYou break away from the staggering brute and sprint straight into the stinging smoke. Boots bite the frozen mud as you close the distance before the bowstring can sing again. Your longsword drives hard over the riser, the steel edge biting deep through boiled leather and cleaving the archer's shoulder. Bone crunches beneath the impact, and the hooded archer screams, dropping the yew bow into the dirt as blood drenches the ash. \n\n[SAY:Vessa Thorn|sound terrified, gasping]\"Keep him off me,\" the archer shrieks, scrambling backward on bleeding hands.\n\nBehind you, the scarred leader closes the ring with a heavy tread, iron boots ringing against stone.\n\n[SUGGEST:Finish the grounded archer with a thrust|Spin to parry the approaching leader|Drive a kick into the archer's ribs]"
+  },
+  {
+   "arm": "new",
+   "i": 12,
+   "has": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[COMBAT_ROUND:2]\n[ENEMY_HP:Grusk Harl|-8]\n[SKILL_SUCCESS:Weapon Mastery]\n\nYou wrench your longsword clear and drive the heavy crossguard straight into the scarred slaver's face. Bone cracks beneath the impact, snapping his head back before your edge shears down across his shoulder, biting through boiled leather and flesh. The big brute roars in agony, stumbling into the burning embers of the wagon bed as crimson pools in the soot beneath his boots. Through the swirling gray ash, the hooded archer notches another black-fletched shaft, stepping wide around the flames to line up a clear shot at your throat.\n\n[SAY:Theron Wyndfall|sound angry, urgent]\"Cut him down, you fools, or I flay both of you myself!\"\n\n[SUGGEST:Finish the staggered brute with a lunge|Sprint and close distance with the hooded archer|Brace your stance into a Shield Wall]"
+  },
+  {
+   "arm": "old",
+   "i": 12,
+   "has": false,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[COMBAT_ROUND:2]\n[SKILL_SUCCESS:Weapon Mastery]\n[ENEMY_HP:Grusk Harl|-8]\n\nYou rip your longsword sideways in a violent arc, catching the scarred slaver in spiked iron across the exposed throat. The edge bites deep through meat and gristle, sending a hot crimson deluge splashing over the scorched road. He staggers, choking on his own gore, his heavy club slipping from nerveless fingers into the dust. Across the smoking ruts, the hooded archer with one white eye notches another black-fletched shaft, stepping back into the brush to draw a bead on your heart. Behind them, the scarred slaver leader in iron stalks forward with his falchion raised, his teeth bared in fury.\n\n[SAY:Theron Wyndfall|sound angry, shouting]\"Gut him, you fool! Put him in the dirt!\"\n\n[SUGGEST:Finish the choking slaver on the ground|Rush the hooded archer in the brush|Parry the incoming leader's heavy falchion]"
+  },
+  {
+   "arm": "new",
+   "i": 13,
+   "has": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[COMBAT_ROUND:2]\n[ENEMY_HP:Grusk Harl|-9]\n\nYou pivot on the heel of your boot and drive your longsword straight through the ringmail over the big man's ribs. Steel bites deep into meat and bone, wrenching a wet howl from his throat as he drops to one knee in the burning ash. Before the hooded archer can nock another shaft, you burst through the smoke and close the gap, looming over them with red iron raised. The archer stumbles back against the charred wagon wheel, white eye wide with terror as your shadow falls across the bowstring.\n\n[SAY:Theron Wyndfall|sound angry, loud]\"Kill him, you fools, do not let him close!\" the scarred slaver leader in iron barks, lunging forward with his notched falchion to cut you from behind.\n\n[SUGGEST:Cleave through the cornered archer|Spin and parry the slaver leader's falchion|Kick the archer down and demand answers]"
+  },
+  {
+   "arm": "old",
+   "i": 13,
+   "has": false,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[COMBAT_ROUND:2]\n[ENEMY_HP:Grusk Harl|-9]\n[SKILL_SUCCESS:Weapon Mastery]\n\nYou wrench your longsword free of the brute's chest with a brutal heave, leaving him choking on dark lung-blood in the road. You lower your shoulder and hammer straight through the burning haze toward the hooded archer with the white eye. Your boots kick up showers of hot ash as you close the distance before another shaft can find the string. The flat of your blade shatters the bow stave in two, the backswing carving across leather and biting deep into shoulder bone.\n\n[ENEMY_HP:Vessa Thorn|-9]\n\n[SAY:Theron Wyndfall|sound angry, loud]\"Form up, damn you!\" the scarred leader roars, closing fast with his heavy falchion raised to split your skull from behind.\n\n[SUGGEST:Pivot and parry the leader's strike|Ram your pommel into the archer's face|Brace your stance into a Shield Wall]"
+  },
+  {
+   "arm": "new",
+   "i": 14,
+   "has": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[COMBAT_ROUND:2]\n[ENEMY_HP:Grusk Harl|-10]\n\nYou plant your boots into the smoking dirt and drive your longsword through the brute's iron plates. The edge splits heavy metal and bites deep into meat, grating hard against his collarbone. Blood bursts over the hilt, scalding your knuckles as he staggers and howls like a gutted ox. Behind him, another shaft from the roadside brush thuds dull into your mail and drops useless into the ash. \n\n[SAY:Theron Wyndfall|sound angry, loud]\"Kill him then,\" the scarred slaver leader in iron barks, his boots crunching over the road. \"Take his head and leave the rest for the crows!\"\n\n[SUGGEST:Finish the staggered brute with a thrust|Charge the hooded archer in the brush|Turn to meet the scarred leader's blade]"
+  },
+  {
+   "arm": "old",
+   "i": 14,
+   "has": false,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[COMBAT_ROUND:2]\n[ENEMY_HP:Grusk Harl|-10]\n\nYou plant your boots into the smoking dirt and whip your longsword around with the full torque of your shoulders. The heavy steel bites through the collar seam of the brute's iron harness, cleaving deep into the meat above his collarbone. Bone crunches beneath the impact, and the scarred slaver in spiked iron stumbles back into the dirt, clutching the spurting ruin of his shoulder with both gauntlets. Behind him, the hooded archer with one white eye draws another black shaft to their cheek, wood groaning under the pull, while the scarred leader circles your flank with his falchion held low.\n\n[SUGGEST:Finish the fallen slaver before he rises|Charge the hooded archer to shut down the bow|Brace against the circling leader's advance]"
+  },
+  {
+   "arm": "new",
+   "i": 15,
+   "has": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[COMBAT_ROUND:2]\n[ENEMY_HP:Vessa Thorn|-11]\n\nYou shove past the staggering brute, boots throwing up clods of frozen mud. The hooded archer scrambles backward, white eye wide as your heavy steel bites into shoulder and leather, splintering bone. A ragged scream tears from their throat as red stains bloom across the dirt. Behind you, the slaver in spiked iron roars, iron pommel cracking into your shoulder blade to drive the wind from your chest.\n\n[HP:-2]\n\n[SAY:Theron Wyndfall|sound angry, loud]\"Put him down before he breaks through the line!\" the scarred leader bellows, his heavy boots pounding the road as he closes the gap.\n\n[SUGGEST:Cut down the screaming archer|Spin and parry the spiked brute|Brace your stance into a Shield Wall]"
+  },
+  {
+   "arm": "old",
+   "i": 15,
+   "has": false,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[COMBAT_ROUND:2]\n[ENEMY_HP:Vessa Thorn|-11]\n\nYou shove past the staggering brute, boots digging into the ash as you close the distance in three violent strides. The hooded archer fumbles for a broadhead, but your longsword arcs downward before the string can draw. Steel shears through boiled leather and bites deep into shoulder muscle, showering the pale weed-choked ditch in dark crimson. The archer shrieks, dropping the bow into the mud and stumbling backward with one hand clutching the gushing ruin of their arm. \n\nBehind you, the scarred leader roars an oath and rushes forward, the heavy iron of his falchion whining through the cold smoke to take your neck.\n\n[CHECK:Shield Wall|+2|DC 13|taking the heavy falchion full across your ribs]"
+  }
+ ]
+}

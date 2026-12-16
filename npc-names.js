@@ -143,13 +143,15 @@ function nameMaskText(text){
       if(_nameMaskSpoken&&nameHit(_nameMaskSpoken,n.name))return;
       var toks=String(n.name).replace(/\([^)]*\)/g," ").split(/\s+/).map(function(w){return w.replace(edge,"").replace(/[.*+?^${}()|[\]\\]/g,"\\$&");}).filter(function(w){return !!w;});
       if(!toks.length)return;
-      var alt="(?:"+toks.join("|")+")",label=String(n.seenAs||"").trim()||NAME_MASK_LABEL;
+      var alt="(?:"+toks.join("|")+")",label=nameSeenPhrase(n.seenAs)||NAME_MASK_LABEL;
       s=s.replace(new RegExp("(^|[^"+NAME_LETTER+"])("+alt+"(?:\\s+"+alt+")*)(?!["+NAME_LETTER+"])","g"),function(m,pre,run,at){
         if(!nameHit(run,n.name))return m;
         if(nameIsPlaceSpan(s,at+pre.length,run))return m;
         var outLbl=label;
-        if(/^(?:the|a|an)\s+/i.test(outLbl)&&/\b(?:the|a|an)\s+$/i.test(s.slice(0,at+pre.length)))outLbl=outLbl.replace(/^(?:the|a|an)\s+/i,"");
-        return pre+((at+pre.length===0)?outLbl.charAt(0).toUpperCase()+outLbl.slice(1):outLbl);
+        var before=s.slice(0,at+pre.length);
+        if(/^(?:the|a|an)\s+/i.test(outLbl)&&/\b(?:the|a|an|my|your|his|their|our|its|poor|old|young|big|wounded|dying|dead)\s+$/i.test(before))outLbl=outLbl.replace(/^(?:the|a|an)\s+/i,"");
+        /* row 892: a sentence the mask opens has its capital, in speech too */
+        return pre+((/(?:^|[.!?]["'\u201d\u2019)*_]*\s+|\n\s*)["'\u201c\u2018(*_]*$/.test(before))?outLbl.charAt(0).toUpperCase()+outLbl.slice(1):outLbl);
       });
     })(worldState.npcs[i]);
   }
@@ -204,13 +206,16 @@ function namesObserve(raw,clean,turn){
   return out;
 }
 /* Row 892 (live check 2026-12-15): a description as a sentence uses it. The record holds bare words ("scarred slaver in
-   spiked iron"); handed to the GM bare, they came back bare, as if they were a name. An article is put in front unless
-   the description has one, or opens with a word that takes none. Only the request is worded so: the record is not changed. */
-var NAME_SEEN_OPENS=/^(?:the|a|an|my|your|his|her|their|our|its|one|two|three|four|some|this|that|these|those|someone|somebody)\b|^[^\s]+['\u2019]s\b/i;
+   spiked iron"), and the mask (nameMaskText) wrote them bare into the story, the GM read them back and wrote them bare
+   itself: "scarred slaver in spiked iron coughs dark froth". An article is put in front unless the description has one or
+   opens with a word that takes none. The record is not changed. */
+var NAME_SEEN_OPENS=/^(?:the|a|an|my|your|his|her|their|our|its|some|this|that|these|those|another|several|many|both|each|every|any|all|no|someone|somebody)\b|^(?:one|two|three|four|five|six)\s|^[A-Z][^\s]*['\u2019]s\s/i;
+var NAME_SEEN_POSSESSIVE=/^(?!(?:some|any|every)(?:one|body))[a-z][^\s]*['\u2019]s\s/;
 function nameSeenPhrase(seen){
   var d=String(seen||"").trim();
-  if(!d||NAME_SEEN_OPENS.test(d))return d;
-  return "the "+(/^[A-Z][a-z]/.test(d)?d.charAt(0).toLowerCase()+d.slice(1):d);
+  if(!d||(NAME_SEEN_OPENS.test(d)&&!NAME_SEEN_POSSESSIVE.test(d)))return d;
+  if(/^(?:wearing|carrying|dressed|clad|armed|in|with)\s/i.test(d))return "the one "+d.charAt(0).toLowerCase()+d.slice(1);
+  return "the "+(/^[A-Z][a-z]+[\s-]/.test(d)?d.charAt(0).toLowerCase()+d.slice(1):d);
 }
 /* What the GM is told, every turn of a gated world (volatile half). It also teaches the two tags: they are engine-only
    in the standing doc (tag_table.js TAG_DOC_ENGINE_ONLY), so the stable half is byte-identical. */
