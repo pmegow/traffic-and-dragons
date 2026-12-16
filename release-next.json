@@ -1,6 +1,7 @@
 {
-  "version": "v1.1602",
+  "version": "v1.1603",
   "actions": [
+    "In a fight, companions' rows show conditions and open their sheets, and your orders to companions are followed.",
     "A quest named after the act is filed under the current arc, and slow scenes get new developments instead of early endings.",
     "The Console notes a payment that looks like one a finished quest already made; the gold stays in the purse.",
     "Fewer true scenes refused over equipment told twice or a shared surname; secrets keep their meaning when split.",

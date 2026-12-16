@@ -67,6 +67,21 @@ function fixture() {
         assert.ok(r.story.h >= 200, 'the story pane is ' + r.story.h + 'px tall under the panel');
         if (shots) { fs.mkdirSync(shots, { recursive: true }); await page.screenshot({ path: path.join(shots, view.name + '-allies.png') }); }
       });
+      await test(view.name + ': a companion\'s conditions are read beside their health, inside the panel, and the bars keep their edge', async () => {
+        await page.evaluate(() => { wsNpcByName('Sable Kestrelwick').charSheet.conditions = [{ name: 'Poisoned' }, { name: 'Stunned' }]; updateCombat(); });
+        const r = await rows(), c = await page.evaluate(() => { const e = document.querySelector('#al-rows .ccond'), b = e.getBoundingClientRect(), p = document.getElementById('cpanel').getBoundingClientRect(); return { text: e.textContent, w: b.width, h: b.height, cut: e.scrollWidth - e.clientWidth, right: p.right - b.right, n: document.querySelectorAll('#al-rows .ccond').length }; });
+        assert.equal(c.n, 1); assert.equal(c.text, 'Poisoned, Stunned'); assert.ok(c.w > 40 && c.h > 6 && c.cut <= 1, 'it can be read whole: ' + JSON.stringify(c)); assert.ok(c.right >= 0, 'and runs off the panel: ' + JSON.stringify(c));
+        assert.ok(Math.abs(r.allies[0].bar.x - r.allies[2].bar.x) <= 1 && r.allies[0].bar.w > 20, 'its bar is ' + JSON.stringify(r.allies[0].bar));
+        if (shots) await page.screenshot({ path: path.join(shots, view.name + '-conditions.png') });
+      });
+      await test(view.name + ': a tap on a companion\'s row opens that companion\'s sheet, and so does Enter on the name', async () => {
+        const open = () => page.evaluate(() => { const m = document.getElementById('npc-modal'), t = m ? m.textContent : ''; if (m) m.remove(); return t; });
+        const tap = sel => page.locator(sel).click();
+        await tap('#al-rows .crow:nth-child(1) .hbw'); assert.match(await open(), /Sable Kestrelwick/, 'the bar of the row');
+        await tap('#al-rows .crow:nth-child(2)'); assert.match(await open(), /Brakka/, 'a downed companion');
+        await page.evaluate(() => { const n = document.querySelector('#al-rows .crow:nth-child(3) .cname'); n.focus(); if (document.activeElement !== n) throw new Error('the name takes no focus'); n.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })); }); assert.match(await open(), /Old Wen/);
+        await page.evaluate(() => { updateCombat(); }); await tap('#al-rows .crow:nth-child(1) .cname'); assert.match(await open(), /Sable/, 'and after the panel is painted again, once');
+      });
       await test(view.name + ': a hit on a companion moves its bar at the next paint; a companion who leaves the party leaves the panel', async () => {
         await page.evaluate(() => { wsNpcByName('Sable Kestrelwick').charSheet.hp = 5; updateCombat(); });
         let r = await rows(); assert.equal(r.allies[0].hp, '5/20');

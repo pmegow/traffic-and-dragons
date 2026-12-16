@@ -115,5 +115,33 @@ test('the panel: updateCombat paints the allies under the player row and measure
   assert.ok(read('index.html').indexOf('<div id="al-rows"></div></div>') >= 0, 'the combat panel has no place for the allies');
 });
 
+test('the GM: an order from the player wins, the others act on their own (owner 2026-12-15)', () => {
+  fight(); companion('Sable', 14, 20); companion('Brakka', 7, 12);
+  const l = combatAlliesLine();
+  assert.match(l, /You decide what each does, but an order wins: when the player's message tells one of them what to do, that one does exactly that this round, and the others act on their own\./);
+  assert.ok(l.indexOf('ACTS every round') < l.indexOf('an order wins'), 'after the rule that they act');
+});
+
+test('the panel: a companion\'s conditions stand with their health, as text; the GM\'s line does not change (owner 2026-12-15)', () => {
+  fight(); const s = companion('Sable', 14, 20); companion('Brakka', 0, 12, { sheet: { conditions: [{ name: 'Broken <i>arm</i>' }] } });
+  const line = combatAlliesLine();
+  s.conditions = [{ name: 'Poisoned', effect: 'x' }, null, { name: '  ' }, 'Stunned', { name: 'Blessed' }];
+  const a = combatAllies();
+  assert.deepEqual(a[0].conditions, ['Poisoned', 'Stunned', 'Blessed']); assert.deepEqual(a[1].conditions, ['Broken <i>arm</i>']);
+  assert.equal(combatAlliesLine(), line, 'the GM reads conditions on the party sheets');
+  const html = combatAllyRowsHtml(a);
+  assert.match(html, /14\/20<\/span><span class='ccond' title='Poisoned, Stunned, Blessed'>Poisoned, Stunned, Blessed<\/span>/);
+  assert.match(html, /down<\/span><span class='ccond'[^>]*>Broken &lt;i&gt;arm/, 'a downed companion\'s too, and never as markup'); assert.equal(html.indexOf('<i>'), -1);
+  delete s.conditions; assert.equal(combatAllies()[0].conditions, undefined); assert.equal(combatAllyRowsHtml([combatAllies()[0]]).indexOf('ccond'), -1, 'none: nothing is shown');
+});
+
+test('the panel: a row names its companion for the tap, and the name is a button for the keyboard', () => {
+  fight(); companion("Sa'ble \"K\"", 14, 20); companion('Brakka', 0, 12);
+  const html = combatAllyRowsHtml(combatAllies());
+  assert.equal(html.split(" data-ally='").length - 1, 2, 'a downed companion has a sheet too');
+  assert.equal(html.split("class='cname al' role='button' tabindex='0'").length - 1, 2);
+  assert.ok(html.indexOf("data-ally='" + escHtml("Sa'ble \"K\"") + "'") >= 0);
+});
+
 if (only && !ran) { console.error('matched 0 tests for ' + JSON.stringify(only)); process.exit(1); }
 if (!process.exitCode) console.log('ALL GREEN — ' + passed + ' #877 companions in combat assertions');

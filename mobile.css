@@ -1,7 +1,7 @@
 /* Responsive presentation: a shared side drawer and compact phone chrome over the existing panels. */
 .mobile-only{display:none}
-.cname.en[role=button]{cursor:pointer;text-decoration:underline;text-decoration-color:var(--brd);text-underline-offset:3px}
-.cname.en[role=button]:focus-visible{outline:1px solid var(--acc);outline-offset:1px}
+.cname.en[role=button],.cname.al[role=button]{cursor:pointer;text-decoration:underline;text-decoration-color:var(--brd);text-underline-offset:3px}
+.cname.en[role=button]:focus-visible,.cname.al[role=button]:focus-visible{outline:1px solid var(--acc);outline-offset:1px}
 #enemy-modal>div{max-height:85dvh;overflow:auto}
 /* #796: the card's x. Sticky inside the card's own scroll box, so it keeps its corner while the card scrolls; the row
    has no height, so it takes no room from the title. The sticky offset is measured from inside the

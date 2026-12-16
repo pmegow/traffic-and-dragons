@@ -2289,6 +2289,8 @@ function _itemServe(ov,base){
    combatCompanions(): what the GM is TOLD (review of 7511a00b): the spotlight is a display pointer and never reaches the prompt
    (MP-P2), so this list never reads it; the hero is never on it; a character another player plays (isPC) is left out, because
    that player says what it does. */
+/* The names of a sheet's conditions, for the panel alone (owner 2026-12-15): the GM reads them on the party sheets. */
+function combatAllyConditions(s){return ((s&&Array.isArray(s.conditions)&&s.conditions)||[]).map(function(c){return String((c&&typeof c==="object"?c.name:c)||"").trim();}).filter(Boolean);}
 function combatAllyRow(name,s){var hp=Number(s&&s.hp)||0,mx=Number(s&&s.maxHp)||0;return {name:String(name||""),hp:hp,maxHp:mx,down:hp<=0};}
 function combatCompanions(){
   var out=[],list=presentCompanions(),i;
@@ -2299,6 +2301,7 @@ function combatAllies(){
   var out=[],pc=activePlayer(),hero=(typeof worldState!=="undefined"&&worldState)?worldState.character:null,list=presentCompanions(),i;
   if(hero&&pc&&pc!==hero)out.push(combatAllyRow(hero.name,hero));
   for(i=0;i<list.length;i++)if(list[i].charSheet!==pc)out.push(combatAllyRow(list[i].name,list[i].charSheet));
+  for(i=0;i<out.length;i++){var cs=combatAllyConditions(out[i].name===(hero&&hero.name)?hero:(wsNpcByName(out[i].name)||{}).charSheet);if(cs.length)out[i].conditions=cs;}
   return out;
 }
 /* The line the COMBAT ACTIVE block carries under its enemies (api.js; the volatile half). "" with no companion the GM acts for, so a
@@ -2307,16 +2310,17 @@ function combatAllies(){
 function combatAlliesLine(){
   var a=combatCompanions(),i,parts=[];if(!a.length)return "";
   for(i=0;i<a.length;i++)parts.push(a[i].name+" ("+(a[i].down?"down, ":"")+"HP "+a[i].hp+"/"+a[i].maxHp+")");
-  return "Fighting beside the player: "+parts.join(", ")+" \u2014 each one still standing ACTS every round, in character, from their own sheet under PARTY MEMBER SHEETS: in the reply that narrates a round, say what each does and file what it changes ([ENEMY_HP:], the COMPANION_* tags)."
+  return "Fighting beside the player: "+parts.join(", ")+" \u2014 each one still standing ACTS every round, in character, from their own sheet under PARTY MEMBER SHEETS: in the reply that narrates a round, say what each does and file what it changes ([ENEMY_HP:], the COMPANION_* tags). You decide what each does, but an order wins: when the player's message tells one of them what to do, that one does exactly that this round, and the others act on their own."
     +((typeof playerRollsDice!=="undefined"&&playerRollsDice)?" A reply that is only a [CHECK:] request narrates no one: they act in your reply to the roll.":"")+"\n";
 }
 /* The combat panel's rows for them (ui-panels.js updateCombat paints this under the player row): the foes' own row markup, the
-   name as text, a member at 0 HP dimmed with no bar. PARTY_MAX bounds the list at three. */
+   name as text, a member at 0 HP dimmed with no bar. PARTY_MAX bounds the list at three. Conditions stand beside the
+   health, and a row opens its companion's sheet (combatAlliesWire, ui-panels.js): owner 2026-12-15. */
 function combatAllyRowsHtml(allies){
   var h="",i;
-  for(i=0;i<(allies||[]).length;i++){var a=allies[i];
-    if(a.down)h+="<div class='crow' style='opacity:.45'><span class='cname al'>"+escHtml(a.name)+"</span><span class='hpt' style='width:auto'>down</span></div>";
-    else h+="<div class='crow'><span class='cname al' title='"+escHtml(a.name)+" \u2014 fighting beside you'>"+escHtml(a.name)+"</span><div class='hbw'><div class='hb ab' style='width:"+Math.max(0,Math.min(100,Math.round((a.hp/(a.maxHp||a.hp||1))*100)))+"%'></div></div><span class='hpt'>"+a.hp+"/"+(a.maxHp||a.hp)+"</span></div>";}
+  for(i=0;i<(allies||[]).length;i++){var a=allies[i],who=" data-ally='"+escHtml(a.name)+"'",btn=" role='button' tabindex='0'",cl=(a.conditions||[]).join(", "),cond=cl?"<span class='ccond' title='"+escHtml(cl)+"'>"+escHtml(cl)+"</span>":"";
+    if(a.down)h+="<div class='crow' style='opacity:.45'"+who+"><span class='cname al'"+btn+">"+escHtml(a.name)+"</span><span class='hpt' style='width:auto'>down</span>"+cond+"</div>";
+    else h+="<div class='crow'"+who+"><span class='cname al'"+btn+" title='"+escHtml(a.name)+" \u2014 fighting beside you'>"+escHtml(a.name)+"</span><div class='hbw'><div class='hb ab' style='width:"+Math.max(0,Math.min(100,Math.round((a.hp/(a.maxHp||a.hp||1))*100)))+"%'></div></div><span class='hpt'>"+a.hp+"/"+(a.maxHp||a.hp)+"</span>"+cond+"</div>";}
   return h;
 }
 function presentCompanions(){var a=(typeof livingPartyCompanions==="function")?livingPartyCompanions():[];return a.filter(function(n){return !(n.charSheet&&n.charSheet.splitLoc&&n.charSheet.splitLoc.location);});}

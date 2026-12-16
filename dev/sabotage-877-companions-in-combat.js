@@ -11,6 +11,9 @@ var LIST = "the panel's list: living companions with a sheet who are present",
     SOLO = "the GM: a hero alone gets the block byte for byte as before",
     ROLL = "the GM: while the player rolls, the line says a reply that only asks for a roll narrates no one",
     ROWS = "the panel: one row per ally, name escaped, the bar at its share",
+    ORDER = "the GM: an order from the player wins",
+    COND = "the panel: a companion's conditions stand with their health",
+    TAP = "the panel: a row names its companion for the tap",
     PAINT = "the panel: updateCombat paints the allies under the player row";
 var rc = 0;
 
@@ -64,13 +67,18 @@ rc |= sabotage.prove({ file: "helpers.js", command: SUITE, only: P, cases: [
     replace: "+escHtml(a.name)+\" \\u2014 fighting beside you'>\"+a.name+\"</span>",
     mustFail: P + ROWS },
   { label: "a downed companion keeps a bar",
-    find: "    if(a.down)h+=\"<div class='crow' style='opacity:.45'><span class='cname al'>\"+escHtml(a.name)+\"</span><span class='hpt' style='width:auto'>down</span></div>\";\n    else h+=",
+    find: "    if(a.down)h+=\"<div class='crow' style='opacity:.45'\"+who+\"><span class='cname al'\"+btn+\">\"+escHtml(a.name)+\"</span><span class='hpt' style='width:auto'>down</span>\"+cond+\"</div>\";\n    else h+=",
     replace: "    h+=",
     mustFail: P + ROWS },
   { label: "a sheet with no maximum prints its health over zero",
-    find: "<span class='hpt'>\"+a.hp+\"/\"+(a.maxHp||a.hp)+\"</span></div>\";}",
-    replace: "<span class='hpt'>\"+a.hp+\"/\"+a.maxHp+\"</span></div>\";}",
-    mustFail: P + ROWS }
+    find: "<span class='hpt'>\"+a.hp+\"/\"+(a.maxHp||a.hp)+\"</span>\"+cond+\"</div>\";}",
+    replace: "<span class='hpt'>\"+a.hp+\"/\"+a.maxHp+\"</span>\"+cond+\"</div>\";}",
+    mustFail: P + ROWS },
+  { label: "an order from the player is not said to win", find: " You decide what each does, but an order wins: when the player's message tells one of them what to do, that one does exactly that this round, and the others act on their own.", replace: "", mustFail: P + ORDER },
+  { label: "the panel is told no conditions", find: "if(cs.length)out[i].conditions=cs;", replace: "", mustFail: P + COND },
+  { label: "a condition is written into the panel as markup", find: "'>\"+escHtml(cl)+\"</span>\":\"\";", replace: "'>\"+cl+\"</span>\":\"\";", mustFail: P + COND },
+  { label: "a downed companion's conditions are not shown", find: "style='width:auto'>down</span>\"+cond+", replace: "style='width:auto'>down</span>\"+", mustFail: P + COND },
+  { label: "a row does not say whose it is", find: "who=\" data-ally='\"+escHtml(a.name)+\"'\"", replace: "who=\"\"", mustFail: P + TAP }
 ] });
 
 rc |= sabotage.prove({ file: "api.js", command: SUITE, only: P, cases: [
@@ -104,6 +112,10 @@ rc |= sabotage.prove({ file: "ui-panels.js", command: BROWSER, cases: [
     find: "      for(_mi=0;_mi<allies.length;_mi++)_mn.push(allies[_mi].name);/* #877: an ally's bar starts where every other bar does */\n",
     replace: "",
     mustFail: B + "phone: every bar starts on one edge" }
+] });
+rc |= sabotage.prove({ file: "ui-panels.js", command: BROWSER, cases: [
+  { label: "in the page, a tap opens nothing", find: "  al.addEventListener(\"click\",open);\n", replace: "", mustFail: B + "phone: a tap on a companion's row opens" },
+  { label: "in the page, the keyboard opens nothing", find: "if(e.key===\"Enter\"||e.key===\" \")open(e);});\n}\nfunction updateCombat", replace: "});\n}\nfunction updateCombat", mustFail: B + "phone: a tap on a companion's row opens" }
 ] });
 rc |= sabotage.prove({ file: "index.html", command: BROWSER, cases: [
   { label: "in the page, the allies are painted above the player row",

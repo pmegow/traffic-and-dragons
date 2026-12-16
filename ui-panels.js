@@ -487,6 +487,18 @@ function updateSpPanel(){
   else if(_ap===worldState.character)h+="<button onclick='restFromButton()' style='width:100%;margin-top:6px;padding:5px;font-size:10px;font-family:var(--font);background:var(--bg3);border:1px solid var(--brd2);border-radius:var(--r);color:var(--t2);cursor:pointer;'>Rest (restore mana)</button>";
   document.getElementById("sp-list").innerHTML=h;
 }
+/* #877 (owner 2026-12-15): a tap on a companion's row in a fight, or Enter on the name, opens that sheet. One listener on
+   the box the rows are painted in; wired once (wireButtons). */
+function combatAlliesWire(){
+  var al=document.getElementById("al-rows");if(!al)return;
+  function open(e){
+    var row=e.target&&e.target.closest?e.target.closest(".crow[data-ally]"):null,name=row&&row.getAttribute("data-ally");if(!name)return;
+    e.preventDefault();
+    if(worldState&&worldState.character&&worldState.character.name===name)showCharSheet();else showNpcSheet(name);
+  }
+  al.addEventListener("click",open);
+  al.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" ")open(e);});
+}
 function updateCombat(){
   // UA26 multi-foe panel (MULTI_ENEMY_COMBAT §5): one compact row per foe, living first; down
   // foes struck through + dimmed, no bar; cap 4 rows + "+N more" (mobile #cpanel is shallow).
