@@ -34727,7 +34727,7 @@ t("genderLabel: F→Female, NB→Non-binary, else Male (incl. unset)",function()
     return by868("I4").holder==="Hilde"&&!by868("I4").equipped;
   });
   t("#893 a reply that equips one copy through two tags is one change; a contradiction, another holder or a second spend is still refused",function(){
-    var say="You eat two of the travel rations and raise the lamp. ",act="I eat two travel rations and raise the lamp.",U="[ITEM_OP:update|I4|hero|equipped|on]",E="[EQUIPPED:hero|Cloud lamp|on]",i,q,c,raw,before;
+    var say="You eat two of the travel rations and raise the lamp. ",act="I eat two travel rations, raise the lamp and rename the Cloud lamp Sky lamp.",U="[ITEM_OP:update|I4|hero|equipped|on]",E="[EQUIPPED:hero|Cloud lamp|on]",i,q,c,raw,before;
     var same=[U+E,E+U,U+U,E+E,"[ITEM_OP:equip|I4|hero|on]"+E,U+"[WORN:hero|Cloud lamp|worn]",U+"\n\nLater it still glows. "+E,U+E+"[ITEM_OP:use|I1|2]"];
     for(i=0;i<same.length;i++){
       pack868();q=prepareStoryCustody(say+same[i],act);
@@ -34738,16 +34738,18 @@ t("genderLabel: F→Female, NB→Non-binary, else Male (incl. unset)",function()
     }
     pack868();op868("equip|I4|hero|on");q=prepareStoryCustody("You douse the lamp. [ITEM_OP:update|I4|hero|equipped|off][EQUIPPED:hero|Cloud lamp|off]","I douse the lamp.");applyMuts(q.text,{deferSave:true});
     if(by868("I4").equipped)return "off twice is not off";
-    var bad=[U+"[EQUIPPED:hero|Cloud lamp|off]","[EQUIPPED:hero|Cloud lamp|off]"+U,U+"[EQUIPPED:hero|Cloud lamp|off]"+E,"[ITEM_OP:update|I4|Hilde|equipped|on]"+E,U+"[ITEM_OP:move|I4|hero|Hilde]","[ITEM_OP:use|I1|2][ITEM_OP:use|I1|2]"];
+    var bad=[U+"[EQUIPPED:hero|Cloud lamp|off]","[EQUIPPED:hero|Cloud lamp|off]"+U,U+"[EQUIPPED:hero|Cloud lamp|off]"+E,"[ITEM_OP:update|I4|Hilde|equipped|on]"+E,U+"[ITEM_OP:move|I4|hero|Hilde]","[ITEM_OP:use|I1|2][ITEM_OP:use|I1|2]",E+"[ITEM_OP:update|I4|Hilde|equipped|on]","[ITEM_OP:update|I4|hero|name|Sky lamp][ITEM_OP:update|I4|hero|name|Sky lamp]"];
     for(i=0;i<bad.length;i++){
       pack868();raw=say+bad[i];before=JSON.stringify(worldState);c=null;
       try{prepareStoryCustody(raw,act);}catch(x){if(!x.custody)throw x;c=x;}
       if(!c)return "accepted: "+bad[i];
-      if((i<3||i===5)&&!/duplicate operation/.test(c.message))return "refused for another reason: "+bad[i]+": "+c.message;
+      if((i<3||i>4)&&!/duplicate operation/.test(c.message))return "refused for another reason: "+bad[i]+": "+c.message;
       if(JSON.stringify(worldState)!==before)return "a refused reply changed the campaign: "+bad[i];
     }
     pack868();q=prepareStoryCustody("You lift the lamp and the rubbing. "+U+"[EQUIPPED:hero|Charcoal rubbing|on]","I lift both.");applyMuts(q.text,{deferSave:true});
-    return by868("I4").equipped&&by868("I2").equipped?true:"two copies were folded into one";
+    if(!by868("I4").equipped||!by868("I2").equipped)return "two copies were folded into one";
+    pack868();op868("move|I4|hero|Hilde");q=prepareStoryCustody("Hilde raises the lamp. [EQUIPPED:Hilde|Cloud lamp|on][ITEM_OP:update|I4|Hilde|equipped|on]","I ask Hilde to raise the lamp.");applyMuts(q.text,{deferSave:true});
+    return by868("I4").equipped&&by868("I4").holder==="Hilde"?true:"a companion's change told twice is not applied";
   });
   t("#868 a nonparty holder cannot be looted on mention or from another scene",function(){
     pack868();startNodeStamp();worldState.npcs.push({name:"Rowan"});op868("move|I4|hero|Rowan");
