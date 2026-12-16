@@ -38819,6 +38819,16 @@ t("#527(15) own speaker stays exempt and current memories remain available",func
     if(TAG_DOC_ENGINE_ONLY.indexOf("NPC_NAMED")<0||TAG_DOC_ENGINE_ONLY.indexOf("NPC_SEEN_AS")<0)return "both tags are engine-only";
     return buildStateTagsDoc()===d0&&d0.indexOf("NPC_NAMED")<0&&d0.indexOf("NPC_SEEN_AS")<0?true:"the standing doc must not carry them";
   });
+  t("#892 a description is given to the GM the way a sentence uses it, with its article - the live check read 'scarred slaver in spiked iron grunts' - in the block and in the correction",function(){
+    names786();var far=wsNpcByName("Farren Rushmere"),b,n,i,pairs=[["scarred slaver in spiked iron","the scarred slaver in spiked iron"],["the heron-crested guard","the heron-crested guard"],["a hooded woman","a hooded woman"],["An old man","An old man"],["your brother's killer","your brother's killer"],["two robed twins","two robed twins"],["  Tall guard ","the tall guard"],["","" ]];
+    for(i=0;i<pairs.length;i++)if(nameSeenPhrase(pairs[i][0])!==pairs[i][1])return "'"+pairs[i][0]+"' gave '"+nameSeenPhrase(pairs[i][0])+"'";
+    far.seenAs="scarred slaver in spiked iron";b=buildNamesBlock();
+    if(b.indexOf("Farren Rushmere (write: the scarred slaver in spiked iron)")<0)return "block: "+b;
+    if(b.indexOf("with its article")<0)return "the rule says how a description is used: "+b;
+    quiet(function(){namesObserve(T4_786,T4_786,4);});n=buildNameSlipNote();
+    if(n.indexOf("write: the scarred slaver in spiked iron")<0)return "note: "+n;
+    return far.seenAs==="scarred slaver in spiked iron"?true:"the record changed";
+  });
   t("#786 buildNameSlipNote fires once, names the character, the word and the description, teaches both tags, and is registered",function(){
     names786();wsNpcByName("Farren Rushmere").seenAs="the heron-crested guard";
     quiet(function(){namesObserve(T4_786,T4_786,4);});

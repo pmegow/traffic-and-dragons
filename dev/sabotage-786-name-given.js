@@ -69,6 +69,15 @@ rc|=sabotage.prove({file:"npc-names.js",command:CMD,cases:[
   {label:"#786 the description is ignored - every name reads 'the stranger'",find:"label=String(n.seenAs||\"\").trim()||NAME_MASK_LABEL;",replace:"label=NAME_MASK_LABEL;",mustFail:MASK},
   {label:"#786 a met character with no description is never asked for one",find:"(typeof npcDiscovered===\"function\"&&npcDiscovered(n,null)?",replace:"(false?",mustFail:ASKS}
 ]});
+var SEEN="#892 a description is given to the GM the way a sentence uses it";
+rc|=sabotage.prove({file:"npc-names.js",command:CMD,cases:[
+  {label:"#892 the block hands the GM the bare words",find:"(write: \"+nameSeenPhrase(n.seenAs)+\")",replace:"(write: \"+n.seenAs+\")",mustFail:SEEN},
+  {label:"#892 a description that has its article gets a second",find:"  if(!d||NAME_SEEN_OPENS.test(d))return d;",replace:"  if(!d)return d;",mustFail:SEEN},
+  {label:"#892 the rule does not say a description is no name",find:", and as a description: with its article, never bare as if it were a name: ",replace:": ",mustFail:SEEN}
+]});
+rc|=sabotage.prove({file:"api.js",command:CMD,cases:[
+  {label:"#892 the correction hands the GM the bare words",find:"; write: \"+nameSeenPhrase(n.seenAs):",replace:"; write: \"+n.seenAs:",mustFail:SEEN}
+]});
 rc|=sabotage.prove({file:"game.js",command:CMD,cases:[
   {label:"#786 a button prints the name",find:"    if(typeof nameMaskText===\"function\")acts=acts.map(function(a){return nameMaskText(a);});",replace:"    ",mustFail:MASK}
 ]});

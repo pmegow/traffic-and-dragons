@@ -500,6 +500,43 @@ test('a locked fact is confirmed only by a sentence that states it; any other co
   assert.equal(fact(knowledgeJudgedDraft(worldState, SHOWN, [row(TRAIL, 'confirmed', SHOWN_BARE)], 9, true), TRAIL).observers.hero.state, 'confirmed', 'once its arc is open the same row confirms');
 });
 
+/* Row 890 (live check 2026-12-15): the real model confirmed "Orris is dead" from "not for a dead man's sluice", five
+   scenes before anyone found Orris. The fact is open, so no rule tied the quoted sentence to it. The scene that truly
+   establishes it names Orris; the one with the figure of speech does not. */
+const SLUICE_Q = 'It was for honest freight, not for a dead man\'s sluice.';
+const SLUICE = 'Devrin tugs at his cuff. "' + SLUICE_Q + '"';
+test('row 890: an open fact that names someone of the cast is confirmed only by a scene that names or describes that person; else it is a suspicion', () => {
+  const orris = extra => { setup(); worldState.npcs.push(Object.assign({ name: 'Orris Vale' }, extra)); };
+  const state = (prose, q, st) => fact(knowledgeJudgedDraft(worldState, prose, [row(DEAD, st || 'confirmed', q)], 9, true), DEAD).observers.hero.state;
+  orris();
+  assert.equal(state(SLUICE, SLUICE_Q), 'suspected', 'the field case: a figure of speech in a scene that never mentions Orris');
+  assert.equal(state(PULSE + ' "It is Orris," Brix says.', QUOTE), 'confirmed', 'the pulse check in a scene that names Orris, though the quoted sentence does not');
+  assert.equal(state(PULSE + ' "It is Vale," Brix says.', QUOTE), 'confirmed', 'any identifying word of the name');
+  assert.equal(state(PULSE + ' Orrisford lies across the river.', QUOTE), 'suspected', 'a longer word is not the name');
+  assert.equal(state(SLUICE, SLUICE_Q, 'suspected'), 'suspected'); assert.equal(state(SLUICE, SLUICE_Q, 'observed'), 'observed', 'a weaker state is kept as answered');
+  orris({ seenAs: 'the old archivist' });
+  assert.equal(state(PULSE, QUOTE), 'confirmed', 'a person the story has not named is there by the description on record');
+  assert.equal(state(SLUICE, SLUICE_Q), 'suspected');
+  /* a fact about a thing is not touched, and neither is one about the hero, whom the scene calls you */
+  setup(true); worldState.npcs.push({ name: 'Orris Vale' });
+  assert.equal(fact(knowledgeJudgedDraft(worldState, SHOWN, [row(TRAIL, 'confirmed', SHOWN_BARE)], 9, true), TRAIL).observers.hero.state, 'confirmed');
+  /* the permit reads the same answer as the record: what is only a suspicion permits nothing but its own sentence */
+  orris(); const both = SLUICE, f = fact(worldState.knowledge, DEAD);
+  assert.equal(knowledgeJudged(worldState, worldState.knowledge, both, cleanTxt(both), [row(DEAD, 'confirmed', SLUICE_Q)], f), false);
+  const named = PULSE + ' "It is Orris," Brix says.';
+  assert.equal(knowledgeJudged(worldState, worldState.knowledge, named, cleanTxt(named), [row(DEAD, 'confirmed', QUOTE)], f), true);
+  assert.match(KNOWLEDGE_JUDGE_PROMPT, /about the very person or thing the fact is about/, 'and the request says so');
+});
+
+test('row 891: the judge is told whom a secret that opens with a pronoun is about', () => {
+  setup(); worldState.knowledge.facts.push({ uuid: 'u1', ref: 'F90', fact: 'He keeps the vault key in his boot.', shows: '', source: { kind: 'npc', name: 'Brix', index: 0 }, gate: null, claim: null, links: [], observers: {} },
+    { uuid: 'u2', ref: 'F91', fact: 'Brix keeps two ledgers.', shows: '', source: { kind: 'npc', name: 'Brix', index: 1 }, gate: null, claim: null, links: [], observers: {} });
+  const sent = JSON.parse(knowledgeJudgeAsk(worldState, knowledgeJudgeOwed(worldState), PULSE).user).facts;
+  assert.deepEqual(sent.filter(x => x.ref === 'F90')[0], { ref: 'F90', fact: 'He keeps the vault key in his boot.', about: 'Brix' });
+  assert.deepEqual(sent.filter(x => x.ref === 'F91')[0], { ref: 'F91', fact: 'Brix keeps two ledgers.' }, 'a fact that names its subject needs none');
+  assert.match(KNOWLEDGE_JUDGE_PROMPT, /some with about: whom its he or she is/);
+});
+
 /* Review of 46567421 (row 882, W2). The held-facts block never read the registry: after a held fact was confirmed the
    prompt said both "F2 CONFIRMED" and "HELD until its arc opens". */
 test('review W2: a held fact the hero has confirmed is no longer ordered held; one only suspected, and every other held fact, still is', () => {

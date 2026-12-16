@@ -132,6 +132,15 @@ test('every claim is checked mechanically; a record whose claims fail is kept wh
   const capped = splitWith(CLAIMS); assert.match(capped.kept[0].why, /registry is full/, 'a split that would not fit is not started'); assert.equal(fact(capped.draft, MARA).fact, WHOLE);
 });
 
+test('row 891: a claim never turns a secret round: no denial is added, and the record\'s own denial is not dropped', () => {
+  setup(); const f = fact(worldState.knowledge, MARA);
+  assert.equal(knowledgeSplitClaims(f, CLAIMS), '');
+  assert.equal(knowledgeSplitClaims(f, ['Mara Voss had not forged the harbour ledger for the guild.'].concat(CLAIMS.slice(1))), 'claim denies what the record states');
+  const pact = { fact: 'The boundary was built to permit willing exchange, not to make the mortal a prisoner or turn a royal marriage into a necessity.', source: { kind: 'npc', name: 'The Willow Mother' }, links: [] };
+  assert.equal(knowledgeSplitClaims(pact, ['The boundary was built to permit willing exchange.', 'The boundary was not built to make the mortal a prisoner.']), '');
+  assert.equal(knowledgeSplitClaims(pact, ['The boundary was built to permit willing exchange.', 'The boundary was built to make the mortal a prisoner.']), 'claims leave out what the record denies');
+});
+
 test('the envelope is read whole or refused: nothing is marked and nothing changes', () => {
   setup(); const owed = knowledgeSplitOwed(worldState.knowledge), before = JSON.stringify(worldState.knowledge);
   const good = answer([{ ref: MARA, claims: CLAIMS }]);
@@ -207,6 +216,54 @@ test('review 884: the private review files a clause only where its own sentence 
   ['By night the smith supplies the enemy.', 'the smith supplies the enemy', 'Devrin plans to counterfeit a treaty annex.', 'Captain Halvard Dorn commands the watch.']
     .forEach(q => assert.equal(filed(q), true, 'still filed: ' + q));
   assert.match(read('knowledge.js'), /Never quote a piece of a sentence that the rest of the sentence calls false, doubts or reports as a belief\./, 'the request says so');
+});
+
+/* Row 891 (live check 2026-12-15): the private review quotes a clause as it stands, so 5 of the 21 it filed for two
+   bundled stories open with a pronoun ("His daughter is missing."). Read alone, nobody can tell who is meant: not the
+   GM, not the judge. The name stands in the note the clause was cut from. */
+const NOTE = 'King Stillwater initially suspects a forest spy. His daughter is missing; another sealed message blames Glimmerveil. He lends the Fae Loop to help find Willow.';
+function pronoun(clause, note) {
+  setup(); worldState.skeleton.acts[0].arcs[0].dnaHint = note || NOTE;
+  const input = knowledgeSourceWindow(worldState);
+  worldState.knowledge = knowledgeExtract(worldState, input, { facts: [{ source: input.findIndex(r => r.text === (note || NOTE)), quote: clause }] });
+  worldState.knowledge.facts.forEach(f => { if (f.ref === MARA) f.intake = 'whole'; });
+  return worldState.knowledge.facts.filter(f => f.source && f.source.quote === clause)[0];
+}
+const named = (f, claims) => knowledgeSplitRead(worldState, answer([{ ref: f.ref, claims: claims }]), null, knowledgeSplitOwed(worldState.knowledge));
+test('row 891: a clause of the private review that opens with a pronoun is asked about once, with the note it stands in, and takes the name that note gives', async () => {
+  let f = pronoun('His daughter is missing'); assert.ok(f, 'the fixture files the clause');
+  assert.equal(knowledgeUnnamed(f), true); assert.equal(knowledgeUnnamed({ fact: SHORT, source: { kind: 'npc', name: 'Old Tam' }, links: [] }), false, 'a character\'s own secret says whose it is');
+  assert.equal(knowledgeUnnamed({ fact: 'The mine road is sealed.', source: { kind: 'extracted', path: 'premise' }, links: [] }), false);
+  assert.deepEqual(owedRefs(), [f.ref]);
+  const calls = [], real = global.callGM;
+  try {
+    global.callGM = async user => { calls.push(JSON.parse(user)); return answer([{ ref: f.ref, claims: ['King Stillwater\'s daughter is missing.'] }]); };
+    assert.equal(await knowledgeSplitSettle(worldState, memory), true);
+    assert.deepEqual(calls[0], { records: [{ ref: f.ref, text: 'His daughter is missing', context: NOTE }] });
+    const now = fact(worldState.knowledge, f.ref);
+    assert.equal(now.fact, 'King Stillwater\'s daughter is missing.'); assert.equal(now.source.whole, 'His daughter is missing'); assert.equal(now.source.path, f.source.path, 'it keeps its source, so its gate');
+    assert.equal(now.intake, 'part'); assert.equal(worldState.knowledge.facts.filter(x => /daughter/.test(x.fact)).length, 1);
+    assert.equal(await knowledgeSplitSettle(worldState, memory), false); assert.equal(calls.length, 1, 'once');
+  } finally { global.callGM = real; }
+  assert.match(KNOWLEDGE_SPLIT_PROMPT, /context/);
+});
+
+test('row 891: the name must come from the note, and nothing else may be added or left out; a clause that cannot be named is kept as it is', () => {
+  const kept = (claims, why) => { const f = pronoun('His daughter is missing'), r = named(f, claims); assert.equal(r.ok, true); assert.deepEqual(r.split, [], claims.join(' / ')); assert.deepEqual(r.kept, [{ ref: f.ref, why: why }]);
+    assert.equal(fact(r.draft, f.ref).fact, 'His daughter is missing'); assert.equal(fact(r.draft, f.ref).intake, 'whole'); };
+  kept(['King Grist\'s daughter is missing.'], 'claim adds what the record does not say');
+  kept(['His daughter is missing.'], 'claim does not name its subject');
+  kept(['King Stillwater\'s daughter is missing and another sealed message blames Glimmerveil.'], 'claim adds what the record does not say');
+  kept(['King Stillwater suspects a forest spy.'], 'claims leave out too much of the record');
+  kept(['King Stillwater has a daughter.'], 'claims leave out too much of the record');
+  kept(['The daughter is missing.'], 'claim does not name its subject');
+  kept(['King Stillwater\'s daughter is not missing.'], 'claim denies what the record states');
+  /* the same words in a note that is gone (an edited skeleton) name nobody */
+  const f = pronoun('His daughter is missing'); delete worldState.skeleton.acts[0].arcs[0].dnaHint;
+  assert.deepEqual(owedRefs(), [], 'no note, nothing to ask'); assert.equal(fact(worldState.knowledge, f.ref).fact, 'His daughter is missing');
+  /* a thing is named the same way */
+  const g = pronoun('It was sealed with warm copper', 'The green annex lies under the wool. It was sealed with warm copper.'), r = named(g, ['The green annex was sealed with warm copper.']);
+  assert.deepEqual(r.split, [g.ref]); assert.equal(fact(r.draft, g.ref).fact, 'The green annex was sealed with warm copper.');
 });
 
 test('wiring: the registry is prepared before play, the split follows the private review, and an existing campaign is asked at its next turn', async () => {

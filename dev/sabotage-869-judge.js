@@ -20,6 +20,8 @@ var T1 = P + "the gap this closes: the word lists see no discovery in a pulse ch
   T8 = P + "what is sent: the facts the hero has not confirmed, those at risk first, the eligible before the locked, within the caps; never a durable id",
   /* owner 2026-12-15: a discovery the player was shown is recorded while its fact is locked */
   TSHOWN = P + "a discovery the player was shown is recorded while its fact is locked: asked after the eligible facts, filed only after the scene is shown, and it permits nothing before",
+  T890 = P + "row 890: an open fact that names someone of the cast is confirmed only by a scene that names or describes that person; else it is a suspicion",
+  T891 = P + "row 891: the judge is told whom a secret that opens with a pronoun is about",
   TANCHOR = P + "a locked fact is confirmed only by a sentence that states it; any other confirmation is kept as a suspicion",
   TW2 = P + "review W2: a held fact the hero has confirmed is no longer ordered held; one only suspected, and every other held fact, still is",
   TSETTLE = P + "the door after the commit asks about a locked fact and files it; rows the first door carried are filed with no second request; a fact the GM was never sent stays out of its note; the switch puts the old rule back",
@@ -52,8 +54,8 @@ var rows = [
   { label: "a row for a locked fact stands before the scene is shown", find: '&&!(shown&&KNOWLEDGE_SHOWN_LOCKED))return "fact not yet eligible";', replace: '&&!KNOWLEDGE_SHOWN_LOCKED)return "fact not yet eligible";', mustFail: TSHOWN },
   { label: "a row for a locked fact permits the reply that states it", find: '&&!(shown&&KNOWLEDGE_SHOWN_LOCKED))return "fact not yet eligible";', replace: '&&!KNOWLEDGE_SHOWN_LOCKED)return "fact not yet eligible";', mustFail: T7 },
   { label: "the switch does not put the old rule back", find: '&&!(shown&&KNOWLEDGE_SHOWN_LOCKED))return "fact not yet eligible";', replace: '&&!shown)return "fact not yet eligible";', mustFail: TSETTLE },
-  { label: "a locked fact is confirmed by any sentence", find: 'if(state==="confirmed"&&!knowledgeOpen(ws,found)&&!knowledgeShownAnchor(found,span))state="suspected";', replace: "", mustFail: TANCHOR },
-  { label: "an eligible fact needs the word tie too", find: 'if(state==="confirmed"&&!knowledgeOpen(ws,found)&&!knowledgeShownAnchor(found,span))state="suspected";', replace: 'if(state==="confirmed"&&!knowledgeShownAnchor(found,span))state="suspected";', mustFail: TANCHOR },
+  { label: "a locked fact is confirmed by any sentence", find: '?knowledgeSceneHolds(ws,f,prose):knowledgeShownAnchor(f,span))', replace: '?knowledgeSceneHolds(ws,f,prose):true)', mustFail: TANCHOR },
+  { label: "an eligible fact needs the word tie too", find: '?knowledgeSceneHolds(ws,f,prose):knowledgeShownAnchor(f,span))', replace: '?knowledgeShownAnchor(f,span):knowledgeShownAnchor(f,span))', mustFail: TANCHOR },
   /* row 882, W1: the sentence must state the fact */
   { label: "a sentence that shares a word with a locked fact confirms it", find: "return knowledgeSentences(span).some(function(s){return knowledgeMatch(f,s)&&!knowledgeUncertain(s);});", replace: "return knowledgeSplitWords(f.fact).some(function(w){return knowledgeSplitWords(span).indexOf(w)>=0;});", mustFail: TANCHOR },
   { label: "a sentence that shares a word with a locked fact makes it sayable", find: "return knowledgeSentences(span).some(function(s){return knowledgeMatch(f,s)&&!knowledgeUncertain(s);});", replace: "return knowledgeSplitWords(f.fact).some(function(w){return knowledgeSplitWords(span).indexOf(w)>=0;});", mustFail: TSHOWN },
@@ -67,10 +69,10 @@ var rows = [
   { label: "a quote of any length or with a tag in it is taken", find: 'if(knowledgeQuoteKey(row.quote).length<8||row.quote.length>360||/[\\[\\]|\\r\\n]/.test(row.quote))return "quote out of bounds";', replace: "", mustFail: T4 },
   { label: "typographic quotes hide a true quote", find: '.replace(/[\\u201c\\u201d]/g,\'"\')', replace: "", mustFail: T4 },
   { label: "a companion's row need not name the companion", find: 'if(row.who!=="hero"&&span.indexOf(row.who)<0)return "quote does not name the observer";', replace: "", mustFail: T3 },
-  { label: "a suspicion permits a spoiler", find: 'r.who==="hero"&&r.state==="confirmed"&&!knowledgeJudgeRow', replace: 'r.who==="hero"&&!knowledgeJudgeRow', mustFail: T6 },
+  { label: "a suspicion permits a spoiler", find: '  if(state!=="confirmed")return state;', replace: '  if(state!=="confirmed")return "confirmed";', mustFail: T6 },
   { label: "a companion's knowledge permits a spoiler", find: 'r&&r.ref===f.ref&&r.who==="hero"&&', replace: "r&&r.ref===f.ref&&", mustFail: T6 },
   { label: "a row for another fact permits", find: "return r&&r.ref===f.ref&&", replace: "return r&&", mustFail: T6 },
-  { label: "the permit ignores what the reply says", find: "&&!knowledgeJudgeRow(ws,reg,text,prose,r);", replace: ";", mustFail: T6 },
+  { label: "the permit ignores what the reply says", find: "&&!knowledgeJudgeRow(ws,reg,text,prose,r)&&knowledgeJudgedState(", replace: "&&knowledgeJudgedState(", mustFail: T6 },
   { label: "the judge is asked about a locked fact", find: "if(barred)locked=true;else ask.push(f.ref);", replace: "ask.push(f.ref);", mustFail: T7 },
   { label: "the plan does not file judged rows", find: "try{knowledgeLearn(found,row.who,state,span,turn);}catch(e){if(!e.disclosure)throw e;}", replace: "", mustFail: T1 },
   { label: "a judged suspicion lifts nothing", find: "if(!barred&&!named&&told.every(function(n){return knowledgeJudgedCovers(ws,reg,text,prose,judged,f,n);}))return;", replace: "", mustFail: TS },
@@ -97,7 +99,7 @@ var judge = [
   { label: "a confirmed fact is asked again", find: "out.indexOf(f)>=0||knowledgeKnown(f)||", replace: "out.indexOf(f)>=0||", mustFail: T8 },
   { label: "the request is uncapped", find: "if(out.length>=KNOWLEDGE_JUDGE_FACTS||out.indexOf(f)>=0", replace: "if(out.indexOf(f)>=0", mustFail: T8 },
   { label: "the scene is sent with its tags", find: 'return cleanTxt(String(text||"")).trim().slice(0,KNOWLEDGE_JUDGE_SCENE);', replace: 'return String(text||"").trim().slice(0,KNOWLEDGE_JUDGE_SCENE);', mustFail: T8 },
-  { label: "the request carries a durable id", find: "var row={ref:f.ref,fact:f.fact};", replace: "var row={ref:f.ref,fact:f.fact,uuid:f.uuid};", mustFail: T8 },
+  { label: "the request carries a durable id", find: "var row={ref:f.ref,fact:f.fact},about", replace: "var row={ref:f.ref,fact:f.fact,uuid:f.uuid},about", mustFail: T8 },
   { label: "a row for a fact that was not sent is read", find: 'if(!why&&!sent[row.ref])why="fact was not asked";', replace: "", mustFail: T2 },
   { label: "a repeated row is read twice", find: 'if(!why&&seen[place])why="repeated row";', replace: "", mustFail: T2 },
   { label: "a cut answer is parsed", find: 'if(finish&&(finish.cut||finish.cap))return refuse("the discovery answer ended early");', replace: "", mustFail: T5 },
@@ -188,6 +190,20 @@ if (!failed) failed = sabotage.prove({ file: "api.js", command: CMD, only: P, ca
 if (!failed) failed = sabotage.prove({ file: "knowledge.js", command: CMD, only: P, cases: gaps });
 if (!failed) failed = sabotage.prove({ file: "atlas-knowledge.js", command: CMD, only: P, cases: mapSide });
 if (!failed) failed = sabotage.prove({ file: "knowledge-judge.js", command: CMD, only: P, cases: carried });
+var row890 = [
+  { label: "row 890: any scene confirms a fact about a person it never mentions", find: "return (knowledgeOpen(ws,f)?knowledgeSceneHolds(ws,f,prose):knowledgeShownAnchor(f,span))?state:\"suspected\";", replace: "return (knowledgeOpen(ws,f)||knowledgeShownAnchor(f,span))?state:\"suspected\";", mustFail: T890 },
+  { label: "row 890: the description on record does not count as the person", find: "return !!nameHit(prose,n.name)||(seen.length>3&&scene.indexOf(seen)>=0);", replace: "return !!nameHit(prose,n.name);", mustFail: T890 },
+  { label: "row 890: only the description counts, never the name", find: "return !!nameHit(prose,n.name)||(seen.length>3&&scene.indexOf(seen)>=0);", replace: "return seen.length>3&&scene.indexOf(seen)>=0;", mustFail: T890 },
+  { label: "row 890: a person with no description is in every scene", find: "seen.length>3&&scene", replace: "scene", mustFail: T890 },
+  { label: "row 890: a fact about a thing needs a person", find: "return !cast.length||cast.some(", replace: "return cast.some(", mustFail: T890 },
+  { label: "row 890: the permit does not read what the record reads", find: "&&knowledgeJudgedState(ws,f,prose,knowledgeQuoteSpan(prose,r.quote),r.state)===\"confirmed\";", replace: ";", mustFail: T890 }
+], row890ask = [
+  { label: "row 890: the request does not say whom the evidence must be about", find: "The evidence must be about the very person or thing the fact is about: a figure of speech, a saying or a like word about someone else is none. ", replace: "", mustFail: T890 },
+  { label: "row 891: the judge is not told whose secret it is", find: "if(about)row.about=about;return row;", replace: "return row;", mustFail: T891 },
+  { label: "row 891: every secret of a character carries a name it does not need", find: "about=KNOWLEDGE_PRONOUN.test(f.fact)?knowledgeSplitAbout(f):\"\";", replace: "about=knowledgeSplitAbout(f);", mustFail: T891 }
+];
+if (!failed) failed = sabotage.prove({ file: "knowledge.js", command: CMD, only: P, cases: row890 });
+if (!failed) failed = sabotage.prove({ file: "knowledge-judge.js", command: CMD, only: P, cases: row890ask });
 if (!failed) failed = sabotage.prove({ file: "knowledge-judge.js", command: CMD, only: P, cases: judge });
 if (!failed) failed = sabotage.prove({ file: "game.js", command: CMD, only: P, cases: game });
 if (!failed) failed = sabotage.prove({ file: "story-disclosure.js", command: CMD, only: P, cases: hold });

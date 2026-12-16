@@ -1060,7 +1060,7 @@ function buildNameSlipNote(){
   var parts=[],i,s,n;
   for(i=0;i<(p.slips||[]).length;i++){s=p.slips[i];n=(typeof wsNpcByName==="function")?wsNpcByName(s.name):null;
     if(!n||(typeof npcNameKnown==="function"&&npcNameKnown(n)))continue;
-    parts.push(s.name+" (you wrote '"+s.word+"'"+(n.seenAs?"; write: "+n.seenAs:"; no description on record")+")");}
+    parts.push(s.name+" (you wrote '"+s.word+"'"+(n.seenAs?"; write: "+nameSeenPhrase(n.seenAs):"; no description on record")+")");}
   if(!parts.length)return"";
   return "[ENGINE NOTE - NAME NOT YET GIVEN (not a player action): your last response called a character by a name the story has never given the hero: "+parts.join("; ")+". The engine knows the name; the hero does not. In narration and in the suggested actions write what the hero sees until the story gives the name: have it said aloud in quoted dialogue, or emit [NPC_NAMED:Name] if the hero has truly learned it another way. Where no description is on record, emit [NPC_SEEN_AS:Name|a few words for what the hero sees]. Tags keep the real name. Never mention this note.]\n";
 }

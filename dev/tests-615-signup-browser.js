@@ -30,7 +30,7 @@ const root=path.resolve(__dirname,'..'),shots=process.env.SIGNUP_SHOTS;
  assert.equal(await page.evaluate(()=>document.getElementById('providers').hidden&&document.getElementById('account').hidden),true);
  await shot('signup-invitation-desktop');
  for(const width of [390,320]){await page.setViewportSize({width,height:850});await shot('signup-invitation-'+width);assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'invitation fits '+width);}
- await page.locator('#signup-decline').click();assert.equal(await page.evaluate(()=>location.hostname),'trafficanddragons.com');
+ await page.locator('#signup-decline').click();/* the click starts a navigation: read the address once it has happened (CI 2026-12-16) */await page.waitForFunction(()=>location.hostname==='trafficanddragons.com');assert.equal(await page.evaluate(()=>location.hostname),'trafficanddragons.com');
  await page.locator('.module-return a').click();await page.waitForFunction(()=>!document.getElementById('invitation').hidden);
  await page.locator('#signup-confirm').click();
  await page.setViewportSize({width:1200,height:900});

@@ -10,12 +10,15 @@ var TO = P + "what is owed: a record that holds several claims, once; never a sh
   TC = P + "every claim is checked mechanically; a record whose claims fail is kept whole, said privately, and not asked about again",
   TE = P + "the envelope is read whole or refused: nothing is marked and nothing changes",
   TA = P + "the ask: sent once with the character each secret belongs to; a failure is said, changes nothing and is tried again, three times in all",
+  TN = P + "row 891: a clause of the private review that opens with a pronoun is asked about once, with the note it stands in, and takes the name that note gives",
+  TK = P + "row 891: the name must come from the note, and nothing else may be added or left out; a clause that cannot be named is kept as it is",
+  TD = P + "row 891: a claim never turns a secret round: no denial is added, and the record's own denial is not dropped",
   TG = P + "gate at intake: a clause that stands in two of the campaign's own texts takes the earliest, whatever source the answer names",
   TW = P + "wiring: the registry is prepared before play, the split follows the private review, and an existing campaign is asked at its next turn";
 var registry = [
-  { label: "a record asked about once is asked about again", find: "if(f.intake||knowledgeKnown(f)||!knowledgeCompound(f)", replace: "if(knowledgeKnown(f)||!knowledgeCompound(f)", mustFail: TO },
+  { label: "a record asked about once is asked about again", find: "if(f.intake||knowledgeKnown(f)||!(knowledgeCompound(f)||note)", replace: "if(knowledgeKnown(f)||!(knowledgeCompound(f)||note)", mustFail: TO },
   { label: "a record the hero has confirmed whole is split", find: "if(f.intake||knowledgeKnown(f)||", replace: "if(f.intake||", mustFail: TO },
-  { label: "a record with one short claim is sent", find: "||!knowledgeCompound(f)||out.length>=KNOWLEDGE_SPLIT_BATCH", replace: "||out.length>=KNOWLEDGE_SPLIT_BATCH", mustFail: TO },
+  { label: "a record with one short claim is sent", find: "||!(knowledgeCompound(f)||note)||out.length>=KNOWLEDGE_SPLIT_BATCH", replace: "||out.length>=KNOWLEDGE_SPLIT_BATCH", mustFail: TO },
   { label: "two clauses joined by a semicolon are one claim", find: "text.indexOf(\";\")>=0||knowledgeSentences(text).length>1", replace: "knowledgeSentences(text).length>1", mustFail: TO },
   { label: "two sentences are one claim", find: "||knowledgeSentences(text).length>1;", replace: ";", mustFail: TO },
   { label: "one long sentence is one claim", find: "return text.length>KNOWLEDGE_COMPOUND_LEN||", replace: "return ", mustFail: TO },
@@ -30,14 +33,14 @@ var registry = [
   { label: "the character's name counts as an added word", find: "may=own.concat(knowledgeSplitWords(knowledgeSplitAbout(f)))", replace: "may=own", mustFail: TS },
   { label: "the first claim keeps the whole paragraph as its text", find: "src.whole=whole;f.fact=c;f.claim=claim;", replace: "src.whole=whole;f.claim=claim;", mustFail: TL },
   { label: "a claim may open with a pronoun", find: "if(/^(?:he|she|they|it|his|her|hers|their|its|him|them|this|that|these|those)\\b/i.test(c))", replace: "if(false)", mustFail: TC },
-  { label: "a claim may add what the record does not say", find: "if(words.some(function(w){return may.indexOf(w)<0;}))", replace: "if(false)", mustFail: TC },
+  { label: "a claim may add what the record does not say", find: "if(added.some(function(w){return names.indexOf(w)<0;})||added.length>KNOWLEDGE_NAME_WORDS)", replace: "if(false)", mustFail: TC },
   { label: "a claim may hold two sentences", find: "if(c.indexOf(\";\")>=0||knowledgeSentences(c).length!==1)", replace: "if(c.indexOf(\";\")>=0)", mustFail: TC },
   { label: "a claim may join two clauses with a semicolon", find: "c.indexOf(\";\")>=0||knowledgeSentences(c).length!==1", replace: "knowledgeSentences(c).length!==1", mustFail: TC },
   { label: "a claim of any length or with tag marks is taken", find: "if(c.length<9||c.length>KNOWLEDGE_CLAIM_MAX||/[\\[\\]|]/.test(c))", replace: "if(false)", mustFail: TC },
   { label: "the same claim twice is taken", find: "if(keys.indexOf(knowledgeKey(c))>=0)return \"repeated claim\";", replace: "", mustFail: TC },
-  { label: "claims that leave out most of the record are taken", find: "if(own.length&&used.length/own.length<KNOWLEDGE_SPLIT_COVER)", replace: "if(false)", mustFail: TC },
+  { label: "claims that leave out most of the record are taken", find: "if(own.length&&used.length/own.length<(note?KNOWLEDGE_NAMED_COVER:KNOWLEDGE_SPLIT_COVER))", replace: "if(false)", mustFail: TC },
   { label: "any number of claims is taken", find: "if(claims.length>KNOWLEDGE_SPLIT_MAX)return \"too many claims\";", replace: "", mustFail: TC },
-  { label: "one claim rewrites the record", find: "if(claims.length===1)return \"one claim\";", replace: "", mustFail: TC },
+  { label: "one claim rewrites the record", find: "  if(claims.length===1&&!note)return \"one claim\";\n", replace: "", mustFail: TC },
   { label: "a record that was not sent is rewritten", find: "else if(!sent[ref])why=\"record was not sent\";", replace: "", mustFail: TC },
   { label: "a record answered twice is split twice", find: "else if(done[ref])why=\"repeated row\";", replace: "", mustFail: TC },
   { label: "a record with no answer is asked about again", find: "record(f.ref).intake=\"whole\";kept.push(", replace: "kept.push(", mustFail: TC },
@@ -80,6 +83,20 @@ var review = [
 ];
 var failed = sabotage.prove({ file: "knowledge.js", command: CMD, only: P, cases: registry });
 if (!failed) failed = sabotage.prove({ file: "knowledge.js", command: CMD, only: P, cases: review });
+var row891 = [
+  { label: "row 891: a clause with a pronoun for a subject is not asked about", find: "!(knowledgeCompound(f)||note)", replace: "!knowledgeCompound(f)", mustFail: TN },
+  { label: "row 891: a clause that names its subject is asked about for a name", find: "knowledgeKind(f)===\"extracted\"&&KNOWLEDGE_PRONOUN.test(String(f.fact||\"\"))", replace: "knowledgeKind(f)===\"extracted\"", mustFail: TN },
+  { label: "row 891: the note is not sent", find: "      if(note)row.context=note;\n", replace: "", mustFail: TN },
+  { label: "row 891: the one claim that names the subject is refused", find: "if(claims.length===1&&!note)return \"one claim\";", replace: "if(claims.length===1)return \"one claim\";", mustFail: TN },
+  { label: "row 891: the name may come from nowhere", find: "added.some(function(w){return names.indexOf(w)<0;})||", replace: "(!note&&added.length)||", mustFail: TK },
+  { label: "row 891: the rest of the note may be added", find: "||added.length>KNOWLEDGE_NAME_WORDS)", replace: ")", mustFail: TK },
+  { label: "row 891: a claim that names nobody is taken", find: "    if(note&&!added.length)return \"claim does not name its subject\";\n", replace: "", mustFail: TK },
+  { label: "row 891: half of the clause may be left out", find: "(note?KNOWLEDGE_NAMED_COVER:KNOWLEDGE_SPLIT_COVER)", replace: "KNOWLEDGE_SPLIT_COVER", mustFail: TK },
+  { label: "row 891: a note that is gone is still asked about", find: "return at<0?\"\":src.text.slice(", replace: "return at<0?f.fact:src.text.slice(", mustFail: TK },
+  { label: "row 891: a claim may deny what the record states", find: "if(!knowledgeSplitNot(f.fact))return \"claim denies what the record states\";", replace: "", mustFail: TD },
+  { label: "row 891: the record's denial may be dropped", find: "  if(!denies&&knowledgeSplitNot(f.fact))return \"claims leave out what the record denies\";\n", replace: "", mustFail: TD }
+];
+if (!failed) failed = sabotage.prove({ file: "knowledge.js", command: CMD, only: P, cases: row891 });
 if (!failed) failed = sabotage.prove({ file: "game.js", command: CMD, only: P, cases: game });
 if (!failed) failed = sabotage.prove({ file: "dev/run-standalone-suites.js", command: CMD, only: P, cases: gate });
 process.exit(failed ? 1 : 0);

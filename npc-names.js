@@ -203,13 +203,22 @@ function namesObserve(raw,clean,turn){
   }
   return out;
 }
+/* Row 892 (live check 2026-12-15): a description as a sentence uses it. The record holds bare words ("scarred slaver in
+   spiked iron"); handed to the GM bare, they came back bare, as if they were a name. An article is put in front unless
+   the description has one, or opens with a word that takes none. Only the request is worded so: the record is not changed. */
+var NAME_SEEN_OPENS=/^(?:the|a|an|my|your|his|her|their|our|its|one|two|three|four|some|this|that|these|those|someone|somebody)\b|^[^\s]+['\u2019]s\b/i;
+function nameSeenPhrase(seen){
+  var d=String(seen||"").trim();
+  if(!d||NAME_SEEN_OPENS.test(d))return d;
+  return "the "+(/^[A-Z][a-z]/.test(d)?d.charAt(0).toLowerCase()+d.slice(1):d);
+}
 /* What the GM is told, every turn of a gated world (volatile half). It also teaches the two tags: they are engine-only
    in the standing doc (tag_table.js TAG_DOC_ENGINE_ONLY), so the stable half is byte-identical. */
 function buildNamesBlock(){
   if(typeof worldState==="undefined"||!worldState||!worldState.nameGate)return "";
   var list=namesNotGiven(),show=list.slice(0,NAME_BLOCK_CAP),more=list.length-show.length;
   var s="NAMES THE HERO HAS BEEN GIVEN: registering a character gives the ENGINE their name; it does not give the hero that name. Until the story gives it (they say it, someone says it in the hero's hearing, the hero reads it), narration and [SUGGEST:] buttons call the character by what the hero sees - \"the heron-crested guard\" - never by the name. Tags always carry the REGISTERED name, never the description: [NPC:Name|...], and [SAY:Name] before a line the prose gives to \"the guard\" - a description in a tag files a second person and loses the voice. A name spoken in quoted dialogue is given; a name the hero learns any other way: [NPC_NAMED:Name]. When you register a character whose name the story has not given, add [NPC_SEEN_AS:Name|a few words for what the hero sees].\n";
-  if(show.length)s+="NOT YET GIVEN - write the description, never the name: "+show.map(function(n){return n.name+(n.seenAs?" (write: "+n.seenAs+")":(typeof npcDiscovered==="function"&&npcDiscovered(n,null)?" (no description on record - emit [NPC_SEEN_AS:"+n.name+"|a few words])":""));}).join("; ")+(more>0?"; and "+more+" more on record":"")+"\n";
+  if(show.length)s+="NOT YET GIVEN - write the description, never the name, and as a description: with its article, never bare as if it were a name: "+show.map(function(n){return n.name+(n.seenAs?" (write: "+nameSeenPhrase(n.seenAs)+")":(typeof npcDiscovered==="function"&&npcDiscovered(n,null)?" (no description on record - emit [NPC_SEEN_AS:"+n.name+"|a few words])":""));}).join("; ")+(more>0?"; and "+more+" more on record":"")+"\n";
   return s+"\n";
 }
 /* The load door (migrateWorldState): a world saved before the gate. Every character play has already touched counts as
