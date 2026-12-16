@@ -86,6 +86,13 @@ test('health: a companion\'s new sheet starts as hurt as the story has them, and
   assert.equal('health' in hurt, false, 'the word is not kept on the sheet');
 });
 
+test('the companion request is sent what happened, in words (each recent event read "[object Object]" before v1.1605)', () => {
+  engine.makeTestWorld(); worldState.npcs.push({ name: 'Sable', status: 'bleeding', rel: 'ally' });
+  memory.npcs.Sable = { attitude: 'grim', knowledge: [], events: ['an old entry as plain text', null, { turn: 3 }, { turn: 14, note: 'Took a cleaver to the shoulder' }, { note: 'Was bandaged by Tess' }] };
+  const m = buildCompanionSheetPrompt('Sable').msg;
+  assert.ok(m.indexOf('Recent events: an old entry as plain text; Turn 14: Took a cleaver to the shoulder; Was bandaged by Tess\n') >= 0, m.slice(m.indexOf('WHAT IS KNOWN'), m.indexOf('WHAT IS KNOWN') + 300));
+});
+
 test('health: the Generate sheet request asks the word, not a number, and a sheet made again keeps the health it had', () => {
   const fn = /async function generateNpcSheet\(name,doneCb\)\{[\s\S]*?\n\}\n/.exec(read('ui-sheets.js'))[0];
   assert.ok(fn.indexOf('+SHEET_HEALTH_RULE') > fn.indexOf('Known information:') && fn.indexOf('+SHEET_HEALTH_RULE') < fn.indexOf('"health":'));

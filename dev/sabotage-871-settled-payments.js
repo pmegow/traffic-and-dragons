@@ -88,6 +88,7 @@ var REPEAT = "a payment that looks like one already made is applied and noted on
 rc |= sabotage.prove({ file: "api.js", command: SUITE, only: P, cases: [
   { label: "any gold is a repeat payment", find: "return r.coin===got&&text", replace: "return text", mustFail: P + REPEAT },
   { label: "gold found on the road is a payment", find: "||!PAYMENT_SAID_RE.test(String(clean||\"\"))||", replace: "||", mustFail: P + REPEAT },
+  { label: "the fee of an arc that ends here is a repeat payment", find: "/\\[A(?:RC|CT)_COMPLETE:|", replace: "/", mustFail: P + REPEAT },
   { label: "a sale is a repeat payment", find: "\\[(?:COMPANION_)?ITEM_LOST:|", replace: "", mustFail: P + REPEAT },
   { label: "a sale told in the newer tag is a repeat payment", find: "|\\[ITEM_OP:\\s*(?:move|destroy)\\b/i.test(text))return null;", replace: "/i.test(text))return null;", mustFail: P + REPEAT },
   { label: "the fee of the quest that closes now is a repeat payment", find: "  if(rows.some(function(r){return r.turn>=now;}))return null;\n", replace: "", mustFail: P + REPEAT },

@@ -166,6 +166,7 @@ test('row 894: short words count, a denial may stand after its deed, and a deed 
   [['Mara is not the spy; he sold the gate key.', 'Mara is not the spy.'], ['The vault is guarded by no one; he sold the gate key.', 'The vault is guarded by no one.'], ['He failed to poison the king; he sold the gate key.', 'Devrin failed to poison the king.'],
     ['He refused to sign the treaty; he sold the gate key.', 'Devrin refused to sign the treaty.'], ['The spy is Mara; he sold the gate key.', 'The spy is Mara.']].forEach(x =>
     assert.equal(of(x[0], [x[1], REST]), '', x[1]));
+  assert.equal(of('He did not kill the old ill king in his bed; he sold the gate key.', ['Devrin killed the king.', REST]), TURNS, 'short words in what is denied do not thin the share');
 });
 
 test('the envelope is read whole or refused: nothing is marked and nothing changes', () => {

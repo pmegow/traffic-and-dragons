@@ -476,13 +476,13 @@ function questSettledRows(){
   return out.slice(0,QUEST_SETTLED_MAX);
 }
 /* #871 (owner 2026-12-15: note it in the Console, never stop play). Does this reply pay again what a closed quest already paid?
-   The same amount, received in a reply whose story speaks of a payment, with nothing leaving the pack (a sale) and no quest
+   The same amount, received in a reply whose story speaks of a payment, with nothing leaving the pack (a sale) and no quest, arc or act
    closing on it. The engine cannot know, so the line says "may be"; the gold stays. A settled quest closed again in the same
    reply is left out: the QUEST handler says that one. Returns the line or null; writes nothing. */
 var PAYMENT_SAID_RE=/\b(?:pay(?:s|ment|ments|ing)?|paid|fees?|owed|wages?|commission|rewards?|as (?:agreed|promised)|promised)\b/i;
 function repeatPaymentCheck(clean,raw){
   var text=String(raw||""),got=goldRewardIn(text),now=Number(worldState&&worldState.turn)||0,rows,hit;
-  if(!got||!PAYMENT_SAID_RE.test(String(clean||""))||/\[(?:COMPANION_)?ITEM_LOST:|\[ITEM_OP:\s*(?:move|destroy)\b/i.test(text))return null;
+  if(!got||!PAYMENT_SAID_RE.test(String(clean||""))||/\[A(?:RC|CT)_COMPLETE:|\[(?:COMPANION_)?ITEM_LOST:|\[ITEM_OP:\s*(?:move|destroy)\b/i.test(text))return null;
   rows=questSettledRows();
   if(rows.some(function(r){return r.turn>=now;}))return null;
   hit=rows.filter(function(r){return r.coin===got&&text.toLowerCase().indexOf("[quest:"+r.title.toLowerCase()+"|")<0;})[0];
@@ -3156,7 +3156,7 @@ function buildSkeletonBlock(){
       }
     }
   }
-  var pacingNote="PACING: Drive scenes toward the CURRENT arc's objective. When the story has SHOWN that objective met, emit [ARC_COMPLETE:title] — a promise, a plan or someone agreeing to do it is not yet the outcome. When the act's turning point occurs, emit [ACT_COMPLETE:title]. Do not stall — if a scene has run 4+ turns without advancing the arc, bring in a new development that moves it: an arrival, a discovery, a cost, a deadline. A slow scene is never a reason to close an arc.";
+  var pacingNote="PACING: Drive scenes toward the CURRENT arc's objective. When the story has SHOWN that objective met, close its quest and emit [ARC_COMPLETE:title] in the same reply — a promise, a plan or someone agreeing to do it is not yet the outcome. When the act's turning point occurs, emit [ACT_COMPLETE:title]. Do not stall — if a scene has run 4+ turns without advancing the arc, bring in a new development that moves it: an arrival, a discovery, a cost, a deadline. A slow scene is never a reason to close an arc.";
   var activeAct=null;for(i=0;i<sk.acts.length;i++){if(sk.acts[i].status==="active"){activeAct=sk.acts[i];break;}}
   if(activeAct){
     // F3 (audit playthrough v1.214): an act can sit "active" with EVERY arc already completed,

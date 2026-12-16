@@ -612,7 +612,7 @@ function itemCanonicalText(ws,text,pairAll){
         losses.some(function(l){return l.block===p.block&&l.ref===eq[1]&&l.who===eq[2]&&l.q.n===1;})||
         parts.some(function(o){
           var op=o.f;
-          return o.block===p.block&&o.op==="ITEM_OP"&&op[0]==="move"&&op[1]===eq[1]&&op[2]===eq[2]&&op[3]!==op[2];
+          return o.block===p.block&&o.op==="ITEM_OP"&&op[1]===eq[1]&&op[2]===eq[2]&&(op[0]==="destroy"||(op[0]==="move"&&op[3]!==op[2]));
         }));
       if(gone||equips[eq.join("|")])p.value="";
       equips[eq.join("|")]=true;

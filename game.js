@@ -1574,7 +1574,7 @@ function buildCompanionSheetPrompt(npcName){
   var kn=npcKnowledgeContext(mem);if(kn.length>3000)kn=kn.slice(0,3000)+"…";
   if(kn)known+="Known facts: "+kn+"\n";
   if(npcAuthoredText(mem,"abilities"))known+="Preserve the authored ability effects and limits when composing this sheet. They may be non-class abilities and take precedence over generic class suggestions; do not invent stronger effects.\n";
-  var ev=(mem.events||[]).slice(-8).join("; ");if(ev.length>1500)ev=ev.slice(0,1500)+"…";
+  var ev=(mem.events||[]).map(function(x){return typeof x==="string"?x:(x&&x.note)?(x.turn!=null?"Turn "+x.turn+": ":"")+x.note:"";}).filter(Boolean).slice(-8).join("; ");/* an event is {turn,note}: joined as it stood, each one reached the model as "[object Object]" (#878) */if(ev.length>1500)ev=ev.slice(0,1500)+"…";
   if(ev)known+="Recent events: "+ev+"\n";
   var clsIds=classDefs().map(function(cd){return cd.id;});/* #72 C6 ① */
   var msg="Create a character sheet for "+npcName+", an NPC who has just joined the party as a companion.\n\n"
@@ -2871,7 +2871,7 @@ function commitGmTurn(resp,opts){
     if(typeof showToast==="function")showToast("⚠ The model declined this scene — ask again or rephrase",6000);
     if(typeof erCrumb==="function")erCrumb("turn-refused",{t:worldState.turn,ch:String(resp||"").length});
   }else{
-  _audioMuts=applyMuts(resp,{deferSave:true,allowCheck:o.allowCheck});delete worldState.unappliedRefusal;/* U3: tags have landed for this turn (or a later one) — the mark is spent HERE, so a failure in any step below can never let a re-roll apply them twice *//* #272 D1: the commit save below is THE turn's one save — applyMuts' trailing save was LZ pass 1 of three */
+  _audioMuts=applyMuts(resp,{deferSave:true,allowCheck:o.allowCheck});delete worldState.unappliedRefusal;/* U3: tags have landed for this turn (or a later one) — the mark is spent HERE, so a failure in any step below can never let a re-roll apply them twice *//* #272 D1: the commit save below is THE turn's one save — applyMuts' trailing save was LZ pass 1 of three */if(o.progress&&typeof questFiledAs==="function")questFiledAs(o.progress);/* #861, before the save */
   if(knowledgeDraft&&!(_audioMuts.errors&&_audioMuts.errors.length))worldState.knowledge=knowledgeDraft;
   if(o.latchSnap&&typeof noteLogCommit==="function")noteLogCommit();else if(typeof noteLogDiscard==="function")noteLogDiscard();/* #309: the notes ring files only DELIVERED gameplay notes (latchSnap rides only on those turns) */
   /* #149: a FIRED aftermath nudge is consumed by the turn that commits — whether the GM filed

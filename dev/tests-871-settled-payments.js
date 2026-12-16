@@ -127,6 +127,7 @@ test('a payment that looks like one already made is applied and noted once in th
   none('gold nobody pays: a purse on the road', 'You find a purse in the reeds. [GOLD:+10]');
   none('a sale: something left the pack', 'The chandler pays you ten gold for the lamp. [GOLD:+10] [ITEM_LOST:Cloud lamp]');
   none('a sale told in the newer tag', 'The chandler pays you ten gold for the lamp. [GOLD:+10] [ITEM_OP:move|I4|hero|Corvus]');
+  none('the fee of an arc that ends in the reply', R18 + ' [ARC_COMPLETE:The Riverlight Accord]');
   none('the reply that closes the quest is the payment itself', R18, 7);
   none('its own close told again has its own warning', R18 + ' [QUEST:The Riverlight Warning|completed]');
   world(); assert.equal(note(R18), null, 'nothing was ever paid');

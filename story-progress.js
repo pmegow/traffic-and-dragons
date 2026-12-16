@@ -94,24 +94,44 @@ function reviewProgress(raw,action){
   }
 }
 /* #861 (owner 2026-12-15): the GM opened "The Iron Collar", the act's name, as the quest of the arc in play; the arc's own
-   close then found no quest of its title. A quest OPENED under the active act's name, with no quest of that name on
-   record, opens under the title of the one arc in play, and so does every other tag of the reply that names it. A later
-   step under the act's name goes to that arc's live quest. Left alone: two arcs at once (nothing says which), an arc
-   whose quest is on record as finished, one name for both, and a closing tag with no opening. Returns {text, filed}:
-   filed is the Console's line, said when a quest was opened so. Pure. */
+   close then found no quest of its title. A quest OPENED under the active act's name opens under the title of the one arc
+   in play, and so does every other tag of the reply that names it. The quest keeps what the story calls it (filedAs,
+   written by questFiledAs at the commit), and a later tag under that name is that quest's: a step, a close.
+   Everything doubtful is left as the GM wrote it: two arcs at once, one name for both, a quest of the act's name on
+   record, the arc's quest live, finished or named in this reply, an arc or act that ends in this reply, and a title that
+   is itself an undiscovered detail (the reply would be refused for it). Returns {text, filed, filedAs}: filed is the
+   Console's line. Pure. */
 function questActTitleFix(text){
-  var acts=worldState&&worldState.skeleton&&worldState.skeleton.acts||[],act=acts.filter(function(a){return a&&a.status==="active";})[0],out={text:text,filed:""};
+  var out={text:text,filed:"",filedAs:null},log=(worldState&&worldState.questLog||[]).filter(function(q){return q&&q.title;}),past=Object.keys(typeof memory!=="undefined"&&memory&&memory.quests||{});
+  var OPENS=/^\s*(?:active|accepted|offered)\s*$/i,tags=[],m,re=/\[(QUEST|ARC_COMPLETE|ACT_COMPLETE):([^|\]]+)(?:\|([^|\]]*))?/g;
+  while((m=re.exec(text)))tags.push({key:skeletonTitleKey(m[2]),opens:m[1]==="QUEST"&&OPENS.test(m[3]||"")});
+  function known(key){return log.some(function(q){return skeletonTitleKey(q.title)===key;})||past.some(function(t){return skeletonTitleKey(t)===key;});}
+  function said(f){return tags.some(f);}
+  function rename(s,from,to,opens){
+    return s.replace(/\[(QUEST|QUEST_STEP):([^|\]]+)\|([^|\]]*)/g,function(tag,key,t,st){return skeletonTitleKey(t)===from&&(opens||key!=="QUEST"||!OPENS.test(st))?"["+key+":"+to+"|"+st:tag;});
+  }
+  function safe(next){return typeof disclosureRisk!=="function"||!disclosureRisk(next,false)||disclosureRisk(text,false);}
+  var next=text,i;
+  for(i=0;i<log.length;i++){
+    var from=skeletonTitleKey(log[i].filedAs||""),own=skeletonTitleKey(log[i].title);
+    if(!from||known(from))continue;
+    next=rename(next,from,log[i].title,!said(function(x){return !x.opens&&(x.key===from||x.key===own);}));
+  }
+  if(next!==text){if(safe(next))out.text=next;return out;}
+  var acts=worldState&&worldState.skeleton&&worldState.skeleton.acts||[],act=acts.filter(function(a){return a&&a.status==="active";})[0];
   if(!act||!act.title)return out;
-  var live=(act.arcs||[]).filter(function(a){return a&&a.status==="active";}),from=skeletonTitleKey(act.title),to=live.length===1&&live[0].title?String(live[0].title).trim():"";
-  if(!from||!to||/[|\[\]\r\n]/.test(to)||skeletonTitleKey(to)===from)return out;
-  function named(list,t){return list.some(function(x){return skeletonTitleKey(x)===t;});}
-  var log=(worldState.questLog||[]).map(function(q){return q&&q.title;}),past=Object.keys(typeof memory!=="undefined"&&memory&&memory.quests||{}),arcKey=skeletonTitleKey(to),open=false;
-  if(named(log.concat(past),from)||(named(past,arcKey)&&!named(log,arcKey)))return out;
-  text.replace(/\[QUEST:([^|\]]+)\|\s*(?:active|offered)\s*(?:\|[^\]]*)?\]/gi,function(tag,t){if(skeletonTitleKey(t)===from)open=true;return tag;});
-  if(!open&&!named(log,arcKey))return out;
-  out.text=text.replace(open?/\[(QUEST|QUEST_STEP):([^|\]]+)\|/g:/\[(QUEST_STEP):([^|\]]+)\|/g,function(tag,key,t){return skeletonTitleKey(t)===from?"["+key+":"+to+"|":tag;});
-  if(open)out.filed="Quest filed under the current arc's title, \""+to+"\": the story had named it after the act, \""+act.title+"\".";
-  return out;
+  var live=(act.arcs||[]).filter(function(a){return a&&a.status==="active";}),to=live.length===1&&live[0].title?String(live[0].title).trim():"",actKey=skeletonTitleKey(act.title),arcKey=skeletonTitleKey(to);
+  if(!actKey||!to||/[|\[\]\r\n]/.test(to)||arcKey===actKey||known(actKey)||known(arcKey))return out;
+  if(!said(function(x){return x.opens&&x.key===actKey;})||said(function(x){return x.key===arcKey||(x.key===actKey&&!x.opens);}))return out;
+  next=rename(text,actKey,to,true);
+  if(!safe(next))return out;
+  return {text:next,filed:"Quest filed under the current arc's title, \""+to+"\": the story had named it after the act, \""+act.title+"\".",filedAs:{title:to,as:String(act.title)}};
+}
+/* At the commit, once the reply's tags are in: the quest keeps what the story calls it. Nothing filed: nothing is said. */
+function questFiledAs(progress){
+  if(!progress||!progress.filedAs)return;
+  var q=(worldState&&worldState.questLog||[]).filter(function(x){return x&&x.title===progress.filedAs.title;})[0];
+  if(q)q.filedAs=progress.filedAs.as;else progress.filed="";
 }
 /* #867: hold disputed or mistitled progression tags instead of throwing away a playable
    story scene. reviewProgress stays the fail-closed boundary inside commitGmTurn. */
@@ -215,7 +235,7 @@ function prepareStoryProgress(raw,action){
     next=next.replace(/\[XP:\s*\+?\d+[^\]]*\]/g,"");
   }
   if(held.length&&typeof console!=="undefined")console.warn("[progress] #867 held "+held.length+" disputed progression tag(s) so the scene plays once: "+held.join("; "));
-  return {text:next,held:held,ping:ping,filed:_named.filed};
+  return {text:next,held:held,ping:ping,filed:_named.filed,filedAs:_named.filedAs};
 }
 /* An exact later achievement is evidence for a question, never a transition.
    Use the existing drift cooldown so failed sends restore it with the other notes. */

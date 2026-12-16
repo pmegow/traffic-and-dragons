@@ -451,13 +451,24 @@ function knowledgeSceneHolds(ws,f,text,prose){
 }
 /* Row 894: "Lord Vale lies dead", when Marta is a Vale too. A shared name tells nobody apart, so it counts only when the
    quoted sentence itself states that name's death and no other bearer is in the scene; the hero always is. */
+var KNOWLEDGE_LONG_AGO=/\b(?:ago|years|decades|centuries|generations)\b/i;
+/* The name is the one who died, alone or behind a title ("Lord Vale lies dead", "the body of old Vale"), and no part of somebody
+   else's description: a steward of House Vale, a guard in Vale livery, the dog Lord Vale loved, three men of Vale. */
+var KNOWLEDGE_TITLE="(?:(?:the|old|young|poor|good|late|lord|lady|sir|dame|master|mistress|captain|steward|magistrate|councillor|councilor|reeve|father|mother|brother|sister|doctor|dr\\.?|mr\\.?|mrs\\.?)\\s+){0,3}";
+function knowledgeBareName(s,w){
+  var n=KNOWLEDGE_TITLE+w.replace(/[^A-Za-z0-9'\u2019-]/g,"")+"\\b",t=String(s||"").replace(/\u2019/g,"'"),dies=KNOWLEDGE_DIED.source;
+  return new RegExp("(?:^|[\"\u201c,;:(\u2014]\\s*|\\b(?:that|and|but|there|here|where|now|so|because|while|when)\\s+)"+n+"\\s+(?:now\\s+|already\\s+)?"+dies,"i").test(t)
+    ||new RegExp("\\b(?:death|corpse|body|murder|killing)\\s+of\\s+"+n+"(?!\\s+[a-z]*(?:livery|guard|man|men)\\b)(?!')","i").test(t)
+    ||new RegExp("\\b"+KNOWLEDGE_KILLED+"\\s+"+n+"(?!')(?!\\s+(?:livery|guards?|m[ae]n)\\b)","i").test(t)
+    ||new RegExp("\\b"+w+"'s\\s+(?:death|corpse|murder|killing|body)\\b","i").test(t);
+}
 function knowledgeNamedDead(ws,f,text,prose,span){
   return knowledgeVictims(ws,f).some(function(n){
     var own=nameWords(knowledgeOwnName(ws,n));
     return nameWords(n.name).some(function(w){
       if(own.indexOf(w)>=0||(ws.character&&nameWords(ws.character.name).indexOf(w)>=0))return false;
       if((ws.npcs||[]).some(function(x){return x&&x!==n&&x.name&&[x.name].concat(Array.isArray(x.aliases)?x.aliases:[]).some(function(a){return typeof a==="string"&&nameWords(a).indexOf(w)>=0;})&&knowledgeSceneHas(ws,x,text,prose);}))return false;
-      return knowledgeSentences(span).some(function(s){return !knowledgeUncertain(s)&&!knowledgeSplitNot(s)&&knowledgeVictims({npcs:[{name:w}]},{fact:s}).length>0;});
+      return knowledgeSentences(span).some(function(s){return !knowledgeUncertain(s)&&!knowledgeSplitNot(s)&&!KNOWLEDGE_LONG_AGO.test(s)&&knowledgeBareName(s,w);});
     });
   });
 }
@@ -724,7 +735,11 @@ var KNOWLEDGE_SPLIT_IDIOM=/\b(?:not (?:only|just|merely|simply)|none other than|
 function knowledgeSplitPlain(s){return String(s||"").replace(/[\u2018\u2019]/g,"'").replace(KNOWLEDGE_SPLIT_IDIOM," ");}
 function knowledgeSplitNot(s){return KNOWLEDGE_SPLIT_NOT.test(knowledgeSplitPlain(s));}
 function knowledgeSplitTurns(fact,claim){
-  var words=function(x){return knowledgeSplitWords(x,true);},own=words(fact),said=words(claim).filter(function(w){return own.indexOf(w)>=0;}),denies=knowledgeSplitNot(claim);
+  /* with the words of three letters (row 894) and without them: either count may refuse, or a short word in what a part denies would thin the share */
+  return knowledgeSplitTurned(fact,claim,true)||knowledgeSplitTurned(fact,claim,false);
+}
+function knowledgeSplitTurned(fact,claim,short){
+  var words=function(x){return knowledgeSplitWords(x,short);},own=words(fact),said=words(claim).filter(function(w){return own.indexOf(w)>=0;}),denies=knowledgeSplitNot(claim);
   var share=function(of,among){return of.length?of.filter(function(w){return among.indexOf(w)>=0;}).length/of.length:0;};
   /* "did not, as the court believes, poison": the aside goes, or its comma would part the not from its deed */
   var parts=knowledgeSplitPlain(fact).replace(/((?:\b(?:not|never|cannot)\b|n't))\s*,[^,;.]*,/gi,"$1").split(/[;:,.]|\b(?:and|but|so|because)\b/i).filter(function(p){return KNOWLEDGE_SPLIT_NOT.test(p);});

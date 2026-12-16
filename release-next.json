@@ -1,6 +1,7 @@
 {
-  "version": "v1.1604",
+  "version": "v1.1605",
   "actions": [
+    "New companions' character sheets now know what recently happened to them, and finished story arcs close their quests too.",
     "A new character sheet starts below full health when the story has that character wounded.",
     "In a fight, companions' rows show conditions and open their sheets, and your orders to companions are followed.",
     "A quest named after the act is filed under the current arc, and slow scenes get new developments instead of early endings.",

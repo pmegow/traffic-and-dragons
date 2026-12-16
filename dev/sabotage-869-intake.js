@@ -110,7 +110,8 @@ var row891 = [
   { label: "review 891: what someone has no idea of is not so", find: "    p=p.replace(/\\bno idea\\b/gi,\" \");\n", replace: "", mustFail: TD },
   { label: "review 891: a not only counts as a denial", find: "\\b(?:not (?:only|just|merely|simply)|none other than", replace: "\\b(?:none other than", mustFail: TD },
   { label: "review 891: none other than is a denial", find: "|none other than|", replace: "|", mustFail: TD },
-  { label: "row 894: words of three letters are not compared", find: "return knowledgeSplitWords(x,true);", replace: "return knowledgeSplitWords(x);", mustFail: T894 },
+  { label: "row 894: words of three letters are not compared", find: "return knowledgeSplitTurned(fact,claim,true)||", replace: "return ", mustFail: T894 },
+  { label: "row 894: short words thin what a part denies", find: "knowledgeSplitTurned(fact,claim,true)||knowledgeSplitTurned(fact,claim,false)", replace: "knowledgeSplitTurned(fact,claim,true)", mustFail: T894 },
   { label: "row 894: a denial after its deed is missed", find: "KNOWLEDGE_SPLIT_AFTER.test(p)?0:", replace: "", mustFail: T894 },
   { label: "row 894: a deed that failed counts as done", find: "|(?:fail(?:s|ed|ing)?|unable|refus(?:e|es|ed|ing))\\s+to)\\b", replace: ")\\b", mustFail: T894 }
 ];

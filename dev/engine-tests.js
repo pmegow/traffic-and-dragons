@@ -34768,6 +34768,7 @@ t("genderLabel: F→Female, NB→Non-binary, else Male (incl. unset)",function()
       if(JSON.stringify(worldState)!==before)return "a refused reply changed the campaign: "+bad[i];
     }
     var O="[ITEM_OP:update|I4|hero|equipped|off]",M="[ITEM_OP:move|I4|hero|Hilde]",act="I take off the lamp and give it to Hilde.",give=[O+M,M+O,O+"[EQUIPPED:hero|Cloud lamp|off]"+M,"[ITEM_OP:equip|I4|hero|off]"+M,O+"[ITEM_LOST:Cloud lamp][COMPANION_ITEM_GAINED:Hilde|Cloud lamp]"];
+    pack868();op868("equip|I4|hero|on");q=prepareStoryCustody("You destroy the Cloud lamp on the stone. "+O+"[ITEM_OP:destroy|I4|hero]","I destroy the Cloud lamp.");applyMuts(q.text,{deferSave:true});if(by868("I4")&&by868("I4").holder==="hero"&&!by868("I4").gone&&(worldState.character.inventory||[]).some(function(r){return /Cloud lamp/.test(r.name||r);}))return "taken off and destroyed in one telling";
     for(i=0;i<give.length;i++){
       pack868();op868("equip|I4|hero|on");q=prepareStoryCustody("You unhook the lamp and hand it to Hilde. "+give[i],act);applyMuts(q.text,{deferSave:true});
       if(by868("I4").holder!=="Hilde"||by868("I4").equipped)return "not handed over, unworn: "+give[i];
@@ -35651,7 +35652,7 @@ t("genderLabel: F→Female, NB→Non-binary, else Male (incl. unset)",function()
     w();p=prepareStoryProgress(raw,"I swear.");
     if(p.held.length||cleanTxt(p.text).trim()!=="The magistrate swears you in.")return "the scene changed: "+JSON.stringify(p);
     if(!/under the current arc.s title, .The Inquiry./.test(p.filed||"")||!/The Court/.test(p.filed))return "not said: "+p.filed;
-    quiet(function(){applyMuts(p.text);});
+    quiet(function(){applyMuts(p.text);questFiledAs(p);});
     var q=worldState.questLog;if(q.length!==1||q[0].title!=="The Inquiry"||q[0].desc!=="Find who opened the gate"||q[0].objectives.length!==2||!q[0].objectives[1].done)return "filed: "+JSON.stringify(q);
     p=prepareStoryProgress("You press on. [QUEST_STEP:The Court|Question the warden|true]","I ask.");
     if(p.text.indexOf("[QUEST_STEP:The Inquiry|Question the warden|true]")<0||p.filed)return "a later step under the act's name goes to the quest, unsaid: "+JSON.stringify(p);
@@ -35667,12 +35668,38 @@ t("genderLabel: F→Female, NB→Non-binary, else Male (incl. unset)",function()
     w();worldState.skeleton=null;if(prepareStoryProgress(raw,"").text!==raw)return "a story without a plan is untouched";
     var said=[],oT=showToast;w();worldState.turn=3;p=prepareStoryProgress(raw,"I swear.");showToast=function(m){said.push(String(m));};
     try{quiet(function(){commitGmTurn(p.text,{logPlayer:true,playerTxt:"I swear.",userMsg:"I swear.",progress:p});});}finally{showToast=oT;}
+    if(!worldState.questLog[0]||worldState.questLog[0].filedAs!=="The Court")return "the commit does not keep what the story calls it";
     return said.filter(function(x){return x===p.filed;}).length===1?true:"the Console was told "+JSON.stringify(said);
+  });
+  t("#861 the correction never costs a reply, a live quest or a payment (review of v1.1602)",function(){
+    var A="[QUEST:The Court|active|x]",p,r,i,q;
+    function w(){progress861("x");worldState.questLog=[];worldState.turn=5;delete memory.quests["The Inquiry"];delete memory.quests["The Court"];}
+    function live(d){worldState.questLog=[{title:"The Inquiry",status:"active",desc:d||"Find the Reeve",objectives:[{text:"Ask at the mill",done:false}]}];}
+    /* 1: the arc's title is itself an undiscovered detail */
+    w();worldState.skeleton.acts[0].arcs[0].title="The Forged Seal";worldState.skeleton.acts[0].arcs.push({title:"Later",status:"pending",heldFacts:[{fact:"The seal is forged."}]});
+    r="The magistrate swears you in. "+A;if(disclosureRisk(r,false))return "the fixture's own reply is refused";if(!disclosureRisk(r.replace("The Court","The Forged Seal"),false))return "the fixture's title gives nothing away";
+    p=prepareStoryProgress(r,"");if(p.text!==r||p.filed)return "renamed into a title that gives the secret away: "+p.text;
+    /* 2: the arc's quest is live, or opened in this very reply */
+    w();live();r="Talk. [QUEST:The Court|offered|Learn who forged the collars]";if(prepareStoryProgress(r,"").text!==r)return "a live quest is written over";
+    w();r="Talk. [QUEST:The Inquiry|active|x][QUEST:The Court|offered|y]";if(prepareStoryProgress(r,"").text!==r)return "two quests of one reply became one";
+    /* 3: the arc ends in the reply */
+    ["[ARC_COMPLETE:The Inquiry]","[ACT_COMPLETE:The Court]","[QUEST:The Court|failed]"].forEach(function(t){w();var s="Talk. "+t+A,o=prepareStoryProgress(s,"");if(o.filed||o.text.indexOf(A)<0)r="renamed beside "+t;});if(/^renamed/.test(r))return r;
+    /* 4: what was filed so is closed so, once */
+    w();p=prepareStoryProgress("Talk. "+A,"");quiet(function(){applyMuts(p.text);questFiledAs(p);});if(worldState.questLog[0].filedAs!=="The Court")return "what the story calls it is not kept";
+    p=prepareStoryProgress("It is done. [QUEST:The Court|completed][GOLD:+10]","");if(p.text.indexOf("[QUEST:The Inquiry|completed]")<0||p.filed)return "the close does not reach the quest: "+JSON.stringify(p);
+    quiet(function(){applyMuts(p.text);});if(worldState.questLog.length||memory.quests["The Court"]||!memory.quests["The Inquiry"])return "two quests from one: "+JSON.stringify([worldState.questLog,Object.keys(memory.quests)]);
+    w();worldState.questLog=[{title:"The Inquiry",filedAs:"The Court",status:"active",objectives:[]}];p=prepareStoryProgress("Done. [QUEST:The Court|completed][QUEST:The Court|active|new]","");if(p.text!=="Done. [QUEST:The Inquiry|completed][QUEST:The Court|active|new]")return "a new quest beside the close is lost: "+p.text;
+    w();live();r="Talk. [QUEST:The Court|completed]";if(prepareStoryProgress(r,"").text!==r)return "the act's name closed a quest that was never filed under it";
+    r="Talk. [QUEST_STEP:The Court|Ask at the mill|true]";if(prepareStoryProgress(r,"").text!==r)return "or ticked its step";
+    w();p={filed:"said",filedAs:{title:"The Inquiry",as:"The Court"}};questFiledAs(p);if(p.filed)return "a quest that was not filed is announced";
+    /* 5: accepted is active */
+    w();p=prepareStoryProgress("Talk. [QUEST:The Court|accepted|x]","");return p.filed&&p.text.indexOf("[QUEST:The Inquiry|accepted|x]")>=0?true:"accepted is an opening too: "+p.text;
   });
   t("#861 the pacing note asks for a new development in a slow scene, never for a close, and an arc closes on an outcome shown in play",function(){
     progress861("x");var b=buildSkeletonBlock();
     if(!/4\+ turns without advancing the arc, bring in a new development/.test(b))return "no new development: "+b.slice(-900);
     if(!/A slow scene is never a reason to close an arc/.test(b)||/push toward a transition or resolution/.test(b))return "the old leave to resolve stands";
+    if(!/close its quest and emit \[ARC_COMPLETE:title\] in the same reply/.test(b))return "the quest's close is not asked for: without it the real model left the quest open in 7 of 8 closes";
     return /When the story has SHOWN that objective met/.test(b)&&/a promise, a plan or someone agreeing to do it is not yet the outcome/.test(b)?true:"what closes an arc is not said";
   });
   t("#867 story turn and opening preflight through prepareStoryProgress instead of throwing reviewProgress",function(){

@@ -215,8 +215,11 @@ var row890 = [
   { label: "row 894: a shared surname never names the dead", find: "||knowledgeNamedDead(ws,f,text,prose,span):", replace: ":", mustFail: T894 },
   { label: "row 894: the hero's own surname names the dead", find: "||(ws.character&&nameWords(ws.character.name).indexOf(w)>=0))return false;", replace: ")return false;", mustFail: T894 },
   { label: "row 894: the other bearer may stand in the scene", find: "&&knowledgeSceneHas(ws,x,text,prose);}))return false;", replace: "&&false;}))return false;", mustFail: T894 },
-  { label: "row 894: a denial of the death states it", find: "!knowledgeUncertain(s)&&!knowledgeSplitNot(s)&&knowledgeVictims({npcs", replace: "knowledgeVictims({npcs", mustFail: T894 },
-  { label: "row 894: any sentence with the surname will do", find: "knowledgeVictims({npcs:[{name:w}]},{fact:s}).length>0", replace: "!!nameHit(s,w)", mustFail: T894 }
+  { label: "row 894: a denial of the death states it", find: "!knowledgeUncertain(s)&&!knowledgeSplitNot(s)&&!KNOWLEDGE_LONG_AGO", replace: "!KNOWLEDGE_LONG_AGO", mustFail: T894 },
+  { label: "row 894: any sentence with the surname will do", find: "&&knowledgeBareName(s,w);", replace: "&&!!nameHit(s,w);", mustFail: T894 },
+  { label: "row 894: a death of long ago is this one", find: "&&!KNOWLEDGE_LONG_AGO.test(s)", replace: "", mustFail: T894 },
+  { label: "row 894: the name may end somebody else's description", find: "(?:^|[\\\"\\u201c,;:(\\u2014]\\\\s*|\\\\b(?:that|and|but|there|here|where|now|so|because|while|when)\\\\s+)", replace: "(?:^|\\\\s)", mustFail: T894 },
+  { label: "row 894: the body of somebody's dog is theirs", find: "(?!\\\\s+[a-z]*(?:livery|guard|man|men)\\\\b)(?!')", replace: "", mustFail: T894 }
 ], row890ask = [
   { label: "row 894: the judge is not told the description", find: "if(called.length)row.called=called;", replace: "", mustFail: T894C },
   { label: "row 894: every unnamed person is listed with every fact", find: "(n.name===about||!!nameHit(f.fact,knowledgeOwnName(ws,n)))", replace: "true", mustFail: T894C },

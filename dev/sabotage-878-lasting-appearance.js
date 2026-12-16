@@ -65,6 +65,7 @@ rc |= sabotage.prove({ file: "api.js", command: SUITE, only: P, cases: [
 ] });
 rc |= sabotage.prove({ file: "game.js", command: SUITE, only: P, cases: [
   { label: "the companion request is not told what the word means", find: "    +SHEET_HEALTH_RULE+\"\\n\"\n", replace: "", mustFail: MATE },
+  { label: "the events reach the companion request as objects again", find: "  var ev=(mem.events||[]).map(function(x){return typeof x===\"string\"?x:(x&&x.note)?(x.turn!=null?\"Turn \"+x.turn+\": \":\"\")+x.note:\"\";}).filter(Boolean).slice(-8)", replace: "  var ev=(mem.events||[]).slice(-8)", mustFail: P + "the companion request is sent what happened" },
   { label: "a companion always starts at full health", find: "  s.hp=sheetHealthHp(raw.health,s.maxHp);", replace: "  s.hp=s.maxHp;", mustFail: MATE }
 ] });
 rc |= sabotage.prove({ file: "ui-sheets.js", command: SUITE, only: P, cases: [

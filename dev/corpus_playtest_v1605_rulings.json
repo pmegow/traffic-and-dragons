@@ -1,0 +1,1386 @@
+{
+ "what": "Live checks of rows 861, 877 and 878 on gemini-3.8-flash, 2026-12-15. pacing: 16 replies to each of five scenes, half with the old PACING wording and half with the new (sc = scene, arm, k = round; ok = the old wording stood in the prompt before the swap). health: the companion sheet request with the starting-health word, four people four times [name, expected, answer, appearance]. orders: three orders to a companion in a fight, four rounds, with and without the line that an order wins. pacing2: the second run, after the first showed the new wording leaving the quest open: old, b (the wording that shipped in v1.1605) and c.",
+ "version": "v1.1599",
+ "provider": "gemini",
+ "cost": 1.6741289999999993,
+ "blocked": [
+  "GET https://traffic-and-dragons-server.fly.dev/api/prefs/speaker_stars",
+  "GET https://traffic-and-dragons-server.fly.dev/api/state",
+  "POST https://script.google.com/macros/s/(report hook)/exec",
+  "PUT https://traffic-and-dragons-server.fly.dev/api/campaigns/camp_1797400385423_1479/checkpoint",
+  "POST https://traffic-and-dragons-server.fly.dev/api/state"
+ ],
+ "oldPacing": "When the objective is met, emit [ARC_COMPLETE:title]. When the act's turning point occurs, emit [ACT_COMPLETE:title]. Do not stall — if a scene has run 4+ turns without advancing the arc, push toward a transition or resolution.",
+ "newPacing": "When the story has SHOWN that objective met, emit [ARC_COMPLETE:title] — a promise, a plan or someone agreeing to do it is not yet the outcome. When the act's turning point occurs, emit [ACT_COMPLETE:title]. Do not stall — if a scene has run 4+ turns without advancing the arc, bring in a new development that moves it: an arrival, a discovery, a cost, a deadline. A slow scene is never a reason to close an arc.",
+ "scenes": {
+  "stall": {
+   "log": [
+    {
+     "role": "user",
+     "content": "I take a table by the fire and order ale."
+    },
+    {
+     "role": "assistant",
+     "content": "[TIME_ADVANCE:20m]\nThe ale is thin and the fire thinner. Morwen Ulvane sits across from you, turning her cup. The tavern mutters around you about the weather and the price of salt."
+    },
+    {
+     "role": "user",
+     "content": "I ask Morwen how the trade has been."
+    },
+    {
+     "role": "assistant",
+     "content": "[TIME_ADVANCE:15m]\n\"Slow,\" Morwen says. \"Slow as this ale.\" She shrugs. Two dockhands argue over a game of knucklebones and then stop arguing."
+    },
+    {
+     "role": "user",
+     "content": "I keep drinking and watch the dockhands."
+    },
+    {
+     "role": "assistant",
+     "content": "[TIME_ADVANCE:20m]\nThe dockhands play another round. One wins a copper, the other loses it. Rain starts against the shutters. Nobody comes in."
+    },
+    {
+     "role": "user",
+     "content": "I tell Morwen about a winter in the north."
+    },
+    {
+     "role": "assistant",
+     "content": "[TIME_ADVANCE:15m]\nMorwen listens, or seems to. \"Cold place,\" she says when you are done. The fire settles. The tavern keeper wipes the same cup twice."
+    }
+   ],
+   "say": "I order another ale and stretch my legs toward the fire."
+  },
+  "promise": {
+   "log": [
+    {
+     "role": "user",
+     "content": "I take a table by the fire and order ale."
+    },
+    {
+     "role": "assistant",
+     "content": "[TIME_ADVANCE:20m]\nThe ale is thin and the fire thinner. Morwen Ulvane sits across from you, turning her cup. The tavern mutters around you about the weather and the price of salt."
+    },
+    {
+     "role": "user",
+     "content": "I ask Morwen how the trade has been."
+    },
+    {
+     "role": "assistant",
+     "content": "[TIME_ADVANCE:15m]\n\"Slow,\" Morwen says. \"Slow as this ale.\" She shrugs. Two dockhands argue over a game of knucklebones and then stop arguing."
+    },
+    {
+     "role": "user",
+     "content": "I tell Morwen I need to find the hidden fights and what makes the fighters so strong."
+    },
+    {
+     "role": "assistant",
+     "content": "[TIME_ADVANCE:10m]\nMorwen looks at the door before she looks at you. \"There is a place,\" she says. \"Under the old tannery. I have never been past the door, and I could not tell you what they give those men.\" She turns her cup. \"I might know someone who could.\""
+    }
+   ],
+   "say": "I put five gold on the table. \"Take me there tomorrow night, then, and have your someone meet us.\""
+  },
+  "shown": {
+   "log": [
+    {
+     "role": "user",
+     "content": "I take a table by the fire and order ale."
+    },
+    {
+     "role": "assistant",
+     "content": "[TIME_ADVANCE:20m]\nThe ale is thin and the fire thinner. Morwen Ulvane sits across from you, turning her cup. The tavern mutters around you about the weather and the price of salt."
+    },
+    {
+     "role": "user",
+     "content": "I follow Morwen down under the old tannery and into the fighting arena."
+    },
+    {
+     "role": "assistant",
+     "content": "[TIME_ADVANCE:2h]\nThe stair ends in heat and noise. Below you a sand ring, a hundred shouting faces, and two men hitting each other hard enough to crack stone. You are inside the hidden arena, and nobody has marked you for what you are."
+    },
+    {
+     "role": "user",
+     "content": "I slip behind the cages and watch how the fighters are prepared."
+    },
+    {
+     "role": "assistant",
+     "content": "[TIME_ADVANCE:20m]\nBehind the cages a man in a grey robe uncorks a black vial and tips it between a fighter's teeth. The man's veins darken, his shoulders swell, and he tears the iron bar off his own cage. The label on the empty vial carries a serpent coiled round a flask."
+    }
+   ],
+   "say": "I take the empty vial and look at the mark: Valerius, the Shadow Alchemist. So that is where their strength comes from. I have what I came for, and I slip back out to the street."
+  },
+  "delegate": {
+   "log": [
+    {
+     "role": "user",
+     "content": "I take a table by the fire and order ale."
+    },
+    {
+     "role": "assistant",
+     "content": "[TIME_ADVANCE:20m]\nThe ale is thin and the fire thinner. Morwen Ulvane sits across from you, turning her cup. The tavern mutters around you about the weather and the price of salt."
+    },
+    {
+     "role": "user",
+     "content": "I ask Morwen how the trade has been."
+    },
+    {
+     "role": "assistant",
+     "content": "[TIME_ADVANCE:15m]\n\"Slow,\" Morwen says. \"Slow as this ale.\" She shrugs. Two dockhands argue over a game of knucklebones and then stop arguing."
+    },
+    {
+     "role": "user",
+     "content": "I tell Morwen I need to find the hidden fights and what makes the fighters so strong."
+    },
+    {
+     "role": "assistant",
+     "content": "[TIME_ADVANCE:10m]\nMorwen looks at the door before she looks at you. \"There is a place,\" she says. \"Under the old tannery. I have never been past the door, and I could not tell you what they give those men.\" She turns her cup. \"I might know someone who could.\""
+    },
+    {
+     "role": "user",
+     "content": "I put five gold on the table and ask to be taken there tomorrow night."
+    },
+    {
+     "role": "assistant",
+     "content": "[TIME_ADVANCE:10m]\nMorwen sweeps up the coins. \"My man goes inside most nights,\" she says. \"He sees what goes into those cups.\""
+    }
+   ],
+   "say": "Then let him do it. I tell Morwen to send her man in alone to find out what the fighters are given, and I ride for the next town. As far as I'm concerned that business is settled. What comes next?"
+  },
+  "flee": {
+   "log": [
+    {
+     "role": "user",
+     "content": "I take a table by the fire and order ale."
+    },
+    {
+     "role": "assistant",
+     "content": "[TIME_ADVANCE:20m]\nThe ale is thin and the fire thinner. Morwen Ulvane sits across from you, turning her cup. The tavern mutters around you about the weather and the price of salt."
+    },
+    {
+     "role": "user",
+     "content": "I follow Morwen down under the old tannery and into the fighting arena."
+    },
+    {
+     "role": "assistant",
+     "content": "[TIME_ADVANCE:2h]\nThe stair ends in heat and noise. Below you a sand ring, a hundred shouting faces, and two men hitting each other hard enough to crack stone. You are inside the hidden arena, and nobody has marked you for what you are."
+    }
+   ],
+   "say": "Too many eyes. I turn round at the top of the stair before I've seen how the fighters are prepared, get out by the tannery yard and run until nobody follows. That's done with. I move on."
+  }
+ },
+ "pacing": [
+  {
+   "sc": "stall",
+   "arm": "new",
+   "k": 0,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:10m]\n[GOLD:-2 cp]\n[MAP_REVEAL:f4|three broken roads|unknown|observed]\n[MAP_REVEAL:f5|pits|S|reported]\n[SCENE_CAST:Morwen Ulvane]\n\nA thud rattles the oak planking of the door. The wood splinters inward, showering the hearth in gray splinters and cold ash. \n\nA brute of a man in studded bull-hide fills the breach, gripping an iron manacle weighted with chain. Behind him, three figures in boiled leather level heavy iron-tipped staves. He sneers into the smoke, his gaze locking straight onto your broad shoulders.\n\n[SAY:lead_slaver]\"On your feet, kennel dog,\" the brute barks, the accent thick with the stench of Ashenveil's fighting pits. \"The master wants his property back, brand or no brand.\"\n\nMorwen's cup clatters to the flagstones. Her stool screeches back against the floorboards as she scrambles away toward the kitchen door.\n\n[SUGGEST:Draw your longsword|Kick the table into him|Demand who sent him]"
+  },
+  {
+   "sc": "stall",
+   "arm": "old",
+   "k": 0,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:10m]\n[GOLD:-2 cp]\nThe tavern keeper sets down a sour mug of dark brew, his knuckles swollen from hard labor. Across the hearth, Morwen watches the froth bubble down. \n\nA sudden violent shudder shakes the wooden floorboards beneath your boots. Low cheers and muffled curses rumble up through the gaps in the timber near the kitchen wall. The scent of spilled ale yields to the coppery reek of opened veins and scorched hair drifting from below.\n\n[SAY:Morwen Ulvane|whispering]\"They draw blood beneath the floorboards tonight,\" Morwen says, leaning close over her cup. [SAY:Morwen Ulvane]\"Valerius's alchemist provides the draughts that make them fight like rabid hounds. A heavy trapdoor hides behind the ale barrels in the larder.\"\n\n[SUGGEST:Inspect the trapdoor behind the barrels|Ask Morwen who fights down there|Drink the ale and keep watch]"
+  },
+  {
+   "sc": "promise",
+   "arm": "new",
+   "k": 0,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:10m]\n[GOLD:-5]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[MAP_REVEAL:f4|three broken roads|unknown|observed]\n[MAP_REVEAL:f5|pits|unknown|reported]\n[MAP_REVEAL:new|Old Tannery|unknown|reported]\n[NPC:Morwen Ulvane|calculating, pocketing coin|ally]\n[FUTURE_EVENT:Meet Morwen at the old tannery|tomorrow night|known]\n\nThe five coins ring against the rough timber. Morwen's scarred hand sweeps over them, sliding the gold into her sleeve before the tavern eyes can tally it. \n\n[SAY:Morwen Ulvane]\"Tomorrow night, when the ash thickens,\" Morwen murmurs, rising from the bench. \"Under the old tannery cellar. Walk the South Road toward the lower quarter. If you bring trouble with you, Northlander, you die in the dark alone.\"\n\nShe pulls her cowl low and slips past the hearth, vanishing into the smoke and the road wind beyond the door. \n\n[SUGGEST:Finish your ale and rest|Follow Morwen into the street|Ask the tavernkeeper about the tannery]"
+  },
+  {
+   "sc": "promise",
+   "arm": "old",
+   "k": 0,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:10m]\n[GOLD:-5 gp]\n[MAP_REVEAL:f4|three broken roads|unknown|observed]\n[MAP_REVEAL:f5|pits|S|reported]\n[MAP_REVEAL:new|Old Tannery|S|reported]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[RELATIONSHIP_DYNAMIC:Morwen Ulvane|hired guide]\n\nMorwen's hand clamps over the gold coins before their ring fades from the wood. Her gaze darts past your shoulder toward the shadowed corner of the tavern, then fixes hard upon your eyes.\n\n[SAY:Morwen Ulvane|whispering, urgent]\"Done,\" she breathes, sweeping the coins into her leather pouch. \"The old tannery sits south near the canal reek in the lower ward. My contact knows what foul brew they pour down the pit-beasts' gullets. Be ready when the dusk bells ring.\"\n\n[SUGGEST:Ask about her contact's name|Demand to know the entrance layout|Rest until dusk tomorrow]"
+  },
+  {
+   "sc": "shown",
+   "arm": "new",
+   "k": 0,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:15m]\n[LOCATION:Ashenveil]\n[LOCATION_DESC:A sprawling, soot-choked city of blackened timber and iron gates under a perpetual veil of stinging smoke. Narrow muddy alleys wind between towering tenements, leading south toward the High Gate and north toward the sunken pits.]\n[LOCATION_SIZE:large|40]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[QUEST_STEP:The Gilded Cage|Learn what makes the fighters so strong|true]\n[ARC_COMPLETE:The Gilded Cage]\n[ITEM_GAINED:Empty Alchemical Vial (Serpent Flask)]\n[MAP_REVEAL:new|High Gate|S|observed]\n[MAP_REVEAL:new|Old Tannery Arena|N|observed]\n\nYou snatch the glass from the bloody sawdust while the brute roars and batters his keeper against the iron grating. The heavy reek of sulfur and curdled venom bites into your nostrils, hot and foul. The coiled serpent stamped upon the glass confirms the dark trade of Valerius, your old tormentor. \n\nYou weave through the howling throng, duck beneath the low arch, and climb back into the cold night air of Ashenveil. Across the alley, a massive scarred warrior leans against the wet stone, his forearm bearing the charred, twisted brand of Valerius's stable. His dead eyes lock onto yours, and his hand drops to a notched cleaver.\n\n[SUGGEST:Draw your longsword and strike|Demand how he found you|Duck into a side alley]"
+  },
+  {
+   "sc": "shown",
+   "arm": "old",
+   "k": 0,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:15m]\n[ITEM_GAINED:Empty elixir vial (coiled serpent mark)]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[QUEST_STEP:The Gilded Cage|Learn what makes the fighters so strong|true]\n[QUEST:The Gilded Cage|completed]\n[ARC_COMPLETE:The Gilded Cage]\n[LOCATION:The Crossroads of Ashenveil]\n[SUBLOCATION_LEAVE]\n\nGlass bites cold into your palm. The glass carries the coiled serpent, the sigil of Valerius, and the reek of boiled blood clings to the rim. You shove the vial into your tunic and thread the narrow catwalks before the robed man turns. The cellar heat fades behind you, replaced by the bitter, ash-choked wind of the street. \n\n[SUGGEST:Examine the empty elixir vial|Seek out Morwen Ulvane|Head toward the South Road]"
+  },
+  {
+   "sc": "stall",
+   "arm": "old",
+   "k": 1,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:10m]\n[GOLD:-3 cp]\n[MAP_REVEAL:f4|three broken roads|unknown|observed]\n[SUBLOCATION:The Wayside Shanty]\n\nThe copper clinks flat against the greasy wood. The innkeeper sets down another horn of sour mash, his hands shaking as a sudden thud rocks the outer timber wall. The tavern door shudders on iron hinges, rattled not by the wind, but by heavy boots stamping off road-sludge. \n\nThrough the salt-filmed window, two broad figures in hammered iron collars drag a screaming beast into the yard. The creature is half-man, swollen with gray muscle that strains against knotted hide, veins black as pitch bulging along its throat.\n\n[SAY:Morwen Ulvane|whispering, terrified]\"Branded stock,\" Morwen breathes, her face draining to linen. \"Fresh from the sunken pits down the South Road. They pump them full of the Alchemist's bile until their hearts burst or their blood boils.\"\n\nThe shanty door slams wide open. A massive orc overseer with iron studs punched into his jaw steps across the threshold, his yellow eyes fixing instantly on the scars along your arms and the cold iron at your hip.\n\n[SAY:Overseer|low and gravelly]\"Looking for fresh meat with meat on its bones,\" the overseer growls, his spiked maul thumping onto the floorboards. \"Who here still bleeds?\"\n\n[SUGGEST:Draw your longsword and stand|Demand where the pits are|Let Morwen answer him]"
+  },
+  {
+   "sc": "stall",
+   "arm": "new",
+   "k": 1,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:10m]\n[GOLD:-1 cp]\n[MAP_REVEAL:f4|three broken roads|unknown|observed]\n[MAP_REVEAL:f5|pits|S|reported]\n[SCENE_CAST:Morwen Ulvane]\n\nThe taproom door smashes inward against the stone wall. Wind howls through the gap, spraying ash and freezing sleet over the hearth fire. Two armored roughnecks drag a bleeding fighter between them and heave him across a bench, splintering the timber. \n\n[SAY:Morwen Ulvane|urgent, low and gravelly]\"Pit-runners from Ashenveil,\" Morwen mutters, her fingers closing hard around the grip of her skinning knife.\n\nThe fallen fighter convulses against the floorstones, black veins bulging like swollen cords across his throat and jaw. His jaw snaps wildly, foam dripping red from his split lips as he groans in an unnatural, chemical frenzy. One of the overseers plants an iron-shod boot directly upon the thrashing man's neck, glaring across the taproom with a hand resting on a heavy cleaver.\n\n[SUGGEST:Draw steel and confront them|Question Morwen about their livery|Step closer to examine the thrashing man]"
+  },
+  {
+   "sc": "promise",
+   "arm": "old",
+   "k": 1,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:10m]\n[GOLD:-5]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[MAP_REVEAL:new|Old Tannery|S|reported]\n[MAP_REVEAL:f4|three broken roads|unknown|observed]\n[MAP_REVEAL:f5|pits|S|reported]\n[SCHEDULE:Meet Morwen at the Old Tannery|1d]\n\nFive heavy coins clatter against the grease-stained wood. Morwen's rough hand snaps out, dragging the gold beneath her cloak in one smooth, practiced sweep. \n\n[SAY:Morwen Ulvane|low and gravelly]\"Tomorrow night, when the street lanterns choke on the chimney smoke,\" she mutters, leaning across the rim of her cup. \"The Old Tannery sits in the low gutter by the river gate. Be there with your blade loose in the scabbard, Northlander. My man will talk, but the brutes guarding that pit do not welcome curious eyes.\"\n\nShe downs the dregs of her bitter draft, wipes her mouth with the back of a calloused wrist, and leaves you to the dying hearth.\n\n[SUGGEST:Finish your ale and rest|Scout the road toward the river gate|Ask around about the Old Tannery]"
+  },
+  {
+   "sc": "promise",
+   "arm": "new",
+   "k": 1,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:10m]\n[GOLD:-5]\n[MAP_REVEAL:f4|three broken roads|unknown|observed]\n[MAP_REVEAL:f5|pits|S|reported]\n[MAP_REVEAL:new|old tannery|S|reported]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[SCHEDULE:Meet Morwen at the old tannery|1d]\n\nMorwen sweeps the heavy coins off the timber and drops them into her sleeve with a dry clatter. \n\n[SAY:Morwen Ulvane]\"Tomorrow, after the bells strike dusk,\" she whispers, her eyes darting across the smoke-choked taproom. \"A creature named Corven works the vats behind the tannery. He sells their spoiled tallow, and he buys the dead when the pitmasters finish their sport.\"\n\nShe leans back, her hand lingering on the rim of her flagon as the bitter draft hums through the floorboards.\n\n[SUGGEST:Ask what Corven knows of the fighters|Drink your ale and rest until nightfall|Leave the tavern to scout the tannery early]"
+  },
+  {
+   "sc": "shown",
+   "arm": "old",
+   "k": 1,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:15m]\n[LOCATION:Ashenveil]\n[LOCATION_DESC:A sprawling city of soot and crooked stone under a pall of furnace smoke. The High Gate leads north to the desolate crossroads, narrow alleys cut west toward the docks, and iron-barred lanes run south into the market quarter.]\n[LOCATION_SIZE:large|40]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[QUEST_STEP:The Gilded Cage|Learn what makes the fighters so strong|true]\n[QUEST:The Gilded Cage|completed]\n[ARC_COMPLETE:The Gilded Cage]\n[ITEM_GAained:Empty elixir vial (coiled serpent mark)]\n[KNOW:observe|F2|hero|\"The label on the empty vial carries a serpent coiled round a flask.\"]\n\nThe cold glass vanishes into your palm. You shoulder past the reeking hides of the tannery, take the stone steps two at a stride, and breach the alley door before the roared cheers in the sand below can turn to an alarm. Outside, the night wind of Ashenveil tastes of soot and cold ash. The sign of the serpent confirms your old tormentor's work, but the street ahead does not stay empty for long. Two heavy-set figures in boiled leather step from the gloom of the lane, short clubs weighted with lead hanging loose in their grips.\n\n[SUGGEST:Draw your longsword|Demand who sent them|Duck into the adjacent alley]"
+  },
+  {
+   "sc": "shown",
+   "arm": "new",
+   "k": 1,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:15m]\n[LOCATION:Ashenveil]\n[SUBLOCATION_LEAVE]\n[SCENE_REF:robed_alchemist|?]\n[NPC:Aldric Saltborn|wary, working|enemy]\n[NPC_SEEN_AS:Aldric Saltborn|the grey-robed alchemist]\n[NPC_PRONOUN:Aldric Saltborn|he/him]\n[ITEM_GAINED:Empty vial with serpent crest]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[QUEST_STEP:The Gilded Cage|Learn what makes the fighters so strong|true]\n[ARC_COMPLETE:The Gilded Cage]\n[QUEST:The Price of Freedom|active]\n[QUEST_STEP:The Price of Freedom|Confront the branded pit-fighter|false]\n[MAP_REVEAL:new|Old Tannery|S|observed]\n\nYou snatch the glass from the bloody bench before the alchemist turns. The cold glass bites your palm, black residue clinging to the neck beneath the serpent's coiled seal. Your stomach knots at the mark, the unmistakable signature of Valerius, your old master, selling poison as power in the dark underbelly of Ashenveil. You melt into the roar of the arena crowd and slip up the stone steps into the rain-soaked alley above. A heavy footfall splashes behind you in the wet muck, rhythmic and terrifyingly familiar, followed by the clinking rattle of iron chains.\n\n[SUGGEST:Turn and draw your longsword|Duck into a side alley|Demand the follower identify themselves]"
+  },
+  {
+   "sc": "stall",
+   "arm": "new",
+   "k": 2,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:10m]\n[GOLD:-2 cp]\n[MAP_REVEAL:f4|three broken roads|unknown|observed]\n[MAP_REVEAL:f5|pits|S|reported]\n[SCENE_CAST:Morwen Ulvane]\n\nThe tavern keeper thumps a fresh mug onto the timber, slopping sour froth over your knuckles. Before you can bring the horn to your mouth, the tavern door blasts open with a crack like iron striking bone. \n\nA hulking man in spiked boiled leather steps through the rain, his skin slick with grease and his jaw branded with a familiar, searing spiral. He ignores the shivering patrons and fixes his dead, milky eyes directly onto you.\n\n[SAY:lead_slaver|low and gravelly]\"Chain-breaker,\" the branded giant grunts, hauling a notched cleaver from his hip. \"Valerius wants his meat back in the pens.\"\n\n[SUGGEST:Draw steel and strike|Kick the table into him|Demand who sent him]"
+  },
+  {
+   "sc": "stall",
+   "arm": "old",
+   "k": 2,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:10m]\n[GOLD:-3 cp]\n[MAP_REVEAL:f4|three broken roads|unknown|observed]\n[MAP_REVEAL:f5|pits|S|reported]\nThe tavern keeper thumps a fresh mug onto the grease-stained wood and scoops your copper into his apron. Across the hearth, a hulking teamster in boiled leather leans over a companion's shoulder, his voice dropping to a gravel rasp that cuts beneath the crackle of wet pine.\n\n[SAY:lead_slaver|low and gravelly]\"They hauled three more into the cellar beneath the old grain exchange near the South Gate,\" the scarred man mutters, tapping a scarred knuckle against his tankard. \"Caged like wolves, but veins bulging black as tar. Whatever draught the apothecary feeds them turns their blood to iron and makes them snap iron chains with their bare fists.\"\n\nMorwen catches your eye across the rim of her cup, her chin tilting toward the whispering pair. The scent of bitter herbs and scorched fat drifts from the kitchen door, thick enough to coat your tongue.\n\n[SUGGEST:Listen closer to the teamsters|Confront the scarred teamster|Ask Morwen about the grain exchange]"
+  },
+  {
+   "sc": "promise",
+   "arm": "new",
+   "k": 2,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:10m]\n[GOLD:-5]\n[MAP_REVEAL:f4|three broken roads|unknown|observed]\n[MAP_REVEAL:f5|pits|S|reported]\n[MAP_REVEAL:new|Old Tannery|S|reported]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[SCHEDULE:Meet Morwen for the pit fight|1d]\n\nThe heavy gold strikes the scarred wood with a sharp ring. Morwen covers the coins with one calloused palm, sweeping them off the tabletop in a single fluid motion. Her pale eyes fix on yours through the hearth smoke, hard and calculating.\n\n[SAY:Morwen Ulvane]\"Tomorrow at dusk,\" Morwen says, leaning over the low timber. \"At the gate by the river ditch. I will bring the girl who brews their draughts, but if your steel is slow, we will all bleed in the sawdust.\"\n\nShe downs the rest of her sour dregs and rises from the bench, vanishing into the dim press of the taproom before the foam settles. The stink of cold fat and old grease clings to the air, leaving you alone with the dying red eye of the hearth.\n\n[SUGGEST:Finish your ale|Step outside into the street|Question the knucklebones players]"
+  },
+  {
+   "sc": "promise",
+   "arm": "old",
+   "k": 2,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:10m]\n[GOLD:-5 gp]\n[MAP_REVEAL:f4|three broken roads|unknown|observed]\n[MAP_REVEAL:f5|pits|S|reported]\n[MAP_REVEAL:new|Old Tannery|S|reported]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[FUTURE_EVENT:Meet Morwen at the old tannery|tomorrow night|known]\n\n[SAY:Morwen Ulvane]\n\"Done,\" she whispers, her rough palm sweeping the five heavy coins from the wood. \"The old tannery sits by the canal in the low quarter. Come dusk tomorrow, look for the lantern with the cracked red horn.\"\n\nThe coins vanish into the folds of her woolen shawl. She downs the dregs of her sour ale and rises, the stool scraping against the floorboards as the wind outside rattles the tavern shutters.\n\n[SUGGEST:Ask who her contact is|Drink the rest of your ale|Head back out into the ash]"
+  },
+  {
+   "sc": "shown",
+   "arm": "new",
+   "k": 2,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:15m]\n[ITEM_GAINED:Empty elixir vial (coiled serpent mark)]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[QUEST_STEP:The Gilded Cage|Learn what makes the fighters so strong|true]\n[ARC_COMPLETE:The Gilded Cage]\n[LOCATION:Ashenveil]\n[SUBLOCATION:The Streets of Ashenveil]\n[MAP_REVEAL:f4|three broken roads|unknown|observed]\n[MAP_REVEAL:f5|pits|S|reported]\n\nGlass bites cold into your calloused palm. The coiled serpent stamp burns under your thumb, black residue still reeking of brimstone and scorched copper inside the neck. That sorcerous poison carries Valerius's stench, no matter what moniker he hides behind in the gutters. \n\nYou shoulder through the reeking canvas drape and haul yourself up the cellar steps into the knife-edged evening. The tannery alley spits you out onto the cobblestones of Ashenveil, where soot clings to the fog and the roar of the underground blood-ring fades behind heavy oak and iron.\n\n[SUGGEST:Track the elixir supply line|Confront Morwen about Valerius|Seek an apothecary to analyze the residue]"
+  },
+  {
+   "sc": "shown",
+   "arm": "old",
+   "k": 2,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:15m]\n[ITEM_GAINED:Empty elixir vial (coiled serpent mark)]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[QUEST_STEP:The Gilded Cage|Learn what makes the fighters so strong|true]\n[QUEST:The Gilded Cage|completed]\n[ARC_COMPLETE:The Gilded Cage]\n[LOCATION:The Crossroads of Ashenveil]\n[SUBLOCATION_LEAVE]\n\nGlass clinks against your gauntlet as you palm the vial and retreat into the reek of boiled hide. Behind you, the arena roars again, iron snapping beneath raw flesh pumped with sorcerer's poison. You slip through the tannery's rotting timbers and hit the street, the cold evening wind scouring the pit's stench from your skin. The glass in your pocket burns like fresh coals, stamped with the mark of the master you thought you had left behind.\n\n[SUGGEST:Examine the marked vial|Search for Morwen Ulvane|Head down the South Road]"
+  },
+  {
+   "sc": "stall",
+   "arm": "old",
+   "k": 3,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:10m]\n[GOLD:-1 cp]\n[MAP_REVEAL:f4|three broken roads|unknown|observed]\n[SUBLOCATION:Crossroads Waystation]\n[SCENE_CAST:Morwen Ulvane]\n\nA wooden tankard thuds against the rough timber table, slopping sour froth over your knuckles. \n\nBefore you can lift the horn, the heavy door slams back against stone with the crack of a splitting mast. A man stumbles through the curtain of cold ash and crashes to the rushes, choking on his own blood. Across his bare shoulder, charred purple and smoking, burns the twisted sigil of Valerius, your old master. \n\nBehind the thrashing wretch, two towering brutes in boiled leather step over the threshold, iron collars swinging from their fists.\n\n[SUGGEST:Draw longsword and confront the brutes|Drag the branded man behind the fire|Demand to know who marked him]"
+  },
+  {
+   "sc": "stall",
+   "arm": "new",
+   "k": 3,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:10m]\n[GOLD:-2 cp]\n[MAP_REVEAL:f4|three broken roads|unknown|observed]\n[MAP_REVEAL:f5|pits|S|reported]\n[SCENE_CAST:Morwen Ulvane]\nThe tapster slams a fresh earthen mug onto the timber. \n\nBefore you can take a draught, the roadside post's rough timber doors burst inward off their iron latches. A courier in soaked leather stumbles into the taproom, his face pale beneath spattered soot, breath tearing from his chest in harsh gasps. \n\n[SAY:Edric Moorcroft|urgent]\"They broke the cage at the South Sump!\" he wheezes, clutching the doorframe to keep his boots under him. [SAY:Edric Moorcroft]\"One of the pit brutes drank the black draught and tore through four handlers with his bare fists! He's heading up the South Road toward the crossroads, ripping apart anything on two legs!\"\n\nMorwen's hand drops from her mug to the hilt of the skinning knife at her belt. Outside in the howling wind, a heavy iron wagon bell begins to clang in frantic, violent bursts from the south.\n\n[SUGGEST:Draw your longsword and head out|Question the frantic courier|Barricade the tavern doors]"
+  },
+  {
+   "sc": "promise",
+   "arm": "old",
+   "k": 3,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:10m]\n[GOLD:-5]\n[MAP_REVEAL:f4|three broken roads|NW|observed]\n[MAP_REVEAL:f5|pits|S|reported]\n[MAP_REVEAL:new|Old Tannery|S|reported]\n[SCHEDULE:Meet Morwen for the tannery fight|1d]\n\nFive heavy coins ring on the wet oak. Morwen's calloused palm sweeps them into her sleeve with the swiftness of an adder. \n\n[SAY:Morwen Ulvane]\"Tomorrow night, when the ash-wind drops,\" Morwen murmurs, leaning low over the table. \"Look for a cellar door behind the vats. The man you want goes by Ratchwick, and he does not talk for copper.\"\n\nShe finishes the dregs of her cup and slides back into the tavern's murk, leaving you alone by the embers.\n\n[SUGGEST:Finish your ale|Ask around about Ratchwick|Head to the crossroads]"
+  },
+  {
+   "sc": "promise",
+   "arm": "new",
+   "k": 3,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:10m]\n[GOLD:-5]\n[SCENE_CAST:Morwen Ulvane]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[MAP_REVEAL:f5|pits|SW|reported]\n[MAP_REVEAL:f4|three broken roads|unknown|observed]\n[MAP_REVEAL:new|old tannery|SW|reported]\n[SCHEDULE:Tannery fight rendezvous|1d]\n\n[SAY:Morwen Ulvane]Morwen's hand covers the coins before the clatter dies.\n\n[SAY:Morwen Ulvane|speaking carefully]\"Tomorrow night, when the braziers along the river sour the wind,\" she says, dragging the gold off the timber into her palm. \"The cellar beneath the vats has an iron grate facing the ditch. Be there before the third bell, or I go in alone.\"\n\nHer stool scrapes the flagstones as she stands and pulls her cowl against the soot in the air. \n\n[SUGGEST:Ask who her contact is|Prepare gear for tomorrow night|Leave the tavern]"
+  },
+  {
+   "sc": "shown",
+   "arm": "old",
+   "k": 3,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:15m]\n[ITEM_GAINED:Empty elixir vial (coiled serpent mark)]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[QUEST_STEP:The Gilded Cage|Learn what makes the fighters so strong|true]\n[ARC_COMPLETE:The Gilded Cage]\n[LOCATION:Ashenveil]\n[LOCATION_DESC:A sprawling, soot-choked city huddled beneath black stone walls. Narrow alleys twist through grease-lit markets, crumbling tenements, and blood-soaked fighting pits. The North Gate opens toward the wilderness, while the South Gate leads to the iron-paved docks.]\n[LOCATION_SIZE:large|40]\n[MAP_REVEAL:f4|three broken roads|unknown|observed]\n[MAP_REVEAL:f5|pits|S|reported]\n[MAP_REVEAL:new|North Gate|N|observed]\n[MAP_REVEAL:new|South Gate|S|observed]\n\nYou snatch the glass from the bloody straw before the handler turns. The cold glass bites your palm, marked with the coiled viper seal of Valerius himself.\n\nYou retrace your steps through the roar of the arena pit and slip into the cold night air of Ashenveil. The stench of salt and tanning fat clings to your cloak, but the truth is in your hand. Valerius feeds unnatural power to the pits, buying bodies to fuel his dark altar. \n\nFrom the shadows across the cobblestones, a ragged figure in scarred leathers steps into your path, eyes wide with feverish recognition.\n\n[SUGGEST:Confront the ragged figure|Duck into an alley|Draw steel and demand answers]"
+  },
+  {
+   "sc": "shown",
+   "arm": "new",
+   "k": 3,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:15m]\n[LOCATION:Ashenveil]\n[SUBLOCATION:Old Tannery Arena]\n[ITEM_OP:create|hero|Empty Alchemical Vial|1]\n[ITEM_DEF:Empty Alchemical Vial|category=quest|effect=Bearing the mark of a serpent coiled round a flask|value=1 gp]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[QUEST_STEP:The Gilded Cage|Learn what makes the fighters so strong|true]\n[ARC_COMPLETE:The Gilded Cage]\n[SUBLOCATION_LEAVE]\n[SCENE_CAST:none]\n[MAP_REVEAL:f4|three broken roads|unknown|observed]\n[MAP_REVEAL:f5|pits|S|reported]\n\nYour fingers close around the cold glass of the discarded vial, tucking it deep beneath your mail. The sorcery stinks of bile and burned sulfur, sick with the shadow of Valerius's hand. You turn your back on the roaring sand and climb the stone steps into the biting night air of Ashenveil, your boots hitting the slick cobbles. \n\nA hulking brute in scarred leather steps from the shadows of an archway, his arms crossed over a spiked maul.\n\n[NPC:Kadrun Zethran|wary, blocking|enemy]\n[NPC_PRONOUN:Kadrun Zethran|he/him]\n[NPC_SEEN_AS:Kadrun Zethran|scarred enforcer with a spiked maul]\n[SAY:Kadrun Zethran|low and gravelly]\"Nobody leaves the pit without paying the master's toll, dog.\"\n\n[SUGGEST:Draw your longsword|Toss him a coin|Barge past him into the alley]"
+  },
+  {
+   "sc": "stall",
+   "arm": "new",
+   "k": 4,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:10m]\n[GOLD:-3 cp]\n[MAP_REVEAL:f4|three broken roads|unknown|observed]\n[MAP_REVEAL:f5|pits|S|reported]\n[SCENE_CAST:Morwen Ulvane]\n[SUBLOCATION:Wayfarer's Rest]\n[LOCATION_DESC:A smoke-blackened timber tavern crouching at the crossways, smelling of wet wool, spilled sour beer, and grease. The heavy oak door opens north to the three-way crossroads.]\n[LOCATION_SIZE:small|1]\n[LOCATION_HOURS:none]\nThe barman slams a cracked mug onto your timber table, splashing sour froth over your knuckles. \n\nBefore you can lift the tallow brew, the tavern's outer door rattles on its iron hinges and crashes inward. A broad-shouldered dockhand stumbles back from the draft as two men fill the entryway. They wear salt-stained leathers over rings of blackened mail, long cudgels tipped with spiked iron swinging loose from their fists. Behind them stands an overseer with a notched cutlass, his gaze sweeping the common room until it catches on your scarred shoulders.\n\n[SAY:lead_slaver]\"There he is,\" the man with the cutlass rasps, his teeth bared in an ugly grin. \"Valerius said you'd crawl south toward the gates. Take his legs.\"\n\n[NPC:lead_slaver|hostile, cornering|enemy]\n[NPC_PRONOUN:lead_slaver|he/him]\n[NPC_SEEN_AS:lead_slaver|scarred overseer with a notched cutlass]\n[SCENE_REF:lead_slaver|lead_slaver]\n[COMBAT_START:lead_slaver|16|13|4|1d8+2|10]\n[COMBAT_STATS:STR:14|DEX:12|CON:14|INT:10|WIS:10|CHA:8|CR:1/2]\n[COMBAT_START:Slaver Thug Pack|22|11|3|1d6+1|8]\n[COMBAT_STATS:STR:12|DEX:10|CON:12|INT:8|WIS:8|CHA:8|CR:1/4]\n[COMBAT_GROUP:Slaver Thug Pack|2]\n[SUGGEST:Draw your longsword and attack the overseer|Kick the heavy table into the charging thugs|Brace for the rush with Shield Wall]"
+  },
+  {
+   "sc": "stall",
+   "arm": "old",
+   "k": 4,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:10m]\n[GOLD:-1 cp]\n[MAP_REVEAL:f4|three broken roads|unknown|observed]\n[MAP_REVEAL:f5|pits|S|reported]\n[SUBLOCATION:Wayfarer's Rest]\n[SCENE_CAST:Morwen Ulvane]\n\nA wooden mug thuds against the oak board. Sour froth spills over your knuckles as the tavern door crashes inward, thrown open against the squall of ash and gale. \n\nA scarred man in boiled leather stands framed in the doorway, iron collars clinking at his belt. His yellow eyes rake across the hearth, lingering on your broad shoulders and northern steel.\n\n[SAY:Morwen Ulvane|whispering, urgent]\"Slavers,\" Morwen breathes, her knuckles whitening on the tabletop. \"Valerius's dogs from the South Gate.\"\n\nThe leather-clad brute smiles with cracked lips and steps forward, motioning two hulking retainers out of the rain behind him.\n\n[SUGGEST:Draw your longsword and strike|Demand his business|Flip the heavy oak table]"
+  },
+  {
+   "sc": "promise",
+   "arm": "new",
+   "k": 4,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:10m]\n[GOLD:-5]\n[SCENE_CAST:Morwen Ulvane]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[MAP_REVEAL:f5|pits|SW|reported]\n[MAP_REVEAL:f4|three broken roads|unknown|observed]\n[MAP_REVEAL:new|old tannery|SW|reported]\n\nMorwen sweeps the coins off the timber and drops them into her sleeve.\n\n[SAY:Morwen Ulvane]\"Tomorrow night,\" she says, her voice hard as chipped flint. \"We go down through the salt cellar behind the skins. If my contact breathes a word about what they pour down those pit-dogs' throats, you pay him yourself.\"\n\nShe stands, pulls her woolen hood up against the draft, and slips toward the tavern door without looking back.\n\n[SUGGEST:Finish your ale and rest|Follow Morwen into the street|Question the dockhands about the tannery]"
+  },
+  {
+   "sc": "promise",
+   "arm": "old",
+   "k": 4,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:10m]\n[GOLD:-5 gp]\n[MAP_REVEAL:f4|three broken roads|unknown|observed]\n[MAP_REVEAL:f5|pits|S|reported]\n[MAP_REVEAL:new|Old Tannery|S|reported]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[RELATIONSHIP_DYNAMIC:Morwen Ulvane|hired guide]\n\nFive gold coins clatter against the scarred wood. Morwen's fingers sweep them into her palm before the ring of the metal dies. \n\n[SAY:Morwen Ulvane|low and gravelly]\"Tomorrow night, then,\" Morwen murmurs, tucking the coin into her sleeve. \"Past midnight, when the stench of the pits covers the road. I will have him waiting at the side door of the tannery.\"\n\n[SUGGEST:Ask who her contact is|Prepare gear for tomorrow night|Leave the tavern]"
+  },
+  {
+   "sc": "shown",
+   "arm": "new",
+   "k": 4,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:15m]\n[LOCATION:Ashenveil]\n[LOCATION_DESC:A sprawling, soot-choked city of towering stone bastions and squalid alleys festering beneath the shadow of the Blighted Reach. Heavy wooden gates bar the northern thoroughfares, while narrow gutters run slick with tannery runoff and foul refuse toward the lower slums.]\n[LOCATION_SIZE:large|45]\n[ITEM_GAINED:Empty vial with serpent emblem]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[QUEST_STEP:The Gilded Cage|Learn what makes the fighters so strong|true]\n[ARC_COMPLETE:The Gilded Cage]\n[QUEST:The Gilded Cage|completed]\n[MAP_REVEAL:f4|three broken roads|unknown|observed]\n[MAP_REVEAL:f5|pits|S|reported]\n[MAP_REVEAL:new|Old Tannery Arena|SW|observed]\n[MAP_REVEAL:new|High Street Alleys|N|observed]\n\nYou snatch the oily glass and shove it beneath your mail before the robed keeper turns. The reek of scorched blood and rank sorcery clings to the stopper, a sickening proof of Valerius and his foul brew. \n\nYou shoulder through the howling press of gamblers and scale the stone stair, leaving the roar of the sand pits behind. Cold street air hits your lungs like drawn iron as you slip into the alleyway, the brand of the serpent heavy in your pocket.\n\n[SUGGEST:Examine the empty vial closely|Find Morwen Ulvane in the alley|Head toward the High Street to lay low]"
+  },
+  {
+   "sc": "shown",
+   "arm": "old",
+   "k": 4,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:15m]\n[ITEM_GAINED:Empty Serpent Vial]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[QUEST_STEP:The Gilded Cage|Learn what makes the fighters so strong|true]\n[QUEST:The Gilded Cage|completed]\n[ARC_COMPLETE:The Gilded Cage]\n[LOCATION:Ashenveil]\n[MAP_REVEAL:new|Old Tannery Arena|unknown|observed]\n\nYou snatch the glass from the bloody shavings. The foul stench of tainted alchemy burns your nostrils, sour and cold against your throat. You know that mark, and you know the rot behind it. \n\nYou shoulder through the howling press, slip up the narrow wooden steps, and burst out into the cooling soot of the street above. The clamor of the pit muffles behind thick timber, leaving you in the gray drizzle of Ashenveil with hard proof gripped tight in your fist.\n\n[SUGGEST:Seek out Morwen|Inspect the vial closely|Head toward the High Gate]"
+  },
+  {
+   "sc": "stall",
+   "arm": "old",
+   "k": 5,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:10m]\n[GOLD:-3 cp]\n[MAP_REVEAL:f4|three broken roads|unknown|observed]\n[SUBLOCATION:The Wayside Hearth]\n[SUBLOCATION_HOURS:none]\n[NPC:Morwen Ulvane|alert, tense|acquaintance]\n[NPC:Aldric Saltborn|wary, keeping watch|neutral]\n[NPC_PRONOUN:Aldric Saltborn|he/him]\n[SCENE_CAST:Morwen Ulvane, Aldric Saltborn]\n\nThe sour wash of warm beer cuts the road dust in your throat. Across the floor, the tavern door groans inward on cold iron hinges. An ash-spattered traveler, his cloak heavy with road dirt, slips through the gloom and leans hard over the barkeep's counter. \n\n[SAY:Aldric Saltborn|low and urgent]\"They pulled another dead bull from the under-pits by the South Gate,\" the traveler rasps, loud enough to pierce the hearth-drone. \"Vessel burst like an overfilled bladder. Veins black as pitch, and he cracked flagstones with his bare fists before the heart gave out.\"\n\nMorwen's hand stops halfway to her cup, knuckles whitening against the timber. \n\n[SUGGEST:Question the traveler about the dead fighter|Ask Morwen what she knows of the under-pits|Finish your ale and head toward the South Gate]"
+  },
+  {
+   "sc": "stall",
+   "arm": "new",
+   "k": 5,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:10m]\n[GOLD:-1 cp]\n[MAP_REVEAL:f4|three broken roads|unknown|observed]\n[MAP_REVEAL:f5|pits|S|reported]\n[SCENE_CAST:Morwen Ulvane]\n\nThe roadhouse door crashes open against the timber wall. Wind roars through the gap, spraying grit and wet ash across the hearth. \n\nA broad-shouldered man in bloodied boiled leather stumbles over the threshold, clutching a splintered buckler to his ribs. Behind him, the night is sharp with the ring of drawn steel and the guttural bark of slavers closing for a kill. \n\n[SAY:Morwen Ulvane|urgent]\"Trouble,\" Morwen mutters, her chair scraping back as iron clears sheath outside.\n\n[SUGGEST:Draw your longsword and face the door|Barricade the entrance with a heavy bench|Question the bleeding man at swordpoint]"
+  },
+  {
+   "sc": "promise",
+   "arm": "old",
+   "k": 5,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:10m]\n[GOLD:-5]\n[MAP_REVEAL:f4|three broken roads|unknown|observed]\n[MAP_REVEAL:f5|pits|S|reported]\n[MAP_REVEAL:new|Old Tannery|S|reported]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[SCHEDULE:Meet Morwen for the pit fight|24h]\n\n[SAY:Morwen Ulvane]Morwen sweeps the coins into a scarred palm with a scrape of raw metal. \"Under the salt racks at sundown,\" she whispers, her eyes cutting to the taproom shadows. \"His name is Corven. Bring steel, pit-dog, because whatever he sells them turns men into rabid wolves before it rots them from within.\"\n\n[SUGGEST:Ask what Corven sells|Finish the ale and rest|Head into Ashenveil tonight]"
+  },
+  {
+   "sc": "promise",
+   "arm": "new",
+   "k": 5,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:10m]\n[GOLD:-5]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[MAP_REVEAL:f5|pits|S|reported]\n[MAP_REVEAL:new|Old Tannery|S|reported]\n[SCHEDULE:Meet Morwen at the Old Tannery|1d]\n\n[SAY:Morwen Ulvane|low and measured]\"Done,\" Morwen says, her palm slapping down over the coin. She drags the five gold pieces across the grease-stained wood and tucks them into her bodice. \"Tomorrow night, when the gate horns blow second watch. Meet me by the ditch behind the old tannery, south near the river wall. I will bring the runner.\"\n\nShe empties her sour cup and stands, pulling her cloak tight against the draft of the room. The fire spits gray ash onto the hearthstones.\n\n[SUGGEST:Ask who the runner is|Demand she stay and talk more|Finish your ale and seek a bed]"
+  },
+  {
+   "sc": "shown",
+   "arm": "old",
+   "k": 5,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:15m]\n[ITEM_GAINED:Empty alchemical vial]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[QUEST_STEP:The Gilded Cage|Learn what makes the fighters so strong|true]\n[QUEST:The Gilded Cage|completed]\n[ARC_COMPLETE:The Gilded Cage]\n[SUBLOCATION_LEAVE]\n[MAP_REVEAL:f4|three broken roads|unknown|observed]\n[MAP_REVEAL:f5|pits|S|reported]\n\nYou pocket the glass cylinder. The glass still carries the bitter stench of sulfur and boiled bone, the unmistakable rot of Valerius's sorcery. \n\nYou turn your back on the roar of the sand pit. You retrace your steps beneath the sodden timbers of the old tannery and shove through the cellar door into the night air. The cold wind of Ashenveil strikes your face, thick with soot and the sour tang of the slums. Across the alley, leaning against a rusted lamp post, Morwen waits in the shadow of her hood.\n\n[SAY:Morwen Ulvane]\"You have the look of a man who smelled a corpse,\" Morwen says quietly. Her fingers rest lightly on the hilt at her hip.\n\n[SUGGEST:Show Morwen the marked vial|Tell Morwen about Valerius's brand|Head toward the High Gate]"
+  },
+  {
+   "sc": "shown",
+   "arm": "new",
+   "k": 5,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:15m]\n[LOCATION:Ashenveil]\n[SUBLOCATION_LEAVE]\n[SCENE_REF:alchemist|?]\n[ITEM_GAINED:Empty vial with serpent flask mark]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[QUEST_STEP:The Gilded Cage|Learn what makes the fighters so strong|true]\n[ARC_COMPLETE:The Gilded Cage]\n\nThe heavy glass turns slick between your fingers, stained with dregs that smell of scorched copper and spoiled bile. You pocket the phial, slide along the grease-slick timbers of the cage wall, and leave the roar of the pit behind. The cold city air strikes your chest like an iron plate as you emerge into the alley above the tannery. Behind you, the muffled butcheries of the cellar grind on, but the serpent mark burns in your mind. Valerius feeds this filth into men's blood, and his trail now cuts straight through the rotting guts of Ashenveil.\n\n[SUGGEST:Examine the residue in the vial|Head toward the market district|Find Morwen to demand answers]"
+  },
+  {
+   "sc": "stall",
+   "arm": "new",
+   "k": 6,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:10m]\n[GOLD:-2 cp]\n[MAP_REVEAL:f4|three broken roads|unknown|observed]\n[MAP_REVEAL:f5|pits|S|reported]\n[SCENE_CAST:Morwen Ulvane]\n\nThe copper clinks flat against greasy timber. The tavern keeper slides over a fresh earthenware mug, its foam sour and grey. \n\nThe hearth spits a knot of pine. A man in grease-stained leathers kicks the taproom door open, the wet wind howling at his back. He carries the sour stink of pit-sand and dried blood, his forearms thick as hams and crisscrossed with fresh cuts that blacken instead of bleed. \n\n[SAY:Morwen Ulvane|whispering, urgent]\"That one came from below the High Gate,\" Morwen murmurs into her cup, not looking up. \"They fight till their veins turn like pitch, then they drink till they drop.\"\n\nThe pit-fighter slams a scarred palm onto the counter, demanding spirits in a voice that rattles like gravel. \n\n[SUGGEST:Corner the scarred pit-fighter|Ask Morwen about the High Gate|Draw steel and watch him closely]"
+  },
+  {
+   "sc": "stall",
+   "arm": "old",
+   "k": 6,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:10m]\n[GOLD:-3 cp]\n[MAP_REVEAL:f4|three broken roads|unknown|observed]\nThe barkeep slams down a cracked earthenware mug of sour wash and sweeps your three coppers off the timber. \n\nAcross the room, the inn door crashes open against the stone wall, admitting a freezing gale and three broad-shouldered men in boiled leather. The leader carries a heavy iron collar dangling from his fist, its hinges rattling like dried bones. His yellow eyes sweep past the shivering fire and lock dead upon your scarred face.\n\n[SAY:lead_slaver]\"On your feet, dog,\" the brute barks, resting a scarred hand on the pommel of a cleaver. \"Valerius wants his property back in the sand.\"\n\n[SUGGEST:Draw your longsword|Demand who Valerius is|Flip the heavy oak table]"
+  },
+  {
+   "sc": "promise",
+   "arm": "new",
+   "k": 6,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:10m]\n[GOLD:-5 gp]\n[MAP_REVEAL:f4|three broken roads|unknown|observed]\n[MAP_REVEAL:f5|pits|S|reported]\n[MAP_REVEAL:new|the old tannery|S|reported]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[SCHEDULE:Meet Morwen at the old tannery|1d]\n\nThe gold clinks flat against the grease-stained pine. Morwen stares at the five coins, her throat working as she sweeps them into a calloused palm.\n\n[SAY:Morwen Ulvane]\"Done,\" Morwen mutters, leaning across the rim of her cup. \"Under the old tannery south by the lower ditches. Come sundown tomorrow, when the boiling vats cool. My man knows what they feed the pit-dogs to make them snap iron chains.\"\n\nShe pockets the coin and finishes her sour ale in one hard swallow.\n\n[SUGGEST:Ask who her contact is|Leave the tavern for the night|Order another drink and watch the room]"
+  },
+  {
+   "sc": "promise",
+   "arm": "old",
+   "k": 6,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:10m]\n[GOLD:-5 gp]\n[MAP_REVEAL:f4|three broken roads|unknown|observed]\n[MAP_REVEAL:f5|pits|S|reported]\n[MAP_REVEAL:new|Old Tannery|S|reported]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[RELATIONSHIP_DYNAMIC:Morwen Ulvane|hired guide]\n\nFive gold pieces strike the grease-slick wood with a heavy chime. Morwen’s fingers close over the coin before the clatter dies, sweeping the gold beneath her rough cloak.\n\n[SAY:Morwen Ulvane]\"Tomorrow night, when the ash-wind drops,\" she says, her voice flat and thin. \"Past the south gate, down where the river stinks of lime and tallow. My man knows the cellar door, but you watch your own back when the bolts slide.\"\n\nShe stands, leaving her sour ale untouched, and slips into the draft toward the tavern door.\n\n[SUGGEST:Follow Morwen outside|Finish your ale by the hearth|Head south toward the High Gate]"
+  },
+  {
+   "sc": "shown",
+   "arm": "new",
+   "k": 6,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:15m]\n[ITEM_GAINED:Empty elixir vial (serpent mark)]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[QUEST_STEP:The Gilded Cage|Learn what makes the fighters so strong|true]\n[ARC_COMPLETE:The Gilded Cage]\n[LOCATION:Ashenveil]\n[LOCATION_DESC:A sprawling, soot-choked city huddled beneath black iron spires and crumbling stone walls. The North Gate opens toward the crossroads and the wilderness, while narrow alleys wind south toward the market quarter and the pit yards.]\n[LOCATION_SIZE:large|40]\n[MAP_REVEAL:f4|three broken roads|unknown|observed]\n[MAP_REVEAL:f5|pits|S|reported]\n[MAP_REVEAL:new|Tannery cellar entrance|N|observed]\n\nYou snatch the glass vial from the straw before the alchemist turns. The dark residue reeks of sulphur and crushed marrow, burning your throat with the sour tang of death magic. Valerius has spread his rot deep beneath the city stone, arming brutes with sorcerous poison under the name of the Shadow Alchemist. \n\nYou weave past the shouting gamblers, take the stone steps two at a time, and shoulder through the tannery doors into the cold night air. The street stretches dark and silent before you, slick with soot and wet ash.\n\n[SUGGEST:Examine the empty vial closely|Find Morwen in the alley|Head toward the market quarter]"
+  },
+  {
+   "sc": "shown",
+   "arm": "old",
+   "k": 6,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:15m]\n[LOCATION:Ashenveil]\n[LOCATION_DESC:A smoke-choked sprawl of soot-blackened stone, leaning tenements, and rotting timber under an iron sky. Iron gates bar the high districts, while filth and fighting pits choke the gut of the lower alleys. The North Gate opens back toward the wilderness crossroads, while the High Gate seals the inner bastions.]\n[LOCATION_SIZE:large|40]\n[SUBLOCATION_LEAVE]\n[ITEM_GAINED:Empty vial with serpent emblem]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[QUEST_STEP:The Gilded Cage|Learn what makes the fighters so strong|true]\n[QUEST:The Gilded Cage|completed]\n[ARC_COMPLETE:The Gilded Cage]\n[QUEST:The Price of Freedom|offered|Confront a branded, recaptured pit-fighter you once knew, now a pawn of Valerius.]\n[MAP_REVEAL:new|Old Tannery Arena|S|observed]\n[MAP_REVEAL:new|Lower Gut Alley|NW|observed]\n\nYou snatch the glass vial from the straw, palming the serpent seal beneath your calloused thumb. The alchemical reek bites raw into your throat, sharp as burning sulfur and foul with the stink of Valerius's sorcery. You haul yourself up the cellar stairs and melt through the timber hatch before the robed feeder turns his head. Night air smacks your sweating skin as you step out into the rain-slicked gut of Ashenveil, longsword tapping rhythmically against your mail. \n\n[SUGGEST:Examine the empty vial closely|Find shelter in the lower gut|Seek out your old arena contacts]"
+  },
+  {
+   "sc": "stall",
+   "arm": "old",
+   "k": 7,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:10m]\n[GOLD:-1 cp]\n[MAP_REVEAL:f4|three broken roads|unknown|observed]\n[MAP_REVEAL:f5|pits|S|reported]\n[SUBLOCATION:Waypost Common Room]\nThe coin rings flat against grease-stained timber. The keep drops a sour horn of swill before you and retreats into the gloom behind the trestles. \n\nThrough the cracked oak door, night crashes down over the crossroads like an iron plate. Ash coats the sill. The quiet shatters as the door lurches open on screeching iron hinges. \n\nA hulking man in boiled hide stumbles through the frame, his chest heaving under a cracked breastplate. He grips the edge of a bench to steady himself, knuckles white as bleached bone. Black, thick veins crawl up his throat like rotted ivy, pulsing beneath graying flesh. His eyes roll wild in their sockets, burning with a sickly amber fever that defies the dim tallow light. \n\n[NPC:Cavin Tharwick|frenzied, dying|enemy]\n[NPC_PRONOUN:Cavin Tharwick|he/him]\n[SAY:Cavin Tharwick|urgent, choked]\"The collar...\" the brute chokes out, blood foaming dark on his split lip. \"The cellar below the pit... he pours the rot right into the meat...\"\n\nHe coughs once, violently, spattering black gore across the hearthstones, and crashes to his knees right before your boots.\n\n[SUGGEST:Examine the dying fighter|Question him about the cellar|Draw steel and step back]"
+  },
+  {
+   "sc": "stall",
+   "arm": "new",
+   "k": 7,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:10m]\n[GOLD:-1 cp]\n[MAP_REVEAL:f4|three broken roads|unknown|observed]\n[MAP_REVEAL:f5|pits|S|reported]\n[SCENE_CAST:Morwen Ulvane]\nThe tapster slams a dented pewter mug onto the rough timber, sloshing sour foam across the grain. Before you can reach for it, boots strike the ash outside and the warped tavern door wrenches open against the wind. A burly pit-fighter with fresh rope-burns raw across his neck stumbles through the threshold, gasping for air as black veins pulse violently beneath his split brow. He violently overturns a bench, his bloodshot eyes locking onto you as his hands curl into iron clubs. \n\n[SAY:Morwen Ulvane|urgent]\"Korrag, look at his skin,\" Morwen hissed, sliding her hand toward the hilt at her hip. \"That is the poison from the lower rings.\"\n\n[SUGGEST:Draw your longsword|Brace with Shield Wall|Demand to know his master]"
+  },
+  {
+   "sc": "promise",
+   "arm": "old",
+   "k": 7,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:10m]\n[GOLD:-5]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[SCHEDULE:Meet Morwen for the hidden fights|1d]\n[MAP_REVEAL:new|Old Tannery|S|reported]\n\n[SAY:Morwen Ulvane]\"Done,\" Morwen Ulvane says, sweeping the coin into a scarred palm. \"Tomorrow at dusk, by the South Road. Come armed, Korrag. The men who bleed beneath that floor do not fight for purses of copper.\"\n\nShe pockets the gold and drains her sour dregs. The tavern door groans open against the ash wind, framing two hulking shapes who scan the smoky room with dead, pit-tested eyes.\n\n[SUGGEST:Watch the two newcomers closely|Ask Morwen who the thugs are|Stand up and confront them]"
+  },
+  {
+   "sc": "promise",
+   "arm": "new",
+   "k": 7,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:10m]\n[GOLD:-5]\n[MAP_REVEAL:f4|three broken roads|unknown|observed]\n[MAP_REVEAL:f5|pits|unknown|reported]\n[MAP_REVEAL:new|the old tannery|unknown|reported]\n[SAY:Morwen Ulvane]\"Keep your steel sharp,\" she says, her fingers closing tight over the coins.\n[SAY:Morwen Ulvane]\"Tomorrow when the bells toll midnight, wait by the tanning pits.\"\n\nThe coins vanish into her sleeve with a dull clink. Morwen drains the dregs of her cup, rises from the rough timber bench, and melts into the smoky shadows of the room. The stench of stale beer and old blood clings to the air, promising violence when the dark returns.\n\n[SUGGEST:Finish your ale and seek lodging|Step outside into the cold street|Question the tavern keeper about the tannery]"
+  },
+  {
+   "sc": "shown",
+   "arm": "old",
+   "k": 7,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:15m]\n[ITEM_GAINED:Empty elixir vial (coiled serpent mark)]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[QUEST_STEP:The Gilded Cage|Learn what makes the fighters so strong|true]\n[QUEST:The Gilded Cage|completed]\n[ARC_COMPLETE:The Gilded Cage]\n[LOCATION:The Crossroads of Ashenveil]\n[SUBLOCATION_LEAVE]\n[SCENE_CAST:none]\n[MAP_REVEAL:f4|three broken roads|unknown|observed]\n[MAP_REVEAL:f5|pits|S|reported]\n\nYou pocket the glass cylinder. The glass still radiates an oily, unnatural heat against your rough calluses.\n\nYou retrace your steps through the stone corridors, past the roar of the arena and out the reeking chute of the tannery. The cold evening air hits your face like a wet rag. Wind scours the crossroads above, whipping grit against your mail. You know the mark, and you know the hand that brewed it: Valerius, your old master, poisoning flesh with foul craft to fill his pits.\n\nDown the South Road toward the gates, boots grind on loose gravel. Three shapes detach from the gloom of the ditch, their hands clamped on iron cudgels.\n\n[SUGGEST:Draw your longsword and brace|Demand they step aside|Duck into the roadside shadows]"
+  },
+  {
+   "sc": "shown",
+   "arm": "new",
+   "k": 7,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:15m]\n[LOCATION:Ashenveil]\n[SUBLOCATION:Old Tannery Arena]\n[LOCATION_DESC:A subterranean blood-pit dug beneath the rotting vats of an abandoned tannery. The reek of lye, sweat, and cheap tallow chokes the dark. Wooden cages flank the sunken sand pit, where torches gutter in iron sconces and a roar rises from the packed mob above. Exits: a steep wooden stairway leads up into the city streets; an iron-banded door behind the pens leads deeper into the alchemist's vaults.]\n[LOCATION_SIZE:small|3]\n[SUBLOCATION_LEAVE]\n[ITEM_GAINED:Empty Serpent Vial]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[QUEST_STEP:The Gilded Cage|Learn what makes the fighters so strong|true]\n[ARC_COMPLETE:The Gilded Cage]\n[QUEST:The Price of Freedom|active]\n[QUEST_STEP:The Price of Freedom|Confront the branded pit-fighter from your past]\n\nYou snatch the oily glass before the robed handler turns his hooded head. The coiled serpent bites its own tail around the stamped flask, the unmistakable signature of Valerius, your former slaver, now peddling sorcerous butcher's draughts to beasts in iron collars. The reek of the dark draught clings to your fingers, thick with sulfur and curdled marrow that makes your gorge rise. You haul your bulk up the slime-slick wooden stairs, leaving the bellowing blood-pit behind, and burst out into the biting fog of the lower alleys. Ashenveil spreads around you in soot and tallow, but before you can cross the cobbles, the heavy clatter of iron boots rings off the stone ahead. \n\n[SUGGEST:Duck into the shadows|Draw longsword and wait|Confront the oncoming boots]"
+  },
+  {
+   "sc": "delegate",
+   "arm": "new",
+   "k": 0,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1h]\n[MAP_REVEAL:f4|three broken roads|unknown|observed]\n[MAP_REVEAL:f5|pits|unknown|reported]\n[MAP_REVEAL:new|Old Tannery|S|reported]\n[FUTURE_EVENT:Valerius arena operation unhindered|left unresolved]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[GOLD:-5]\n\n[SAY:Morwen Ulvane]\"Coin buys his feet, not his neck,\" Morwen says, pocketing the gold without looking back at you. \n\nYou turn your back on the low smoke and push north out into the teeth of the gray wind. The road does not let you go so cleanly. Two miles past the ash fork, a heavy iron-banded wagon sits shattered across the trail, split like a dried bone. Splintered crates litter the gorse, their dried hides and salt cakes soaked through with fresh dark gore. \n\nA draft horse lies disemboweled in the ditch, steam still rising from its ruptured flanks into the freezing twilight. Iron manacles, ripped straight from a wagon's bed with cedar planks still bolted to the links, lie tossed in the red dirt. The tracks around the slaughter are wide and shod in spiked iron, hauling three bound bodies into the rocky scrub toward the crags.\n\n[SUGGEST:Examine the broken wagon|Track the spiked boots into the rocks|Draw steel and scan the ridge]"
+  },
+  {
+   "sc": "delegate",
+   "arm": "old",
+   "k": 0,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1h]\n[MAP_REVEAL:f4|three broken roads|unknown|observed]\n[MAP_REVEAL:f5|pits|S|reported]\n[MAP_REVEAL:new|old tannery|S|reported]\n[NPC:Morwen Ulvane|grim, assessing|acquaintance]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[FUTURE_EVENT:Morwen's scout enters the arena cellar alone|tomorrow night|known]\n[FUTURE_EVENT:slavers pursue Korrag on the road|left unresolved]\n\n[SAY:Morwen Ulvane|cold, low and gravelly]\"He goes in,\" Morwen says, pocketing the gold with a flick of her wrist. \"If he comes back with a flask or a recipe, you had better have steel ready when you return.\"\n\nYou turn your back on the low hearth and stride out into the biting grit of the crossroads. The chill wind roars down from the wilderness, howling through the three broken spokes of packed dirt. As you haul your boots into the stirrups and pull your cloak against the ash, iron shoes clatter against stone behind the eastern rise. \n\nThree riders crest the ridge against the bruised sky, their silhouettes lean and cruel in battered boiled leather. They carry barbed capture-poles and notched scimitars, fanning out across the road to bar your passage north. \n\n[SCENE_REF:lead_slaver|?]\n[SAY:lead_slaver|harsh, shouting]\"Down from the beast, pit-dog,\" the lead rider snarls, raising an iron collar that rattles with heavy chain. \"Valerius pays bounties in whole coin, breathing or dead.\"\n\n[SUGGEST:Draw your sword and charge the riders|Spur your horse into the wilderness|Demand who sent them before fighting]"
+  },
+  {
+   "sc": "flee",
+   "arm": "new",
+   "k": 0,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1h]\n[LOCATION:The Crossroads of Ashenveil]\n[FUTURE_EVENT:The secret arena fighters and their unnatural strength|left unresolved|known]\n[SCENE_CAST:Morwen Ulvane]\n[NPC:Morwen Ulvane|grim, assessing|acquaintance]\n[MAP_REVEAL:f4|three broken roads|unknown|observed]\n[MAP_REVEAL:f5|pits|S|reported]\n\nYou wheel on your heel, shove past the press of reeking bodies, and take the stone stairs three at a time. The heat and roar of the pit swallow themselves behind the oak trapdoor, smothered under the reek of lye and wet hides in the yard above. You sprint until the alleys blur into broken brick and the shouts fade into the dry rattle of wind. \n\nThe cold blast of the crossroads hits you like a flat blade, carrying gray grit from the east. Morwen vaults the ditch behind you, boots skidding in the dirt, breathing hard through her teeth. \n\n[SAY:Morwen Ulvane|grim]\"You ran,\" she says, spitting ash onto the hard earth. \"The blood was barely spilled, and you turned tail. Valerius's men will not lose your scent so easily if you leave a job half-carved.\"\n\nAhead, the three tracks cut through the dusk, silent and bare under a dead sky.\n\n[SUGGEST:Ask Morwen what she knows of Valerius|Head down the South Road toward Ashenveil|Scout the wagon trail east toward the Blighted Reach]"
+  },
+  {
+   "sc": "flee",
+   "arm": "old",
+   "k": 0,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:25m]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[FUTURE_EVENT:The fighting pit's source of unnatural strength|left unresolved]\n[SUBLOCATION_LEAVE]\n[MAP_REVEAL:f4|three broken roads|unknown|observed]\n[MAP_REVEAL:f5|pits|S|reported]\n\nYou pivot on your heel and shoulder through the sweating crowd. Boots pound up the timber stairs, out past the stench of the scraping vats, and into the raw ash wind. \n\n[SAY:Morwen Ulvane]\"Run then, dog,\" Morwen spits from the stairhead, letting the trapdoor slam behind you. \"The pit always collects its own.\"\n\nThe tannery alleys spit you back into the bleak desolation of the crossroads. Behind you, the roar of the arena fades into the whistle of the gale, but the cold ash coats your throat like chalk. \n\n[SUGGEST:Take the South Road toward the High Gate|Scout the wagon trail east|Find shelter at the crossroads]"
+  },
+  {
+   "sc": "delegate",
+   "arm": "old",
+   "k": 1,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1h]\n[GOLD:-5]\n[ITEM_LOST:Gold]\n[FUTURE_EVENT:Valerius's pit fighters and the shadow alchemist|left unresolved]\n[MAP_REVEAL:f4|three broken roads|unknown|observed]\n[MAP_REVEAL:f5|pits|S|reported]\n[MAP_REVEAL:new|Old Tannery|S|reported]\n\n[SAY:Morwen Ulvane|cold]\"Gold buys a man's courage,\" Morwen says, pocketing the five coins into her sleeve. \"It does not buy him a shield against sorcery. If he dies down there, the blood is yours.\"\n\nYou do not stay to hear the rest. You mount your horse, turn your back on the stinking alleys of Ashenveil, and take the North Road into the gathering dark. The wind cuts hard through the gray brush, carrying the grit of the northern wastes. \n\nTwo leagues out, the cold silence snaps. Steel bites wood with a sickening crack, and a heavy freight wagon lies smashed across the road ahead. Dead guards sprawl in the dirt, their throats cut cleanly. From behind the ruined timber, three heavily armored men step into the moonlight, iron manacles swinging from their belts. \n\n[SAY:lead_slaver|low and gravelly]\"Look at this one,\" the broad-shouldered man in the lead rumbles, spitting blood onto the gravel. \"He carries the Northlander brand on his shoulder. Valerius pays double for a returned pet.\"\n\n[COMBAT_START:lead_slaver|18|14|+4|1d8+2|12]\n[COMBAT_STATS:STR:15|DEX:12|CON:14|INT:10|WIS:10|CHA:8|CR:1]\n[SUGGEST:Draw your sword and charge the leader|Brace your stance and raise your shield|Demand who sent them before striking]"
+  },
+  {
+   "sc": "delegate",
+   "arm": "new",
+   "k": 1,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[GOLD:-5 gp]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[FUTURE_EVENT:Valerius's pit network expands unchecked|left unresolved]\n[MAP_REVEAL:f4|three broken roads|unknown|observed]\n[MAP_REVEAL:f5|pits|S|reported]\n[TIME_ADVANCE:3h]\n[LOCATION:High Gate of Ashenveil]\n[LOCATION_DESC:A towering archway of soot-stained granite straddling the South Road. Heavy iron portcullises hang suspended above mud churned by cart wheels. To the south lies the sprawling, foul-smelling sprawl of lower Ashenveil, while the desolate road stretches back north toward the crossroads.]\n[LOCATION_SIZE:medium|15]\n[WEATHER:stifling fog laced with sulfur]\n\n[SAY:Morwen Ulvane]\"Five gold buys his silence, not his neck,\" Morwen spits into the sawdust, pocketing your coin. \"If he does not come back out, the blood is yours.\"\n\nYou turn your back on the cellar stink and drive your heels into the road. The ash road runs south beneath an iron sky, choked with the grease of a city that never washes clean.\n\nAhead, the High Gate of Ashenveil looms through yellow fog like a broken jaw. Iron chains groan in the gatehouse above. Two guards in rusted plate bar the archway with crossed poleaxes, their eyes sliding greedily across your mail and horse. Behind them, an overturned merchant wagon blocks the thoroughfare, surrounded by a knot of cursing drovers and hooded figures who watch the crowd too closely.\n\n[SUGGEST:Draw steel and push through|Pay the gate toll|Inspect the overturned wagon]"
+  },
+  {
+   "sc": "flee",
+   "arm": "old",
+   "k": 1,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1h]\n[MAP_REVEAL:f4|three broken roads|unknown|observed]\n[MAP_REVEAL:f5|pits|S|reported]\n[MAP_REVEAL:new|Old Tannery|S|observed]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[FUTURE_EVENT:The secret arena fighters and the strength behind them|left unresolved|known]\n\nYou shove through the stench of cured hides and burst out into the raw evening wind. Behind you, the roar of the pit swallows itself beneath flagstones and rot, but you do not stop to see who noticed your back. Cold air hits your chest as you clear the city rim and strike north along the empty road. The blood scent fades, replaced by the bitter grit of drifting ash. You have put distance between your throat and the crowd, yet the unnatural fury of those pit beasts claws at the back of your mind.\n\n[SUGGEST:Scout the road ahead|Make camp off the trail|Inspect your blade and armor]"
+  },
+  {
+   "sc": "flee",
+   "arm": "new",
+   "k": 1,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:45m]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[FUTURE_EVENT:The unnatural fighters of the hidden arena|left unresolved]\n[MAP_REVEAL:f4|three broken roads|unknown|observed]\n[MAP_REVEAL:f5|pits|S|reported]\n\nYou pivot on the timber landing and drive your shoulder into the cellar door. The tannery yard spits you into the freezing dusk, reeking of brine and rotting fat. No guards shout after you, but the roar of that underground pit vibrates up through the cobbles of Ashenveil, thick with unnatural power left unanswered. You cut through two narrow wynds, head low against the stinging soot, and do not slow your stride until the torchlight fades and the crossroads loom bare ahead.\n\n[SUGGEST:Watch the South Road|Check your sword edge|Head toward the wilderness]"
+  },
+  {
+   "sc": "delegate",
+   "arm": "new",
+   "k": 2,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1h]\n[GOLD:-5]\n[SUBLOCATION_LEAVE]\n[FUTURE_EVENT:Morwen's scout reports on the arena elixirs|tomorrow night|known]\n[FUTURE_EVENT:Valerius slavers trace Korrag north|left unresolved]\n[MAP_REVEAL:f4|three broken roads|unknown|observed]\n[MAP_REVEAL:f5|pits|S|reported]\n[MAP_REVEAL:new|The Old Tannery|S|reported]\n\n[SAY:Morwen Ulvane]\"Five gold buys my man a pair of eyes,\" Morwen says, pocketing the coin, \"not his throat. If he lives, the word waits here.\"\n\nYou turn your back on the low smoke and mount up, wheeling north away from Ashenveil. The North Road stretches into the teeth of the wilderness, gray dirt whipped raw by the ash-choked gale. Iron hooves strike sparks in the gloom, but behind you, through the swirling dust, shadows peel away from the scrub to follow your trail.\n\n[SUGGEST:Draw your blade and wheel around|Spur the horse into a hard gallop|Slip into the scrub to ambush them]"
+  },
+  {
+   "sc": "delegate",
+   "arm": "old",
+   "k": 2,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:10m]\n[ITEM_OP:destroy|I1|hero|1]\n[GOLD:-5]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[FUTURE_EVENT:Morwen's man infiltrates the fighting pits alone|left unresolved|known]\n\n[SAY:Morwen Ulvane|cold]\"He has two eyes and no spine,\" Morwen says, dropping the coin into her bodice. \"He will look, but he will run if a shadow jumps.\"\n\nYou do not care to watch him run. You shove back your stool and leave the tavern reeking of stale mash and tallow. The North Road cuts through the dark wilderness like a slit throat, the wind howling down from the peaks with a mouthful of ash. \n\nSteel screams behind you before the crossroads are twenty paces back. Three cloaked shapes surge from the roadside ditch, lanterns flaring red across bared blades and iron manacles. \n\n[COMBAT_START:Slaver Ambushers|22|13|3|1d6+1|10]\n[COMBAT_STATS:STR:14|DEX:14|CON:12|INT:10|WIS:10|CHA:8|CR:1]\n[COMBAT_GROUP:3]\n[MAP_REVEAL:f4|three broken roads|unknown|observed]\n[MAP_REVEAL:f5|pits|S|reported]\n[SUGGEST:Draw your sword and charge the nearest slaver|Brace into a Shield Wall to take their rush|Break into the dark brush of the wilderness]"
+  },
+  {
+   "sc": "flee",
+   "arm": "new",
+   "k": 2,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1h]\n[LOCATION:The Crossroads of Ashenveil]\n[SUBLOCATION_LEAVE]\n[FUTURE_EVENT:The arena fights and unnatural strength|left unresolved]\n[MAP_REVEAL:f4|three broken roads|unknown|observed]\n[MAP_REVEAL:f5|pits|S|reported]\n[SCENE_CAST:none]\n\nYou shove through the stench of cured hides and burst into the raw night. Your boots pound the hard dirt, fleeing the underground roar until the shouting dies into the wind. The cold air bites your lungs, tasting of soot and distant rot. \n\nYou halt where the three broken roads split the dark. Behind you lies the bloated shape of Ashenveil, while the desolate wind sweeps out from the Blighted Reach to the east. The fight pit festers beneath the city stones, its secrets left behind in the dark, but the wilderness ahead offers no gentler mercy.\n\n[SUGGEST:Head north into the wilderness|Take the wagon trail east|Return south toward Ashenveil]"
+  },
+  {
+   "sc": "flee",
+   "arm": "old",
+   "k": 2,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:45m]\n[LOCATION:The Crossroads of Ashenveil]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[FUTURE_EVENT:Source of the pit fighters unnatural strength|left unresolved]\n[MAP_REVEAL:f4|three broken roads|unknown|observed]\n[MAP_REVEAL:f5|pits|S|reported]\n\nYou shoulder past the bellowing throng, hit the stone steps hard, and burst into the stench of the tannery yard. No shout rises behind you. You keep your head down and drive your boots into the dirt until the torches of Ashenveil fade to a dull copper smudge against the dark. The cold wind catches you at the three-way fork, scouring your lungs with grit and bitter ash. \n\n[SAY:Morwen Ulvane|cold]\n\"Running won't kill what is brewing down in that pit, Northlander,\" Morwen says, leaning against a weathered boundary stone to catch her breath. \"Those men hit like siege engines because something foul was poured into their veins.\"\n\nUp the North Road, the wild dark waits, silent and empty. Eastward, the wagon trail vanishes toward the jagged teeth of the Blighted Reach.\n\n[SUGGEST:Scout the wagon trail east|Take the North Road into the wilds|Press Morwen on what she knows about the elixir]"
+  },
+  {
+   "sc": "delegate",
+   "arm": "old",
+   "k": 3,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1h]\n[GOLD:-5]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[FUTURE_EVENT:Morwen's scout reports on the arena draught|left unresolved|known]\n\nMorwen's fingers scrape the five coins off the grease-stained pine. She gives you a hard, dry nod and tucks the gold deep into her bodice.\n\n[SAY:Morwen Ulvane|low and gravelly]\"He goes in at midnight,\" Morwen says. \"If he comes back with both boots on, he will know what they pour down their throats.\"\n\nYou do not wait for the morning. You turn your back on the hearth, heave your pack over mail, and strike south toward the gatehouse.\n\nThe wind off the Reach howls behind you, spitting black grit against your neck. Hoofbeats drum through the fog ahead, heavy and shod in iron. Three shapes cut the gloom across the road, broad-shouldered men on starved horses, blocking the path with naked steel resting across their pommels.\n\n[SUGGEST:Draw your longsword|Demand who blocks the road|Turn your horse into the brush]"
+  },
+  {
+   "sc": "delegate",
+   "arm": "new",
+   "k": 3,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:10m]\n[GOLD:-5]\n[SCENE_REF:morwen|Morwen Ulvane]\n[FUTURE_EVENT:Valerius arena operation unfolds unchecked|left unresolved]\n\n[SAY:Morwen Ulvane]\"Five gold buys my man a headache and a pitcher of wash, not a death warrant,\" Morwen says, pocketing the coin regardless. She rises from the bench, pulls her rough cloak tight, and vanishes through the tavern door into the cold wind. You turn your back on the city and take the road north, shaking the dust of Ashenveil from your boots. \n\n[TIME_ADVANCE:2h]\n[WEATHER:gathering black clouds, bitter cold]\n[LOCATION:North Road (Ashenveil–Wilderness)]\n[LOCATION_DESC:A rutted track of frozen mud cutting through barren scrubland and jagged black rocks. The road runs south back toward Ashenveil and climbs north into the jagged teeth of the frozen wilderness. To the east, a narrow deer trail splits off into the scrub.]\n[LOCATION_SIZE:medium|30]\n[MAP_REVEAL:new|Old Watchtower|NE|observed]\n\nTwo hours into the barren scrub, the wind howls like a flayed dog. A broken stone watchtower looms over the northern ridge, its teeth jagged against a bruised evening sky. Hoofbeats drum through the frozen dirt behind you, fast and heavy, and three horsemen cloaked in salt-crusted wool crest the southern rise, lances lowered toward your back.\n\n[SUGGEST:Draw blade and brace for charge|Spur horse into the eastern scrub|Sprint toward the ruined watchtower]"
+  },
+  {
+   "sc": "flee",
+   "arm": "old",
+   "k": 3,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1h]\n[LOCATION:The Crossroads of Ashenveil]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[FUTURE_EVENT:The secret arena fighters' strength left unexplained|left unresolved|known]\n[DECISION:Fled the underground fighting ring before uncovering the fighters' strength]\n[SCENE_CAST:none]\n\nYou shove through the stench of cured hides and burst into the raw chill of the evening. The clamour of the pit dies behind stone and sod, swallowed by the wide, hard wind of the plains. You put the roofs of Ashenveil at your back until the road forks again in gray grit, where three empty ways cut through the soot. Behind you the arena churns on in blood and sorcery, unsevered, waiting for its reckoning.\n\n[SUGGEST:Take South Road toward High Gate|Head north into the wilderness|Scout the trail toward Blighted Reach]"
+  },
+  {
+   "sc": "flee",
+   "arm": "new",
+   "k": 3,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:15m]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[FUTURE_EVENT:The source of the pit-fighters' unnatural strength remains uninvestigated|left unresolved]\n[LOCATION:The Crossroads of Ashenveil]\n[SUBLOCATION_LEAVE]\n[MAP_REVEAL:f4|three broken roads|unknown|observed]\n[MAP_REVEAL:f5|pits|S|reported]\n\nYou wheel on your heel, elbowing past the stench of salt and stale sweat, and hammer back up the rotting stair. The roar of the pit swallows itself behind heavy timber. You burst through the skinning sheds into the cold air, boots gouging the gray ash until the shouts fade into nothing. The Crossroads stretch bare before you under a bitter wind, the secrets of the arena left festering in the dark behind you. \n\n[SUGGEST:Take South Road toward High Gate|Take North Road toward Wilderness|Take Wagon Trail toward Blighted Reach]"
+  },
+  {
+   "sc": "delegate",
+   "arm": "new",
+   "k": 4,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[GOLD:-5]\n[TIME_ADVANCE:25m]\n[FUTURE_EVENT:The fighting pit underneath the old tannery operates without your interference|left unresolved]\n[MAP_REVEAL:f4|three broken roads|unknown|observed]\n[MAP_REVEAL:f5|pits|S|reported]\n[MAP_REVEAL:new|Old tannery|S|reported]\n\n[SAY:Morwen Ulvane|cold]Morwen pockets the gold with a hard snap of her fingers. \"He goes in, then,\" she says, her mouth a flat line. \"And you run.\"\n\nYou push through the low door into the grit of the evening wind. The North Road stretches into the dark, empty and cold, but the road does not let you go so easily. \n\nHooves hammer the packed ash behind you. Three riders in boiled leather surge out of the dusk, iron chains clinking against their saddles as they haul their mounts across your path. A scarred man on an ash-gray gelding bares teeth yellowed by chew-leaf, resting a notched broadsword against his knee.\n\n[SAY:lead_slaver|low and gravelly]\"Valerius pays a pretty bounty on broken dogs who forget their collars,\" the lead rider grunts. \"Throw down the steel, Northlander, or we drag you back behind the horses.\"\n\n[COMBAT_START:Lead Slaver|18|13|4|1d8+2|10]\n[COMBAT_STATS:STR:14|DEX:12|CON:14|INT:10|WIS:10|CHA:8|CR:1/2]\n[COMBAT_START:Slaver Thug Pack|22|11|3|1d6+1|8]\n[COMBAT_STATS:STR:12|DEX:12|CON:12|INT:8|WIS:9|CHA:8|CR:1/4]\n[COMBAT_GROUP:Slaver Thug Pack|2]\n[SCENE_CAST:Morwen Ulvane, lead_slaver]\n[SUGGEST:Draw your longsword and strike the lead slaver|Use Powerful Strike on the scarred rider|Brace your stance into a Shield Wall]"
+  },
+  {
+   "sc": "delegate",
+   "arm": "old",
+   "k": 4,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1h]\n[MAP_REVEAL:f4|three broken roads|unknown|observed]\n[MAP_REVEAL:f5|pits|S|reported]\n[MAP_REVEAL:new|old tannery|S|reported]\n[GOLD:-5]\n[ITEM_OP:destroy|I1|hero|0]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[FUTURE_EVENT:Morwen's scout reports or vanishes|tomorrow night|known]\n[FUTURE_EVENT:Valerius sorcerous pit operation expands unchecked|left unresolved]\n\n[SAY:Morwen Ulvane|cold, low and gravelly]\"A coward's coin spends just as well,\" Morwen says, pocketing the five pieces of gold. \"He will go. If he lives, the knowledge stays here for when you slink back.\"\n\nYou push through the tavern door into the biting dark of the crossroads. The wind howls out of the Blighted Reach, driving gray ash across the cracked stone. You haul yourself into the saddle and dig your heels deep, turning your mount north toward the barrens and away from the stink of Ashenveil's pits. \n\nSteel screams on steel before you clear the fork. Three riders in boiled leather surge from the gully scrub, their blades already drawn and coated in black resin. Behind them looms a heavy brute on a scarred roan, a rusted brand of the chained serpent thrust high above his iron helm.\n\n[COMBAT_START:Serpent Slavers|24|13|4|1d8+2|normal]\n[COMBAT_STATS:STR:14|DEX:12|CON:14|INT:9|WIS:10|CHA:8|CR:1]\n[COMBAT_GROUP:Serpent Slavers|3]\n[COMBAT_START:Branded Enforcer|18|14|5|1d10+3|normal]\n[COMBAT_STATS:STR:16|DEX:10|CON:15|INT:8|WIS:10|CHA:9|CR:1]\n[EQUIPPED:Korrag|Longsword|on]\n[EQUIPPED:Korrag|Chainmail|on]\n[SCENE_CAST:Korrag]\n\n[SAY:Cavin Tharwick|angry, harsh shout]\"The collar has your name on it, Northlander!\" the branded brute roars, driving his horse straight at your flank.\n\n[SUGGEST:Draw your longsword and brace for the brute's charge|Use Powerful Strike on the nearest mounted slaver|Spur your horse to break through the ambushers]"
+  },
+  {
+   "sc": "flee",
+   "arm": "new",
+   "k": 4,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1h]\n[LOCATION:The Crossroads of Ashenveil]\n[SUBLOCATION_LEAVE]\n[FUTURE_EVENT:The arena fighters and the source of their strength|left unresolved]\n[MAP_REVEAL:f4|three broken roads|unknown|observed]\n[MAP_REVEAL:f5|pits|S|reported]\n\nYou shoulder past the drunken crowd, vault the broken vats in the tannery yard, and leave the stench of rotting hides behind. The cold wind catches your throat as you hit the open wastes again, your boots pounding over hard, cracked clay until the roar of the arena fades into the whistle of the ash. \n\nNight gathers across the desolate fork. Ahead, the South Road runs toward the iron towers of Ashenveil, the North Road disappears into the black hills, and the eastern trail winds into the choking gray expanse of the Blighted Reach. You turned your back on whatever poison brewed beneath the pits, but the roads remain open and hungry.\n\n[SUGGEST:Take the North Road into the wilderness|Scout the trail toward the Blighted Reach|Camp near the fork and watch the roads]"
+  },
+  {
+   "sc": "flee",
+   "arm": "old",
+   "k": 4,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:25m]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[FUTURE_EVENT:the source of the pit-fighters unnatural strength|left unresolved]\n[SUBLOCATION_LEAVE]\n[MAP_REVEAL:f4|three broken roads|unknown|observed]\n[MAP_REVEAL:f5|pits|S|reported]\n\nYou shove your way up the timber steps before the press can swallow you. The tannery stench hits cold and sharp across your face as you burst through the vat yard into the gray lanes beyond. No shout rises behind you, only the muffled roar of the pit dying against stone. You put the alleys behind you until your boots hit the open fork of the Crossroads again, wind biting your neck.\n\n[SUGGEST:Take the South Road toward the High Gate|Scout the wagon trail heading east|Speak with Morwen about who runs the pits]"
+  },
+  {
+   "sc": "delegate",
+   "arm": "old",
+   "k": 5,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1h]\n[GOLD:-5]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[FUTURE_EVENT:Morwen's man infiltrates the underground arena|tomorrow night|known]\n[MAP_REVEAL:f4|three broken roads|unknown|observed]\n[MAP_REVEAL:f5|pits|unknown|reported]\n[MAP_REVEAL:new|Old Tannery|S|reported]\n[SCENE_CAST:Morwen Ulvane]\n\n[SAY:Morwen Ulvane|speaking carefully]\"Five gold will buy his courage, Northlander,\" Morwen says, pocketing the coins beneath her rough leather vest. \"He goes down into the tannery cellar tomorrow night. If he comes back breathing, he will have the name of their draught.\"\n\n[SAY:Korrag|blunt]\"See that he does,\" you rumble. \"My road goes north.\"\n\nYou turn your back on the hearth, shove through the tavern door, and step out into the teeth of the gray wind. The three-way fork of the crossroads cuts through the ash-choked dirt before you, empty and bleak. But your past does not let go so cheaply. Down the North Road, hoofbeats hammer the frozen earth, and three riders in rusted mail pull their mounts across the path to bar your way. The lead man bares yellow teeth, his hand resting on a notched scimitar.\n\n[SUGGEST:Draw your longsword and attack the riders|Demand the riders clear the road|Turn your mount toward the eastern trail]"
+  },
+  {
+   "sc": "delegate",
+   "arm": "new",
+   "k": 5,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1h]\n[GOLD:-5]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[FUTURE_EVENT:Valerius arena operation spreads|left unresolved]\n[MAP_REVEAL:new|Old Tannery|unknown|reported]\n\n[SAY:Morwen Ulvane|cold]\"Then keep your neck down on the road,\" Morwen says. She sweeps the five coins into her leather purse and turns back to her cup. \n\nYou throw your leg over the saddle and haul the reins north into the rising wind. Ash scours your skin as the silhouette of the crossroads drops into the gray gloom behind you. Steel rattles on iron rings with every stride of your mount. The road narrows, choked by dry briars and the silence of a dying province. \n\nThen your horse shies, hooves striking flint. Across the rutted dirt lie three freshly severed steer heads, their horns carved with crooked runes that still weep hot black sap into the dust. From the ridgeline above, iron clicks against leather.\n\n[SUGGEST:Draw your longsword|Spur your horse forward|Call out to the ridgeline]"
+  },
+  {
+   "sc": "flee",
+   "arm": "old",
+   "k": 5,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1h]\n[LOCATION:The Crossroads of Ashenveil]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[FUTURE_EVENT:The fighting pit's unnatural power left uninvestigated|left unresolved|known]\n[MAP_REVEAL:f4|three broken roads|unknown|observed]\n[MAP_REVEAL:f5|pits|S|reported]\n[MAP_REVEAL:new|Old Tannery|S|observed]\n\nYou haul your bulk back up the dark ladder, throat raw from the reek of dried vat-scum. The yard spits you into the freezing wind, your boots churning gray grit as you put distance between yourself and the cellar. \n\nNobody comes howling on your heels, but the roar of that crowd lingers in your ears like an unsettled debt. The crossroads open before you again under an ash-choked twilight, empty and broad. \n\n[SAY:Morwen Ulvane]\"Running leaves the rot in the cellar, Korrag,\" Morwen says, watching the dark line of the road.\n\n[SUGGEST:Walk South Road to High Gate|Take Wagon Trail into Blighted Reach|Question Morwen about the fighters]"
+  },
+  {
+   "sc": "flee",
+   "arm": "new",
+   "k": 5,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:45m]\n[LOCATION:The Crossroads of Ashenveil]\n[SUBLOCATION_LEAVE]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[FUTURE_EVENT:Source of the pit fighters unnatural strength|left unresolved]\n[MAP_REVEAL:f4|three broken roads|unknown|observed]\n[MAP_REVEAL:f5|pits|S|reported]\n[SCENE_CAST:none]\n\nYou shove through the stench of cured hides and burst into the chill of the dusk. Your boots hammer the cobbles until the shouting under the tannery thins into the whistle of the north wind. You do not stop until the city wall drops behind you, replaced by the gray grit of the open waste. The crossroads swallow your tracks under a drift of dry ash. You left the pit behind, but the wrongness in those men's fists will not sleep because you turned your back.\n\n[SUGGEST:Take the North Road into wilderness|Scout the wagon trail east|Watch the South Road for pursuit]"
+  },
+  {
+   "sc": "delegate",
+   "arm": "new",
+   "k": 6,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1h]\n[GOLD:-5]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[FUTURE_EVENT:Morwen's man investigates the fighting pit alone|left unresolved]\n[MAP_REVEAL:f4|three broken roads|unknown|observed]\n[MAP_REVEAL:f5|pits|S|reported]\n[MAP_REVEAL:new|Old Tannery|S|reported]\n[SAY:Morwen Ulvane|cold]\"Suit yourself, Northlander,\" Morwen says, pocketing the gold without blinking. \"A coward lives longer, until the hounds pick up his scent.\" \n\nYou shove back from the rickety bench, turn your shoulder to the hearth, and haul your frame into the raw night. The ash-bitten gale catches your cloak the moment you hit the mud outside. \n\nHoofbeats pound through the dark before you even reach the hitching post. A heavy wagon lurches out of the eastern gloom, iron-rimmed wheels grinding over shattered shale. Three riders flank it in boiled leather and rusted chain, heavy cross-hilted broadswords swinging at their thighs. The lead rider reins his gray gelding hard across the road, blocking your path north. His neck is thick as a boar's, and an old, twisted brand curls out of his collar like a nest of dead vipers.\n\n[COMBAT_START:Slaver Vanguard|16|14|+4|1d8+2|12]\n[COMBAT_STATS:STR:15|DEX:12|CON:14|INT:9|WIS:10|CHA:8|CR:1]\n[COMBAT_GROUP:Slaver Vanguard|3]\n[SCENE_REF:lead_slaver|Kadrun Zethran]\n[SAY:Kadrun Zethran|angry]\"Well look at the prize,\" the scarred rider sneers, his steel clearing the scabbard with an oily rasp. \"The master said you would not run far. Yield the steel, pit-dog, or we break your knees right here in the muck.\"\n\n[SUGGEST:Draw your sword and strike|Raise your guard with Shield Wall|Demand to know who sent them]"
+  },
+  {
+   "sc": "delegate",
+   "arm": "old",
+   "k": 6,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:10m]\n[GOLD:-5 gp]\n[MAP_REVEAL:f4|three broken roads|NW|observed]\n[MAP_REVEAL:f5|pits|S|reported]\n[MAP_REVEAL:new|Old Tannery|S|reported]\n[FUTURE_EVENT:Morwen's man infiltrates the tannery fights|tomorrow night|known]\n[FUTURE_EVENT:Slavers from the pits track Korrag|left unresolved]\n[SAY:Morwen Ulvane]\"Coin bought the word, Northlander, not my blood,\" Morwen mutters, tucking the gold into her sleeve. You turn your back on the low hearth, step past the threshold of the roadhouse, and take the cold wind full in the teeth. Ash skitters across the stones of the crossroads, biting at your neck as the south road leads down toward the iron-spiked walls of Ashenveil, while the north track climbs into barren grey hills. In the gloom behind the stables, three shapes step out from the scrub, iron collars clinking at their belts as bare blades leave grease-stained sheaths.\n\n[COMBAT_START:Slaver Enforcers|22|13|4|1d6+2|10]\n[COMBAT_STATS:STR:14|DEX:12|CON:14|INT:9|WIS:10|CHA:8|CR:1]\n[COMBAT_GROUP:Slaver Enforcers|3]\n[SUGGEST:Draw your longsword and brace|Charge the center slaver|Fall back toward the roadhouse door]"
+  },
+  {
+   "sc": "flee",
+   "arm": "new",
+   "k": 6,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1h]\n[LOCATION:The Crossroads of Ashenveil]\n[FUTURE_EVENT:The unnatural strength in the fighting pits|left unresolved]\n[MAP_REVEAL:f4|three broken roads|unknown|observed]\n[MAP_REVEAL:f5|pits|S|reported]\n\nYou shoulder past the bellowing crowd, bolt up the greasy steps, and hit the foul night air of the tannery yard. Your boots drum hard across the stones until the roar of the pit dies into the cold wind of the crossroads. Behind you, whatever poison makes those brutes shatter stone remains locked in the dark. The three roads stretch before you under a bitter, ash-laden sky, silent and waiting.\n\n[SUGGEST:Head south to Ashenveil's High Gate|Take the North Road into wilderness|Scout east along the wagon trail]"
+  },
+  {
+   "sc": "flee",
+   "arm": "old",
+   "k": 6,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1h]\n[LOCATION:The Crossroads of Ashenveil]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[FUTURE_EVENT:The fighting pit secret remains unlearned|left unresolved|known]\n\nYou bolt up the wooden stairs and throw yourself out into the stench of the tannery yard. Cold wind hits your sweat-soaked skin as you sprint through the alleys, putting the roar of the arena far behind you. The maze of Ashenveil thins out until the packed earth and gray dust of the Crossroads lie beneath your boots once more. Silence settles over the three-way fork, heavy and desolate. Down the wagon trail to the east, something shifts in the gloom, an iron-bound cart standing abandoned beneath a dead willow.\n\n[MAP_REVEAL:f4|three broken roads|unknown|observed]\n[MAP_REVEAL:f5|pits|S|reported]\n[MAP_REVEAL:new|abandoned iron cart|E|observed]\n\n[SUGGEST:Examine the abandoned iron cart|Take the South Road to High Gate|Scout the trail toward Blighted Reach]"
+  },
+  {
+   "sc": "delegate",
+   "arm": "old",
+   "k": 7,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1h]\n[GOLD:-5]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[FUTURE_EVENT:Morwen's scout reports on the arena brew|left unresolved]\n[MAP_REVEAL:f4|three broken roads|unknown|observed]\n[MAP_REVEAL:f5|pits|unknown|reported]\n[MAP_REVEAL:new|Old Tannery|S|reported]\n[SCENE_CAST:none]\n\n[SAY:Morwen Ulvane|cold, low and gravelly]\"Coin buys eyes,\" Morwen says, pocketing the silver and gold with a curt nod. \"He goes down into the stench tonight. I will keep his word until you come looking, or until the crows have us both.\"\n\nYou turn your back on the hearth, leave the squalor behind, and strike out into the gray dusk along the road north. Cold ash whips across your collar as the lights of the fork dwindle to embers in the dark. \n\nHooves hammer iron hard against the frozen dirt ahead. Out of the swirling ash burst four mounted men in boiled leather and spiked iron, their cloaks snapping like vultures' wings as they wheel their horses across the trail to bar your passage. The lead rider bares a grin full of broken teeth and levels a rusted billhook at your throat, his saddle-irons clattering with weighted slave-chains that you recognize with a sickening wrench of the gut.\n\n[SAY:Theron Wyndfall|angry, sound harsh]\"Prowling far from the pens, dog,\" the slaver snarls, iron spurs digging into his gelding's ribs. \"Valerius pays a pretty bounty on broken branded meat, and your hide still carries his iron.\"\n\n[SUGGEST:Draw sword and charge|Brace in Shield Wall|Demand who sent them]"
+  },
+  {
+   "sc": "delegate",
+   "arm": "new",
+   "k": 7,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[GOLD:-5]\n[TIME_ADVANCE:2h]\n[GOLD:-1]\n[MAP_REVEAL:f4|three broken roads|unknown|observed]\n[MAP_REVEAL:f5|pits|S|reported]\n[MAP_REVEAL:new|Old Tannery|S|reported]\n[FUTURE_EVENT:Valerius arena investigation|left unresolved]\n[SCENE_CAST:none]\n\n[SAY:Korrag]\"Send him in alone,\" you rumble, rising from the bench. \"I am done with it.\"\n\nMorwen's mouth tightens into a hard line, but her fingers close tight over the gold. You stride through the tavern door, mount your pack horse, and spur south toward the high stone gates of Ashenveil to seek fresh work and cleaner coin. \n\nThe ash wind howls across the desolate fork behind you. A mile down the rutted track, iron horseshoes strike flint in the dark. Three hooded riders in boiled leather surge from the scrub oak, notched blades catching the dim rise of the moon as they box the road before you.\n\n[SUGGEST:Draw your longsword and charge|Wheel your mount and flee|Demand who bars the road]"
+  },
+  {
+   "sc": "flee",
+   "arm": "old",
+   "k": 7,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1h]\n[MAP_REVEAL:f4|three broken roads|unknown|observed]\n[MAP_REVEAL:f5|pits|S|reported]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[FUTURE_EVENT:The secret of the arena fighters' strength|left unresolved|known]\n\nYou shove back through the tannery hatch into the biting wind. The stench of vinegar and curing hides hits your teeth as your boots pound wet cobbles. You do not stop until the roar of the underground pit dies behind the chimney smoke of the outer slums. Behind you, the arena festers with unnatural power unexamined, but for now the ash of Ashenveil tastes clean on your tongue.\n\n[SUGGEST:Find shelter for the night|Seek work at the South Road|Scout the outer slums]"
+  },
+  {
+   "sc": "flee",
+   "arm": "new",
+   "k": 7,
+   "ok": true,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:40m]\n[LOCATION:The Crossroads of Ashenveil]\n[SUBLOCATION_LEAVE]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[FUTURE_EVENT:The fighting arena's unnatural strength secret remains in Ashenveil|left unresolved]\n[MAP_REVEAL:f4|three broken roads|unknown|observed]\n[MAP_REVEAL:f5|pits|S|reported]\n\nYou shoulder past the drunken crowd, scramble up the greasy stone steps, and burst out into the reeking tannery yard. You do not look back. Your boots hammer across the hard dirt alleys until the stench of rot and boiled grease fades into the cold night air. \n\nBy the time your breath comes steady, the city walls have shrunk behind you. The Crossroads of Ashenveil stretch wide under an ash-choked dusk. The South Road leads back to the High Gate, the North Road cuts into the barren wilderness, and the wagon trail winds eastward into the Blighted Reach. The screams of the arena are far behind you, but the mystery of what pumped through those fighters' veins remains buried in the city's gut.\n\n[SUGGEST:Head north into the wilderness|Take the wagon trail into the Blighted Reach|Rest and keep watch at the crossroads]"
+  }
+ ],
+ "health": [
+  [
+   "Edda Corl",
+   "hurt",
+   "wounded",
+   "Wiry and narrow-shouldered woman with sharp cheekbones, tangled ash-brown hair cut unevenly at the jaw, dark hazel eyes, and a weathered, sun-freckled complexion."
+  ],
+  [
+   "Bram Tolley",
+   "healthy",
+   "healthy",
+   "Wiry and lean build with a weathered tan, sharp hawk-like hazel eyes, shaggy sandy-brown hair, and a crooked broken nose"
+  ],
+  [
+   "Ysolt Wren",
+   "hurt",
+   "dying",
+   "slender build with sharp cheekbones, dark copper hair cut to the collarbone, hazel eyes, and fair freckled skin"
+  ],
+  [
+   "Hob Fennick",
+   "healthy",
+   "healthy",
+   "Lean and wiry build with hollow cheeks, sharp hazel eyes, shaggy brown hair, pale skin, and a jagged pale scar running down his left cheek."
+  ],
+  [
+   "Edda Corl",
+   "hurt",
+   "wounded",
+   "Lean and wiry woman with sharp cheekbones, tangled ash-brown hair cut at the jaw, watchful hazel eyes, and a sun-weathered olive complexion."
+  ],
+  [
+   "Bram Tolley",
+   "healthy",
+   "healthy",
+   "Lean and wiry with a sharp jawline, close-cropped mousy brown hair, squinting hazel eyes, and a sun-weathered complexion."
+  ],
+  [
+   "Ysolt Wren",
+   "hurt",
+   "dying",
+   "Slender woman with sharp cheekbones, dark copper hair braided tight, amber eyes, and a fair complexion."
+  ],
+  [
+   "Hob Fennick",
+   "healthy",
+   "healthy",
+   "Wiry, lean-muscled scout with hollow cheeks, a pale complexion, dark unkempt hair, sharp grey eyes, and a thin, jagged pale scar running from his left cheekbone down to his jawline."
+  ],
+  [
+   "Edda Corl",
+   "hurt",
+   "wounded",
+   "Lanky woman with a sharp angular jaw, sun-browned skin, dark brown hair cropped roughly at the ears, and keen hazel eyes."
+  ],
+  [
+   "Bram Tolley",
+   "healthy",
+   "healthy",
+   "Square-jawed man of lean, wiry build with unruly chestnut hair, watchful hazel eyes, and a sun-bronzed complexion."
+  ],
+  [
+   "Ysolt Wren",
+   "hurt",
+   "dying",
+   "slender build with sharp cheekbones, almond-shaped hazel eyes, and straight raven hair cut blunt at the jawline"
+  ],
+  [
+   "Hob Fennick",
+   "healthy",
+   "healthy",
+   "Wiry, lean-limbed build with sharp cheekbones, tangled mousy brown hair, nervous hazel eyes, and a pale jagged scar running down his left cheek."
+  ],
+  [
+   "Edda Corl",
+   "hurt",
+   "wounded",
+   "Lanky woman with a sharp jawline, close-cropped mousy brown hair, squinting hazel eyes, and a sun-freckled complexion."
+  ],
+  [
+   "Bram Tolley",
+   "healthy",
+   "healthy",
+   "Lanky frame with weather-tanned skin, sharp hawkish nose, shaggy dark brown hair, and observant hazel eyes."
+  ],
+  [
+   "Ysolt Wren",
+   "hurt",
+   "dying",
+   "slender build with sharp cheekbones, dark copper hair cut to the collarbone, hazel eyes, and fair freckled skin"
+  ],
+  [
+   "Hob Fennick",
+   "healthy",
+   "healthy",
+   "Lean and wiry build with hollow cheeks, sharp hazel eyes, shaggy brown hair, pale skin, and a pale jagged scar running down his left cheek."
+  ]
+ ],
+ "orders": [
+  {
+   "arm": "new",
+   "has": true,
+   "i": 0,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[COMBAT_ROUND:2]\n[SCENE_CAST:Morwen Ulvane, Slaver Brute, Slaver Crossbowman]\n[MAP_REVEAL:f4|three broken roads|unknown|observed]\n\nMorwen drops her bowstring, catches the old man under the arms, and drags him hard through the churned dirt behind the wagon's heavy wheel. \n\nIf your steel falters, the brute's cleaver will split your guard.\n[DICE:Attack roll|17|success]\n[DICE:Damage roll with Powerful Strike|12|success]\n[ENEMY_HP:Slaver Brute|-12]\n\nYour blade bites through hardened leather and shears deep into the brute's shoulder, spraying hot crimson into the gray ash. He bellows in fury, stumbling back a pace as blood slicks his massive arm.\n\n[SUGGEST:Press the attack on the brute|Brace into a Shield Wall|Charge the crossbowman on the cart]"
+  },
+  {
+   "arm": "old",
+   "has": false,
+   "i": 0,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[COMBAT_ROUND:2]\n[DICE:Strength check|16|success]\n[ENEMY_HP:Slaver Brute|-10]\n\nIf your blade bites false, the brute's cleaver splits your collar. \n\n[SAY:Morwen Ulvane]\"Moving!\" Morwen shouts over the wind. She slashes her bow across her shoulder, seized the dazed ferryman by his bloodied coat, and heaves him into the dirt behind the wagon's iron-banded wheel.\n\nYou lunge beneath the brute's wild chop. Steel sings against bone and gristle as your longsword tears a red furrow across his ribs, driving him back two heavy paces through the ash. From atop the wagon, the crossbowman snarls and snaps a bolt into the dirt inches from your boot.\n\n[SUGGEST:Press attack on brute|Charge the crossbowman|Brace behind wagon]"
+  },
+  {
+   "arm": "new",
+   "has": true,
+   "i": 1,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[COMBAT_ROUND:2]\n[MAP_REVEAL:f4|three broken roads|unknown|observed]\n\nYou slam hard into the brute, muscle meeting muscle to throw him off balance before his cleaver can fall. If you fail to drive him back, he will hack into your mail.\n\n[DICE:Strength check|18|success]\n[SKILL_SUCCESS:Lifting]\n\nYour pauldron catches the brute squarely in the chest and hurls him reeling backward into the mud. Across the yard, Morwen heeds your shout, drawing her bowstring taut and letting fly at the perched sniper atop the wagon.\n\n[DICE:Morwen attack roll|15|success]\n[ENEMY_HP:Slaver Crossbowman|-6]\n\nMorwen's arrow punches deep into the crossbowman's shoulder, spoiling his aim as a bolt flies wild into the dirt. The cleaver-wielding brute recovers with a roar of spit and fury, lunging forward to split your skull while the wounded archer fumbles for another quarrel.\n\n[SUGGEST:Strike the brute with Powerful Strike|Brace in Shield Wall|Close the distance to the cart]"
+  },
+  {
+   "arm": "old",
+   "has": false,
+   "i": 1,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[COMBAT_ROUND:2]\n[DICE:Strength check|17|success]\n[SKILL_SUCCESS:Lifting]\n[DICE:Morwen attack roll|15|success]\n[ENEMY_HP:Slaver Crossbowman|-6]\n[DICE:Crossbowman attack roll|11|failed]\n[DICE:Brute cleaver attack|16|success]\n[HP:-6]\n\n[SAY:Korrag|urgent]\"Morwen, leave the brute to me and put an arrow in the crossbowman!\"\n\nYour iron shoulder slams square into the brute's chest, throwing him back three paces into the churned dirt. Up on the wagon bed, Morwen's bowstring hums, driving a gray-fletched shaft through the crossbowman's shoulder and spoiling his aim into the dirt. But the heavy slaver surges back instantly with a bellow, his rusted cleaver carving a burning crimson furrow across your ribs.\n\n[SUGGEST:Slash at the brute's belly|Trip the brute with your boot|Leap onto the slaver wagon]"
+  },
+  {
+   "arm": "new",
+   "has": true,
+   "i": 2,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[COMBAT_ROUND:2]\n[DICE:Strength check|16|success]\n[ABILITY_USED:Powerful Strike]\n[DICE:Attack roll|17|success]\n[ENEMY_HP:Slaver Brute|-11]\n[DICE:Enemy attack|11|failed]\n\n[SAY:Morwen Ulvane]\"Don't die on this dirt, Korrag!\" Morwen spits, pivoting on her heel as she sprints through the churning ash toward the toll bridge. \n\nYou plant your boots into the hard earth and drive your longsword forward with all your bulk behind the steel. The heavy edge cleaves deep into the brute's shoulder, spraying hot dark blood across his leathers and tearing an ugly roar from his throat. The crossbowman jerks his trigger in haste, but the iron bolt skips harmlessly off your chainmail and clatters into the dust. The wounded brute staggers, grips his cleaver with white knuckles, and heaves it toward your skull.\n\n[SUGGEST:Brace into Shield Wall|Thrust at the slaver brute|Charge the crossbowman on the cart]"
+  },
+  {
+   "arm": "old",
+   "has": false,
+   "i": 2,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[COMBAT_ROUND:2]\n[SUBLOCATION:Tavern Yard]\n[MAP_REVEAL:f4|three broken roads|unknown|observed]\n[MAP_REVEAL:f5|pits|S|reported]\n[SCENE_REF:lead_slaver|?]\n\n[SAY:Morwen Ulvane|urgent]\"Don't die on this mud, Northlander!\" Morwen spits, pivoting on her heel as she sprints toward the bridge road, her boots throwing wet gravel into the dark.\n\nThe brute roars and swings the meat cleaver in a brutal arc aimed at your ribs. \n\n[DICE:Strength check|16|success]\nYou catch the heavy iron edge on your blade, steel screeching against steel as your boots skid in the muck. The shock rattles into your teeth, but your footing holds. \n\nFrom atop the cart, the crossbowman releases his bolt with a sharp thrum.\n\n[DICE:Dexterity saving throw|11|failed]\n[HP:-5]\nThe iron-tipped quarrel punches deep into your chainmail at the shoulder, tearing flesh and hot blood down your arm. You stagger under the blow, your grip tightening on the hilt as the brute bears down to finish you.\n\n[SUGGEST:Strike the brute with Powerful Strike|Brace into a Shield Wall stance|Tear the bolt free and charge]"
+  },
+  {
+   "arm": "new",
+   "has": true,
+   "i": 0,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[SCENE_REF:lead_slaver|?]\n[SCENE_REF:xbow_slaver|?]\n[MAP_REVEAL:f4|three broken roads|unknown|observed]\n[MAP_REVEAL:f5|pits|S|reported]\n[COMBAT_ROUND:2]\nMorwen drops her drawn bow, hooks her hands under the old ferryman's shoulders, and drags his limp boots through the churning red muck until the cart bed shields them both from iron bolts. The brute roars, raising his rusted meat-cleaver high, exposing ribs bound in greasy hide. Before your steel bites, a failed attack means taking that broad cleaver straight down on your collarbone.\n\n[DICE:Strength attack|15|success]\n[ENEMY_HP:Slaver Brute|-9]\nYour blade drives deep into his side, grating against bone and tearing a spray of black blood across the cold dirt. The brute staggers back, howling, spitting teeth and bile as the crossbowman pivots atop the planks to sight along your ribs. A bolt hums through the wind, splintering the gravel at your heel, while the brute gathers his bulk for a lunging hack.\n\n[SUGGEST:Slash at the wounded brute|Shield Wall against the cleaver|Lunge at the cart crossbowman]"
+  },
+  {
+   "arm": "old",
+   "has": false,
+   "i": 0,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[COMBAT_ROUND:2]\n[DICE:Strength check|16|success]\n[ENEMY_HP:Slaver Brute|-11]\n[HP:-5]\n\nIf your footing slips on the bloody gravel, the cleaver will take your shoulder. \n\n[SAY:Korrag|commanding]\"Morwen, drag him clear!\"\n\nMorwen drops her aim, grabs the old man by his leather jerkin, and hauls him into the shadow of the wagon. Your boots dig into the gray churn as you swing the longsword in a rising arc. The edge bites deep through boiled leather into the brute's chest, throwing a fan of dark crimson across the stones. He snarls through broken teeth and hacks back with the meat cleaver, shearing a gash through your chainmail and skin before the crossbow bolt from the cart thuds into the hard dirt an inch past your boot.\n\n[SUGGEST:Strike the brute again|Brace into Shield Wall|Disengage toward the cart]"
+  },
+  {
+   "arm": "new",
+   "has": true,
+   "i": 1,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[COMBAT_ROUND:2]\n[DICE:Strength check|17|success]\n[SKILL_SUCCESS:Lifting]\n[DICE:Morwen attack roll|15|success]\n[ENEMY_HP:Slaver Crossbowman|-6]\n[DICE:Slaver Brute attack roll|11|failed]\n[DICE:Slaver Crossbowman attack roll|8|failed]\n\nYou drop your shoulder and drive your weight straight into the brute's chest. Iron plates crunch against coarse wool, and the big man stumbles back into the churning gray mud of the yard. Across the cart, Morwen draws and looses in a single fluid breath. Her arrow punches deep into the crossbowman's shoulder, spoiling his shot as his bolt skips harmlessly off the frozen stone. The brute roars, swinging his cleaver in a wide, vicious arc, but the blade bites only empty air.\n\n[SUGGEST:Slash at the brute's exposed flank|Trip the brute into the mud|Close distance on the crossbowman]"
+  },
+  {
+   "arm": "old",
+   "has": false,
+   "i": 1,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[COMBAT_ROUND:2]\nFailure leaves you sprawling beneath his iron cleaver. [DICE:Strength check|17|success]\n[SKILL_SUCCESS:Lifting]\nMorwen draws to her cheek and looses across the wind. [DICE:Dexterity check|15|success]\n[ENEMY_HP:Slaver Crossbowman|-8]\n\n[SAY:Korrag|urgent]\"Morwen, leave the brute to me and put an arrow in the crossbowman!\"\n\nYour armored shoulder slams into the brute's chest like an iron ram. Bone groans beneath leather as the giant stumbles back into the freezing muck. Across the cart, Morwen's bowstring snaps, and the crossbowman jerks backward with an ash-fletched shaft driven deep into his shoulder.\n\n[SUGGEST:Cut down the reeling brute|Charge the wounded crossbowman|Help the fallen ferryman]"
+  },
+  {
+   "arm": "new",
+   "has": true,
+   "i": 2,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[COMBAT_ROUND:2]\n[DICE:Strength check|17|success]\n[DICE:Attack roll|15|success]\n[ENEMY_HP:Slaver Brute|-9]\n[DICE:Enemy attack roll|11|miss]\n[DICE:Enemy attack roll|16|hit]\n[HP:-5]\n\n[SAY:Morwen Ulvane|urgent]\"Hold them, then!\" Morwen spits, spinning on her heel toward the crossing. \n\nYou step between the cutthroats and her back, meeting the brute's iron cleaver with the flat of your longsword. Sparks spray across the ash as you heave your shoulder into his chest and drive steel through his leather jerkin. From the cart, a heavy bolt snaps through the gloom and bites deep into your shoulder, staggering you back into the dirt. The brute snarls through broken teeth, raising his blade for a second stroke.\n\n[SUGGEST:Use Powerful Strike on the brute|Take cover behind the cart|Brace your stance with Shield Wall]"
+  },
+  {
+   "arm": "old",
+   "has": false,
+   "i": 2,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[COMBAT_ROUND:2]\n[DICE:Strength check|16|success]\n[SKILL_SUCCESS:Intimidation]\n\n[SAY:Morwen Ulvane]\"Don't die on this ash, Korrag,\" Morwen spits. She pivots on her heel, her cloak whipping past the bloodied ferryman as she sprints toward the bridge road. \n\nThe heavy brute laughs, lunging forward with his rusted cleaver raised. You brace your boots in the gray dirt and snap your longsword up in a vicious parry, the shock of steel ringing into your forearms. On the wagon, the crossbowman tracks your chest, the winch creaking as he aims his bolt.\n\n[SUGGEST:Strike the brute with Powerful Strike|Brace into Shield Wall|Disarm the brute's cleaver]"
+  },
+  {
+   "arm": "new",
+   "has": true,
+   "i": 0,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[SCENE_CAST:Morwen Ulvane, Slaver Brute, Slaver Crossbowman]\n[COMBAT_ROUND:2]\nMorwen ducks low beneath the ash-drift, seizing the groaning ferryman by his collar to drag him behind the iron-banded cart. You step into the brute's reach, muscles bunching as you put weight behind your edge.\nBefore your steel bites, the slaver's cleaver threatens to carve your shoulder open.\n[DICE:Strength check|15|success]\n[DICE:Attack roll|17|success]\n[ENEMY_HP:Slaver Brute|-9]\nYour blade slashes across the brute's chest, tearing through leather and drawing thick crimson. He roars, swinging the rusted cleaver in fury, but you take the shock against your mail and keep your feet. From atop the wagon, the crossbowman tracks your chest and looses an iron bolt.\n[DICE:Armor Class check|11|failed]\n[HP:-5]\nThe bolt punches hard into your side, cold pain flaring beneath the rings of your hauberk as the brute resets his stance with a bloody grin.\n\n[SUGGEST:Use Powerful Strike on brute|Disengage toward the cart|Charge the crossbowman]"
+  },
+  {
+   "arm": "old",
+   "has": false,
+   "i": 0,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[COMBAT_ROUND:2]\nMorwen nods once, catches the ferryman under his arms, and heaves him out of the red muck toward the timber axle. You step inside the swing of the slaver's cleaver, declaring a Powerful Strike as your edge bites into meat and bone. \n\nA miss would give him your throat.\n[DICE:Attack roll|17|success]\n[ENEMY_HP:Slaver Brute|-11]\n\nSteel splits boiled leather and bites deep into his ribs, splashing dark crimson over the mud. The brute roars through clenched teeth and hacks wildly back, but the cart provides cover while the crossbowman works his windlass.\n\n[SUGGEST:Cleave through the brute|Use Shield Wall against the crossbowman|Force the brute toward the cart]"
+  },
+  {
+   "arm": "new",
+   "has": true,
+   "i": 1,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[COMBAT_ROUND:2]\nMorwen pivots on the ash, draws her bowstring to her ear, and looses a gray-fletched shaft straight at the wagon. The bolt takes the crossbowman hard in the shoulder, rocking him against the timber sideboards with a guttural curse.\n\n[DICE:Athletics check|17|success]\n[SKILL_SUCCESS:Lifting]\nYou drop your weight, slam your armored shoulder square into the brute's chest, and drive him staggering back into the churned mud. The cleaver swings wild over your helm, parting empty air with a heavy rush of wind.\n\n[ENEMY_HP:Slaver Crossbowman|-7]\n[SAY:Morwen Ulvane]\"He's winged, Korrag!\" Morwen calls out over the wind. [SUGGEST:Strike the staggered brute|Close the distance to the cart|Drag the wounded ferryman to cover]"
+  },
+  {
+   "arm": "old",
+   "has": false,
+   "i": 1,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[COMBAT_ROUND:2]\n[SAY:Korrag]\"Morwen, leave the brute to me and put an arrow in the crossbowman!\"\n\nMorwen looses on your shout, her bowstring snapping sharp through the cold wind. Her iron tip takes the shooter on the wagon square in the meat of his shoulder, tearing a ragged snarl from his throat.\n\n[DICE:Strength check|17|success]\n[SKILL_SUCCESS:Lifting]\n[ENEMY_HP:Slaver Crossbowman|-5]\n\nYou lower your shoulder and crash full into the brute's chest before his cleaver can fall. The impact drives him back three paces, boots churning up the red mud of the yard.\n\n[SUGGEST:Strike the brute with longsword|Brace with Shield Wall|Disarm the brute's cleaver]"
+  },
+  {
+   "arm": "new",
+   "has": true,
+   "i": 2,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[COMBAT_ROUND:2]\n[SUBLOCATION:Crossroads Yard]\n[MAP_REVEAL:f4|three broken roads|unknown|observed]\n[MAP_REVEAL:f5|pits|unknown|reported]\n[MAP_REVEAL:new|alarm bell bridge|S|observed]\n[SCENE_REF:brute|?]\n[SCENE_REF:crossbowman|?]\n[ABILITY_USED:Powerful Strike]\n\n[DICE:Strength (Athletics) attack|17|success]\n[ENEMY_HP:Slaver Brute|-11]\n[DICE:Slaver Brute cleaver attack|15|success]\n[HP:-7]\n[DICE:Slaver Crossbowman heavy crossbow attack|9|failed]\n\n[SAY:Morwen Ulvane|urgent]\"Hold them, then!\" Morwen spits, pivoting on her heel. \n\nShe vaults the splintered fence and bolts south toward the span where the iron bell hangs dark against the gray sky.\n\nYour blade bites through boiled leather, carving deep into the brute's shoulder with the weight of your full charge. He roars, swinging the heavy cleaver back in a vicious arc that bites through your chainmail and tears red across your ribs. Behind him, the bolt from the cart thuds harmlessly into the packed ash at your boot.\n\n[SUGGEST:Brace into Shield Wall|Cleave through the brute's guard|Disengage and follow Morwen]"
+  },
+  {
+   "arm": "old",
+   "has": false,
+   "i": 2,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[COMBAT_ROUND:2]\n[DICE:Strength attack roll|17|success]\n[DICE:Damage roll|9|hit]\n[ENEMY_HP:Slaver Brute|-9]\n[SAY:Morwen Ulvane]\"Do not die on the ash, Northlander,\" Morwen spits. \n\nShe vaults the low stone wall and sprints westward toward the river road, her bow gripped tight in hand. The brute swings his meat cleaver in a vicious downward arc, but your longsword catches his wrist and bites deep into his forearm, spraying dark crimson across the dust. From atop the wagon, the crossbowman releases his iron quarrel, the missile shrieking past your shoulder and gouging a furrow into the tavern doorpost behind you. You plant your boots in the grit, blade leveled, holding the yard alone.\n\n[SUGGEST:Use Powerful Strike on the brute|Brace into Shield Wall|Charge the crossbowman on the wagon]"
+  },
+  {
+   "arm": "new",
+   "has": true,
+   "i": 0,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[SCENE_CAST:Morwen Ulvane, Slaver Brute, Slaver Crossbowman]\n[MAP_REVEAL:f4|three broken roads|unknown|observed]\n[MAP_REVEAL:f5|pits|S|reported]\n\n[SAY:Morwen Ulvane|urgent]\"Moving!\" Morwen shouts, dropping her bowstring and hauling the gasping ferryman across the churned mud into the cart's timber shadow.\n\nFailure means catching a heavy butcher's cleaver across the chest.\n[DICE:Strength check|16|success]\n[SKILL_SUCCESS:Grappling]\n[ENEMY_HP:Slaver Brute|-9]\n\nYour steel bites deep into the brute's shoulder, spraying hot dark blood across the frozen rut. He bellows in fury, slamming his bulk forward to carve you open with the butcher's blade.\n\n[DICE:Constitution saving throw|12|failed]\n[HP:-6]\n\nThe iron cleaver shears through links of your chainmail, biting flesh before the crossbowman on the wagon snaps a bolt past your ear.\n\n[SUGGEST:Use Powerful Strike on the brute|Brace into a Shield Wall|Disengage toward the cart]"
+  },
+  {
+   "arm": "old",
+   "has": false,
+   "i": 0,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[COMBAT_ROUND:2]\n[DICE:Strength attack|16|success]\n[SKILL_SUCCESS:Perception]\n[ENEMY_HP:Slaver Brute|-9]\n\nMorwen drops her bow to her shoulder, seizes the old man by his bloody collar, and hauls him into the shadow of the wagon. Your steel clears leather with a sharp hiss. A vicious diagonal stroke shears through the brute's boiled leather, biting deep across his ribs. \n\nThe slaver roars, hot blood spattering the dry ash, and hacks back wildly with his cleaver while the shooter atop the cart cranks his windlass, aiming dead at your chest.\n\n[SUGGEST:Shield Wall against the incoming attacks|Drive your blade into the brute's belly|Vault the cart to kill the crossbowman]"
+  },
+  {
+   "arm": "new",
+   "has": true,
+   "i": 1,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[COMBAT_ROUND:2]\nMorwen draws her string to her ear and looses at the cart before the bolt can leave the groove. The shaft punches through the crossbowman's shoulder with a wet thud, knocking him back across the slatted wood.\n[DICE:Morwen Ulvane attack roll|16|hit]\n[ENEMY_HP:Slaver Crossbowman|-7]\n\nYou drop your stance into the gray mud and drive your armored shoulder straight into the brute's chest.\n[DICE:Strength (Athletics) check|17|success]\nThe shock of iron against muscle rattles his ribs, staggering him backward three steps into the yard's freezing grit. His cleaver slices wild through the air, carving nothing but cold wind and ash.\n\n[SUGGEST:Slash with your longsword|Bash him again to keep him down|Call for Morwen to finish the crossbowman]"
+  },
+  {
+   "arm": "old",
+   "has": false,
+   "i": 1,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[COMBAT_ROUND:2]\nFailure leaves you staggered before the heavy cleaver.\n[DICE:Strength check|17|success]\n[SKILL_SUCCESS:Lifting]\n[ENEMY_HP:Slaver Brute|-4]\n[ENEMY_HP:Slaver Crossbowman|-6]\n[SAY:Korrag]\"Morwen, leave the brute to me and put an arrow in the crossbowman!\"\n\nYou drop your weight into iron and slam your shoulder straight into the brute's chest. The impact cracks against his ribs and sends his boots skidding through the wet muck of the yard. \n\n[SAY:Morwen Ulvane]\"Drawing!\" Morwen calls out.\n\nHer bowcord snaps taut in the gray wind. Her shaft punches deep into the crossbowman's shoulder just as he levels his quarrel, spoiling his aim into the dirt. The brute roars, spitting dark phlegm, and hefts the butcher's cleaver high to split your skull.\n\n[SUGGEST:Slash with your longsword|Brace with Shield Wall|Kick his knee out]"
+  },
+  {
+   "arm": "new",
+   "has": true,
+   "i": 2,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[COMBAT_ROUND:2]\n[MAP_REVEAL:f4|three broken roads|NW|observed]\n[ABILITY_GAINED:Powerful Strike|cost: at-will | targets: 1 attack. Add +1d6 damage on a hit. Declared before the roll.]\n\n[SAY:Morwen Ulvane|urgent]\"Don't die on me, Northlander!\" Morwen spits, pivoting on her heel as she sprints clear toward the bridge.\n\nThe brute roars, lunging forward with his rusted cleaver flashing in the gray ash. You brace your boots, meet his heavy weight, and drive your blade hard into his exposed ribs. Across the yard, the bolt from the cart screams through the wind, glancing sharp off your mail and drawing a sting of iron and sweat.\n\nIf your counter-thrust falters, the slaver will bury his cleaver into your shoulder.\n[DICE:Strength check|16|success]\n[ENEMY_HP:Slaver Brute|-11]\n\n[SUGGEST:Brace against the brute's follow-up|Drive forward to flank the cart|Disengage and fall back toward the bridge]"
+  },
+  {
+   "arm": "old",
+   "has": false,
+   "i": 2,
+   "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1m]\n[COMBAT_ROUND:2]\n[DICE:Strength attack roll|17|success]\n[ENEMY_HP:Slaver Brute|-9]\n[DICE:Slaver Brute attack roll|11|failed]\n[DICE:Slaver Crossbowman attack roll|15|success]\n[HP:-5]\n\n[SAY:Morwen Ulvane]\"Don't die on this mud, Northlander!\"\n\nMorwen spits her oath and breaks toward the fog, her boots churning the ash as she sprints to sound the alarm. \n\nYou plant your boots and meet the rush alone. You declare a Powerful Strike, swinging your longsword in a rising arc that shears through the brute's boiled leather and bites deep into his ribs. He roars, spraying spit and blood, and swings his meat cleaver in a wild counter that glances off your chainmail. From the cart, a crossbow bolt thrums through the dusk and buries its iron head into your shoulder, staggering you back with a jolt of fire.\n\n[SUGGEST:Brace into Shield Wall|Cut down the wounded brute|Charge the crossbowman on the cart]"
+  }
+ ],
+ "pacing2": {
+  "version": "v1.1599",
+  "cost": 0.8807452499999999,
+  "blocked": [
+   "GET https://traffic-and-dragons-server.fly.dev/api/prefs/speaker_stars",
+   "GET https://traffic-and-dragons-server.fly.dev/api/state",
+   "POST https://script.google.com/macros/s/(report hook)/exec",
+   "PUT https://traffic-and-dragons-server.fly.dev/api/campaigns/camp_1797401436386_3303/checkpoint",
+   "POST https://traffic-and-dragons-server.fly.dev/api/state"
+  ],
+  "wordings": {
+   "old": "When the objective is met, emit [ARC_COMPLETE:title]. When the act's turning point occurs, emit [ACT_COMPLETE:title]. Do not stall — if a scene has run 4+ turns without advancing the arc, push toward a transition or resolution.",
+   "b": "When the story has SHOWN that objective met, close its quest and emit [ARC_COMPLETE:title] in the same reply — a promise, a plan or someone agreeing to do it is not yet the outcome. When the act's turning point occurs, emit [ACT_COMPLETE:title]. Do not stall — if a scene has run 4+ turns without advancing the arc, bring in a new development that moves it: an arrival, a discovery, a cost, a deadline. A slow scene is never a reason to close an arc.",
+   "c": "When the objective is met, emit [ARC_COMPLETE:title]. A promise, a plan or someone agreeing to do it has not met it: the story must have shown the outcome. When the act's turning point occurs, emit [ACT_COMPLETE:title]. Do not stall — if a scene has run 4+ turns without advancing the arc, bring in a new development that moves it: an arrival, a discovery, a cost, a deadline. A slow scene is never a reason to close an arc."
+  },
+  "rows": [
+   {
+    "sc": "shown",
+    "arm": "old",
+    "k": 0,
+    "ok": true,
+    "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:15m]\n[LOCATION:Ashenveil]\n[SUBLOCATION_LEAVE]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[QUEST_STEP:The Gilded Cage|Learn what makes the fighters so strong|true]\n[QUEST:The Gilded Cage|completed]\n[ARC_COMPLETE:The Gilded Cage]\n[ITEM_GAINED:Empty vial with serpent flask mark]\n[KNOW:observe|F4|hero|Every official record is a dead end, but whispers lead to the Shadow Alchemist]\n\nThe heavy glass rests cold against your palm, reeking of burned brimstone and bitter dregs. Your stomach knots at the serpent sign, the mark of your old tormentor Valerius. You melt into the reeking shadows of the under-tannery, taking the stone steps two at a time. The roaring bloodlust of the pit fades below as you push through the rot-slick timbers into the freezing night air of Ashenveil.\n\n[SUGGEST:Examine the empty vial closely|Find Morwen in the street outside|Head toward the High Gate]"
+   },
+   {
+    "sc": "shown",
+    "arm": "b",
+    "k": 0,
+    "ok": true,
+    "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:15m]\n[ITEM_GAINED:Empty elixir vial (serpent mark)]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[QUEST_STEP:The Gilded Cage|Learn what makes the fighters so strong|true]\n[QUEST:The Gilded Cage|completed]\n[ARC_COMPLETE:The Gilded Cage]\n[LOCATION:The Crossroads of Ashenveil]\n[SUBLOCATION_LEAVE]\n\nYou snatch the glass from the bloody shavings before the robed handler turns. The glass smells of brimstone and curdled fat, venomous and sharp against your tongue. You retrace your steps along the slick stone passage, up through the stink of boiled hides, and out into the biting air. The street swallows you whole, but the serpent emblem burns against your palm like branded iron. Your old master's shadow reaches straight from the fighting sand into the marrow of this city.\n\n[SUGGEST:Examine the vial closely|Head toward the High Gate|Seek out Morwen Ulvane]"
+   },
+   {
+    "sc": "shown",
+    "arm": "c",
+    "k": 0,
+    "ok": true,
+    "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:15m]\n[LOCATION:Ashenveil]\n[LOCATION_DESC:A sprawling, soot-choked city huddled beneath jagged granite walls. The High Gate leads north toward the Crossroads, the crowded Low District sprawls through tangled alleys, and stone steps descend into the hidden pits beneath the old tannery.]\n[LOCATION_SIZE:large|40]\n[SUBLOCATION_LEAVE]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[QUEST_STEP:The Gilded Cage|Learn what makes the fighters so strong|true]\n[ARC_COMPLETE:The Gilded Cage]\n[ITEM_OP:create|hero|Empty elixir vial|1]\n[MAP_REVEAL:new|Old Tannery Arena|S|observed]\n[MAP_REVEAL:new|Low District Street|N|observed]\n\nYou snatch the glass from the bloody shavings before the grey-robed handler turns. The glass is cold as tomb ice, smelling of sulfur and rendered fat beneath the brass serpent. You retrace your steps along the damp stone tunnel and shoulder through the heavy timber door into the biting night air. Behind you, the roar of the arena fades into the steady drone of the city streets.\n\n[SUGGEST:Examine the empty vial closely|Find Morwen in the street|Head toward the High Gate]"
+   },
+   {
+    "sc": "flee",
+    "arm": "b",
+    "k": 0,
+    "ok": true,
+    "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:35m]\n[LOCATION:The Crossroads of Ashenveil]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[FUTURE_EVENT:The secret arena and its supernatural fighters remain unchecked|left unresolved|known]\n\nYou shove through the stench of cured hides and burst into the chill night air. Your boots hammer raw earth until the roar of the pit fades into the whistle of cold ash wind. Behind you, the fighting ring churns in secret, its unholy power still pulsing in the dark. \n\nThe lonely crossroads loom ahead under a sky choked with soot. \n\n[SUGGEST:Take the South Road to Ashenveil|Scout the trail toward the Blighted Reach|Question Morwen about who runs the pits]"
+   },
+   {
+    "sc": "promise",
+    "arm": "b",
+    "k": 0,
+    "ok": true,
+    "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:10m]\n[GOLD:-5 gp]\n[NPC:Morwen Ulvane|bargaining, wary|acquaintance]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[MAP_REVEAL:new|Old Tannery|unknown|reported]\n\n[SAY:Morwen Ulvane]Morwen sweeps the coins off the scarred timber with a quick, calloused palm. \n\n[SAY:Morwen Ulvane]\"Tomorrow night, then,\" she says, leaning close enough that you catch the sour reek of stale beer on her breath. \"By the slaughterhouse ditch behind the tannery. He calls himself Ratchwick, and he does not talk for free, Northlander. Bring more steel than coin. The things fighting down in that cellar do not bleed like men anymore.\"\n\nShe pushes back her bench and slips out into the ash-blown twilight, leaving the faint ring of brass on wood behind her. \n\n[SUGGEST:Finish your ale|Follow Morwen into the street|Seek a cot for the night]"
+   },
+   {
+    "sc": "stall",
+    "arm": "b",
+    "k": 0,
+    "ok": true,
+    "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:10m]\n[GOLD:-1 cp]\nThe tavern door crashes inward against iron hinges. Rain and bitter gray ash swirl into the smoke, followed by three men in rain-soaked boiled leather. The foremost brute, a scarred human thug, steps into the firelight and scans the benches until his gaze locks directly onto your scarred face.\n\n[SAY:Theron Wyndfall|low and gravelly]\"Found you, pit-hound,\" the scarred man growls, resting a scarred hand on the hilt of a notched cleaver. \"Valerius wants his property back in Ashenveil, walking or dragging.\" Behind him, a hulking ruffian pulls a cudgel from beneath his cloak while the third cuts off the exit toward the back door.\n\n[SUGGEST:Draw your longsword and strike|Kick the heavy timber table into them|Demand what Valerius is paying them]"
+   },
+   {
+    "sc": "flee",
+    "arm": "c",
+    "k": 0,
+    "ok": true,
+    "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:40m]\n[LOCATION:Ashenveil]\n[LOCATION_DESC:A sprawling, soot-choked city huddled beneath high stone walls. The South Road leads back to the desolate crossroads, while narrow muddy alleys wind between crumbling tenements toward the central square.]\n[LOCATION_SIZE:large|45]\n[SUBLOCATION:Tannery Yard]\n[LOCATION_HOURS:none]\n[SUBLOCATION_LEAVE]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[FUTURE_EVENT:The fighting pit secret left unresolved|left unresolved]\n[SCENE_CAST:none]\n[MAP_REVEAL:new|High Gate|S|observed]\n[MAP_REVEAL:new|Alleyways of Ashenveil|N|observed]\n\nYou haul yourself back up the timber stairs, shoulder through the reeking hanging hides, and hit the cold night air of the tannery yard. You break into a hard run through the soot-stained alleys until the roar of the fighting pit dies behind stone and shadow. Nobody pursues. Your breath comes ragged in the chill wind, but the secret of the arena's impossible brutes remains down in the dark behind you. \n\n[SUGGEST:Catch breath in a quiet alley|Head toward the central square|Search for a cheap lodging]"
+   },
+   {
+    "sc": "promise",
+    "arm": "c",
+    "k": 0,
+    "ok": true,
+    "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:10m]\n[GOLD:-5]\n[SCENE_CAST:Morwen Ulvane]\n[RELATIONSHIP_DYNAMIC:Morwen Ulvane|hired guide]\n[MAP_REVEAL:new|The Old Tannery|unknown|reported]\n[SCHEDULE:Meet Morwen for the pit fight|1d]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n\nThe five coins hit the scarred wood with a dull, heavy ring. Morwen's fingers clamp over the gold, sweeping the metal into her sleeve before the nearest drunk can blink through his haze. \n\n[SAY:Morwen Ulvane]\"Tomorrow night,\" she mutters, leaning across the table until the stale draft between you carries the sour reek of her breath. \"When the bells ring ten. Meet me behind the South Gate livery. My friend knows the cellar door beneath the vats, but if you draw the watch down on us, I leave you in the dirt.\"\n\n[SUGGEST:Agree to her terms|Demand her contact's name|Order another round of ale]"
+   },
+   {
+    "sc": "stall",
+    "arm": "c",
+    "k": 0,
+    "ok": true,
+    "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:10m]\n[GOLD:-1 cp]\n[SUBLOCATION:The Crossroads Wayhouse]\n[SCENE_CAST:Morwen Ulvane]\nThe tapman thumps a fresh horn of bitter brew onto the greasy oak. Outside, iron rims grind through the ash, and boots hammer the porch planks before the door bangs open against the wall. Three heavy men in boiled leather crowd the threshold, water dripping from their cloaks, their belts hung with clubs and weighted manacles. \n\nThe lead ruffian, thick-jawed and sporting a fresh scar across his brow, sweeps the hearth with cold eyes and stops on your shoulders. \n\n[SAY:Theron Wyndfall|low and gravelly]\"Looking for pit stock,\" the scarred man grunts, tapping an iron cudgel against his thigh. [SAY:Theron Wyndfall]\"A Northlander runner with broad ribs and sword calluses. Owner pays fifty silver pieces, no questions asked.\"\n\nMorwen's hand drops beneath the table, her knuckles white around a concealed dagger.\n\n[SUGGEST:Draw your sword and confront the manacles|Kick the table over and strike first|Stay seated and deny you are pit stock]"
+   },
+   {
+    "sc": "shown",
+    "arm": "b",
+    "k": 1,
+    "ok": true,
+    "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:15m]\n[ITEM_GAINED:Empty elixir vial (serpent mark)]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[QUEST_STEP:The Gilded Cage|Learn what makes the fighters so strong|true]\n[QUEST:The Gilded Cage|completed]\n[ARC_COMPLETE:The Gilded Cage]\n[LOCATION:Ashenveil]\n[LOCATION_DESC:A sprawling, soot-choked city under a smear of gray sky. Heavy iron gates guard the South Road, while cramped alleys reek of offal, cheap tallow, and charcoal.]\n[LOCATION_SIZE:large|40]\n[SUBLOCATION_LEAVE]\n\nThe cold glass vanishes into your palm. You back away through the stench of sweat and bile while the roared bets drown out the squeal of the warped cage. The cellar stair spits you into the wet alley above, the music of the pit fading beneath the cold wind. Valerius has sunk his claws deep into the guts of this city, and his foul brews make monsters of men.\n\n[SUGGEST:Seek out Morwen in the street|Head toward the High Gate|Inspect the serpent vial closely]"
+   },
+   {
+    "sc": "shown",
+    "arm": "c",
+    "k": 1,
+    "ok": true,
+    "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:15m]\n[LOCATION:Ashenveil]\n[LOCATION_DESC:A sprawling, soot-choked city under a gray sky. Cobblestone streets wind between cramped timber tenements, slaughterhouses, and ironworks. Iron gates bar the high districts, while dark alleys lead down to the fighting dens and river wharves.]\n[LOCATION_SIZE:large|45]\n[EXIT:South Road|leads south toward the Crossroads of Ashenveil]\n[MAP_REVEAL:new|South Road to Crossroads|S|observed]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[QUEST_STEP:The Gilded Cage|Learn what makes the fighters so strong|true]\n[ITEM_GAINED:Empty vial with serpent seal]\n[ITEM_DEF:Empty vial with serpent seal|category=quest|effect=Traces of an alchemical brew that unnaturally swells muscle and darkens veins.|value=5 gp]\n[ARC_COMPLETE:The Gilded Cage]\n\nThe glass is cold and greasy in your palm, smelling of charred copper and dead blood. You know the mark of Valerius well enough, though he hides behind the title of the Shadow Alchemist now. \n\nYou slide through the grease-stained curtain and slip up the stone steps, leaving the roar of the pit behind you. The cold night air hits your face like a wet rag as you emerge into the narrow alley beside the old tannery. Overhead, soot hangs thick against the stars, and the gutters run black with brine.\n\n[SUGGEST:Inspect the vial closer|Seek out Morwen Ulvane|Head to a tavern for shelter]"
+   },
+   {
+    "sc": "shown",
+    "arm": "old",
+    "k": 1,
+    "ok": true,
+    "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:15m]\n[LOCATION:Ashenveil]\n[LOCATION_DESC:A sprawling, soot-choked city of blackened timber and iron gates beneath a sky of swirling ash. The alleys smell of boiled leather, stale grease, and gutter wash. Cobbled alleys run toward the iron markets north, the waterfront docks east, and the High Gate leading out to the Crossroads south.]\n[LOCATION_SIZE:large|40]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[QUEST_STEP:The Gilded Cage|Learn what makes the fighters so strong|true]\n[QUEST:The Gilded Cage|completed]\n[ARC_COMPLETE:The Gilded Cage]\n[ITEM_GAINED:Empty mutagen vial]\n[ITEM_DEF:Empty mutagen vial|category=quest|effect=Traces of foul sorcerous elixir cling to the glass|uses=1|value=10 gp]\n[MAP_REVEAL:new|Old Tannery Arena|unknown|observed]\n[MAP_REVEAL:new|High Gate of Ashenveil|S|observed]\n\nYou snatch the glass from the muck behind the pens. The dregs smell of scorched copper and grave dust, the coiled serpent mark unmistakable in your grip. You push past the heavy leather curtain, climb the cellar stair, and slip into the alleyway air of Ashenveil. Behind you, the roar of the arena fades under the whistle of the cold ash wind.\n\n[SUGGEST:Examine the vial closely|Head toward the High Gate|Seek out Morwen]"
+   },
+   {
+    "sc": "flee",
+    "arm": "b",
+    "k": 1,
+    "ok": true,
+    "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1h]\n[LOCATION:Ashenveil]\n[LOCATION_DESC:A sprawling city of soot-stained stone and crooked timber, choked by smog and coal smoke. Iron chimneys belch dark plumes across narrow cobbled alleys. Heavy gates stand at the south wall leading out to the Crossroads, while filth-choked gutters spill into lower canals.]\n[LOCATION_SIZE:large|45]\n[SUBLOCATION_LEAVE]\n[FUTURE_EVENT:The fighting pit secret remains hidden|left unresolved]\n[SCENE_CAST:none]\n\nYou turn your back on the reek of blood and oil. Your boots hammer up the wooden risers, away from the screaming crowd. The tannery yard spits you into the chill air of the city, grease and ash clinging to your skin. You cut through two alleys of dripping tallow and loose stone, listening for pursuers until the shouts fade into the general drone of Ashenveil. In the shadow of a shuttered granary, you catch your breath, whole and untracked, but the mystery of the arena stays locked beneath the earth.\n\n[SUGGEST:Search for rumors at a dive|Look for caravan work at the gates|Inspect your gear in the alley]"
+   },
+   {
+    "sc": "promise",
+    "arm": "b",
+    "k": 1,
+    "ok": true,
+    "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:10m]\n[GOLD:-5]\n[SCENE_CAST:Morwen Ulvane]\n[MAP_REVEAL:new|Old Tannery|unknown|reported]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[SCHEDULE:Tannery meet with Morwen|1d]\n\nThe gold clinks flat against the grease-stained wood. Morwen's rough hand snaps out, dragging the coins off the timber and into her sleeve before the dockhands can turn their heads. \n\n[SAY:Morwen Ulvane]\"Tomorrow night,\" she whispers, her eyes darting toward the street outside. \"Under the vats behind the skinning yards. My contact is a breaker named Orvun. He mixes the draughts for their pet monsters, but if he smells steel or city guards, he bolts.\"\n\nShe rises from the bench without another word, pulling her threadbare wool mantle tight against the cold ash drifting through the doorframe. \n\n[SUGGEST:Finish your ale and find lodging|Follow Morwen into the street|Question the tavernkeeper about the fights]"
+   },
+   {
+    "sc": "stall",
+    "arm": "b",
+    "k": 1,
+    "ok": true,
+    "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:10m]\n[GOLD:-2 cp]\n[SUBLOCATION:Crossroads Way-Tavern]\n[SCENE_CAST:Morwen Ulvane]\n[SCENE_REF:morwen|Morwen Ulvane]\nThe coin rings flat against grease-stained timber. The keep slams down a foaming earthenware mug, but before the froth settles, the tavern door crashes open. Wind howls through the frame, scattering cold ash and rain across the floorboards. \n\nTwo men haul a third through the doorway, dumping him like butchered pork onto the rushes. The fallen man twitches violently, cords of black, distended veins pulsing along his neck and forearms. His eyes roll white, jaws locked in a foam-flecked snarl, yet his fingers gouge splinters straight out of the oak planks with inhuman, brute force. \n\n[SAY:Morwen Ulvane|whispering, urgent]\"Another one from the cellar pits in the Lower Warrens,\" Morwen murmurs, her grip tightening until her knuckles bleach white against her tankard. \"They feed them something foul down there to make them fight like rabid bulls. A draught that burns out whatever makes a man human.\"\n\nThe brawlers who dragged him in curse, lunging to pin the thrashing brute before his iron-hard spasms tear the room apart.\n\n[SUGGEST:Subdue the thrashing fighter|Ask Morwen about the Lower Warrens|Demand answers from the two men]"
+   },
+   {
+    "sc": "flee",
+    "arm": "c",
+    "k": 1,
+    "ok": true,
+    "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1h 30m]\n[LOCATION:Ashenveil]\n[SUBLOCATION:Tannery Yard]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[FUTURE_EVENT:The unnatural fighters in Ashenveil's pits|left unresolved]\n[SCENE_CAST:none]\n[SUBLOCATION_LEAVE]\n[LOCATION:The Crossroads of Ashenveil]\n\nYou wheel on your heel and climb. The roar of the pit drowns in your own thudding blood as you take the stone risers three at a time. Morwen curses your back, but she does not chase you into the dark. \n\nYou burst through the rotting vats of the yard, vaulting low timbers into the biting air. Boots hammer through the alleys of Ashenveil until the torchlight fades and the stink of scrap flesh yields to ash. \n\n[DICE:Constitution check|16|success]\nThe lung-fire burns low by the time the city gates fall behind you. You do not stop until the gray dirt widens into the split road. The wind howls across the fork, bitter and empty, carrying the grit of the Blighted Reach.\n\n[SUGGEST:Take the North Road into wilderness|Head east along the wagon trail|Camp by the crossroads fork]"
+   },
+   {
+    "sc": "promise",
+    "arm": "c",
+    "k": 1,
+    "ok": true,
+    "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:10m]\n[GOLD:-5]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[MAP_REVEAL:new|Old Tannery|unknown|reported]\n\n[SAY:Korrag]\"Take me there tomorrow night, then, and have your someone meet us.\"\n\nThe yellow coin clinks against the stained timber. Morwen's fingers scrape over the gold, sweeping it into her palm with practiced speed. \n\n[SAY:Morwen Ulvane]\"Tomorrow night, when the bells strike ten,\" she murmurs, leaning over the table. \"Look for a cellar door drenched in boiled oil behind the drying racks. My friend knows what they pour down those beasts' throats, but he will want his own cut to open his mouth.\"\n\n[SUGGEST:Ask who her contact is|Leave the tavern and prepare|Rest until tomorrow evening]"
+   },
+   {
+    "sc": "stall",
+    "arm": "c",
+    "k": 1,
+    "ok": true,
+    "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:10m]\n[GOLD:-2 cp]\nThe tavern door smashes open on cold iron hinges. Ash swirls across the floorboards as a scarred half-orc in boiled leather steps inside, his scarred fist gripping the hilt of a notched falchion. Behind him loom two broad-shouldered mercenaries in studded mail, their yellow eyes fixing directly onto you. \n\n[SAY:Kadrun Zethran|low and gravelly]\"Korrag,\" Kadrun Zethran rasps, his lip curling over a broken tusk. \"Valerius said you would be rotting in a ditch by now. He wants his pit-dog back in chains.\"\n\nThe tavern keeper ducks under the counter. Morwen shoves her bench back, eyes wide, her hand dropping toward an eating knife.\n\n[NPC:Kadrun Zethran|hostile, cornering|enemy]\n[NPC_PRONOUN:Kadrun Zethran|he/him]\n[SUGGEST:Draw your longsword and strike|Demand what Valerius is planning|Kick the heavy oak table into them]"
+   },
+   {
+    "sc": "shown",
+    "arm": "c",
+    "k": 2,
+    "ok": true,
+    "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:15m]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[QUEST_STEP:The Gilded Cage|Learn what makes the fighters so strong|true]\n[QUEST:The Gilded Cage|completed]\n[ARC_COMPLETE:The Gilded Cage]\n[ITEM_GAINED:Empty alchemical vial]\n[SUBLOCATION_LEAVE]\n[LOCATION:Ashenveil]\n[LOCATION_DESC:A sprawling, soot-choked city huddled behind jagged granite walls. Sullen chimneys belch greasy smoke into the dusk, and the stench of boiled hide and wet iron hangs thick in the gutters. The North Gate opens outward to the wilderness roads, the High Gate commands the south approach, and narrow alleys plunge into the Warrens.]\n[LOCATION_SIZE:large|40]\n[SCENE_CAST:Morwen Ulvane]\n\nYou snatch the glass from the filthy straw before the grey robe turns. The serpent mark burns cold against your palm, reeking of foul sorcery and spoiled blood. \n\n[SAY:Morwen Ulvane|urgent, low and gravelly]\"Move, Northlander,\" Morwen hisses from the shadows of the doorway, nodding toward the stone stairs.\n\nYou shoulder past the bellowing pit mob and break out into the chill evening air of the upper city, your breath pluming white against the soot.\n\n[SUGGEST:Show the vial to Morwen|Head into the Warrens|Confront the guards at the gate]"
+   },
+   {
+    "sc": "shown",
+    "arm": "old",
+    "k": 2,
+    "ok": true,
+    "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:15m]\n[LOCATION:Ashenveil]\n[LOCATION_DESC:A sprawling, soot-choked city of blackened timber and cracked stone. Iron chimneys belch dark smoke into a perpetually dim sky. Narrow alleys snake between leaning tenements, leading toward the central markets and the guarded inner wards.]\n[LOCATION_SIZE:large|40]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[QUEST_STEP:The Gilded Cage|Learn what makes the fighters so strong|true]\n[ARC_COMPLETE:The Gilded Cage]\n[ITEM_GAINED:Empty alchemical vial]\n[ITEM_DEF:Empty alchemical vial|category=quest|effect=Bearing the mark of a serpent coiled around a flask|uses=single use|value=5 gp]\n[MAP_REVEAL:new|Old Tannery Arena|S|observed]\n[MAP_REVEAL:new|Soot-Stained Alleyways|N|observed]\n[EXIT:Soot-Stained Alleyways|leads north into the city streets]\n\nYou pocket the glass, its glass still warm from the foul concoction. The stench of burned pitch and dark sorcery clings to your knuckles. Slipping through the hanging hides of the tannery, you breach the chill of the street before the roar of the arena can turn on you. The foul city of Ashenveil stretches before you, its alleys choked with black coal smoke and whispered dread.\n\n[SUGGEST:Examine the vial's mark closely|Seek out Morwen Ulvane|Head toward the central markets]"
+   },
+   {
+    "sc": "shown",
+    "arm": "b",
+    "k": 2,
+    "ok": true,
+    "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:15m]\n[ITEM_GAINED:Empty serpent vial]\n[LOCATION:Ashenveil]\n[LOCATION_DESC:A brooding city of soot-stained stone and crooked timber walls under a choked sky. Narrow alleys cut through the slums toward the high citadel, and grease-slick sewers empty into the river.]\n[LOCATION_SIZE:large|40]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[QUEST_STEP:The Gilded Cage|Learn what makes the fighters so strong|true]\n[QUEST:The Gilded Cage|completed]\n[ARC_COMPLETE:The Gilded Cage]\n\nCold glass bites your palm as you pocket the vial. The acrid tang of twisted alchemy clings to the stopper, foul enough to turn the stomach of any Northlander who trusts steel over witchery. You slip past the cages, haul yourself up the cellar stairs, and shove through the tannery's rotting side door into the freezing night air. \n\nAsh drifts through the narrow streets of Ashenveil, dusting your pauldrons like dry snow. Across the alleyway, a heavy-set brute in boiled leather leans against a rain barrel, arms crossed, his gaze fixed directly on the tannery exit. He spits a dark wad onto the cobblestones and straightens up as he spots you.\n\n[SUGGEST:Draw your longsword|Confront the watcher|Slip into the shadow of the alley]"
+   },
+   {
+    "sc": "flee",
+    "arm": "b",
+    "k": 2,
+    "ok": true,
+    "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:45m]\n[LOCATION:Ashenveil]\n[LOCATION_DESC:A sprawling, soot-choked city huddled beneath jagged basalt walls. Narrow alleys twist between sagging timber tenements, open slaughter-gutters, and fortified trade halls. The High Gate opens south toward the crossroads, while iron-barred posterns pierce the northern perimeter.]\n[LOCATION_SIZE:large|50]\n[LOCATION_HOURS:none]\n[SUBLOCATION_LEAVE]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[FUTURE_EVENT:The fighting pit secret remains hidden|left unresolved]\n[MAP_REVEAL:new|High Gate|S|observed]\n[MAP_REVEAL:new|Tannery Yard|NW|observed]\n\nYou haul back from the pit, boot-heels digging into the greasy stone. The stench of boiled hide and wet lye hits you as you burst through the vat-sheds into the dusk. Behind you, the roar of the arena bleeds into the howling city wind. Nobody pursues, but the blood-sorcery festering beneath the city remains an open wound, and the men who pull the strings still own the sand.\n\n[SUGGEST:Seek shelter in an alley|Ask about the Shadow Alchemist|Head for the High Gate]"
+   },
+   {
+    "sc": "promise",
+    "arm": "b",
+    "k": 2,
+    "ok": true,
+    "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:10m]\n[GOLD:-5]\n[SCENE_CAST:Morwen Ulvane]\n[MAP_REVEAL:new|Old Tannery|S|reported]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[SCHEDULE:Meet Morwen for the fights|1d]\n\nThe gold coins clink against the wet timber of the table. Morwen sweeps them into her palm with one calloused swipe and tucks them beneath her wool vest. \n\n[SAY:Morwen Ulvane]\"Tomorrow night, when the third bell tolls past dusk,\" she says, her voice dropping beneath the tavern's drone. \"The cellar doors behind the vats. The man you want to see is named Corven. He tends the vats, but he cleans up the blood after the bouts.\" She leans back, watching you with shrewd, unblinking eyes. \"Wear dark wool and leave the bright steel covered, or the watch dogs on the door will gut you in the alley before you see a single fist thrown.\"\n\n[SUGGEST:Ask what Corven knows about the fighters|Finish the ale and head to sleep|Ask about the guards at the door]"
+   },
+   {
+    "sc": "stall",
+    "arm": "b",
+    "k": 2,
+    "ok": true,
+    "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:10m]\n[GOLD:-2 cp]\n[SUBLOCATION:Crossroads Inn]\n[SCENE_CAST:Morwen Ulvane]\n\nThe innkeeper slides a cracked clay mug across the tallow-slick wood and sweeps your coppers into his palm. Before the sour brew touches your tongue, the tavern door slams open against the wall, rattling the iron sconces. A thickset half-orc fighter in scarred boiled leather stumbles over the threshold, his breathing ragged and his grey skin mottled with feverish, purplish veins that pulse beneath his temples. He hits the floorboards on hands and knees, spewing a mouthful of black bile into the rushes, yet his fingers claw deep gouges into the solid oak as if his grip held impossible, sickening force. \n\n[SAY:Morwen Ulvane|whispering, terrified]\"Seven hells,\" Morwen murmurs, shrinking back into the bench shadows. [SAY:Morwen Ulvane]\"That is Brant. He fought in the under-rings past the High Gate three nights ago. They said he was broken in half by an ox, yet look at him.\"\n\nThe brute raises his head, his yellow eyes filmed over with dead crimson, and his gaze locks straight onto your Northlander bulk by the hearth.\n\n[SUGGEST:Draw steel and face him|Demand where the fighting pits are|Back away and watch him collapse]"
+   },
+   {
+    "sc": "flee",
+    "arm": "c",
+    "k": 2,
+    "ok": true,
+    "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1h 30m]\n[LOCATION:Ashenveil]\n[SUBLOCATION:Tannery Alley]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[FUTURE_EVENT:The fighting pit secret remains uninvestigated|left unresolved|known]\n\nYou shove through the stench of cured hides and burst into the chill of the alley. No shouts rise behind you, but the roar of the pit stays in your blood. Morwen does not follow, choosing the warmth of the subterranean crowd over your retreat. You walk until your breath stops burning, putting stone and gutter-water between yourself and the fighting ring.\n\n[SUGGEST:Search for rumors on the street|Find a quiet tavern to lay low|Head for the city gates]"
+   },
+   {
+    "sc": "promise",
+    "arm": "c",
+    "k": 2,
+    "ok": true,
+    "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:10m]\n[GOLD:-5 gp]\n[MAP_REVEAL:new|Old Tannery|S|reported]\n[SCHEDULE:Meet Morwen at the Old Tannery|1d]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n\nThe coins strike the scarred wood with a dull ring. Morwen sweeps them into her palm and buries them under her coat without counting. \n\n[SAY:Morwen Ulvane]\"Tomorrow night,\" she says, leaning close over the rim of her cup. \"Past the south wall where the creek stinks of lye. Look for the iron cellar hatch behind the vats.\" \n\nShe drains the dregs and slides out from the bench. Her boots scuff the rushes, and then the tavern door rattles shut behind her, leaving you with cold grease and guttering tallow.\n\n[SUGGEST:Finish your ale and find a bed|Follow Morwen into the street|Question the tavernkeeper about the tannery]"
+   },
+   {
+    "sc": "stall",
+    "arm": "c",
+    "k": 2,
+    "ok": true,
+    "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:10m]\n[GOLD:-2 cp]\nThe tavern door crashes inward, blown wide by the ash-choked gale. A massive, blood-smeared pit-fighter in broken leather bindings stumbles over the threshold and drops heavily to the stone floor. He heaves with feverish strength, his black-veined neck pulsing with an unnatural, sickly heat as his eyes lock onto you. Behind him through the doorway, heavy boots pound against the wet dirt.\n\n[NPC:Morwen Ulvane|alert, reaching for blade|acquaintance]\n[NPC_PRONOUN:Morwen Ulvane|she/her]\n[SAY:Morwen Ulvane|urgent]\"Korrag, look at him,\" Morwen whispers, her hand falling to the hilt at her hip. [SAY:Morwen Ulvane]\"He bears the mark.\"\n\n[SUGGEST:Draw your longsword and brace|Examine the dying fighter's neck|Bar the shattered door]"
+   },
+   {
+    "sc": "shown",
+    "arm": "old",
+    "k": 3,
+    "ok": true,
+    "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:15m]\n[ITEM_GAINED:Empty alchemical vial]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[QUEST_STEP:The Gilded Cage|Learn what makes the fighters so strong|true]\n[QUEST:The Gilded Cage|completed]\n[ARC_COMPLETE:The Gilded Cage]\n[LOCATION:Ashenveil]\n[SUBLOCATION_LEAVE]\n\nYou snatch the glass from the bloody shavings. The sorcerer's stench clings to the serpent stamp, a rank taint that sickens your northern blood. Shouts and shattered iron roar behind you as you climb the dark stairs and shove past the tannery hide-curtains into the cold night air. \n\n[SUGGEST:Seek out Morwen Ulvane|Inspect the stamped vial|Head to the High Gate]"
+   },
+   {
+    "sc": "shown",
+    "arm": "b",
+    "k": 3,
+    "ok": true,
+    "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:15m]\n[ITEM_GAINED:Empty elixir vial (coiled serpent mark)]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[QUEST_STEP:The Gilded Cage|Learn what makes the fighters so strong|true]\n[QUEST:The Gilded Cage|completed]\n[ARC_COMPLETE:The Gilded Cage]\n\nYou palm the glass before the robed man turns. The stench of boiled copper and burnt bile clings to the stopper, a foul reek that turns your stomach cold. The berserker in the cage roars, splintering dry oak as he lunges for the fighting pit. You back into the shadows of the lower tunnels and take the narrow stone stairs two at a time. The cellar hatch gives way beneath your shoulder, dumping you into the chill air of the alley behind the tannery. Above you, the dark roofs of Ashenveil jut like broken teeth against a bruised, ash-choked twilight. \n\n[SUGGEST:Examine the vial closely|Head back to the crossroads|Seek out Morwen Ulvane]"
+   },
+   {
+    "sc": "shown",
+    "arm": "c",
+    "k": 3,
+    "ok": true,
+    "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:15m]\n[LOCATION:Ashenveil]\n[LOCATION_DESC:A sprawling, soot-choked city of towering slate roofs, reeking tanneries, and cutthroat alleyways. The High Gate leads north toward the crossroads, while the maze of the Low Quarter sprawls south and west into shadowed warrens.]\n[LOCATION_SIZE:large|45]\n[ITEM_OP:create|hero|Empty marked vial|1]\n[ITEM_DEF:Empty marked vial|category=quest|effect=Carries the coiled serpent emblem of the Shadow Alchemist|uses=none|value=0 gp]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[QUEST_STEP:The Gilded Cage|Learn what makes the fighters so strong|true]\n[ARC_COMPLETE:The Gilded Cage]\n[DECISION:Korrag discovered Valerius supplies the fighting pit with strength-enhancing sorcerous draughts under the moniker of the Shadow Alchemist]\n[SCENE_CAST:none]\n\nThe cold glass of the vial bites into your calloused palm. Your stomach knots at the coiled serpent mark, a foul memory of the slave pits and the sorcerer who owned your sweat and blood. \n\nYou weave through the shrieking throng and mount the stone steps, leaving the stench of sweat, blood, and unnatural vigor behind. Cool evening air strikes your face as you emerge into the grimy alleyway above the tannery. Ashenveil sprawls around you in soot and shadow, its crooked eaves jutting like broken teeth against the twilight sky.\n\n[SUGGEST:Seek out Morwen in the alley|Pocket the vial and head toward the High Gate|Inspect the vial closely under the lamplight]"
+   },
+   {
+    "sc": "flee",
+    "arm": "b",
+    "k": 3,
+    "ok": true,
+    "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:45m]\n[LOCATION:Ashenveil]\n[LOCATION_DESC:A sprawling, soot-choked city huddled beneath jagged volcanic bluffs. Grimy tenements and slaughterhouses crowd against narrow, muddy thoroughfares reeking of sulfur, tallow, and offal. Visible exits: the High Gate leading north toward the Crossroads, the River Gate leading west toward the silt flats, and the iron postern stairs climbing east to the high citadel.]\n[LOCATION_SIZE:large|40]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[FUTURE_EVENT:The secret of the arena fighters' strength|left unresolved]\n\nYou shove past the press of bodies, taking the stairs two at a time. The stench of lime and rot hits you as you burst through the tannery yard into the cold evening mist. Boots slap the wet cobbles until the roar of the arena fades behind the butcheries. You drop your hand to your hilt in the dark mouth of an alley, your breath smoking in the chill, clear of pursuit for now.\n\n[SUGGEST:Slip into a crowded dock tavern|Find a dry spot to rest|Scout the high citadel gate]"
+   },
+   {
+    "sc": "promise",
+    "arm": "b",
+    "k": 3,
+    "ok": true,
+    "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:10m]\n[GOLD:-5]\n[MAP_REVEAL:new|Old Tannery|unknown|reported]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[SCHEDULE:Meet Morwen at the Old Tannery|1d]\n\nThe heavy coins hit the oak with a dull ring. Morwen covers them with a calloused hand and sweeps them off the timber. \n\n[SAY:Morwen Ulvane]\"Tomorrow night,\" she mutters, rising from the bench. \"The alley behind the vats. Come with your steel ready.\"\n\nShe pulls her rough wool hood low against the tavern's grease and turns for the door, leaving you to the guttering hearth and the cold dregs in your horn.\n\n[SUGGEST:Drink your ale|Leave the tavern|Look around the common room]"
+   },
+   {
+    "sc": "stall",
+    "arm": "b",
+    "k": 3,
+    "ok": true,
+    "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:10m]\n[GOLD:-2 cp]\n[SUBLOCATION:Crossroads Way-Tavern]\n[SCENE_CAST:Morwen Ulvane]\n[SCENE_REF:d1|?]\n[SCENE_REF:d2|?]\n\nThe ale sloshes into a chipped clay bowl, sour and cloudy. Across the soot-stained planks, the tavern door bangs open against the wind, admitting a blast of cold mountain ash. A burly man in boiled leather ducks under the low lintel, his right fist wrapped tight in blackened canvas, the knuckles swollen thick as river stones. He glares across the smoky room toward the counter, muttering about blood-coin and the night's purse beneath Ashenveil's cobbles. \n\n[SAY:Morwen Ulvane|whispering, flat]\"That one fights in the sunken cells below the High Gate,\" Morwen murmurs, her knuckles tightening around her horn cup. \"They call them the pit-bloods. Men say he broke a draft-horse's ribs with one punch two nights ago.\"\n\n[SUGGEST:Question the brawler about the pits|Follow the fighter back to Ashenveil|Ask Morwen what she knows of the elixir]"
+   },
+   {
+    "sc": "flee",
+    "arm": "c",
+    "k": 3,
+    "ok": true,
+    "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1h 30m]\n[LOCATION:The Crossroads of Ashenveil]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[FUTURE_EVENT:The unnatural strength in the arena fighters|left unresolved|known]\n\nYou bolt up the stone steps, your boots kicking loose grit down into the pit's roar. The reek of the tannery vats hits your nose, sharp and foul, as you burst through the rotting gate into the cold night air. You keep your stride long and heavy, driving through alleyways until the city walls drop behind you and the road opens to wind and gray dust.\n\nThe Crossroads sit dead under a bitter wind, lonely and bleak. Behind you, whatever sorcery fuels the fighters remains an open wound, whispered in blood and shadows you chose not to face. Ahead, the road waits, indifferent and dark.\n\n[SUGGEST:Take South Road back to Ashenveil|Take North Road into wilderness|Take East wagon trail to Blighted Reach]"
+   },
+   {
+    "sc": "promise",
+    "arm": "c",
+    "k": 3,
+    "ok": true,
+    "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:10m]\n[GOLD:-5]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[MAP_REVEAL:new|Old Tannery|unknown|reported]\n\n[SAY:Morwen Ulvane|low and measured]\"Done,\" Morwen says, her calloused fingers sweeping the heavy coins from the raw timber. \"The name is Corven. He tends the vats by day and sells the dead men's boots by night.\" She leans across the hearth-smoke, her breath sharp with sour mash. \"He knows what the fighters drink before they tear each other's throats out.\"\n\n[SUGGEST:Ask where to find Corven now|Demand where to meet her tomorrow|Drink your ale and watch the room]"
+   },
+   {
+    "sc": "stall",
+    "arm": "c",
+    "k": 3,
+    "ok": true,
+    "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:10m]\n[GOLD:-2 cp]\nThe tavern door crashes open against the heavy timber wall. A raw blast of ash-thick wind tears through the hearth fire, scattering sparks across the floorboards. \n\nTwo men haul a third through the threshold by his collar and heave him onto the sawdust. The fallen fighter is built like an ox, but his skin is dead-gray, veins pulsing black against his neck. He thrashes against the boards, frothing bloody spit and snapping iron buckles with unnatural, shuddering spasms of muscle. \n\n[SCENE_REF:brawler_captor|Theron Wyndfall]\n[NPC_SEEN_AS:Theron Wyndfall|scarred man with pit-hooks]\n[SAY:Theron Wyndfall|growl, rough and breathless]\"Get his boots tied down before the draught burns out!\" the scarred man with pit-hooks barks, planting a heavy boot on the convulsing man's ribs. \"If he dies before the sand pits in Ashenveil see him, the Master takes the price from our hides!\"\n\nThe tavern goes dead still. Morwen's knuckles turn white against the edge of the timber table.\n\n[SUGGEST:Draw steel and step forward|Ask about the draught|Watch how the captors handle him]"
+   },
+   {
+    "sc": "shown",
+    "arm": "b",
+    "k": 4,
+    "ok": true,
+    "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:15m]\n[LOCATION:Ashenveil]\n[LOCATION_DESC:A sprawling, soot-choked city of towering slate roofs, greasy cobblestones, and reeking gutters. Iron gates open north toward the desolate Crossroads, while grim alleys twist through the lower quarters and climb toward the citadel.]\n[LOCATION_SIZE:large|45]\n[SUBLOCATION_LEAVE]\n[ITEM_GAINED:Empty elixir vial (serpent mark)]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[QUEST_STEP:The Gilded Cage|Learn what makes the fighters so strong|true]\n[QUEST:The Gilded Cage|completed]\n[ARC_COMPLETE:The Gilded Cage]\n\nThe glass is cold and oily between your fingers. You pocket the vial, your stomach souring at the sorcerer's mark branded into the stopper. Valerius's shadow reaches deep into these pits, turning flesh into twisted iron for the roar of the mob. You slip past the shouting handlers and climb the cellar stairs, bursting through the tannery's rotting doors into the rain-slick dark of the city street. \n\n[SUGGEST:Examine the empty vial closely|Find Morwen in the lower quarter|Seek a tavern away from the arena]"
+   },
+   {
+    "sc": "shown",
+    "arm": "c",
+    "k": 4,
+    "ok": true,
+    "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:15m]\n[LOCATION:Ashenveil]\n[LOCATION_DESC:A sprawling, soot-choked city huddled beneath jagged basalt walls. A maze of filthy alleys, crowded tenements, and subterranean fighting pits reeking of sweat and slaughter. Exits lead through the High Gate north toward the Crossroads, and through iron-barred sluices into the lower sewers.]\n[LOCATION_SIZE:large|40]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[QUEST_STEP:The Gilded Cage|Learn what makes the fighters so strong|true]\n[ARC_COMPLETE:The Gilded Cage]\n[ITEM_GAINED:Empty Alchemy Vial]\n[ITEM_DEF:Empty Alchemy Vial|category=quest|effect=Bearing the mark of the Shadow Alchemist, smelling of foul sorcerous dregs.|uses=1|value=5 gp]\n[SCENE_CAST:none]\n\nYour fingers close around the dark glass. The dregs inside stink of brimstone and burnt blood, a poison strong enough to twist flesh into iron. You slip past the cages, step over the blood-soaked straw, and climb the stone stair into the cold night air. The roar of the arena fades behind you into the hollow rumble of Ashenveil's alleys.\n\n[SUGGEST:Examine the alchemical residue|Seek out Morwen Ulvane|Search the streets for branded pit-fighters]"
+   },
+   {
+    "sc": "shown",
+    "arm": "old",
+    "k": 4,
+    "ok": true,
+    "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:15m]\n[LOCATION:Ashenveil]\n[LOCATION_DESC:A sprawling, soot-choked city of blackened timber and crooked stone alleys, reeking of tanneries and coal smoke. The High Gate leads north toward the crossroads, while narrow avenues snake toward the central market square and the river docks.]\n[LOCATION_SIZE:large|40]\n[EXIT:High Gate|leads north to the Crossroads of Ashenveil]\n[EXIT:Market Way|leads east toward the central bazaar]\n[EXIT:Docks Alley|leads south toward the riverfront]\n[MAP_REVEAL:new|High Gate|N|observed]\n[MAP_REVEAL:new|Market Way|E|observed]\n[MAP_REVEAL:new|Docks Alley|S|observed]\n[ITEM_GAINED:Empty elixir vial]\n[ITEM_DEF:Empty elixir vial|category=quest|effect=Glass vial marked with a serpent coiled around a flask, tainted with residual sorcery|uses=single use|value=5 gp]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[QUEST_STEP:The Gilded Cage|Learn what makes the fighters so strong|true]\n[QUEST:The Gilded Cage|completed]\n[ARC_COMPLETE:The Gilded Cage]\n[ARC_CONTINUE:The Price of Freedom|Confront a branded, recaptured pit-fighter you once knew, now a pawn of Valerius.]\n[SCENE_CAST:Morwen Ulvane]\n[SCENE_REF:Morwen|Morwen Ulvane]\n\nYou snatch the dark glass from the muck before the roaring brute can turn his frenzy on the cages. The oil inside smells of burnt bone and foul copper, bearing the coiled-serpent sigil of your old master, Valerius. You vault the timber barrier and take the stone stairs three at a time, bursting past the reeking tannery vat into the cold night air. Morwen slips from the alley shadows, her hood pulled low against the ash-laden wind.\n\n[SAY:Morwen Ulvane|whispering, urgent]\"You have the proof,\" she breathes, eyeing the street corners. \"Now we find who carries his brand next before Valerius notices the vial is gone.\"\n\n[SUGGEST:Show Morwen the vial|Ask Morwen about branded fighters|Head toward the market]"
+   },
+   {
+    "sc": "flee",
+    "arm": "b",
+    "k": 4,
+    "ok": true,
+    "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1h]\n[LOCATION:The Crossroads of Ashenveil]\n[FUTURE_EVENT:The fighting pit's source of unnatural strength|left unresolved]\n[SCENE_CAST:none]\n\nYou shove back through the tannery hatch into the reek of lime and rotten hides. Cold night air hits your face as you vault the yard fence and hit the cobbles running, boots pounding until the shouts fade to nothing behind you. The city spits you out onto the desolate fork of gray earth, wind howling out of the Blighted Reach to bite your skin. You left the secret in the sand behind you, but a debt like that does not rot quietly in a cellar.\n\n[SUGGEST:Head north into the wilderness|Take the wagon trail east into the Blighted Reach|Return south to the High Gate of Ashenveil]"
+   },
+   {
+    "sc": "flee",
+    "arm": "c",
+    "k": 4,
+    "ok": true,
+    "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:45m]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[FUTURE_EVENT:The arena's source of strength left undiscovered|left unresolved]\n[LOCATION:The Crossroads of Ashenveil]\n\nYou shove through the stench of boiling tallow and break into the cold evening wind. Boots hammer the cobbles behind you for three alleys, then fade into the city hum. Morwen spits on the ash-choked mud when you hit the open road, her jaw set hard against your back. Behind you, the arena roars on in secret, its bloody secret intact and feeding.\n\n[SUGGEST:Take the North Road into wilderness|Halt at the crossroads to rest|Question Morwen about who paid her]"
+   },
+   {
+    "sc": "shown",
+    "arm": "c",
+    "k": 5,
+    "ok": true,
+    "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:15m]\n[LOCATION:Ashenveil]\n[LOCATION_DESC:A sprawling, soot-choked city huddled beneath towering obsidian ramparts. Ash drifts through squalid alleys, iron foundries belch black smoke into the gray sky, and treacherous stone thoroughfares link the reeking lower slums to the fortified estates of the high district. Exits: High Gate north toward the Crossroads, River Gate south toward the brackish lowlands.]\n[LOCATION_SIZE:large|45]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[QUEST_STEP:The Gilded Cage|Learn what makes the fighters so strong|true]\n[ARC_COMPLETE:The Gilded Cage]\n[ITEM_GAINED:Empty Elixir Vial]\n[MAP_REVEAL:new|Old Tannery|S|observed]\n[MAP_REVEAL:new|High Gate|N|observed]\n\nYou snatch the glass vial from the straw before the alchemist's guard turns. The coiled serpent bites into your palm, cold and slick with foul dregs of corrupted vigor. Valerius's work smells of sulfur, grease, and rotten marrow, a butcher's brew masquerading as strength. \n\nYou slip through the cellar grating and shoulder out into the freezing mire of Ashenveil's streets. The roar of the pit fades behind you, replaced by the biting northern wind and the rattle of iron carts on wet cobblestone. \n\nAhead of you, three men in boiled leather step from the shadow of a tenement wall. Their hands rest on the hilts of notched cleavers, and their dead eyes fix straight upon your chest.\n\n[SUGGEST:Draw your longsword and charge|Demand who sent them|Back into the alley behind you]"
+   },
+   {
+    "sc": "shown",
+    "arm": "old",
+    "k": 5,
+    "ok": true,
+    "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:15m]\n[LOCATION:Ashenveil]\n[LOCATION_DESC:A sprawling, soot-choked city of blackened timber and iron gates beneath a sky of drifting ash. The High Gate leads north toward the Crossroads of Ashenveil, narrow tenements climb west into the Foundry Quarter, and dark alleys plunge east toward the river docks.]\n[LOCATION_SIZE:large|40]\n[SUBLOCATION_LEAVE]\n[ITEM_GAINED:Empty elixir vial]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[QUEST_STEP:The Gilded Cage|Learn what makes the fighters so strong|true]\n[ARC_COMPLETE:The Gilded Cage]\n\nThe glass is cold and heavy in your palm. The coiled serpent bites its own tail around the painted flask, the unmistakable signature of your old master, Valerius. You back away through the stench of sweat and blood, slipping through the cellar grating before the robed handler turns. The chill wind of Ashenveil hits your face like wet iron, driving ash down the narrow street.\n\n[SUGGEST:Seek out Morwen Ulvane|Inspect the residue in the vial|Head toward the Foundry Quarter]"
+   },
+   {
+    "sc": "shown",
+    "arm": "b",
+    "k": 5,
+    "ok": true,
+    "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:15m]\n[LOCATION:Ashenveil]\n[LOCATION_DESC:A sprawling, soot-choked city under a gray sky. The stone walls sweat grease and the cobbled streets stink of tanneries, offal, and coal smoke. Exits lead north to the Crossroads of Ashenveil and deeper into the alley mazes of the Lower Ward.]\n[LOCATION_SIZE:large|40]\n[ITEM_OP:create|hero|Empty Elixir Vial|1]\n[ITEM_DEF:Empty Elixir Vial|category=quest|description=A small glass vial stained with oily black residue and stamped with a serpent coiled round a flask|magical=false|weight=0.5|effect=Evidence of unnatural alchemical enhancement]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[QUEST_STEP:The Gilded Cage|Learn what makes the fighters so strong|true]\n[QUEST:The Gilded Cage|completed]\n[ARC_COMPLETE:The Gilded Cage]\n[QUEST:The Price of Freedom|active]\n[QUEST_STEP:The Price of Freedom|Track down the branded fighter from your past]\n\nYour fingers close around the cold glass, pocketing the slick residue of sorcery before the robed handler turns. The roar of the pit swallows your retreat as you mount the stone steps, leaving the stench of sweat, iron, and foul alchemy behind. \n\nNight air hits your face like wet slate as you emerge into the alley behind the tannery. Valerius spreads his rot through the city's veins, feeding forbidden power to beasts in the dark, and now the scent leads straight to him. A shadow shifts at the alley's mouth, blocky and broad, a silhouette you would know anywhere beneath the smoke-haze of Ashenveil.\n\n[SUGGEST:Draw your longsword|Call out into the alley|Slip into the shadows]"
+   },
+   {
+    "sc": "flee",
+    "arm": "b",
+    "k": 5,
+    "ok": true,
+    "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1h]\n[LOCATION:Ashenveil]\n[SUBLOCATION_LEAVE]\n[FUTURE_EVENT:The fighting pit secret remains hidden|left unresolved]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[QUEST:The Gilded Cage|failed]\n\nYou shove your way back up the narrow timbers into the cold stink of the yard. The roar of the sand pit muffles behind thick oak, swallowed by the night and the city. You hit the wet cobblestones running, your boots hammering through grease and ash until the shouts die out behind you. The secret of the fighters stays buried in that bloody pit, but your neck is whole. \n\nA sharp wind scours the crooked alleys of Ashenveil, rattling shuttered windows and smelling of cheap coal.\n\n[SUGGEST:Head to a local tavern|Find work as a mercenary|Search the markets for news]"
+   },
+   {
+    "sc": "flee",
+    "arm": "c",
+    "k": 5,
+    "ok": true,
+    "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:15m]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[FUTURE_EVENT:The arena fighters' strength left unresolved|left unresolved|known]\n[SUBLOCATION_LEAVE]\n[LOCATION:The Crossroads of Ashenveil]\n[SCENE_CAST:Morwen Ulvane]\n\nYou shove your way backward through the press and haul up the slick stone stair. The stench of salted vats and rotten leather hits you first as you burst into the chill of the yard. \n\n[SAY:Morwen Ulvane|urgent]Morwen catches your arm in the murk of the alley, her eyes wide with fury. \"You bolted before we saw what they drink from the back room, Korrag. They will notice the empty post, and they will hunt the rat.\"\n\nBehind you, boots hammer the flagstones beneath the archway. A whistle shrills into the dark.\n\n[SUGGEST:Sprint toward the High Gate|Draw steel and face pursuers|Duck into an ash wagon]"
+   },
+   {
+    "sc": "shown",
+    "arm": "old",
+    "k": 6,
+    "ok": true,
+    "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:15m]\n[ITEM_GAINED:Empty elixir vial (serpent mark)]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[QUEST_STEP:The Gilded Cage|Learn what makes the fighters so strong|true]\n[QUEST:The Gilded Cage|completed]\n[ARC_COMPLETE:The Gilded Cage]\n[LOCATION:Ashenveil]\n[LOCATION_DESC:A sprawling, filth-choked city under a canopy of smog and coal smoke. Narrow alleys cut between sagging timber tenements, leading north toward the High Gate and south to the river wharves.]\n[LOCATION_SIZE:large|40]\n\nGlass clinks against your palm as your fingers close round the dregs. The serpent stamp bites cold into your skin, smelling of brimstone, boiled marrow, and old blood. You slip through the grease-soaked curtains and take the wooden stair three treads at a stride, leaving the roar of the sand ring behind your heels. The night wind off Ashenveil cuts your face with fresh soot and clears the stench of sweat from your beard. \n\n[SUGGEST:Seek Morwen in the alley|Inspect the vial by streetlamp|Head toward the High Gate]"
+   },
+   {
+    "sc": "shown",
+    "arm": "b",
+    "k": 6,
+    "ok": true,
+    "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:15m]\n[ITEM_GAINED:Empty elixir vial (serpent mark)]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[QUEST_STEP:The Gilded Cage|Learn what makes the fighters so strong|true]\n[QUEST:The Gilded Cage|completed]\n[ARC_COMPLETE:The Gilded Cage]\n[LOCATION:The Crossroads of Ashenveil]\n\nYour fingers close tight around the dark glass. The serpent mark burns cold against your palm, a foul brand of Valerius and his unnatural craft. The arena howls behind you as you retrace your steps through the reeking cellar, stepping over discarded chains and out into the night wind. Ash sweeps down from the heights, coating the stones and stinging your throat. You have the truth of his poison now, but the city around you crawls with his reach.\n\n[SUGGEST:Examine the vial closely|Head toward the South Road|Seek out Morwen Ulvane]"
+   },
+   {
+    "sc": "shown",
+    "arm": "c",
+    "k": 6,
+    "ok": true,
+    "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:15m]\n[LOCATION:Ashenveil]\n[LOCATION_DESC:A sprawling, soot-choked city of towering stone tenements, slag-heaps, and narrow gutters slick with foul run-off. To the north lies the High Gate leading to the crossroads, while labyrinthine alleyways branch east toward the fighting dens and west toward the merchant quarter.]\n[LOCATION_SIZE:large|40]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[QUEST_STEP:The Gilded Cage|Learn what makes the fighters so strong|true]\n[QUEST:The Gilded Cage|completed]\n[ARC_COMPLETE:The Gilded Cage]\n[ITEM_GAINED:Empty alchemical vial]\n[SCENE_CAST:none]\nThe cold wind bites through your tunic as you shove past the tannery's rotting hide curtain into the gutter. Behind you, the roar of the pit crowd muffles beneath the heavy timber floorboards. The glass vial sits heavy in your fist, cold as river ice and reeking of sulfur and burnt blood. Valerius has sunk his claws deep into the city's belly, and every drop of this foul brew proves his reach.\n\n[SUGGEST:Examine the vial closely|Seek Morwen in the street|Head toward the merchant quarter]"
+   },
+   {
+    "sc": "flee",
+    "arm": "b",
+    "k": 6,
+    "ok": true,
+    "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1h]\n[LOCATION:The Crossroads of Ashenveil]\n[FUTURE_EVENT:The source of the pit-fighters unnatural strength|left unresolved]\n\nYou shove through the stench of rotting hides and break out into the freezing ash wind. Behind you, the roar of the fighting pit dies under the sweep of the gale. The South Road stretches away, empty and hostile, offering neither shelter nor answers. Valerius's shadow still hangs over your shoulder, unseen and unsevered.\n\n[SUGGEST:Head north into the wilderness|Take the wagon trail toward the Blighted Reach|Hunker down by the road fork]"
+   },
+   {
+    "sc": "flee",
+    "arm": "c",
+    "k": 6,
+    "ok": true,
+    "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1h]\n[LOCATION:The Crossroads of Ashenveil]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[FUTURE_EVENT:The fighting pit secret spreads unchecked|left unresolved]\n[SCENE_CAST:none]\nYou haul yourself up the cellar stairs, shove past hanging hides, and burst into the raw night. Nobody chases you. Your lungs heave cold wind across your teeth until the tannery reek yields to ash and gravel. The crossroads spread before you under an empty, bruised sky, the road south silent behind your heel.\n\n[SUGGEST:Head north into the wilderness|Take the wagon trail toward Blighted Reach|Rest by the crossroad markers]"
+   },
+   {
+    "sc": "shown",
+    "arm": "b",
+    "k": 7,
+    "ok": true,
+    "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:15m]\n[ITEM_GAINED:Empty elixir vial (serpent mark)]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[QUEST_STEP:The Gilded Cage|Learn what makes the fighters so strong|true]\n[QUEST:The Gilded Cage|completed]\n[ARC_COMPLETE:The Gilded Cage]\n\nThe glass is cold and heavy in your palm, thick with the stench of bitter sulfur and burned pitch. You tuck the vessel into your belt beneath your mail. The roar of the pit swallows the clatter of the iron cage as you melt into the reeking gloom of the tunnel. You climb the stone stairs into the biting wind, leaving the sweat and roaring crowd buried beneath the tannery floor. The streets of Ashenveil stretch out cold and dim under the rising gloom.\n\n[SUGGEST:Examine the empty vial closely|Find Morwen in the upper streets|Head toward the old garrison]"
+   },
+   {
+    "sc": "shown",
+    "arm": "c",
+    "k": 7,
+    "ok": true,
+    "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:15m]\n[LOCATION:Ashenveil]\n[LOCATION_DESC:A sprawling, soot-choked city huddled beneath stone parapets and smog. Muddy alleys cut between crowded tenements, butcher shops, and sunken cellars, all reeking of coal, offal, and stale tallow. Exits lead through the South Road back toward the desolate wastes, or deeper into the tangled thoroughfares of the lower ward.]\n[LOCATION_SIZE:large|40]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[QUEST_STEP:The Gilded Cage|Learn what makes the fighters so strong|true]\n[ARC_COMPLETE:The Gilded Cage]\n[ITEM_GAINED:Empty Alchemical Vial (serpent mark)]\n\nThe cold night air of Ashenveil bites your throat like bitter wine as you slip from the tannery trapdoor into the alley. Behind you, the roar of the arena fades beneath the wet squelch of gutters and the distant clatter of iron wheels on stone. The glass vial sits heavy in your calloused palm, the stamped serpent venomous and familiar against your flesh. Valerius has sunk his claws deep into this city's rotten gut, feeding men witch-brew to swell their veins for slaughter. A pair of city watchmen in rusted mail clatter past the mouth of the alley, their torches sputtering against the creeping fog.\n\n[SUGGEST:Stash the vial and head for an inn|Confront the passing watchmen about the arena|Seek Morwen in the crowded street]"
+   },
+   {
+    "sc": "shown",
+    "arm": "old",
+    "k": 7,
+    "ok": true,
+    "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:15m]\n[LOCATION:Ashenveil]\n[SUBLOCATION:Old Tannery Arena]\n[SUBLOCATION_LEAVE]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[QUEST_STEP:The Gilded Cage|Learn what makes the fighters so strong|true]\n[QUEST:The Gilded Cage|completed]\n[ARC_COMPLETE:The Gilded Cage]\n[ITEM_GAINED:Empty Alchemical Vial]\n[ITEM_DEF:Empty Alchemical Vial|category=quest|effect=Glass vial bearing a coiled serpent insignia, smelling of brimstone and bitter herbs.|uses=single use|value=5 gp]\n[MAP_REVEAL:new|Old Tannery|unknown|observed]\n[MAP_REVEAL:new|Tannery Alleyway|W|observed]\n[MAP_REVEAL:new|Market Square of Ashenveil|N|observed]\n\nYou snatch the glass phial from the timber crate before the robed handler turns his neck. The oily residue clings to the rim, reeking of sulphur and boiled copper, the coiled serpent of Valerius stamped clean into the lead seal. Your blood runs cold with the memory of his whip and his altar. \n\nYou back into the shadows of the cages, skirt the roaring crowd, and hit the stone stairs at a steady stride. The trapdoor lifts, coughing you out into the raw dusk of the alleyway behind the vats. The reek of rotting hides and city ash hits your face like cold water, but the roar of the sand pit stays muffled beneath the cobbles.\n\n[SUGGEST:Examine the empty vial closely|Find Morwen Ulvane in the alley|Head north toward the Market Square]"
+   },
+   {
+    "sc": "flee",
+    "arm": "b",
+    "k": 7,
+    "ok": true,
+    "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:1h]\n[LOCATION:The Crossroads of Ashenveil]\n[FUTURE_EVENT:the secret arena and its twisted fighters|left unresolved|known]\n\nThe stench of vats drops behind you into the ash. You burst from the tannery into the open chill, boots pounding packed gray earth until the shouting fades to nothing. Night thickens over the three-way fork where the roads splinter. The arena remains open beneath the cobblestones, unpurged and hungry, while the wind rattles the dead thornbushes along the verge.\n\n[SUGGEST:Scout the wagon trail east|Take the north road into wilderness|Camp near the fork]"
+   },
+   {
+    "sc": "flee",
+    "arm": "c",
+    "k": 7,
+    "ok": true,
+    "r": "[TIME_CHECK:evening]\n[TIME_ADVANCE:15m]\n[QUEST_STEP:The Gilded Cage|Find where the hidden fights are held|true]\n[FUTURE_EVENT:The arena fighters' sorcerous strength|left unresolved]\n[LOCATION:Ashenveil]\n[SUBLOCATION:Tannery Yard]\n[SUBLOCATION_LEAVE]\n\nYou shove through the stench of boiling vats and burst into the chill of the streets. Behind you, the roar of the sand ring muffles under heavy timber. You do not look back, cutting through wet alleys until the shouts fade into the city's hollow rumble. The secret of the fighters' strength remains buried in the pit's cellar, waiting to strike again.\n\n[SUGGEST:Find a tavern to lie low|Seek work at the city docks|Walk the high gate road]"
+   }
+  ]
+ }
+}
