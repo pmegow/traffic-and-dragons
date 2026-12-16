@@ -2385,6 +2385,14 @@ function coinNarrationToast(clean,raw){
   return hit.line;
 }
 
+/* #871: the Console side of repeatPaymentCheck (api.js): one line, nothing else. */
+function repeatPaymentToast(clean,raw){
+  var line=repeatPaymentCheck(clean,raw);if(!line)return null;
+  if(typeof showToast==="function")showToast(line,7000);
+  if(typeof console!=="undefined")console.warn("[coin] #871 "+line);
+  return line;
+}
+
 // Same snapshot-diff pattern as Core Memory above, same rationale: zero parser contact (the
 // running tag-table soak stays pristine; the stamp moves into the handlers at cutover and this
 // post-pass retires). A condition present after applyMuts but not before gets .turn stamped —
@@ -2951,6 +2959,7 @@ function commitGmTurn(resp,opts){
   }
   /* #638: the coin the prose names against the coin the tags landed — CLEAN text beside the other prose watchers, the RAW reply
      for its [GOLD:] tags, refusals excluded; a detector must never cost a turn, so a throw is said and skipped. */
+  if(!_refusal&&typeof repeatPaymentToast==="function"){try{repeatPaymentToast(clean,resp);}catch(_re){console.warn("[coin] #871 the repeat-payment check threw \u2014 skipped, the turn goes on: "+(_re&&_re.message));}}
   if(!_refusal&&typeof coinNarrationToast==="function"){try{coinNarrationToast(clean,resp);}catch(_ce){console.warn("[coin] #638 the narration check threw \u2014 skipped, the turn goes on: "+(_ce&&_ce.message));}}
   logTranscript("gm",clean,resp,(_clkPre===null?undefined:clockNow()-_clkPre),{bookkeeping:_bookkeeping,refusal:_refusal,replaceRefusal:!!o.replacesRefusal});
   worldState.lastTurnAt=Date.now();/* #308: Car Mode's "previously on" keys off how long ago the last turn landed */

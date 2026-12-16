@@ -114,5 +114,30 @@ test('Table Talk reads the same block, so the help desk can say the fee was paid
   assert.ok(state.indexOf(questSettledBlock()) >= 0 && questSettledBlock().length > 0, 'the help desk\'s view of the campaign does not hold the settled list');
 });
 
+test('a payment that looks like one already made is applied and noted once in the Console (owner 2026-12-15); play is never stopped', () => {
+  const R18 = 'A servant in river livery presses a leather pouch into your hand, payment for an honest accounting given before the wine was poured. [GOLD:+10]';
+  const note = (text, raw) => repeatPaymentCheck(cleanTxt(text), raw || text);
+  riverlight(); worldState.turn = 18;
+  assert.equal(note(R18), '⚠ This may be a repeat payment: 10 gp was received just now, and "The Riverlight Warning" already paid 10 gp at its close (turn 7). The gold is in the purse; if it is the same payment, the Sync button can correct it.');
+  const coin = worldState.character.coin, before = JSON.stringify([worldState, memory]); note(R18); assert.equal(JSON.stringify([worldState, memory]), before, 'a read');
+  assert.equal(coin, 3500);
+  const none = (why, text, turn) => { riverlight(); worldState.turn = turn || 18; assert.equal(note(text), null, why); };
+  none('another amount is another payment', R18.replace('+10', '+12'));
+  none('money spent is no payment received', R18.replace('+10', '-10'));
+  none('gold nobody pays: a purse on the road', 'You find a purse in the reeds. [GOLD:+10]');
+  none('a sale: something left the pack', 'The chandler pays you ten gold for the lamp. [GOLD:+10] [ITEM_LOST:Cloud lamp]');
+  none('a sale told in the newer tag', 'The chandler pays you ten gold for the lamp. [GOLD:+10] [ITEM_OP:move|I4|hero|Corvus]');
+  none('the reply that closes the quest is the payment itself', R18, 7);
+  none('its own close told again has its own warning', R18 + ' [QUEST:The Riverlight Warning|completed]');
+  world(); assert.equal(note(R18), null, 'nothing was ever paid');
+  riverlight(); memory.quests['Find the heir'] = { title: 'Find the heir', desc: '', objectives: [], status: 'completed', turn: 18, paid: { xp: 0, coin: 1000 } }; worldState.turn = 18;
+  assert.equal(note(R18), null, 'the fee of a quest that closed in this very reply');
+  /* the turn path: one line, and a check that throws never costs the turn */
+  riverlight(); worldState.turn = 18; const said = [], toast = global.showToast, warn = console.warn; global.showToast = m => said.push(m); console.warn = () => {};
+  try { assert.match(repeatPaymentToast(cleanTxt(R18), R18), /repeat payment/); assert.equal(repeatPaymentToast('You walk on.', 'You walk on.'), null); } finally { global.showToast = toast; console.warn = warn; }
+  assert.equal(said.length, 1);
+  assert.match(String(commitGmTurn), /if\(!_refusal[^\n]*\{try\{repeatPaymentToast\(clean,resp\);\}catch/);
+});
+
 if (only && !ran) { console.error('matched 0 tests for ' + JSON.stringify(only)); process.exit(1); }
 if (!process.exitCode) console.log('ALL GREEN — ' + passed + ' #871 settled payments assertions');

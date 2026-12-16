@@ -475,6 +475,19 @@ function questSettledRows(){
   out.sort(function(a,b){return (b.turn-a.turn)||(b.at-a.at);});
   return out.slice(0,QUEST_SETTLED_MAX);
 }
+/* #871 (owner 2026-12-15: note it in the Console, never stop play). Does this reply pay again what a closed quest already paid?
+   The same amount, received in a reply whose story speaks of a payment, with nothing leaving the pack (a sale) and no quest
+   closing on it. The engine cannot know, so the line says "may be"; the gold stays. A settled quest closed again in the same
+   reply is left out: the QUEST handler says that one. Returns the line or null; writes nothing. */
+var PAYMENT_SAID_RE=/\b(?:pay(?:s|ment|ments|ing)?|paid|fees?|owed|wages?|commission|rewards?|as (?:agreed|promised)|promised)\b/i;
+function repeatPaymentCheck(clean,raw){
+  var text=String(raw||""),got=goldRewardIn(text),now=Number(worldState&&worldState.turn)||0,rows,hit;
+  if(!got||!PAYMENT_SAID_RE.test(String(clean||""))||/\[(?:COMPANION_)?ITEM_LOST:|\[ITEM_OP:\s*(?:move|destroy)\b/i.test(text))return null;
+  rows=questSettledRows();
+  if(rows.some(function(r){return r.turn>=now;}))return null;
+  hit=rows.filter(function(r){return r.coin===got&&text.toLowerCase().indexOf("[quest:"+r.title.toLowerCase()+"|")<0;})[0];
+  return hit?"\u26a0 This may be a repeat payment: "+fmtCoin(got)+" was received just now, and \""+hit.title+"\" already paid "+fmtCoin(hit.coin)+" at its close (turn "+hit.turn+"). The gold is in the purse; if it is the same payment, the Sync button can correct it.":null;
+}
 /* The lines the quest block carries (the volatile half; Table Talk reads the same block). "" when nothing was paid, so a campaign
    with no paid fee keeps its block byte for byte. A reward for new work stays possible: the rule is about THESE payments. */
 function questSettledBlock(){

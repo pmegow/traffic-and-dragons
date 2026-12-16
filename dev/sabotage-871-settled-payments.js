@@ -83,4 +83,19 @@ rc |= sabotage.prove({ file: "tag_table.js", command: SUITE, only: P, cases: [
     mustFail: P + CLOSE }
 ] });
 
+// The Console note on a payment made again (owner 2026-12-15).
+var REPEAT = "a payment that looks like one already made is applied and noted once in the Console";
+rc |= sabotage.prove({ file: "api.js", command: SUITE, only: P, cases: [
+  { label: "any gold is a repeat payment", find: "return r.coin===got&&text", replace: "return text", mustFail: P + REPEAT },
+  { label: "gold found on the road is a payment", find: "||!PAYMENT_SAID_RE.test(String(clean||\"\"))||", replace: "||", mustFail: P + REPEAT },
+  { label: "a sale is a repeat payment", find: "\\[(?:COMPANION_)?ITEM_LOST:|", replace: "", mustFail: P + REPEAT },
+  { label: "a sale told in the newer tag is a repeat payment", find: "|\\[ITEM_OP:\\s*(?:move|destroy)\\b/i.test(text))return null;", replace: "/i.test(text))return null;", mustFail: P + REPEAT },
+  { label: "the fee of the quest that closes now is a repeat payment", find: "  if(rows.some(function(r){return r.turn>=now;}))return null;\n", replace: "", mustFail: P + REPEAT },
+  { label: "a close told again is said twice", find: "&&text.toLowerCase().indexOf(\"[quest:\"+r.title.toLowerCase()+\"|\")<0", replace: "", mustFail: P + REPEAT }
+] });
+rc |= sabotage.prove({ file: "game.js", command: SUITE, only: P, cases: [
+  { label: "the turn never looks for a repeat payment", find: "{try{repeatPaymentToast(clean,resp);}catch", replace: "{try{}catch", mustFail: P + REPEAT },
+  { label: "the note reaches no one", find: "  if(typeof showToast===\"function\")showToast(line,7000);\n", replace: "", mustFail: P + REPEAT }
+] });
+
 process.exit(rc);
