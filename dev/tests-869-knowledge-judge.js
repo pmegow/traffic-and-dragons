@@ -528,45 +528,44 @@ test('row 890: an open fact that names someone of the cast is confirmed only by 
   assert.match(KNOWLEDGE_JUDGE_PROMPT, /about the very person or thing the fact is about/, 'and the request says so');
 });
 
-/* Review of 1965b0ac. The first rule asked for the person whatever the fact was about, and for the whole description. */
-const openFact = (text, npcs, extra, from) => { setup(); delete worldState.nameGate; worldState.npcs = npcs; if (extra) Object.assign(worldState, extra);
-  worldState.knowledge.facts.push({ uuid: 'r890', ref: 'F95', fact: text, shows: '', source: from || { kind: 'arc', path: 'x' }, gate: null, claim: (knowledgeClaims(text)[0] || {}).key || null, links: [], observers: {} }); return worldState.knowledge.facts.slice(-1)[0]; };
-const worth = (f, prose, quote) => knowledgeJudgedState(worldState, f, prose, quote || prose, 'confirmed');
-test('review 890: a fact about a thing is proven by the thing, its owner away; a place and the hero are judged as before; a death needs the one who died', () => {
-  const LETTER = 'You tilt the letter to the lamp. The wax is a day old and the hand is a copyist\'s.';
-  assert.equal(worth(openFact('Devrin\'s letter is forged.', [{ name: 'Devrin Holt' }]), LETTER), 'confirmed');
-  assert.equal(worth(openFact('Devrin\'s letter is forged.', [{ name: 'Devrin Holt' }]), 'Rain falls on the empty quay.'), 'suspected', 'neither the man nor the letter');
-  assert.equal(worth(openFact('The Willow Gate is sealed.', [{ name: 'Willow' }]), 'Mortar fills the arch from sill to keystone.'), 'confirmed', 'a place that bears a name is no person');
-  const heir = openFact('Korrag Voss is the lost heir.', [{ name: 'Maren Voss' }]); worldState.character.name = 'Korrag Voss';
-  assert.equal(worth(heir, 'Your own name stands beside the royal seal.'), 'confirmed', 'the hero is you');
-  const slain = [{ name: 'Devrin Holt' }, { name: 'Orris Vale' }];
-  assert.equal(worth(openFact('Devrin murdered Orris.', slain), SLUICE), 'suspected', 'the killer speaks, the dead man is not there');
-  assert.equal(worth(openFact('Devrin murdered Orris.', slain), 'Orris lies on the stones, the knife still in him.'), 'confirmed');
-  assert.equal(worth(openFact('Orris was murdered by Devrin.', slain), 'Orris lies on the stones.'), 'confirmed');
-  const own = openFact('He sold the gate key to the raiders.', [{ name: 'Brix Talmer' }], null, { kind: 'npc', name: 'Brix Talmer', index: 0 });
-  assert.equal(worth(own, 'The wind turns.'), 'suspected', 'a secret that opens with a pronoun is about its owner'); assert.equal(worth(own, 'Brix cannot meet your eye. "I took their silver."'), 'confirmed');
-  assert.equal(worth(openFact('Orris is dead.', slain), SLUICE), 'suspected', 'and the field case still is');
+/* Reviews of 1965b0ac and 14fffb07. A rule for every fact about a person refused replies that proved their fact; the rule
+   is for a death alone, and it looks for the one who died. */
+const worth = (text, npcs, reply, o) => { o = o || {}; setup(); delete worldState.nameGate; worldState.npcs = npcs; if (o.gate) worldState.nameGate = 1; if (o.hero) worldState.character.name = o.hero;
+  const f = { uuid: 'r890', ref: 'F95', fact: text, shows: '', source: o.source || { kind: 'arc', path: 'x' }, gate: null, claim: null, links: [], observers: {} }; worldState.knowledge.facts.push(f);
+  return knowledgeJudgedState(worldState, f, reply, cleanTxt(reply), cleanTxt(reply), 'confirmed'); };
+const CAST = [{ name: 'Devrin Holt' }, { name: 'Orris Vale' }];
+test('review 890: only a death asks who is in the scene, and it asks for the one who died', () => {
+  const yes = (f, npcs, reply, o) => assert.equal(worth(f, npcs, reply, o), 'confirmed', f + ' <- ' + reply), no = (f, npcs, reply, o) => assert.equal(worth(f, npcs, reply, o), 'suspected', f + ' <- ' + reply);
+  ['Devrin\'s letter is forged.', 'The dead captain Orris\'s seal is forged.', 'Devrin opened the sluice.', 'Orris\'s brother was murdered by Devrin.', 'Mara poisoned the well at Devrin\'s order.'].forEach(f => yes(f, CAST, 'You tilt the page to the lamp. The wax is a day old.'));
+  ['Orris is dead.', 'Orris Vale, the archivist, was found dead.', 'Orris died at nine.', 'Devrin murdered Orris.', 'Devrin Holt stabbed old Orris in the library.', 'Orris was murdered by Devrin.', 'Devrin knows of the death of Orris.', 'Orris\'s death was no accident.'].forEach(f => { no(f, CAST, SLUICE); yes(f, CAST, 'Orris lies on the stones, the knife still in him.'); });
+  const own = { source: { kind: 'npc', name: 'Orris Vale', index: 0 } };
+  no('He was stabbed at the mill.', CAST, SLUICE, own); yes('He was stabbed at the mill.', CAST, 'Orris lies on the stones.', own); yes('He sold the gate key.', CAST, SLUICE, own);
+  /* a name two people share tells neither apart */
+  const voss = [{ name: 'Maren Voss' }, { name: 'Edric Voss' }];
+  no('Maren Voss is dead.', voss, 'Edric Voss sighs. "That is a dead man\'s errand."'); yes('Maren Voss is dead.', voss, 'Maren lies cold on the bier.');
+  no('Maren Voss is dead.', [{ name: 'Maren Voss' }], '"That is a dead man\'s errand," the porter says.', { hero: 'Korrag Voss' });
 });
-test('review 890: a person is in the scene by an alias or by any telling word of the description; one nobody has named or described is judged as before, and the judge is told who the description is', () => {
-  const gaunt = 'You press two fingers to the gaunt archivist\'s throat. There is no pulse beneath the collar.';
-  assert.equal(worth(openFact('Orris is dead.', [{ name: 'Orris Vale', seenAs: 'the gaunt archivist in ink-stained robes' }], { nameGate: 1 }), gaunt), 'confirmed');
-  assert.equal(worth(openFact('Theodric is dead.', [{ name: 'Theodric Vance', aliases: ['Ricard'] }]), 'Ricard lies cold on the bier.'), 'confirmed');
-  assert.equal(worth(openFact('Orris is dead.', [{ name: 'Orris Vale' }], { nameGate: 1 }), 'You find no pulse in the stranger\'s throat.'), 'confirmed', 'the engine keeps the name out of the scene, so it asks for nothing it took away');
-  const f = openFact('Orris is dead.', [{ name: 'Orris Vale', seenAs: 'the gaunt archivist' }, { name: 'Farren Rushmere', seenAs: 'a crested guard' }], { nameGate: 1 });
-  const sent = JSON.parse(knowledgeJudgeAsk(worldState, [f], gaunt).user);
-  assert.deepEqual(sent.people, [{ name: 'Orris Vale', seen: 'the gaunt archivist' }], 'only the people of the facts sent');
-  worldState.npcs[0].nameGiven = 3; assert.equal(JSON.parse(knowledgeJudgeAsk(worldState, [f], gaunt).user).people, undefined);
-  assert.match(KNOWLEDGE_JUDGE_PROMPT, /people \(characters the scene calls by what is seen of them/);
+test('review 890: the dead are in the scene by name or alias, in the prose or a tag but not a button; by the noun or two words of the description; the mask\'s stranger is nobody in particular', () => {
+  const D = 'Orris is dead.', seen = t => [{ name: 'Devrin Holt' }, { name: 'Orris Vale', seenAs: t }], g = { gate: 1 };
+  assert.equal(worth(D, CAST, SLUICE, g), 'suspected', 'the field case: nobody has met or described Orris');
+  assert.equal(worth(D, CAST, 'The stranger tugs at his cuff. "' + SLUICE_Q + '"', g), 'suspected', 'the mask calls everyone unnamed the stranger: here it is Devrin');
+  assert.equal(worth(D, CAST, PULSE + '\n[CHECK:Search dead Orris for papers|+3|DC 12]', g), 'confirmed', 'the reply names him in its tag');
+  assert.equal(worth(D, CAST, SLUICE + '\n[SUGGEST:Ask about Orris|Leave]', g), 'suspected', 'a button may name anyone');
+  assert.equal(worth(D, seen('the gaunt archivist in ink-stained robes'), 'You press two fingers to the archivist\'s throat. No pulse.', g), 'confirmed');
+  assert.equal(worth(D, seen('a thin man with ink-stained fingers'), 'The thin, stained fingers are cold.', g), 'confirmed', 'two words in one sentence');
+  ['a thin man with dead eyes', 'the gaunt archivist', 'a stranger in a dark coat', 'a woman with a cuff of lace'].forEach(t => assert.equal(worth(D, seen(t), SLUICE, g), 'suspected', t));
+  assert.equal(worth(D, seen('a stranger in a dark coat'), 'It grows dark. The stranger Devrin met is a dead man\'s friend.', g), 'suspected', 'a word anyone could wear');
+  assert.equal(worth('Theodric is dead.', [{ name: 'Theodric Vance', aliases: ['Ricard'] }], 'Ricard lies cold on the bier.'), 'confirmed');
 });
 test('review 890: a scene that proves the forgery with the letter in hand is not refused before the commit, whatever the reply adds', async () => {
   const real = global.callGM, SAY = 'You tilt the letter to the lamp. The wax is a day old and the hand is a copyist\'s.';
   try {
-    for (const tail of [' The letter is forged.', '\n[CHECK:Expose the forged letter|+3|DC 14|the captain laughs]', '\n[ITEM_GAINED:Forged letter]']) {
+    for (const say of [SAY, SAY.replace('the letter', 'the page')]) for (const tail of [' The letter is forged.', '\n[CHECK:Expose the forged letter|+3|DC 14|the captain laughs]', '\n[SUGGEST:Show the forged letter|Burn it]', '\n[ITEM_GAINED:Forged letter]']) {
       setup(); worldState.turn = 9; worldState.npcs = [{ name: 'Devrin Holt' }];
       worldState.skeleton = { premise: '', acts: [{ title: 'A', status: 'active', arcs: [{ title: 'Open', status: 'active', heldFacts: [{ fact: 'Devrin\'s letter is forged.', shows: '' }] }] }] };
       delete worldState.knowledge; knowledgeAdmit(worldState, memory); delete worldState.knowledge.pending;
       const ref = worldState.knowledge.facts[0].ref; global.callGM = async () => JSON.stringify({ found: [{ ref: ref, who: 'hero', state: 'confirmed', quote: 'The wax is a day old and the hand is a copyist\'s.' }] });
-      let resp = prepareStoryDisclosure(SAY + tail).text; const j = await knowledgeJudgeAtRisk(resp); if (j && j.length) resp = disclosureHoldLabels(resp, j).text;
+      let resp = prepareStoryDisclosure(say + tail).text; const j = await knowledgeJudgeAtRisk(resp); if (j && j.length) resp = disclosureHoldLabels(resp, j).text;
       assert.doesNotThrow(() => reviewDisclosure(resp, false, j), tail);
     }
   } finally { global.callGM = real; }

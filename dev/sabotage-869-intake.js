@@ -90,15 +90,25 @@ var row891 = [
   { label: "row 891: the one claim that names the subject is refused", find: "if(claims.length===1&&!note)return \"one claim\";", replace: "if(claims.length===1)return \"one claim\";", mustFail: TN },
   { label: "row 891: the name may come from nowhere", find: "    if(!has(run))continue;\n", replace: "", mustFail: TK },
   { label: "review 891: a thing may stand for a he or a she", find: "if(article&&!/^[\"'\\s]*(?:he|she|his|her|hers)\\b/i.test(f.fact)&&", replace: "if(article&&", mustFail: TK },
-  { label: "review 891: a name of the note may stand anywhere in the claim", find: "(note&&knowledgeSplitWords(rest).some(function(w){return own.indexOf(w)<0;}))", replace: "false", mustFail: TK },
+  { label: "review 891: a name of the note may stand anywhere in the claim", find: "(note&&(knowledgeSplitWords(rest).some(function(w){return own.indexOf(w)<0;})||(", replace: "(note&&((", mustFail: TK },
+  { label: "review 891: a short name may be added", find: "(rest.match(/\\b[A-Z][a-z]*/g)||[]).some(function(w){return f.fact.indexOf(w)<0;})", replace: "false", mustFail: TK },
+  { label: "review 891: the note is sent whole", find: "src.text.slice(Math.max(0,at-KNOWLEDGE_CONTEXT_BEFORE),at+f.fact.length+KNOWLEDGE_CONTEXT_AFTER).trim()", replace: "src.text", mustFail: TK },
+  { label: "review 891: the notes do not count toward the size of a request", find: "size=f.fact.length+note.length;", replace: "size=f.fact.length;", mustFail: TK },
   { label: "row 891: a claim that names nobody is taken", find: "    if(note&&!name)return \"claim does not name its subject\";\n", replace: "", mustFail: TK },
   { label: "review 891: capitals hide the note", find: "src.text.toLowerCase().indexOf(String(f.source.quote||f.fact).toLowerCase())", replace: "src.text.indexOf(String(f.source.quote||f.fact))", mustFail: TK },
   { label: "review 891: a this with its noun is a pronoun", find: "|(?:this|these|those)\\s+(?:is|are|was|were|has|have|had|will|can|must)\\b)/i;", replace: "|(?:this|these|those)\\b)/i;", mustFail: TK },
   { label: "row 891: half of the clause may be left out", find: "(note?KNOWLEDGE_NAMED_COVER:KNOWLEDGE_SPLIT_COVER)", replace: "KNOWLEDGE_SPLIT_COVER", mustFail: TK },
   { label: "row 891: a note that is gone is still asked about", find: "return at<0?\"\":src.text.slice(", replace: "return at<0?f.fact:src.text.slice(", mustFail: TK },
-  { label: "row 891: a claim may deny what the record states", find: "(knowledgeSplitNot(c)&&!knowledgeSplitNot(f.fact))||", replace: "", mustFail: TD },
-  { label: "row 891: a claim may state what the record denies", find: "||knowledgeSplitTurns(f.fact,c))return", replace: "||false)return", mustFail: TD },
-  { label: "review 891: a not only counts as a denial", find: "\\b(?:not (?:only|just|merely|simply)|none other than", replace: "\\b(?:none other than", mustFail: TD }
+  { label: "row 891: a claim may deny what the record states", find: "  if(denies)return !parts.length||(", replace: "  if(denies)return (parts.length>0)&&(", mustFail: TD },
+  { label: "review 891: a not may be put on another part's deed", find: "!parts.some(function(p){return share(said,knowledgeSplitWords(p))>=0.5;})", replace: "false", mustFail: TD },
+  { label: "row 891: a claim may state what the record denies", find: "share(knowledgeSplitWords(what),said)>=0.5", replace: "false", mustFail: TD },
+  { label: "review 891: nearly all of a denial must be stated to count", find: "share(knowledgeSplitWords(what),said)>=0.5", replace: "share(knowledgeSplitWords(what),said)>=1.01", mustFail: TD },
+  { label: "review 891: only a plain not denies", find: ".filter(function(p){return KNOWLEDGE_SPLIT_NOT.test(p);});", replace: ".filter(function(p){return /\\bnot\\b/i.test(p);});", mustFail: TD },
+  { label: "review 891: neither A nor B is one denial", find: ".split(/\\b(?:or|nor)\\b/i).some(", replace: ".split(/@/).some(", mustFail: TD },
+  { label: "review 891: an aside parts the not from its deed", find: ".replace(/((?:\\b(?:not|never|cannot)\\b|n't))\\s*,[^,;.]*,/gi,\"$1\")", replace: "", mustFail: TD },
+  { label: "review 891: what someone has no idea of is not so", find: "    p=p.replace(/\\bno idea\\b/gi,\" \");\n", replace: "", mustFail: TD },
+  { label: "review 891: a not only counts as a denial", find: "\\b(?:not (?:only|just|merely|simply)|none other than", replace: "\\b(?:none other than", mustFail: TD },
+  { label: "review 891: none other than is a denial", find: "|none other than|", replace: "|", mustFail: TD }
 ];
 if (!failed) failed = sabotage.prove({ file: "knowledge.js", command: CMD, only: P, cases: row891 });
 if (!failed) failed = sabotage.prove({ file: "game.js", command: CMD, only: P, cases: game });

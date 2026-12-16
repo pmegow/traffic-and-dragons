@@ -142,6 +142,12 @@ test('row 891: a claim never turns a secret round: no denial is added, and what 
   const of = (fact, claims) => knowledgeSplitClaims({ fact: fact, source: { kind: 'npc', name: 'Devrin' }, links: [] }, claims);
   assert.equal(of('He never loved the queen and did not write the letter; he poisoned the wine.', ['Devrin loved the queen.', 'Devrin did not write the letter.', 'Devrin poisoned the wine.']), 'claim turns the record round', 'another claim\'s denial does not cover it');
   assert.equal(of('He never loved the queen and did not write the letter; he poisoned the wine.', ['Devrin never loved the queen.', 'Devrin did not write the letter.', 'Devrin poisoned the wine.']), '');
+  /* review of 14fffb07: every way a record can deny, and a not put on another part's deed */
+  [['No guard saw him enter the vault; he sold the gate key.', 'A guard saw Devrin enter the vault.'], ['Neither Mara nor the steward forged the seal; he sold the gate key.', 'Mara forged the seal.'], ['Nobody poisoned the king; he sold the gate key.', 'Devrin poisoned the king.'],
+    ['He cannot open the vault; he sold the gate key.', 'Devrin can open the vault.'], ['He didn\'t open the vault; he sold the gate key.', 'Devrin opened the vault.'], ['He died without naming the killer; he sold the gate key.', 'Devrin named the killer.'], ['The queen no longer trusts him; he sold the gate key.', 'The queen trusts Devrin.'],
+    ['He did not, as the court believes, poison the king; he sold the gate key.', 'Devrin poisoned the king.'], ['Mara did not leave the tower; he poisoned the king and sold the gate key.', 'Devrin had not poisoned the king.']].forEach(x =>
+    assert.equal(of(x[0], [x[1], 'Devrin sold the gate key.']), 'claim turns the record round', x[1]));
+  assert.equal(of('He murdered no fewer than three couriers; he wants nothing but revenge on the guild.', ['Devrin murdered three couriers.', 'Devrin wants revenge on the guild.']), '');
   /* said beside the point, or no denial at all: the ordinary secrets of the samples */
   assert.equal(of('He is none other than the queen\'s lost brother, and he poisoned the old king at the feast.', ['Devrin is the queen\'s lost brother.', 'Devrin poisoned the old king at the feast.']), '');
   assert.equal(of('He forged not only the ledger but also the royal seal, and he hid both in the mill.', ['Devrin forged the ledger.', 'Devrin forged the royal seal.', 'Devrin hid both in the mill.']), '');
@@ -280,6 +286,13 @@ test('row 891: the name must come from the note, and nothing else may be added o
   const mill = ['He murdered her at the mill', 'Captain Devrin loved Mara. He murdered her at the mill.'];
   assert.equal(check(mill[0], mill[1], ['Mara murdered Devrin at the mill.']), 'claim adds what the record does not say', 'the deed may not be turned round');
   assert.equal(check(mill[0], mill[1], ['Captain Devrin murdered the captain at the mill.']), 'claim adds what the record does not say', 'the name stands where the pronoun stood and nowhere else');
+  assert.equal(check(mill[0], mill[1], ['Captain Devrin murdered Tam at the mill.']), 'claim adds what the record does not say', 'a short name is a word too');
+  const far = pronoun('He keeps the mint', 'Wyn rows home. He keeps the mint.'), pad = t => new Array(60).fill(t).join(' ');
+  worldState.skeleton.acts[0].arcs[0].dnaHint = pad('Rain falls on the quay stones all night.') + ' Wyn rows home. He keeps the mint. ' + pad('Gulls cry over the empty harbour walls.');
+  const sent = knowledgeSplitContext(far);
+  assert.ok(sent.length <= KNOWLEDGE_CONTEXT_BEFORE + KNOWLEDGE_CONTEXT_AFTER + far.fact.length && sent.indexOf('Wyn rows home.') > 0, 'a long note is sent in part');
+  const many = { facts: [] }; for (let i = 0; i < 12; i++) many.facts.push(Object.assign({}, far, { ref: 'F' + i, intake: undefined }));
+  assert.ok(knowledgeSplitOwed(many).length * sent.length <= KNOWLEDGE_SPLIT_CHARS && knowledgeSplitOwed(many).length > 2, 'the notes count toward the size of one request');
   const spring = pronoun('His daughter is missing'); spring.source.quote = 'his daughter is missing'; assert.ok(knowledgeSplitContext(spring), 'capitals do not hide the note');
   /* the same words in a note that is gone (an edited skeleton) name nobody */
   const f = pronoun('His daughter is missing'); delete worldState.skeleton.acts[0].arcs[0].dnaHint;

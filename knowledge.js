@@ -398,52 +398,62 @@ function knowledgeShownAnchor(f,span){
   return knowledgeSentences(span).some(function(s){return knowledgeMatch(f,s)&&!knowledgeUncertain(s);});
 }
 /* Row 890 (live check 2026-12-15): the real model confirmed "Orris is dead" from "not for a dead man's sluice", five
-   scenes before anyone found Orris: for an OPEN fact nothing tied the quoted sentence to the fact, and no count of
-   shared words may (the pulse check that truly proves it shares none). What the two scenes differ in is the person.
-   So a fact about someone of the cast needs a scene that has that person (knowledgeSceneHas), or, when it is not a
-   death, the thing it speaks of ("Devrin's letter is forged" is proven by the letter, Devrin away). A secret that opens
-   with a pronoun is about the character it belongs to. Judged as before: a fact about a thing or a place, one that
-   names the hero (whom the scene calls you), and a person whose name the story has not given and nobody described.
-   Any other confirmation is a suspicion. */
-var KNOWLEDGE_DEATH=/\b(?:dead|died|death|killed|murdered|slain|slew|corpse)\b/i;
-function knowledgeFactNames(fact,name){
-  return nameWords(name).some(function(w){
-    var at=-1,hit;
-    while((at=fact.indexOf(w,at+1))>=0){
-      hit=nameHit(fact.slice(at,at+w.length+1),name)&&(at===0||!/[A-Za-z\u00C0-\u024F]/.test(fact.charAt(at-1)));
-      if(hit&&!nameIsPlaceSpan(fact,at,w))return true;
-    }
-    return false;
+   scenes before anyone found Orris. Of every fact, a death is the one whose words are also figures of speech, so a
+   DEATH alone has a rule: the scene must have the one who died. Every other fact is judged as before. A wider rule (any
+   fact about a person needs that person) was built and withdrawn before release: two reviews found replies it refused
+   although they proved their fact ("Devrin's letter is forged", the letter in hand and Devrin away).
+   Who died is read off the fact (knowledgeVictims): the one before "is dead", "died" or "was murdered", the one after
+   "murdered", the one whose death or corpse it names. A name shared with another of the cast or with the hero ("Voss")
+   tells nobody apart and does not count. No such person found: judged as before. */
+var KNOWLEDGE_KILLED="(?:killed|murdered|slain|slew|stabbed|poisoned|drowned|strangled|beheaded|assassinated|executed|hanged)";
+var KNOWLEDGE_DIED=new RegExp("\\b(?:(?:is|was|are|were|be|been|being|lies|lay|found)\\s+(?:[a-z]+\\s+)?(?:dead|"+KNOWLEDGE_KILLED+")|died|dies|perished)\\b","gi");
+var KNOWLEDGE_KILLS=new RegExp("\\b(?:"+KNOWLEDGE_KILLED+"|kills|murders)\\s+(?:(?!(?:at|by|for|on|in|with|and|to|from|of|near)\\b)[A-Za-z]+\\s+){0,3}$|\\b(?:death|corpse|body|murder|killing)\\s+of\\s+(?:[A-Za-z]+\\s+){0,3}$","i");
+/* The words that tell this character from the rest of the cast and the hero. */
+function knowledgeOwnName(ws,n){
+  var others=(ws.npcs||[]).filter(function(x){return x&&x!==n&&x.name;}).map(function(x){return x.name;}).concat(ws.character&&ws.character.name&&ws.character.name!==n.name?[ws.character.name]:[]),taken=nameWords(others.map(function(x){return nameWords(x).join(" ");}).join(" "));
+  return [n.name].concat(Array.isArray(n.aliases)?n.aliases:[]).map(function(x){return typeof x==="string"?nameWords(x):[];}).reduce(function(a,b){return a.concat(b);},[]).filter(function(w){return taken.indexOf(w)<0;}).join(" ");
+}
+function knowledgeVictims(ws,f){
+  var fact=String(f.fact||"").replace(/\u2019/g,"'"),at=[],out=[],m,owner=knowledgeOwner(f),add=function(n){if(n&&out.indexOf(n)<0)out.push(n);};
+  (ws.npcs||[]).forEach(function(n){
+    if(!n||!n.name)return;
+    nameWords(knowledgeOwnName(ws,n)).forEach(function(w){
+      var i=-1;while((i=fact.indexOf(w,i+1))>=0)if(nameHit(" "+fact.slice(i-1<0?0:i-1,i+w.length+1)+" ",w))at.push({n:n,i:i,end:i+w.length,own:/^'/.test(fact.slice(i+w.length))});
+    });
+  });
+  at.forEach(function(x){
+    if(x.own?/^'s?\s+(?:death|corpse|murder|killing)\b/i.test(fact.slice(x.end)):KNOWLEDGE_KILLS.test(fact.slice(0,x.i).replace(/[A-Z][a-z]+\s+$/,"")))add(x.n);
+  });
+  KNOWLEDGE_DIED.lastIndex=0;
+  while((m=KNOWLEDGE_DIED.exec(fact))){
+    var near=at.filter(function(x){return !x.own&&x.end<=m.index&&!/[.;:]/.test(fact.slice(x.end,m.index));}).sort(function(a,b){return b.i-a.i;})[0];
+    if(near)add(near.n);
+    else if(owner&&/^["'\s]*(?:he|she|they)\b/i.test(fact)&&!/[.;:]/.test(fact.slice(0,m.index)))add((ws.npcs||[]).filter(function(n){return n&&n.name===owner;})[0]);
+  }
+  return out;
+}
+/* Is this character in the reply: by name or alias, in its prose or its tags (a button may name anyone and does not
+   count), or by the description on record, its noun or two of its words in one sentence. Someone nobody has named or
+   described is not: "the stranger" of the mask is anyone, and the hero cannot know whose body it is. */
+var KNOWLEDGE_ANYONE=/^(?:person|woman|figure|stranger|someone|somebody|body|corpse|child)$/i;
+function knowledgeSceneHas(ws,n,text,prose){
+  if(nameHit(String(text||"").replace(/\[SUGGEST:[^\]]*\]/g," "),knowledgeOwnName(ws,n)||n.name)||nameHit(prose,knowledgeOwnName(ws,n)||n.name))return true;
+  if(!n.seenAs)return false;
+  var head=String(n.seenAs).split(/,|\s(?:with|in|of|who|from|at|on|wearing|carrying)\s/)[0].trim().split(/\s+/).pop(),noun=KNOWLEDGE_ANYONE.test(head)?"":knowledgeSplitWords(head)[0],seen=knowledgeSplitWords(n.seenAs);
+  return knowledgeSentences(prose).some(function(s){
+    var words=knowledgeSplitWords(s);
+    return (!!noun&&words.indexOf(noun)>=0)||seen.filter(function(w){return words.indexOf(w)>=0;}).length>1;
   });
 }
-function knowledgePeople(ws,f){
-  var fact=String(f.fact||""),hero=ws.character&&ws.character.name,cast=(ws.npcs||[]).filter(function(n){return n&&n.name;});
-  if(hero&&knowledgeFactNames(fact,hero))return [];
-  var owner=knowledgeOwner(f),named=cast.filter(function(n){return knowledgeFactNames(fact,n.name)||(n.name===owner&&nameWords(owner).length>0&&KNOWLEDGE_PRONOUN.test(fact));});
-  /* of a death, the one who died */
-  var slain=fact.match(/\b(?:killed|murdered|slew)\s+(?!by\b)([\s\S]*)$/i),dead=named.filter(function(n){
-    return slain?knowledgeFactNames(slain[1],n.name):!!f.claim&&f.claim.indexOf("dead ")===0&&nameWords(n.name).some(function(w){return f.claim.slice(5).split(" ").indexOf(w.toLowerCase())>=0;});
-  });
-  return dead.length?dead:named;
-}
-function knowledgeSceneHas(n,prose,words){
-  if([n.name].concat(Array.isArray(n.aliases)?n.aliases:[]).some(function(a){return typeof a==="string"&&!!nameHit(prose,a);}))return true;
-  if(!n.seenAs)return !npcNameKnown(n);
-  var seen=knowledgeSplitWords(n.seenAs);
-  return seen.some(function(w){return words.indexOf(w)>=0;})||(!seen.length&&knowledgeQuoteKey(prose).toLowerCase().indexOf(knowledgeQuoteKey(n.seenAs).toLowerCase())>=0);
-}
-function knowledgeSceneHolds(ws,f,prose){
-  var people=knowledgePeople(ws,f),words=knowledgeSplitWords(prose);
-  if(!people.length||people.some(function(n){return knowledgeSceneHas(n,prose,words);}))return true;
-  if(KNOWLEDGE_DEATH.test(f.fact))return false;
-  var names=knowledgeSplitWords((ws.npcs||[]).map(function(n){return n&&n.name||"";}).join(" "));
-  return knowledgeSplitWords(f.fact).some(function(w){return names.indexOf(w)<0&&words.indexOf(w)>=0;});
+function knowledgeSceneHolds(ws,f,text,prose){
+  var dead=knowledgeVictims(ws,f);
+  return !dead.length||dead.some(function(n){return knowledgeSceneHas(ws,n,text,prose);});
 }
 /* THE state a verified row is worth: the record and the permit both read it. A confirmation that does not hold is a
-   suspicion: of a locked fact when its sentence does not state it, of an open one when its scene lacks the person. */
-function knowledgeJudgedState(ws,f,prose,span,state){
+   suspicion: of a locked fact when its sentence does not state it, of an open one when it is a death and the dead are not in the scene. text: the reply with its tags. */
+function knowledgeJudgedState(ws,f,text,prose,span,state){
   if(state!=="confirmed")return state;
-  return (knowledgeOpen(ws,f)?knowledgeSceneHolds(ws,f,prose):knowledgeShownAnchor(f,span))?state:"suspected";
+  return (knowledgeOpen(ws,f)?knowledgeSceneHolds(ws,f,text,prose):knowledgeShownAnchor(f,span))?state:"suspected";
 }
 /* "" when the row stands, else the private reason it is set aside. reg: the registry the row would be filed in.
    shown: the player has read this scene (the door after the commit); only then may a locked fact's row stand. */
@@ -475,7 +485,7 @@ function knowledgeJudgeRow(ws,reg,text,prose,row,shown){
 function knowledgeJudged(ws,reg,text,prose,judged,f){
   if(!Array.isArray(judged))return false;
   return judged.some(function(r){
-    return r&&r.ref===f.ref&&r.who==="hero"&&!knowledgeJudgeRow(ws,reg,text,prose,r)&&knowledgeJudgedState(ws,f,prose,knowledgeQuoteSpan(prose,r.quote),r.state)==="confirmed";
+    return r&&r.ref===f.ref&&r.who==="hero"&&!knowledgeJudgeRow(ws,reg,text,prose,r)&&knowledgeJudgedState(ws,f,text,prose,knowledgeQuoteSpan(prose,r.quote),r.state)==="confirmed";
   });
 }
 /* Whether a judged row that stands quotes the sentence at place n of the scene as someone confirming or suspecting the
@@ -496,7 +506,7 @@ function knowledgeJudgedApply(ws,reg,text,prose,judged,turn,shown){
   if(!Array.isArray(judged))return;
   judged.forEach(function(row){
     if(knowledgeJudgeRow(ws,reg,text,prose,row,shown))return;
-    var found=reg.facts.filter(function(x){return x.ref===row.ref;})[0],span=knowledgeQuoteSpan(prose,row.quote),state=knowledgeJudgedState(ws,found,prose,span,row.state);
+    var found=reg.facts.filter(function(x){return x.ref===row.ref;})[0],span=knowledgeQuoteSpan(prose,row.quote),state=knowledgeJudgedState(ws,found,text,prose,span,row.state);
     try{knowledgeLearn(found,row.who,state,span,turn);}catch(e){if(!e.disclosure)throw e;}
   });
 }
@@ -690,23 +700,25 @@ function knowledgeSplitWords(s){
   });
   return out;
 }
-/* Two ways a claim turns a secret round: it says not where the record never does; or it states what a part of the
-   record denies ("not to make the mortal a prisoner" restated as "was built to make the mortal a prisoner"). The second
-   is read part by part: a claim that holds most of what follows the part's not must say not itself. A denial that is
-   only left out is no fault, and neither is "not only", "nothing but" or "none other than", which deny nothing. */
+/* Two ways a claim turns a secret round, both read part by part (a part ends at ; : . , "and" or "but"). A claim that says
+   not draws most of its words from a part that does. A claim that does not say not may not hold half of what a part
+   denies: "nobody poisoned the king" never becomes "Devrin poisoned the king". Strict on purpose: a claim refused
+   wrongly costs nothing, the record stays whole. "Not only" and "none other than" deny nothing, and what
+   someone has no idea of is still so. */
 var KNOWLEDGE_SPLIT_NOT=/\b(?:not|no|nor|never|neither|none|nobody|nothing|cannot|without)\b|n't\b/i;
-var KNOWLEDGE_SPLIT_IDIOM=/\b(?:not (?:only|just|merely|simply)|none other than|nothing but|no (?:fewer|less|more) than)\b/gi;
+var KNOWLEDGE_SPLIT_IDIOM=/\b(?:not (?:only|just|merely|simply)|none other than|no (?:fewer|less|more) than)\b/gi;
 function knowledgeSplitPlain(s){return String(s||"").replace(/[\u2018\u2019]/g,"'").replace(KNOWLEDGE_SPLIT_IDIOM," ");}
 function knowledgeSplitNot(s){return KNOWLEDGE_SPLIT_NOT.test(knowledgeSplitPlain(s));}
 function knowledgeSplitTurns(fact,claim){
-  if(KNOWLEDGE_SPLIT_NOT.test(String(claim).replace(/[\u2018\u2019]/g,"'")))return false;
-  var said=knowledgeSplitWords(claim);
-  return knowledgeSplitPlain(fact).split(/[;:,.]|\b(?:and|but|so|because)\b/i).some(function(part){
-    var m=part.match(/(?:\b(?:not|never|cannot)\b|n't\b)([\s\S]*)$/i),denied=m?m[1].split(/\b(?:or|nor)\b/i):[];
-    return denied.some(function(what){
-      var ws=knowledgeSplitWords(what);
-      return ws.length>0&&ws.filter(function(w){return said.indexOf(w)>=0;}).length/ws.length>0.5;
-    });
+  var own=knowledgeSplitWords(fact),said=knowledgeSplitWords(claim).filter(function(w){return own.indexOf(w)>=0;}),denies=knowledgeSplitNot(claim);
+  var share=function(of,among){return of.length?of.filter(function(w){return among.indexOf(w)>=0;}).length/of.length:0;};
+  /* "did not, as the court believes, poison": the aside goes, or its comma would part the not from its deed */
+  var parts=knowledgeSplitPlain(fact).replace(/((?:\b(?:not|never|cannot)\b|n't))\s*,[^,;.]*,/gi,"$1").split(/[;:,.]|\b(?:and|but|so|because)\b/i).filter(function(p){return KNOWLEDGE_SPLIT_NOT.test(p);});
+  if(denies)return !parts.length||(said.length>0&&!parts.some(function(p){return share(said,knowledgeSplitWords(p))>=0.5;}));
+  return parts.some(function(p){
+    p=p.replace(/\bno idea\b/gi," ");
+    var at=p.search(KNOWLEDGE_SPLIT_NOT);
+    return at>=0&&p.slice(at).split(/\b(?:or|nor)\b/i).some(function(what){return share(knowledgeSplitWords(what),said)>=0.5;});
   });
 }
 /* Row 891: the name a claim opens with, taken from the note: a run of capitalised words ("King Stillwater", "Old Tam"),
@@ -745,8 +757,8 @@ function knowledgeSplitClaims(f,claims){
     if(note&&!name)return "claim does not name its subject";
     words=knowledgeSplitWords(c);
     var may=own.concat(about,knowledgeSplitWords(name)),rest=name?c.slice(c.replace(/[\u2018\u2019]/g,"'").indexOf(name)+name.length):"";
-    if(words.some(function(w){return may.indexOf(w)<0;})||(note&&knowledgeSplitWords(rest).some(function(w){return own.indexOf(w)<0;})))return "claim adds what the record does not say";
-    if((knowledgeSplitNot(c)&&!knowledgeSplitNot(f.fact))||knowledgeSplitTurns(f.fact,c))return "claim turns the record round";
+    if(words.some(function(w){return may.indexOf(w)<0;})||(note&&(knowledgeSplitWords(rest).some(function(w){return own.indexOf(w)<0;})||(rest.match(/\b[A-Z][a-z]*/g)||[]).some(function(w){return f.fact.indexOf(w)<0;}))))return "claim adds what the record does not say";
+    if(knowledgeSplitTurns(f.fact,c))return "claim turns the record round";
     if(keys.indexOf(knowledgeKey(c))>=0)return "repeated claim";
     keys.push(knowledgeKey(c));
     words.forEach(function(w){if(own.indexOf(w)>=0&&used.indexOf(w)<0)used.push(w);});

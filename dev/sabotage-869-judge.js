@@ -21,8 +21,8 @@ var T1 = P + "the gap this closes: the word lists see no discovery in a pulse ch
   /* owner 2026-12-15: a discovery the player was shown is recorded while its fact is locked */
   TSHOWN = P + "a discovery the player was shown is recorded while its fact is locked: asked after the eligible facts, filed only after the scene is shown, and it permits nothing before",
   T890 = P + "row 890: an open fact that names someone of the cast is confirmed only by a scene that names or describes that person; else it is a suspicion",
-  R890T = P + "review 890: a fact about a thing is proven by the thing, its owner away; a place and the hero are judged as before; a death needs the one who died",
-  R890P = P + "review 890: a person is in the scene by an alias or by any telling word of the description; one nobody has named or described is judged as before, and the judge is told who the description is",
+  R890T = P + "review 890: only a death asks who is in the scene, and it asks for the one who died",
+  R890P = P + "review 890: the dead are in the scene by name or alias, in the prose or a tag but not a button; by the noun or two words of the description; the mask's stranger is nobody in particular",
   R890C = P + "review 890: a scene that proves the forgery with the letter in hand is not refused before the commit, whatever the reply adds",
   T891 = P + "row 891: the judge is told whom a secret that opens with a pronoun is about",
   TANCHOR = P + "a locked fact is confirmed only by a sentence that states it; any other confirmation is kept as a suspicion",
@@ -57,8 +57,8 @@ var rows = [
   { label: "a row for a locked fact stands before the scene is shown", find: '&&!(shown&&KNOWLEDGE_SHOWN_LOCKED))return "fact not yet eligible";', replace: '&&!KNOWLEDGE_SHOWN_LOCKED)return "fact not yet eligible";', mustFail: TSHOWN },
   { label: "a row for a locked fact permits the reply that states it", find: '&&!(shown&&KNOWLEDGE_SHOWN_LOCKED))return "fact not yet eligible";', replace: '&&!KNOWLEDGE_SHOWN_LOCKED)return "fact not yet eligible";', mustFail: T7 },
   { label: "the switch does not put the old rule back", find: '&&!(shown&&KNOWLEDGE_SHOWN_LOCKED))return "fact not yet eligible";', replace: '&&!shown)return "fact not yet eligible";', mustFail: TSETTLE },
-  { label: "a locked fact is confirmed by any sentence", find: '?knowledgeSceneHolds(ws,f,prose):knowledgeShownAnchor(f,span))', replace: '?knowledgeSceneHolds(ws,f,prose):true)', mustFail: TANCHOR },
-  { label: "an eligible fact needs the word tie too", find: '?knowledgeSceneHolds(ws,f,prose):knowledgeShownAnchor(f,span))', replace: '?knowledgeShownAnchor(f,span):knowledgeShownAnchor(f,span))', mustFail: TANCHOR },
+  { label: "a locked fact is confirmed by any sentence", find: '?knowledgeSceneHolds(ws,f,text,prose):knowledgeShownAnchor(f,span))', replace: '?knowledgeSceneHolds(ws,f,text,prose):true)', mustFail: TANCHOR },
+  { label: "an eligible fact needs the word tie too", find: '?knowledgeSceneHolds(ws,f,text,prose):knowledgeShownAnchor(f,span))', replace: '?knowledgeShownAnchor(f,span):knowledgeShownAnchor(f,span))', mustFail: TANCHOR },
   /* row 882, W1: the sentence must state the fact */
   { label: "a sentence that shares a word with a locked fact confirms it", find: "return knowledgeSentences(span).some(function(s){return knowledgeMatch(f,s)&&!knowledgeUncertain(s);});", replace: "return knowledgeSplitWords(f.fact).some(function(w){return knowledgeSplitWords(span).indexOf(w)>=0;});", mustFail: TANCHOR },
   { label: "a sentence that shares a word with a locked fact makes it sayable", find: "return knowledgeSentences(span).some(function(s){return knowledgeMatch(f,s)&&!knowledgeUncertain(s);});", replace: "return knowledgeSplitWords(f.fact).some(function(w){return knowledgeSplitWords(span).indexOf(w)>=0;});", mustFail: TSHOWN },
@@ -194,27 +194,27 @@ if (!failed) failed = sabotage.prove({ file: "knowledge.js", command: CMD, only:
 if (!failed) failed = sabotage.prove({ file: "atlas-knowledge.js", command: CMD, only: P, cases: mapSide });
 if (!failed) failed = sabotage.prove({ file: "knowledge-judge.js", command: CMD, only: P, cases: carried });
 var row890 = [
-  { label: "row 890: any scene confirms a fact about a person it never mentions", find: "return (knowledgeOpen(ws,f)?knowledgeSceneHolds(ws,f,prose):knowledgeShownAnchor(f,span))?state:\"suspected\";", replace: "return (knowledgeOpen(ws,f)||knowledgeShownAnchor(f,span))?state:\"suspected\";", mustFail: T890 },
-  { label: "row 890: the description on record does not count as the person", find: "  return seen.some(function(w){return words.indexOf(w)>=0;})||(", replace: "  return (", mustFail: T890 },
-  { label: "row 890: only the description counts, never the name", find: "return typeof a===\"string\"&&!!nameHit(prose,a);}))return true;", replace: "return false;}))return true;", mustFail: T890 },
-  { label: "review 890: an alias is not the person", find: "[n.name].concat(Array.isArray(n.aliases)?n.aliases:[]).some(function(a){return typeof", replace: "[n.name].some(function(a){return typeof", mustFail: R890P },
-  { label: "review 890: a person with neither name nor description can never be confirmed", find: "  if(!n.seenAs)return !npcNameKnown(n);", replace: "  if(!n.seenAs)return false;", mustFail: R890P },
-  { label: "row 890: a person with no description is in every scene", find: "  if(!n.seenAs)return !npcNameKnown(n);", replace: "  if(!n.seenAs)return true;", mustFail: T890 },
-  { label: "review 890: a fact about a thing needs its owner in the scene", find: "  if(KNOWLEDGE_DEATH.test(f.fact))return false;", replace: "  return false;", mustFail: R890T },
-  { label: "review 890: the reply that proves the letter forged is refused", find: "  if(KNOWLEDGE_DEATH.test(f.fact))return false;", replace: "  return false;", mustFail: R890C },
-  { label: "row 890: a like word about a death is enough", find: "  if(KNOWLEDGE_DEATH.test(f.fact))return false;\n", replace: "", mustFail: T890 },
-  { label: "review 890: the killer in the scene proves the death", find: "  return dead.length?dead:named;", replace: "  return named;", mustFail: R890T },
-  { label: "review 890: a place that bears a name is a person", find: "if(hit&&!nameIsPlaceSpan(fact,at,w))return true;", replace: "if(hit)return true;", mustFail: R890T },
-  { label: "review 890: a fact about the hero needs someone else", find: "  if(hero&&knowledgeFactNames(fact,hero))return [];\n", replace: "", mustFail: R890T },
-  { label: "review 890: a secret that opens with a pronoun is about nobody", find: "||(n.name===owner&&nameWords(owner).length>0&&KNOWLEDGE_PRONOUN.test(fact))", replace: "", mustFail: R890T },
-  { label: "row 890: the permit does not read what the record reads", find: "&&knowledgeJudgedState(ws,f,prose,knowledgeQuoteSpan(prose,r.quote),r.state)===\"confirmed\";", replace: ";", mustFail: T890 }
+  { label: "row 890: any scene confirms a fact about a person it never mentions", find: "return (knowledgeOpen(ws,f)?knowledgeSceneHolds(ws,f,text,prose):knowledgeShownAnchor(f,span))?state:\"suspected\";", replace: "return (knowledgeOpen(ws,f)||knowledgeShownAnchor(f,span))?state:\"suspected\";", mustFail: T890 },
+  { label: "row 890: the description on record does not count as the person", find: "  if(!n.seenAs)return false;\n", replace: "  return false;\n", mustFail: T890 },
+  { label: "row 890: only the description counts, never the name", find: "||nameHit(prose,knowledgeOwnName(ws,n)||n.name))return true;", replace: "&&false)return true;", mustFail: T890 },
+  { label: "review 890: the tags of the reply are not read", find: "  if(nameHit(String(text||\"\").replace(/\\[SUGGEST:[^\\]]*\\]/g,\" \"),knowledgeOwnName(ws,n)||n.name)||", replace: "  if(", mustFail: R890P },
+  { label: "review 890: a button brings the dead into the scene", find: "String(text||\"\").replace(/\\[SUGGEST:[^\\]]*\\]/g,\" \"),knowledgeOwnName", replace: "String(text||\"\"),knowledgeOwnName", mustFail: R890P },
+  { label: "review 890: an alias is not the person", find: "return [n.name].concat(Array.isArray(n.aliases)?n.aliases:[]).map(", replace: "return [n.name].map(", mustFail: R890P },
+  { label: "review 890: someone nobody has met or described is in every scene", find: "  if(!n.seenAs)return false;\n", replace: "  if(!n.seenAs)return true;\n", mustFail: R890P },
+  { label: "review 890: one word of the description is enough", find: "return words.indexOf(w)>=0;}).length>1;", replace: "return words.indexOf(w)>=0;}).length>0;", mustFail: R890P },
+  { label: "review 890: a word anyone could wear is the person", find: "noun=KNOWLEDGE_ANYONE.test(head)?\"\":knowledgeSplitWords(head)[0]", replace: "noun=knowledgeSplitWords(head)[0]", mustFail: R890P },
+  { label: "review 890: every fact about a person asks for that person", find: "KNOWLEDGE_KILLS.test(fact.slice(0,x.i).replace(/[A-Z][a-z]+\\s+$/,\"\"))", replace: "true", mustFail: R890T },
+  { label: "review 890: the same, and the reply that proves the letter forged is refused", find: "if(x.own?/^'s?\\s+(?:death|corpse|murder|killing)\\b/i.test(fact.slice(x.end)):", replace: "if(x.own?true:", mustFail: R890C },
+  { label: "review 890: was murdered names nobody", find: "    if(near)add(near.n);", replace: "    if(false)add(near.n);", mustFail: R890T },
+  { label: "review 890: murdered names nobody", find: "\\\\b(?:\"+KNOWLEDGE_KILLED+\"|kills|murders)", replace: "\\\\b(?:kills|murders)", mustFail: R890T },
+  { label: "review 890: a shared surname is the person", find: ".filter(function(w){return taken.indexOf(w)<0;}).join(\" \");", replace: ".join(\" \");", mustFail: R890T },
+  { label: "review 890: a secret that opens with a pronoun is about nobody", find: "    else if(owner&&", replace: "    else if(false&&", mustFail: R890T },
+  { label: "row 890: the permit does not read what the record reads", find: "&&knowledgeJudgedState(ws,f,text,prose,knowledgeQuoteSpan(prose,r.quote),r.state)===\"confirmed\";", replace: ";", mustFail: T890 }
 ], row890ask = [
   { label: "row 890: the request does not say whom the evidence must be about", find: "The evidence must be about the very person or thing the fact is about: a figure of speech, a saying or a like word about someone else is none. ", replace: "", mustFail: T890 },
   { label: "row 891: the judge is not told whose secret it is", find: "if(about)row.about=about;return row;", replace: "return row;", mustFail: T891 },
   { label: "row 891: every secret of a character carries a name it does not need", find: "about=KNOWLEDGE_PRONOUN.test(f.fact)?knowledgeOwner(f):\"\";", replace: "about=knowledgeOwner(f);", mustFail: T891 },
-  { label: "review 891: the judge is told the person a link names", find: "about=KNOWLEDGE_PRONOUN.test(f.fact)?knowledgeOwner(f):\"\";", replace: "about=KNOWLEDGE_PRONOUN.test(f.fact)?knowledgeSplitAbout(f):\"\";", mustFail: T891 },
-  { label: "review 890: the judge is not told who the description is", find: "  if(people.length)ask.people=people;\n", replace: "", mustFail: R890P },
-  { label: "review 890: a character whose name is out is sent as a description", find: "&&n.seenAs&&!npcNameKnown(n)&&", replace: "&&n.seenAs&&", mustFail: R890P }
+  { label: "review 891: the judge is told the person a link names", find: "about=KNOWLEDGE_PRONOUN.test(f.fact)?knowledgeOwner(f):\"\";", replace: "about=KNOWLEDGE_PRONOUN.test(f.fact)?knowledgeSplitAbout(f):\"\";", mustFail: T891 }
 ];
 if (!failed) failed = sabotage.prove({ file: "knowledge.js", command: CMD, only: P, cases: row890 });
 if (!failed) failed = sabotage.prove({ file: "knowledge-judge.js", command: CMD, only: P, cases: row890ask });

@@ -76,8 +76,12 @@ rc|=sabotage.prove({file:"npc-names.js",command:CMD,cases:[
   {label:"#892 a description that has its article gets a second",find:"  if(!d||(NAME_SEEN_OPENS.test(d)&&!NAME_SEEN_POSSESSIVE.test(d)))return d;",replace:"  if(!d)return d;",mustFail:SEEN},
   {label:"#892 the rule does not say a description is no name",find:", and as a description: with its article, never bare as if it were a name: ",replace:": ",mustFail:SEEN},
   {label:"#892 the mask writes the bare words into the story",find:"label=nameSeenPhrase(n.seenAs)||NAME_MASK_LABEL;",replace:"label=String(n.seenAs||\"\").trim()||NAME_MASK_LABEL;",mustFail:MASKED},
-  {label:"#892 a sentence the mask opens has no capital",find:"(?:^|[.!?][\"'\\u201d\\u2019)*_]*\\s+|\\n\\s*)[\"'\\u201c",replace:"(?:^)[\"'\\u201c",mustFail:MASKED},
-  {label:"#892 your the scarred slaver",find:"\\b(?:the|a|an|my|your|his|their|our|its|poor|old|young|big|wounded|dying|dead)\\s+$/i.test(before)",replace:"\\b(?:the|a|an)\\s+$/i.test(before)",mustFail:MASKED},
+  {label:"#892 a sentence the mask opens has no capital",find:"  return /[.!?][\"'\\u201d\\u2019)*_]*\\s+[\"'\\u201c\\u2018(*_]*$/.test(before);",replace:"  return false;",mustFail:MASKED},
+  {label:"#892 your the scarred slaver",find:"\\b(?:the|a|an|my|your|their|our|its)\\s+(?:(?:",replace:"\\b(?:the|a|an)\\s+(?:(?:",mustFail:MASKED},
+  {label:"#892 a speaker named after the words opens a sentence",find:"return !NAME_SPEECH_VERB.test(after);",replace:"return true;",mustFail:MASKED},
+  {label:"#892 an ellipsis ends a sentence",find:"  if(/(?:\\.\\.|\\u2026)[\"'\\u201d\\u2019)*_]*\\s+$/.test(before)||",replace:"  if(",mustFail:MASKED},
+  {label:"#892 Mr. ends a sentence",find:"||/\\b(?:Mr|Mrs|Ms|St|Dr)\\.\\s+$/.test(before))return false;",replace:")return false;",mustFail:MASKED},
+  {label:"#892 an adjective alone drops the article",find:"|its)\\s+(?:(?:poor|old|young|big|wounded|dying|dead)\\s+)?$/i",replace:"|its|poor|old|young|big|wounded|dying|dead)\\s+$/i",mustFail:MASKED},
   {label:"#892 a hyphened number takes no article",find:"^(?:one|two|three|four|five|six)\\s|",replace:"^(?:one|two|three|four|five|six)\\b|",mustFail:SEEN},
   {label:"#892 a widow loses her article",find:"&&!NAME_SEEN_POSSESSIVE.test(d)",replace:"",mustFail:SEEN}
 ]});

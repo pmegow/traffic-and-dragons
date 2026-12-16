@@ -125,6 +125,15 @@ function nameIsPlaceSpan(text,start,run){
   }
   return false;
 }
+/* Row 892: does a name standing between these two texts open a sentence? Not after an ellipsis or a title's full stop,
+   and not where it only says who spoke ("Get back!" the guard snarls). */
+var NAME_SPEECH_VERB=/^\s+(?:sa(?:ys?|id)|asks?|asked|repl(?:y|ies|ied)|answer|whisper|mutter|murmur|growl|snarl|hiss|bark|spits?\b|spat|call|shout|yell|roar|bellow|scream|shriek|cr(?:y|ies|ied)\b|rasp|grunt|gasp|breathe|croak|wheeze|sneer|drawl|purr|demand|warn|insist|adds?\b|added|agree|offer|laugh|chuckle|sigh|grumble|snap|begs?\b|begged|plead)/i;
+function nameOpensSentence(before,after){
+  if(/(?:^|\n\s*)["'\u201c\u2018(*_]*$/.test(before))return true;
+  if(/(?:\.\.|\u2026)["'\u201d\u2019)*_]*\s+$/.test(before)||/\b(?:Mr|Mrs|Ms|St|Dr)\.\s+$/.test(before))return false;
+  if(/[!?]["\u201d\u2019]\s+$/.test(before))return !NAME_SPEECH_VERB.test(after);
+  return /[.!?]["'\u201d\u2019)*_]*\s+["'\u201c\u2018(*_]*$/.test(before);
+}
 var _nameMaskSpoken="";/* #870 R47: quoted speech from the current reply during mutsSummaryEmit so newly spoken names match the sidebar */
 function withTurnSpokenNames(rawOrClean,fn){
   var prev=_nameMaskSpoken;
@@ -149,9 +158,8 @@ function nameMaskText(text){
         if(nameIsPlaceSpan(s,at+pre.length,run))return m;
         var outLbl=label;
         var before=s.slice(0,at+pre.length);
-        if(/^(?:the|a|an)\s+/i.test(outLbl)&&/\b(?:the|a|an|my|your|his|their|our|its|poor|old|young|big|wounded|dying|dead)\s+$/i.test(before))outLbl=outLbl.replace(/^(?:the|a|an)\s+/i,"");
-        /* row 892: a sentence the mask opens has its capital, in speech too */
-        return pre+((/(?:^|[.!?]["'\u201d\u2019)*_]*\s+|\n\s*)["'\u201c\u2018(*_]*$/.test(before))?outLbl.charAt(0).toUpperCase()+outLbl.slice(1):outLbl);
+        if(/^(?:the|a|an)\s+/i.test(outLbl)&&/\b(?:the|a|an|my|your|their|our|its)\s+(?:(?:poor|old|young|big|wounded|dying|dead)\s+)?$/i.test(before))outLbl=outLbl.replace(/^(?:the|a|an)\s+/i,"");
+        return pre+(nameOpensSentence(before,s.slice(at+m.length))?outLbl.charAt(0).toUpperCase()+outLbl.slice(1):outLbl);
       });
     })(worldState.npcs[i]);
   }
@@ -209,10 +217,11 @@ function namesObserve(raw,clean,turn){
    spiked iron"), and the mask (nameMaskText) wrote them bare into the story, the GM read them back and wrote them bare
    itself: "scarred slaver in spiked iron coughs dark froth". An article is put in front unless the description has one or
    opens with a word that takes none. The record is not changed. */
-var NAME_SEEN_OPENS=/^(?:the|a|an|my|your|his|her|their|our|its|some|this|that|these|those|another|several|many|both|each|every|any|all|no|someone|somebody)\b|^(?:one|two|three|four|five|six)\s|^[A-Z][^\s]*['\u2019]s\s/i;
+var NAME_SEEN_OPENS=/^(?:the|a|an|my|your|his|her|their|our|its|some|this|that|these|those|another|several|many|both|each|every|any|all|no|someone|somebody)(?=\s|$)|^(?:one|two|three|four|five|six)\s|^[A-Z][^\s]*['\u2019]s\s/i;
 var NAME_SEEN_POSSESSIVE=/^(?!(?:some|any|every)(?:one|body))[a-z][^\s]*['\u2019]s\s/;
 function nameSeenPhrase(seen){
   var d=String(seen||"").trim();
+  if(/^all in\s/i.test(d))return "the one "+d.charAt(0).toLowerCase()+d.slice(1);
   if(!d||(NAME_SEEN_OPENS.test(d)&&!NAME_SEEN_POSSESSIVE.test(d)))return d;
   if(/^(?:wearing|carrying|dressed|clad|armed|in|with)\s/i.test(d))return "the one "+d.charAt(0).toLowerCase()+d.slice(1);
   return "the "+(/^[A-Z][a-z]+[\s-]/.test(d)?d.charAt(0).toLowerCase()+d.slice(1):d);
