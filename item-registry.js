@@ -584,7 +584,9 @@ function itemCanonicalText(ws,text,pairAll){
     }))itemIssue("conflicting transfer of "+p.q.base);
   });
   if(!pairAll&&!typed&&open.length&&losses.some(function(l){return l.value!==l.raw;}))return text;
-  var out="",end=0;
+  /* #893: the GM writes one equipment change in the newer tag and in the older one. The same end state for the same copy
+     and holder is one change: the first stands. Two that disagree both stay, and itemBatch refuses them. */
+  var out="",end=0,equips=keyedDict();
   parts.forEach(function(p){
     if(p.eq){
       var off=p.eq[3]==="off"&&losses.some(function(l){return l.block===p.block&&l.ref===p.eq[1]&&l.q.n===1&&idx[l.ref].kind!=="stack";});
@@ -598,6 +600,11 @@ function itemCanonicalText(ws,text,pairAll){
       itemBatch(ws,[p.f.join("|")],false);
       if(open.some(function(o){return itemKey(o.q.base)===itemKey(idx[p.f[1]].name);}))itemIssue("conflicting keep for "+p.f[1]);
       p.value="";
+    }
+    var eq=/^\[ITEM_OP:/.test(p.value)?itemFields(p.value.slice(9,-1)):[];
+    if(eq.length===5&&eq[0]==="update"&&eq[3]==="equipped"){
+      if(equips[eq.join("|")])p.value="";
+      equips[eq.join("|")]=true;
     }
     out+=text.slice(end,p.at)+p.value;end=p.at+p.raw.length;
   });

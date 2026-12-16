@@ -1,6 +1,7 @@
 {
-  "version": "v1.1598",
+  "version": "v1.1599",
   "actions": [
+    "A reply that equips the same item twice in two ways now goes through instead of being refused.",
     "An unnamed character's description is capitalized only where a sentence begins, and no secret is ever recorded as its opposite.",
     "A scene that proves a secret about an object is no longer turned away, and an unnamed character's description reads as proper prose.",
     "A figure of speech can no longer confirm a secret, and each secret now says whom it is about.",
