@@ -1574,7 +1574,8 @@ function buildCompanionSheetPrompt(npcName){
   var kn=npcKnowledgeContext(mem);if(kn.length>3000)kn=kn.slice(0,3000)+"…";
   if(kn)known+="Known facts: "+kn+"\n";
   if(npcAuthoredText(mem,"abilities"))known+="Preserve the authored ability effects and limits when composing this sheet. They may be non-class abilities and take precedence over generic class suggestions; do not invent stronger effects.\n";
-  var ev=(mem.events||[]).map(function(x){return typeof x==="string"?x:(x&&x.note)?(x.turn!=null?"Turn "+x.turn+": ":"")+x.note:"";}).filter(Boolean).slice(-8).join("; ");/* an event is {turn,note}: joined as it stood, each one reached the model as "[object Object]" (#878) */if(ev.length>1500)ev=ev.slice(0,1500)+"…";
+  var ev=(mem.events||[]).map(function(x){return typeof x==="string"?x:(x&&x.note)?(x.turn!=null?"Turn "+x.turn+": ":"")+x.note:"";}).filter(Boolean).slice(-8);/* an event is {turn,note}: joined as it stood, each one reached the model as "[object Object]" (#878) */
+  while(ev.length>1&&ev.join("; ").length>1500)ev.shift();ev=ev.join("; ").slice(0,1500);/* too long: the oldest go, the newest say how the NPC is now */
   if(ev)known+="Recent events: "+ev+"\n";
   var clsIds=classDefs().map(function(cd){return cd.id;});/* #72 C6 ① */
   var msg="Create a character sheet for "+npcName+", an NPC who has just joined the party as a companion.\n\n"

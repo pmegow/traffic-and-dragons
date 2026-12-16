@@ -593,10 +593,16 @@ test('row 894: a shared surname names the dead when its sentence states the deat
   assert.equal(state(OPEN + 'Marta weeps. ' + DEADQ, DEADQ), 'suspected', 'the other Vale is in the scene: which of them?');
   vale({ seenAs: 'the grey widow' }); assert.equal(state(OPEN + 'The grey widow weeps. ' + DEADQ, DEADQ), 'suspected', 'by her description too');
   vale({}, 'Tess Vale'); assert.equal(state(OPEN + DEADQ, DEADQ), 'suspected', 'the hero bears the name and is in every scene');
-  vale(); ['The steward of House Vale lies dead in the yard.', 'A guard in Vale livery lies dead by the gate.', 'The dog Lord Vale loved is dead.', 'Three men of Vale were killed at the ford.', 'The old Lord Vale died forty years ago, and his grandson rules.', 'House Vale is dead to the council.', 'They killed Vale guards at the ford.', 'They buried the body of Lord Vale\'s dog.'].forEach(q =>
+  vale(); ['The steward of House Vale lies dead in the yard.', 'A guard in Vale livery lies dead by the gate.', 'The dog Lord Vale loved is dead.', 'Three men of Vale were killed at the ford.', 'The old Lord Vale died forty years ago, and his grandson rules.', 'House Vale is dead to the council.', 'They killed Vale guards at the ford.', 'They buried the body of Lord Vale\'s dog.',
+    'Lord Vale\'s murder of the reeve is written here.', 'The letter speaks of Lord Vale\'s killing of the king.', 'They killed the Vale steward at the gate.', 'You find the body of the Vale steward.', 'They have slain Vale horses by the dozen.', 'Lord Vale\'s body servant waits by the door.', 'Vale\'s death warrant for the smith lies on the desk.', 'The Vale is dead ground now.'].forEach(q =>
     assert.equal(state(OPEN + q, q), 'suspected', 'somebody else\'s death: ' + q));
-  ['"Vale is dead," Brix says.', 'Brix tells you that old Lord Vale was murdered in his bed.', 'Somebody has murdered Lord Vale.', 'It is true: Vale\'s corpse lies under the sluice.'].forEach(q => assert.equal(state(OPEN + q, q), 'confirmed', q));
-  ['Lord Vale kneels beside the dead man.', 'Lord Vale\'s seal is on the letter.', 'Perhaps Lord Vale is dead.', 'Lord Vale is not dead.'].forEach(q =>
+  ['"Vale is dead," Brix says.', 'Brix tells you that old Lord Vale was murdered in his bed.', 'Somebody has murdered Lord Vale.', 'It is true: Vale\'s corpse lies under the sluice.',
+    'Lord Vale has been murdered.', 'Lord Vale had died before dawn.', 'King Vale is dead.', 'Archivist Vale lies dead at your feet.', 'Lord Vale, the archivist, lies dead at your feet.', 'Lord Vale himself lies dead.', 'Lord Vale died an hour ago.', 'Lord Vale is dead, and forty years of records died with him.'].forEach(q => assert.equal(state(OPEN + q, q), 'confirmed', q));
+  [['Fox', 'The old fox is dead.', 'suspected'], ['Crow', 'They killed the crow with one stone.', 'suspected'], ['Müller', 'Lord Müller lies dead on the floor.', 'confirmed'], ['Val(e', 'Lord Val(e lies dead on the floor.', 'confirmed']].forEach(([w, q, want]) => {
+    setup(); worldState.npcs = worldState.npcs.filter(n => n.name !== 'Orris'); worldState.npcs.push({ name: 'Orris ' + w }, { name: 'Marta ' + w });
+    assert.equal(state(OPEN + q, q), want, 'the surname is read in its own letters and capitals: ' + q);
+  });
+  vale(); ['Lord Vale kneels beside the dead man.', 'Lord Vale\'s seal is on the letter.', 'Perhaps Lord Vale is dead.', 'Lord Vale is not dead.', 'It is not true that Lord Vale is dead.', 'No letter says that Lord Vale is dead.'].forEach(q =>
     assert.notEqual(state(OPEN + q, q), 'confirmed', q));
   assert.equal(state(OPEN + DEADQ + ' ' + SLUICE_Q, SLUICE_Q), 'suspected', 'the quoted sentence itself must state it');
 });

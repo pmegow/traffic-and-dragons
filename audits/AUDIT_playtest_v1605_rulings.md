@@ -46,6 +46,8 @@ One reviewer read v1.1600 to v1.1604 and reproduced six defects. All are fixed, 
 - **894 (two).** "The steward of House Vale lies dead" confirmed Orris Vale's death; the surname must now itself be the one who died. Short words no longer thin out what a secret denies.
 - **Smaller:** an item taken off and destroyed in one reply is one change; a fee paid as an arc ends is not called a repeat payment.
 
+A second reading, of those corrections, found a declined or finished quest could come back under its other name, the next arc's quest written over the old one, and more sentences that name Vale without his death. Fixed in v1.1606, each with a test and a proof; the newest of many recent events is no longer cut from the companion's request.
+
 ## Limits
 
 - One model, one day, one campaign, scenes written by hand. The orders and the slow scene were read, not scored by a second reader.

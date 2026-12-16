@@ -1,6 +1,7 @@
 {
-  "version": "v1.1605",
+  "version": "v1.1606",
   "actions": [
+    "A quest you declined or finished no longer returns under another name.",
     "New companions' character sheets now know what recently happened to them, and finished story arcs close their quests too.",
     "A new character sheet starts below full health when the story has that character wounded.",
     "In a fight, companions' rows show conditions and open their sheets, and your orders to companions are followed.",

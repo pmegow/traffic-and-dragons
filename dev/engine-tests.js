@@ -35695,6 +35695,26 @@ t("genderLabel: F→Female, NB→Non-binary, else Male (incl. unset)",function()
     /* 5: accepted is active */
     w();p=prepareStoryProgress("Talk. [QUEST:The Court|accepted|x]","");return p.filed&&p.text.indexOf("[QUEST:The Inquiry|accepted|x]")>=0?true:"accepted is an opening too: "+p.text;
   });
+  t("#861 a filed quest keeps its other name in the archive, so it is not opened or paid again under it",function(){
+    var A="[QUEST:The Court|active|x]",p,i,x0,ends=[["declined",function(){archiveQuest("The Inquiry","declined");}],["abandoned",function(){abandonQuestState("The Inquiry");}],["completed",function(){archiveQuest("The Inquiry","completed");}]];
+    function w(){progress861("x");worldState.questLog=[{title:"The Inquiry",filedAs:"The Court",status:"active",desc:"Find the Reeve",objectives:[]}];worldState.turn=5;delete memory.quests["The Inquiry"];delete memory.quests["The Court"];}
+    function go(r){p=prepareStoryProgress(r,"");quiet(function(){applyMuts(p.text);questFiledAs(p);});return worldState.questLog.map(function(q){return q.title+":"+q.status+":"+q.desc;}).join(",");}
+    for(i=0;i<ends.length;i++){w();quiet(ends[i][1]);go("On you go. "+A);if(worldState.questLog.length)return ends[i][0]+", and opened again under the act's name: "+JSON.stringify(worldState.questLog);}
+    w();quiet(function(){archiveQuest("The Inquiry","completed");});x0=worldState.character.xp;go("He thanks you. [QUEST:The Court|completed]");if(memory.quests["The Court"]||worldState.character.xp!==x0)return "the same close paid twice";
+    /* the wall's record too */
+    w();worldState.questLog[0].bornArc="The Inquiry";quiet(function(){applyMuts("[ARC_COMPLETE:The Inquiry]");});if((memory.quests["The Inquiry"]||{}).filedAs!=="The Court")return "the arc wall loses the name";
+    /* a quest under way is not an offer again */
+    w();if(go("Again. [QUEST:The Court|offered|y]")!=="The Inquiry:active:y")return "a quest under way is an offer again: "+go("");
+    /* the next arc's quest under the same name is a new quest; a late echo of the old close is not its close */
+    w();worldState.skeleton.acts[0].arcs[0].status="completed";worldState.skeleton.acts[0].arcs[1].status="active";var to=worldState.skeleton.acts[0].arcs[1].title;
+    if(go("The next matter. [QUEST:The Court|active|new]")!=="The Inquiry:active:Find the Reeve,"+to+":active:new")return "the next arc's quest is lost or written over the old one: "+JSON.stringify(worldState.questLog);
+    w();quiet(function(){archiveQuest("The Inquiry","completed");});worldState.skeleton.acts[0].arcs[0].status="completed";worldState.skeleton.acts[0].arcs[1].status="active";
+    go("The next matter. [QUEST:The Court|active|new]");if(go("He thanks you. [QUEST:The Court|completed]")!==to+":active:new")return "a late echo of the old close ends the new quest: "+JSON.stringify(worldState.questLog);
+    worldState.turn=9;if(go("It is done. [QUEST:The Court|completed]")!=="")return "its own close, later, does not reach it";
+    /* a reply that is already risky (its prose was settled by the judge) keeps its title */
+    w();worldState.questLog=[];worldState.skeleton.acts[0].arcs[0].title="The Forged Seal";worldState.skeleton.acts[0].arcs.push({title:"Later",status:"pending",heldFacts:[{fact:"The seal is forged."}]});
+    p=prepareStoryProgress("The seal is forged. "+A,"");return p.filed?"a settled reply is given a title that costs it: "+p.text:true;
+  });
   t("#861 the pacing note asks for a new development in a slow scene, never for a close, and an arc closes on an outcome shown in play",function(){
     progress861("x");var b=buildSkeletonBlock();
     if(!/4\+ turns without advancing the arc, bring in a new development/.test(b))return "no new development: "+b.slice(-900);

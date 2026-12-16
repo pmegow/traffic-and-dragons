@@ -91,6 +91,9 @@ test('the companion request is sent what happened, in words (each recent event r
   memory.npcs.Sable = { attitude: 'grim', knowledge: [], events: ['an old entry as plain text', null, { turn: 3 }, { turn: 14, note: 'Took a cleaver to the shoulder' }, { note: 'Was bandaged by Tess' }] };
   const m = buildCompanionSheetPrompt('Sable').msg;
   assert.ok(m.indexOf('Recent events: an old entry as plain text; Turn 14: Took a cleaver to the shoulder; Was bandaged by Tess\n') >= 0, m.slice(m.indexOf('WHAT IS KNOWN'), m.indexOf('WHAT IS KNOWN') + 300));
+  memory.npcs.Sable.events = Array.from({ length: 8 }, (_, i) => ({ turn: i + 1, note: 'note ' + i + ' ' + 'x'.repeat(220) + ' end' + i }));
+  const long = buildCompanionSheetPrompt('Sable').msg;
+  assert.ok(long.indexOf(' end7\n') > 0 && long.indexOf('note 0 ') < 0, 'too long for the request: the oldest go and the newest stays whole');
 });
 
 test('health: the Generate sheet request asks the word, not a number, and a sheet made again keeps the health it had', () => {

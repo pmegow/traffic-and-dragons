@@ -96,35 +96,48 @@ function reviewProgress(raw,action){
 /* #861 (owner 2026-12-15): the GM opened "The Iron Collar", the act's name, as the quest of the arc in play; the arc's own
    close then found no quest of its title. A quest OPENED under the active act's name opens under the title of the one arc
    in play, and so does every other tag of the reply that names it. The quest keeps what the story calls it (filedAs,
-   written by questFiledAs at the commit), and a later tag under that name is that quest's: a step, a close.
+   written by questFiledAs at the commit; its archived record keeps it too), and a later tag under that name is that
+   quest's: a step, a close, and while its arc is in play an opening, so a quest the player declined or finished is
+   not opened again under its other name.
    Everything doubtful is left as the GM wrote it: two arcs at once, one name for both, a quest of the act's name on
    record, the arc's quest live, finished or named in this reply, an arc or act that ends in this reply, and a title that
    is itself an undiscovered detail (the reply would be refused for it). Returns {text, filed, filedAs}: filed is the
    Console's line. Pure. */
 function questActTitleFix(text){
-  var out={text:text,filed:"",filedAs:null},log=(worldState&&worldState.questLog||[]).filter(function(q){return q&&q.title;}),past=Object.keys(typeof memory!=="undefined"&&memory&&memory.quests||{});
-  var OPENS=/^\s*(?:active|accepted|offered)\s*$/i,tags=[],m,re=/\[(QUEST|ARC_COMPLETE|ACT_COMPLETE):([^|\]]+)(?:\|([^|\]]*))?/g;
-  while((m=re.exec(text)))tags.push({key:skeletonTitleKey(m[2]),opens:m[1]==="QUEST"&&OPENS.test(m[3]||"")});
-  function known(key){return log.some(function(q){return skeletonTitleKey(q.title)===key;})||past.some(function(t){return skeletonTitleKey(t)===key;});}
-  function said(f){return tags.some(f);}
-  function rename(s,from,to,opens){
-    return s.replace(/\[(QUEST|QUEST_STEP):([^|\]]+)\|([^|\]]*)/g,function(tag,key,t,st){return skeletonTitleKey(t)===from&&(opens||key!=="QUEST"||!OPENS.test(st))?"["+key+":"+to+"|"+st:tag;});
-  }
-  function safe(next){return typeof disclosureRisk!=="function"||!disclosureRisk(next,false)||disclosureRisk(text,false);}
-  var next=text,i;
-  for(i=0;i<log.length;i++){
-    var from=skeletonTitleKey(log[i].filedAs||""),own=skeletonTitleKey(log[i].title);
-    if(!from||known(from))continue;
-    next=rename(next,from,log[i].title,!said(function(x){return !x.opens&&(x.key===from||x.key===own);}));
-  }
-  if(next!==text){if(safe(next))out.text=next;return out;}
+  var out={text:text,filed:"",filedAs:null},key=skeletonTitleKey,turn=worldState&&worldState.turn||0;
+  var log=(worldState&&worldState.questLog||[]).filter(function(q){return q&&q.title;}),store=typeof memory!=="undefined"&&memory&&memory.quests||{};
+  var past=Object.keys(store).map(function(t){return {title:t,filedAs:store[t]&&store[t].filedAs,turn:store[t]&&store[t].turn||0,past:true};}).sort(function(x,y){return y.turn-x.turn;});
   var acts=worldState&&worldState.skeleton&&worldState.skeleton.acts||[],act=acts.filter(function(a){return a&&a.status==="active";})[0];
-  if(!act||!act.title)return out;
-  var live=(act.arcs||[]).filter(function(a){return a&&a.status==="active";}),to=live.length===1&&live[0].title?String(live[0].title).trim():"",actKey=skeletonTitleKey(act.title),arcKey=skeletonTitleKey(to);
+  var live=(act&&act.arcs||[]).filter(function(a){return a&&a.status==="active";}),to=live.length===1&&live[0].title?String(live[0].title).trim():"",actKey=key(act&&act.title||""),arcKey=key(to);
+  var OPENS=/^\s*(?:active|accepted|offered)\s*$/i,tags=[],m,re=/\[(QUEST|ARC_COMPLETE|ACT_COMPLETE):([^|\]]+)(?:\|([^|\]]*))?/g;
+  while((m=re.exec(text)))tags.push({ends:m[1]!=="QUEST",key:key(m[2]),opens:m[1]==="QUEST"&&OPENS.test(m[3]||"")});
+  function known(k){return log.concat(past).some(function(q){return key(q.title)===k;});}
+  function said(f){return tags.some(f);}
+  function inPlay(q){return !!arcKey&&key(q.title)===arcKey;}
+  /* The quest the story means by this name: one filed so, on the journal or archived. A quest of that very name wins. */
+  function holder(k,kind,opens){
+    if(!k||known(k))return null;
+    var named=function(q){return key(q.filedAs||"")===k;},L=log.filter(named),A=past.filter(named),cur=L.filter(inPlay)[0],old=A.filter(inPlay)[0];
+    function closes(q){return said(function(x){return !x.opens&&(x.ends||!q.past)&&(x.key===k||x.key===key(q.title));});}
+    /* an opening is that quest's only while its own arc is in play, and not beside its close: otherwise it is a new quest */
+    var opened=cur||old;if(opened&&closes(opened))opened=null;
+    if(opens)return opened;
+    if(kind==="QUEST"&&A[0]&&turn-A[0].turn<=2)return A[0];/* the same close told again, not the next quest's */
+    if(kind==="QUEST_STEP"&&!cur&&!opened&&said(function(x){return x.opens&&x.key===k;})&&!(L[0]&&closes(L[0])))return null;/* a step of the quest this reply opens */
+    return cur||L[0]||A[0]||null;
+  }
+  var next=text.replace(/\[(QUEST|QUEST_STEP):([^|\]]+)\|([^|\]]*)/g,function(tag,kind,t,st){
+    var opens=kind==="QUEST"&&OPENS.test(st),q=holder(key(t),kind,opens);
+    if(!q)return tag;
+    return "["+kind+":"+q.title+"|"+(opens&&q.status==="active"?"active":st);/* a quest under way is never an offer again */
+  });
+  /* a title the journal already shows: refuse the change only when the change itself is what gives something away */
+  if(next!==text&&typeof disclosureRisk==="function"&&disclosureRisk(next,false)&&!disclosureRisk(text,false))return out;
+  out.text=text=next;
   if(!actKey||!to||/[|\[\]\r\n]/.test(to)||arcKey===actKey||known(actKey)||known(arcKey))return out;
   if(!said(function(x){return x.opens&&x.key===actKey;})||said(function(x){return x.key===arcKey||(x.key===actKey&&!x.opens);}))return out;
-  next=rename(text,actKey,to,true);
-  if(!safe(next))return out;
+  next=text.replace(/\[(QUEST|QUEST_STEP):([^|\]]+)\|/g,function(tag,kind,t){return key(t)===actKey?"["+kind+":"+to+"|":tag;});
+  if(typeof disclosureRisk==="function"&&disclosureRisk(next,false))return out;
   return {text:next,filed:"Quest filed under the current arc's title, \""+to+"\": the story had named it after the act, \""+act.title+"\".",filedAs:{title:to,as:String(act.title)}};
 }
 /* At the commit, once the reply's tags are in: the quest keeps what the story calls it. Nothing filed: nothing is said. */

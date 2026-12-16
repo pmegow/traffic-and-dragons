@@ -451,16 +451,22 @@ function knowledgeSceneHolds(ws,f,text,prose){
 }
 /* Row 894: "Lord Vale lies dead", when Marta is a Vale too. A shared name tells nobody apart, so it counts only when the
    quoted sentence itself states that name's death and no other bearer is in the scene; the hero always is. */
-var KNOWLEDGE_LONG_AGO=/\b(?:ago|years|decades|centuries|generations)\b/i;
-/* The name is the one who died, alone or behind a title ("Lord Vale lies dead", "the body of old Vale"), and no part of somebody
-   else's description: a steward of House Vale, a guard in Vale livery, the dog Lord Vale loved, three men of Vale. */
-var KNOWLEDGE_TITLE="(?:(?:the|old|young|poor|good|late|lord|lady|sir|dame|master|mistress|captain|steward|magistrate|councillor|councilor|reeve|father|mother|brother|sister|doctor|dr\\.?|mr\\.?|mrs\\.?)\\s+){0,3}";
+var KNOWLEDGE_LONG_AGO=/\b(?:years|decades|centuries|generations|winters|summers)\s+(?:ago|past|since|before|back)\b|\blong\s+(?:ago|since|dead)\b/i;
+/* The name is the one who died, alone or behind titles ("Lord Vale lies dead", "the body of old Vale"), and no part of
+   somebody else's description: a steward of House Vale, the Vale steward, Lord Vale's murder of the reeve. It is read in
+   its own capitals: "the old fox is dead" is no Orris Fox. What follows a death must not be a noun it describes. */
+var KNOWLEDGE_TITLE="(?:(?:"+NAME_TITLE_WORDS.concat(["poor","good","late","steward","magistrate","councillor","councilor","reeve","archivist","judge","merchant","smith","scholar","abbot","mister","mr\\.?","mrs\\.?","dr\\.?"]).join("|")+")\\s+){0,4}";
+var KNOWLEDGE_AFTER="(?=\\s*(?:$|[^a-z\\u00c0-\\u024f\\s'-])|\\s+(?:in|on|at|by|with|from|to|for|before|after|that|and|but|or|as|when|while|where|here|there|now|then|lies|lay|is|was|has|had|again|last|this|yesterday|tonight|today|under|beneath|beside|behind|near|inside|outside|among|against|between|because|upon|into|over|through|across|without|since|until|himself|herself|too|already|lying)\\b)";
+var KNOWLEDGE_DIES="(?:(?:(?:has|had)\\s+(?:now\\s+|already\\s+|just\\s+)?been|is|was|lies|lay)\\s+(?:now\\s+|already\\s+|found\\s+|truly\\s+|indeed\\s+)?(?:dead|"+KNOWLEDGE_KILLED+")"+KNOWLEDGE_AFTER+"|(?:(?:has|had)\\s+(?:now\\s+|already\\s+|just\\s+)?)?(?:died|dies|perished)\\b)";
 function knowledgeBareName(s,w){
-  var n=KNOWLEDGE_TITLE+w.replace(/[^A-Za-z0-9'\u2019-]/g,"")+"\\b",t=String(s||"").replace(/\u2019/g,"'"),dies=KNOWLEDGE_DIED.source;
-  return new RegExp("(?:^|[\"\u201c,;:(\u2014]\\s*|\\b(?:that|and|but|there|here|where|now|so|because|while|when)\\s+)"+n+"\\s+(?:now\\s+|already\\s+)?"+dies,"i").test(t)
-    ||new RegExp("\\b(?:death|corpse|body|murder|killing)\\s+of\\s+"+n+"(?!\\s+[a-z]*(?:livery|guard|man|men)\\b)(?!')","i").test(t)
-    ||new RegExp("\\b"+KNOWLEDGE_KILLED+"\\s+"+n+"(?!')(?!\\s+(?:livery|guards?|m[ae]n)\\b)","i").test(t)
-    ||new RegExp("\\b"+w+"'s\\s+(?:death|corpse|murder|killing|body)\\b","i").test(t);
+  var mark="\u0001",L="A-Za-z\\u00C0-\\u024F",own=w.replace(/\u2019/g,"'").replace(/[.*+?^{}$()|[\]\\]/g,"\\$&");
+  var t=String(s||"").replace(/\u2019/g,"'").replace(new RegExp("(^|[^"+L+"])"+own+"(?!["+L+"])","g"),"$1"+mark).toLowerCase();
+  if(t.indexOf(mark)<0)return false;
+  var n=KNOWLEDGE_TITLE+mark;
+  return ["(?:^|[\"\u201c,;:(\u2014]\\s*|\\b(?:that|and|but|there|here|where|now|so|because|while|when)\\s+)"+n+"(?:,\\s+(?:the|an?)\\s+[a-z -]{1,40},|\\s+(?:himself|herself))?\\s+(?:now\\s+|already\\s+)?"+KNOWLEDGE_DIES,
+    "\\b(?:death|corpse|body|murder|killing)\\s+of\\s+"+n+KNOWLEDGE_AFTER,
+    "\\b"+KNOWLEDGE_KILLED+"\\s+"+n+KNOWLEDGE_AFTER,
+    mark+"'s\\s+(?:death|corpse|murder|killing|body)"+KNOWLEDGE_AFTER].some(function(r){return new RegExp(r).test(t);});
 }
 function knowledgeNamedDead(ws,f,text,prose,span){
   return knowledgeVictims(ws,f).some(function(n){

@@ -396,13 +396,16 @@ function buildCoreMemoryBlock(){
 function saveRules(){try{store.set(RLK,JSON.stringify(customRules));}catch(e){console.warn("[rules] save failed — custom rules NOT persisted:",e.message);if(typeof showToast==="function")showToast("⚠ Custom rules could not be saved.");}}
 function loadRules(){try{var r=store.get(RLK);if(r)customRules=JSON.parse(r);}catch(e){console.warn("[rules] load failed — playing with default rules only:",e.message);}}
 // Move a quest out of the live log into the long-term archive (memory.quests).
+/* #861: the archived record keeps the other name the story has for the quest (story-progress.js reads it): without it a
+   declined, dropped or finished quest could be opened and paid again under that name. */
+function questKeepFiledAs(q){if(q.filedAs&&memory.quests[q.title])memory.quests[q.title].filedAs=q.filedAs;}
 function archiveQuest(title,status){
   if(!worldState||!worldState.questLog)return;
   var i;for(i=0;i<worldState.questLog.length;i++){
     if(worldState.questLog[i].title.toLowerCase()===title.toLowerCase()){
       var q=worldState.questLog[i];
       if(!memory.quests)memory.quests=keyedDict();
-      memory.quests[q.title]={title:q.title,desc:q.desc||"",objectives:q.objectives||[],status:status,turn:(worldState.turn||0)};
+      memory.quests[q.title]={title:q.title,desc:q.desc||"",objectives:q.objectives||[],status:status,turn:(worldState.turn||0)};questKeepFiledAs(q);
       worldState.questLog.splice(i,1);
       return;
     }
@@ -424,7 +427,7 @@ function abandonQuestState(title){
       /* #235: by:"player" — the archive's author. The #231 wall writes the SAME status with
          by:"wall", and every reader renders through questArchiveWording (helpers.js), so a
          wall sweep can never again be reported to anyone as the player walking away. */
-      memory.quests[q.title]={title:q.title,desc:q.desc||"",objectives:q.objectives||[],status:"abandoned",turn:worldState.turn||0,by:"player"};
+      memory.quests[q.title]={title:q.title,desc:q.desc||"",objectives:q.objectives||[],status:"abandoned",turn:worldState.turn||0,by:"player"};questKeepFiledAs(q);
       worldState.questLog.splice(i,1);
       if(!worldState.recentAbandon)worldState.recentAbandon=[];
       worldState.recentAbandon.push({title:q.title,turn:worldState.turn||0});

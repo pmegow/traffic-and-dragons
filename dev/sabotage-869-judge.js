@@ -218,8 +218,14 @@ var row890 = [
   { label: "row 894: a denial of the death states it", find: "!knowledgeUncertain(s)&&!knowledgeSplitNot(s)&&!KNOWLEDGE_LONG_AGO", replace: "!KNOWLEDGE_LONG_AGO", mustFail: T894 },
   { label: "row 894: any sentence with the surname will do", find: "&&knowledgeBareName(s,w);", replace: "&&!!nameHit(s,w);", mustFail: T894 },
   { label: "row 894: a death of long ago is this one", find: "&&!KNOWLEDGE_LONG_AGO.test(s)", replace: "", mustFail: T894 },
-  { label: "row 894: the name may end somebody else's description", find: "(?:^|[\\\"\\u201c,;:(\\u2014]\\\\s*|\\\\b(?:that|and|but|there|here|where|now|so|because|while|when)\\\\s+)", replace: "(?:^|\\\\s)", mustFail: T894 },
-  { label: "row 894: the body of somebody's dog is theirs", find: "(?!\\\\s+[a-z]*(?:livery|guard|man|men)\\\\b)(?!')", replace: "", mustFail: T894 }
+  { label: "row 894: the name may end somebody else's description", find: "return [\"(?:^|[", replace: "return [\"(?:^|\\\\s|[", mustFail: T894 },
+  { label: "row 894: the body of somebody's dog is theirs", find: "of\\\\s+\"+n+KNOWLEDGE_AFTER,", replace: "of\\\\s+\"+n,", mustFail: T894 }
+,
+  { label: "review 894: a Vale steward killed is Vale killed", find: "KNOWLEDGE_KILLED+\"\\\\s+\"+n+KNOWLEDGE_AFTER,", replace: "KNOWLEDGE_KILLED+\"\\\\s+\"+n,", mustFail: T894 },
+  { label: "review 894: his murder of another is his own", find: "murder|killing|body)\"+KNOWLEDGE_AFTER]", replace: "murder|killing|body)\\\\b\"]", mustFail: T894 },
+  { label: "review 894: dead ground is a dead man", find: "+KNOWLEDGE_KILLED+\")\"+KNOWLEDGE_AFTER+", replace: "+KNOWLEDGE_KILLED+\")\\\\b\"+", mustFail: T894 },
+  { label: "review 894: a surname is read without its capital", find: "(?![\"+L+\"])\",\"g\")", replace: "(?![\"+L+\"])\",\"gi\")", mustFail: T894 },
+  { label: "review 894: an odd letter in a surname breaks the check", find: "own=w.replace(/\\u2019/g,\"'\").replace(/[.*+?^{}$()|[\\]\\\\]/g,\"\\\\$&\")", replace: "own=w", mustFail: T894 }
 ], row890ask = [
   { label: "row 894: the judge is not told the description", find: "if(called.length)row.called=called;", replace: "", mustFail: T894C },
   { label: "row 894: every unnamed person is listed with every fact", find: "(n.name===about||!!nameHit(f.fact,knowledgeOwnName(ws,n)))", replace: "true", mustFail: T894C },

@@ -1783,7 +1783,7 @@ var spBase=sp.nm.replace(/\s*\(.*\)/,"").toLowerCase().trim();if(spBase===spNm||
           /* #235: by:"wall" — the wall is the author, not the player. wasOffered marks the third
              semantic that used to hide under the same label: a hook the player never accepted,
              which lapsed rather than being dropped. Read by questArchiveWording (helpers.js). */
-          memory.quests[_wq.title]={title:_wq.title,desc:_wq.desc||"",objectives:_wq.objectives||[],status:"abandoned",turn:R.turn,by:"wall",wasOffered:_wq.status==="offered"};
+          memory.quests[_wq.title]={title:_wq.title,desc:_wq.desc||"",objectives:_wq.objectives||[],status:"abandoned",turn:R.turn,by:"wall",wasOffered:_wq.status==="offered"};questKeepFiledAs(_wq);
           worldState.questLog.splice(_wk,1);
           _walled.push(_wq.title);
         }
