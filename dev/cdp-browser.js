@@ -120,6 +120,11 @@ async function launch(opts) {
   const args = ["--headless=new", "--remote-debugging-port=0", "--user-data-dir=" + profile, "--no-first-run", "--no-default-browser-check",
     "--disable-background-networking", "--disable-component-update", "--disable-sync", "--disable-extensions", "--mute-audio",
     "--disable-renderer-backgrounding", "--disable-backgrounding-occluded-windows", "--disable-background-timer-throttling"];
+  // WebGL without a GPU (2026-12-22): from Chrome 159 a machine with no GPU (a hosted CI runner) gets NO WebGL context unless
+  // the software renderer is asked for by name; Chrome 158 fell back to it by itself. The live dice need one, and the #677
+  // suite went red on the runner with no change of ours. A machine with a GPU keeps using it under this flag. The pages
+  // here are local fixtures, which is the use the flag is for. `--check` below proves the context exists.
+  args.push("--enable-unsafe-swiftshader");
   // A hosted Linux CI runner may refuse Chrome's sandbox (AppArmor user namespaces); the pages here are local fixtures
   // behind a request interceptor that aborts every foreign host, so dropping it there costs nothing.
   if (process.platform === "linux" && (process.env.CI || (process.getuid && process.getuid() === 0))) args.push("--no-sandbox", "--disable-dev-shm-usage");
@@ -521,6 +526,9 @@ if (require.main === module) {
       const page = await (await browser.newContext({})).newPage();
       const two = await page.evaluate(() => 1 + 1);
       if (two !== 2) throw new Error("page evaluation returned " + JSON.stringify(two));
+      // The live dice draw with WebGL: a Chrome that gives this page no context fails HERE by name, not as a 45-second wait in a dice suite.
+      const gl = await page.evaluate(() => { try { return !!document.createElement("canvas").getContext("webgl"); } catch (e) { return false; } });
+      if (!gl) throw new Error("this Chrome gives a page no WebGL context (the live dice cannot start); see the --enable-unsafe-swiftshader note in launch()");
       // Teardown: a page that closes while a route handler is still answering. The late fulfill finds the page's session gone,
       // which is the page closing, not a failure (the F4 suite printed one stack per in-flight request when its browser closed).
       const lateCtx = await browser.newContext({}), routeErrs = [], origErr = console.error;
