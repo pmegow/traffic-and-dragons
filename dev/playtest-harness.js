@@ -88,6 +88,9 @@
 //   tapping a suggestion) UNDER the #306 scripted layer (__ptChoose: the death walk, the downed
 //   choice, rest under a third HP, use a carried consumable when hurt, accept the newest offer
 //   every 8th turn, never repeat the previous action) — the random pick remains the drift test.
+// - Since 2026-12-22 the random picker is the SMOKE run only. A playtest that judges a GM is PLAYED (owner 2026-12-21:
+//   "adjust the harness to actually play, it's a better test"): dev/playtest-played.js over this file, with a player
+//   agent following dev/playtest-player-brief.md deciding every move.
 // - Re-running this on an OLD save (pre-v1.137, no skeleton dnaHints) vs. a FRESH campaign is a
 //   good A/B: the fresh campaign is the best case for Remedy A (see DOC/ archived handoffs).
 

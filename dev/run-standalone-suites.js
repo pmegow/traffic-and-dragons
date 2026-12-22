@@ -147,6 +147,7 @@ var SUITES = [
   "dev/tests-221-names-store.js",
   "dev/tests-306-harness-picker.js",
   "dev/tests-834-harness-roll.js",/* #834: the playtest harness rolls a waiting check and counts raw replies as unsaved */
+  "dev/tests-playtest-played.js",/* the played driver sends only what the player said and never picks an action (owner 2026-12-21) */
   "dev/tests-playtest-server-mode.js",/* a signed-in playtest never wipes storage, starts only a harness-named campaign, and deletes only that one (owner 2026-09-30) */
   "dev/tests-250-browser-io.js",
   "dev/tests-437-summary.js",

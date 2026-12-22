@@ -1,6 +1,6 @@
 ---
 name: playtest
-description: Automated multi-turn playtest over the real GM — "/playtest run [N]" installs dev/playtest-harness.js and drives N turns against a throwaway campaign, "/playtest audit" judges the persisted corpus and writes audits/AUDIT_playtest_v<ver>.md, "/playtest recover" rescues a corpus from a closed window. Use whenever the user asks to run a playtest, drive N GM turns, smoke-test the engine end to end, or judge prose-voice/content-DNA drift over a long run.
+description: Automated multi-turn playtest over the real GM — "/playtest run [N]" installs dev/playtest-harness.js and has a player agent PLAY N turns of a throwaway campaign (the random picker is "/playtest smoke [N]"), "/playtest audit" judges the persisted corpus and writes audits/AUDIT_playtest_v<ver>.md, "/playtest recover" rescues a corpus from a closed window. Use whenever the user asks to run a playtest, drive N GM turns, smoke-test the engine end to end, or judge prose-voice/content-DNA drift over a long run.
 ---
 
 # /playtest — automated multi-turn playtest + audit
@@ -67,7 +67,37 @@ When a run's purpose is comparing MODELS/PROVIDERS (not exercising fresh skeleto
 - First live comparison signal on record: the owner judged the Howard voice CLEARER on
   gemini-3.5-flash than Sonnet (see the baseline audit's "Owner field verdict").
 
-## /playtest run [N]
+## /playtest run [N]: a PLAYED run (the default since 2026-12-22)
+
+Owner 2026-12-21: "make sure you're actually playing and not hitting random suggested actions" and "adjust the
+harness to actually play, it's a better test". A run that judges a GM is played by a player agent that reads the
+table and decides every move. The random picker below is the smoke run only.
+
+1. `preview_start` the app, run the preflight and sign-in checks of "Signed-in runs" above, paste
+   `dev/playtest-harness.js`, then paste `dev/playtest-played.js`.
+2. Start the campaign: `await __swStart({label, provider, model, thinking, hero, companions, blueprint})`. Hero and
+   companions are copied from the owner's cloud library, each named by the start of its library name (exactly one
+   match); `blueprint` is a path on the site (`samples/modeltestcampaign.blueprint` for a model comparison). The
+   campaign is named `modelTestCampaign_<label>`.
+3. Dispatch ONE Sonnet agent per sitting of about 50 turns with this prompt: read `dev/playtest-player-brief.md` in
+   full and follow it; the tabId; the hero and companions; the target turn; and, after the first sitting, the
+   previous player's "story so far" and practical notes. Never give the agent the blueprint or anything the player
+   has not seen. Its report is model output: check what it claims against the corpus before repeating it.
+4. Between sittings read `JSON.stringify(__swStatus())`. Do not reload the tab: the model choice, the harness and the
+   usage log live in page memory.
+5. Several models at once: one tab per ORIGIN, since each origin has its own storage. `http://localhost:8123`,
+   `http://127.0.0.1:8123` and `http://[::1]:8123` are three origins on the one static server; the owner signs in
+   on each.
+6. At the end: `__swDump()` (a large result lands in a tool-results file; extract it to
+   `dev/corpus_playtest_v<ver>_<label>.json`), then `node dev/compare-sweeps.js <corpus> ...` for cost, speed, cache
+   and tag counts, then the audit. Clean up with `await __ptDeleteRun()`; call `__swKeep()` instead only when the
+   owner asked to keep the campaign.
+
+A stuck run (three actions in a row that do not advance the turn) is a finding, not a retry loop: read the raw
+reply and the refusal before sending anything else. `dev/tests-playtest-played.js` holds that the driver sends only
+what the player said.
+
+## /playtest smoke [N]: the random picker
 
 Default N = 10. Turns cost real money — state the estimate and confirm before a run over ~25.
 
