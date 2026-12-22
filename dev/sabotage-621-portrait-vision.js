@@ -14,7 +14,7 @@ rc|=sabotage.prove({file:"globals.js",command:ENGINE,cases:[
    replace:'parts:[{text:text},{text:"[image omitted]"}]'},
   {label:"the Claude vision builder leaves adaptive thinking on (the opus-5 empty-first-block class)",
    mustFail:"#621 the vision builders",
-   find:'body.thinking={type:"disabled"};/* the same adaptive-thinking guard as buildBody */',
+   find:'claudeThinkingApply(body,model);/* the same thinking rule as buildBody (#898) */',
    replace:'/* no thinking guard */'}
 ]});
 

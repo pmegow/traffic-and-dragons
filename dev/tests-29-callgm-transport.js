@@ -434,7 +434,7 @@ tAsync("entitled account routes to the gateway: URL, Bearer + kind headers, NO v
     serverOff();
     if (r.sentinel || !r.ok) return "call did not succeed: " + (r.e && r.e.message);
     var c = calls[0];
-    if (c.url !== "https://tnd.test/api/llm/anthropic/claude-sonnet-5") return "wrong gateway URL: " + c.url;
+    if (c.url !== "https://tnd.test/api/llm/anthropic/claude-sonnet-5-6") return "wrong gateway URL: " + c.url;
     var h = c.opts.headers || {};
     if (h["Authorization"] !== "Bearer tok-SESSION") return "session Bearer header missing";
     if (h["X-TND-Kind"] !== "turn") return "X-TND-Kind header missing";

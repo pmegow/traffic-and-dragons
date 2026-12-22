@@ -5036,6 +5036,31 @@ function runEngineTests(R){
     if(n!==1||!b.system[0].cache_control)return "one breakpoint, on the stable block: "+JSON.stringify(b.system);
     return (b.system[1].text==="V"&&!b.system[1].cache_control&&b.system[2].text==="X"&&!b.system[2].cache_control)?true:"the volatile and extra blocks ride uncached: "+JSON.stringify(b.system);
   });
+  t("#898 Sonnet 5.6 always thinks: buildBody and the vision builder send it NO thinking field, effort low and room for the thought; Sonnet 5 keeps thinking disabled and its own limit",function(){
+    var b=PROVIDERS.anthropic.buildBody([{role:"user",content:"hi"}],"SYS",100,"claude-sonnet-5-6");
+    if("thinking" in b)return "5.6 turns thinking off, which Anthropic answers with HTTP 400: "+JSON.stringify(b.thinking);
+    if(!b.output_config||b.output_config.effort!=="low")return "5.6 effort: "+JSON.stringify(b.output_config);
+    if(b.max_tokens!==100+CLAUDE_THINK_ROOM||!(CLAUDE_THINK_ROOM>=1024))return "5.6 has no room for the thought: max_tokens "+b.max_tokens+", room "+CLAUDE_THINK_ROOM;
+    var d=PROVIDERS.anthropic.buildBody([{role:"user",content:"hi"}],"SYS",100,"claude-sonnet-5-6-20261221");
+    if("thinking" in d||!d.output_config)return "a dated 5.6 id is not read as 5.6";
+    var o=PROVIDERS.anthropic.buildBody([{role:"user",content:"hi"}],"SYS",100,"claude-sonnet-5");
+    if(!o.thinking||o.thinking.type!=="disabled"||o.output_config||o.max_tokens!==100)return "Sonnet 5 changed: "+JSON.stringify(o);
+    var h=PROVIDERS.anthropic.buildBody([{role:"user",content:"hi"}],"SYS",100,"claude-haiku-4-5");
+    if(h.thinking||h.output_config||h.max_tokens!==100)return "a model with no rule changed: "+JSON.stringify(h);
+    var v=PROVIDERS.anthropic.vision("SYS","Describe.","image/png","QUJD",400,"claude-sonnet-5-6");
+    if("thinking" in v||!v.output_config||v.output_config.effort!=="low"||v.max_tokens!==400+CLAUDE_THINK_ROOM)return "5.6 vision envelope: "+JSON.stringify({t:v.thinking,o:v.output_config,m:v.max_tokens});
+    return true;
+  });
+  t("#898 Sonnet 5.6 is the Claude model: the default, the escalation model and the menu name it, and it is priced by its own row (cache read $0.10), not by the Sonnet 5 row its id begins with",function(){
+    var p=PROVIDERS.anthropic;
+    if(MDL!=="claude-sonnet-5-6"||p.defaultModel!=="claude-sonnet-5-6"||p.upgradeModel!=="claude-sonnet-5-6")return "default "+p.defaultModel+", escalation "+p.upgradeModel;
+    if(p.models.length!==1||p.models[0]!=="claude-sonnet-5-6")return "menu: "+JSON.stringify(p.models);
+    var c=usageCost({in:0,out:0,cacheRead:1000000,cacheWrite:0},"claude-sonnet-5-6"),c5=usageCost({in:0,out:0,cacheRead:1000000,cacheWrite:0},"claude-sonnet-5");
+    if(Math.abs(c-0.10)>1e-9)return "5.6 cache read priced at $"+c+" per million";
+    if(Math.abs(c5-0.20)>1e-9)return "Sonnet 5 cache read moved to $"+c5;
+    var w=usageCost({in:1000000,out:1000000,cacheRead:0,cacheWrite:1000000},"claude-sonnet-5-6");
+    return Math.abs(w-14.5)<1e-9?true:"5.6 in+out+write priced at $"+w+" (want 2 + 10 + 2.50)";
+  });
   t("anthropic buildBody (#304 C, amended by #481 C10 — the setting OFF): object sys → stable AND volatile blocks each carry a breakpoint (the turn writes the volatile, the suggestion call reads it at 0.1×); an `extra` block rides third, uncached",function(){
     var _ib=suggestInband;suggestInband=false;try{
     var b=PROVIDERS.anthropic.buildBody([{role:"user",content:"hi"}],{stable:"S",volatile:"V"},100,"claude-sonnet-4-6");
@@ -13230,7 +13255,7 @@ function runEngineTests(R){
   t("upgradeModelFor: escalates per provider, honors the toggle (UA39 t371 — still used by the skeleton)",function(){
     var savedUp=allowModelUpgrade,savedProv=activeProvider;
     allowModelUpgrade=true;activeProvider="anthropic";
-    if(upgradeModelFor()!=="claude-sonnet-5")return "anthropic escalation wrong: "+upgradeModelFor();/* pinned literal moved with the v1.639 default flip (sonnet-5 pricing made permanent) */
+    if(upgradeModelFor()!=="claude-sonnet-5-6")return "anthropic escalation wrong: "+upgradeModelFor();/* pinned literal moved with the default: v1.639 to sonnet-5, v1.1607 to sonnet-5-6 (#898) */
     activeProvider="openai";
     if(upgradeModelFor()!==PROVIDERS.openai.upgradeModel)return "provider-specific upgrade not used";
     allowModelUpgrade=false;

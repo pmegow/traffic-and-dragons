@@ -1,4 +1,4 @@
-var MDL="claude-sonnet-5"; // default GM model — flipped from 4.6 on owner ruling 2026-08-15 (Sonnet 5's launch pricing made permanent; see MODEL_PRICING)
+var MDL="claude-sonnet-5-6"; // Anthropic's default model — Sonnet 5.6 since v1.1607 (#898, owner ruling 2026-12-21: it replaces Sonnet 5; same $2/$10, cache read halved); Sonnet 5 from 2026-08-15, 4.6 before
 var SCENE_REF_ACTOR_CAP=10;     // #168 W2: accepted referents in one active scene. Overflow preserves them and makes irreversible identity writes fail closed.
 var SCENE_REF_NEGATIVE_CAP=10;  // #168 W2: explicit/inference exclusions per active scene; same no-eviction rule as actors.
 var SCENE_REF_SEALED_CAP=6;     // #168 W2: transitioned frames retained until a structured summary acknowledges them.
@@ -274,6 +274,9 @@ var MODEL_PRICING={
   // Sep 1 rise to $3/$15 was cancelled) — which is why it became the default GM model. Its
   // tokenizer bills ~30% more tokens for the same text, so real per-TURN cost ≈ 0.87× of 4.6,
   // not the full 33% the rate card suggests (see TODO #30 row).
+  // #898: Sonnet 5.6 (rates read 2026-12-21, platform.claude.com/docs/en/models/sonnet-5-6/overview). usageCost takes the
+  // FIRST key a model id begins with, so this row must stay ABOVE "claude-sonnet-5" (engine-tested).
+  "claude-sonnet-5-6":{in:2.00, out:10.00, cacheWrite:2.50, cacheRead:0.10},
   "claude-sonnet-5":  {in:2.00, out:10.00, cacheWrite:2.50, cacheRead:0.20},
   "claude-sonnet-4-6":{in:3.00, out:15.00, cacheWrite:3.75, cacheRead:0.30},
   "claude-haiku-4-5": {in:1.00, out:5.00,  cacheWrite:1.25, cacheRead:0.10},
@@ -301,13 +304,36 @@ var MODEL_PRICING={
 // sysOverride callers pass a plain string. Non-Anthropic adapters flatten via sysJoin;
 // the Anthropic adapter keeps the halves separate to place a cache_control breakpoint.
 function sysJoin(sys){return typeof sys==="string"?sys:sys.stable+sys.volatile+(sys.extra||"");}/* #304 C: a third, uncached `extra` block (the suggestion mode block) flattens last for non-Anthropic providers */
+// #898: HOW EACH CLAUDE FAMILY IS TOLD TO THINK — one row per family, the FIRST row whose `re` matches the model id wins, so a
+// narrower id sits above the family it begins with. `off`: the request turns thinking off (the 2026-08-16 opus-5 lesson: a
+// Claude 5 model thinks when the field is omitted, bills the thought as output and spends it from max_tokens). `effort`: a
+// model that ALWAYS thinks (Sonnet 5.6 and Opus 5.6 answer thinking:"disabled" with HTTP 400, probed live 2026-12-21) gets no
+// thinking field, output_config.effort at its lowest, and CLAUDE_THINK_ROOM more tokens, because the thought is spent from
+// max_tokens and a reply can otherwise stop before any text. A model no row matches is sent as before. buildBody and the
+// vision builder both go through claudeThinkingApply; a new family is a row.
+var CLAUDE_THINK_ROOM=2048;
+var CLAUDE_THINKING=[
+  {re:/^claude-(sonnet|opus)-5-6/,effort:"low",room:CLAUDE_THINK_ROOM},
+  {re:/^claude-(sonnet|opus)-5/,off:true}
+];
+function claudeThinkingApply(body,model){
+  var i,r;
+  for(i=0;i<CLAUDE_THINKING.length;i++){
+    r=CLAUDE_THINKING[i];
+    if(!r.re.test(String(model)))continue;
+    if(r.off)body.thinking={type:"disabled"};
+    else{body.output_config={effort:r.effort};body.max_tokens=(body.max_tokens||0)+r.room;}
+    break;
+  }
+  return body;
+}
 var PROVIDERS={
   anthropic:{
     id:"anthropic", label:"Claude (Anthropic)", keyHint:"sk-ant-...",
     endpoint:"https://api.anthropic.com/v1/messages",
     defaultModel:MDL,
-    upgradeModel:"claude-sonnet-5", // escalation target must never sit below (or cost more than) the default — moved with MDL 2026-08-15
-    models:["claude-sonnet-5"], // the >=Sonnet-5 menu (owner rulings 2026-08-16). claude-opus-5 was benchmarked (money turn: stellar — deepest structure of the #22 study) and then UNLISTED the same day on economics: ~$8-9/50 turns ≈ 3x sonnet-5 at unverified opus-4-8 rates ("doesn't make economic sense at the moment"). Restoring it is this one line; the Claude-5 thinking guard below already covers it.
+    upgradeModel:"claude-sonnet-5-6", // escalation target must never sit below (or cost more than) the default — moved with MDL (2026-08-15, then #898)
+    models:["claude-sonnet-5-6"], // #898 (owner 2026-12-21): Sonnet 5.6 replaces Sonnet 5; a device that stored "claude-sonnet-5" keeps working (the server still lists it) until the player picks again. Before: the >=Sonnet-5 menu (owner rulings 2026-08-16). claude-opus-5 was benchmarked (money turn: stellar — deepest structure of the #22 study) and then UNLISTED the same day on economics: ~$8-9/50 turns ≈ 3x sonnet-5 at unverified opus-4-8 rates ("doesn't make economic sense at the moment"). Restoring it is this one line; the Claude-5 thinking guard below already covers it.
     headers:function(key){return {"Content-Type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"};},
     // {stable, volatile} → two system blocks with a cache_control breakpoint after the stable
     // one: the stable prefix re-reads at 0.1x input price on every turn (writes at 1.25x, 5min
@@ -321,7 +347,7 @@ var PROVIDERS={
       // opus-5 the FIRST content block is then a thinking block and parseResponse saw "Empty
       // response" (found live 2026-08-16, the opus-5 money turn). Explicit disabled preserves the
       // 4.6-equivalent turn shape; opus-5 accepting {type:"disabled"} was probe-verified live.
-      if(/^claude-(sonnet|opus)-5/.test(model))body.thinking={type:"disabled"};
+      claudeThinkingApply(body,model);/* #898: the table above decides — off for Claude 5, effort low and more room for 5.6 */
       if(typeof sys==="string")body.system=sys;
       else{
         /* #304 C (owner ruling 2026-09-02): the VOLATILE block carries a second breakpoint. The turn
@@ -345,7 +371,7 @@ var PROVIDERS={
     // `vision` builder is simply not a portrait route (PORTRAIT_VISION_ORDER, api.js).
     vision:function(sys,text,mime,b64,maxTok,model){
       var body={model:model,max_tokens:maxTok,system:sys,messages:[{role:"user",content:[{type:"text",text:text},{type:"image",source:{type:"base64",media_type:mime,data:b64}}]}]};
-      if(/^claude-(sonnet|opus)-5/.test(model))body.thinking={type:"disabled"};/* the same adaptive-thinking guard as buildBody */
+      claudeThinkingApply(body,model);/* the same thinking rule as buildBody (#898) */
       return body;
     },
     parseResponse:function(data){var i;if(data.content)for(i=0;i<data.content.length;i++){if(data.content[i]&&data.content[i].type!=="thinking"&&typeof data.content[i].text==="string"&&data.content[i].text.trim())return data.content[i].text;}throw new Error("Empty response");}, // tolerant of thinking-bearing responses: first NON-EMPTY non-thinking text block wins (the opus-5 lesson; #198 adds the trim — ""/whitespace blocks fall through to the loud throw instead of committing an empty turn)
@@ -474,7 +500,7 @@ var PROVIDERS={
     tokScale:4 // generous ceiling (maxTok*4 ≈ 4k-8k), NOT sky-high: the old x1000 sent maxOutputTokens=1,000,000+, which Gemini rejects with HTTP 400 on models capped well below that (audit E89). The prose voice still controls actual length.
   }
 };
-var APP_VERSION="v1.1606";
+var APP_VERSION="v1.1607";
 // #290: the home page's one-shot blueprint handoff — home.html writes {bp,at} here and navigates to
 // the game; initState (no save) / newGame consume it into _applyBlueprint. ONE name for both sides.
 // #307: the home page's QUICK START handoff — a pre-made hero + a curated blueprint, consumed at boot by

@@ -160,7 +160,7 @@ tAsync("an own Gemini key goes straight to Google with that key and no session h
   });
 });
 
-tAsync("a Claude-only player goes straight to Anthropic with the Claude vision body (system, base64 image block, thinking disabled, 400 tokens)", function () {
+tAsync("a Claude-only player goes straight to Anthropic with the Claude vision body (system, base64 image block, 400 tokens and the default model's thinking rule: since #898 Sonnet 5.6, which is sent no thinking field, effort low and room for the thought)", function () {
   reset("byok"); providerKeys = { anthropic: "sk-ant-own" }; activeProvider = "anthropic";
   script.push(anthropicOk("Broad-shouldered, a broken nose."));
   return describe("Bram").then(function (r) {
@@ -170,8 +170,8 @@ tAsync("a Claude-only player goes straight to Anthropic with the Claude vision b
     if (c.url !== PROVIDERS.anthropic.endpoint) return "wrong url: " + c.url;
     if (h["x-api-key"] !== "sk-ant-own" || h.Authorization) return "wrong headers: " + JSON.stringify(h);
     var b = body(c);
-    if (b.system !== PORTRAIT_DESC_SYS || b.max_tokens !== 400 || b.model !== PROVIDERS.anthropic.defaultModel) return "envelope: " + JSON.stringify({ max_tokens: b.max_tokens, model: b.model });
-    if (!b.thinking || b.thinking.type !== "disabled") return "adaptive thinking left on for a Claude 5 vision call: " + JSON.stringify(b.thinking);
+    if (b.system !== PORTRAIT_DESC_SYS || b.max_tokens !== 400 + CLAUDE_THINK_ROOM || b.model !== PROVIDERS.anthropic.defaultModel) return "envelope: " + JSON.stringify({ max_tokens: b.max_tokens, model: b.model });
+    if ("thinking" in b || !b.output_config || b.output_config.effort !== "low") return "the default Claude model (Sonnet 5.6) must be sent no thinking field and effort low: " + JSON.stringify({ thinking: b.thinking, output_config: b.output_config });
     var ct = b.messages[0].content;
     if (ct[0].text.indexOf("Their name is Bram.") < 0 || ct[1].type !== "image" || ct[1].source.media_type !== "image/jpeg" || ct[1].source.data !== "QUJD") return "content: " + JSON.stringify(ct);
     var u = worldState.usage.byKind.portrait;
