@@ -1,6 +1,7 @@
 {
-  "version": "v1.1607",
+  "version": "v1.1608",
   "actions": [
+    "A reminder about a used-up item no longer blocks every reply after a fight.",
     "Claude Sonnet 5.6 replaces Sonnet 5 as the Claude storyteller. Gemini 3.8 Flash stays the default.",
     "A quest you declined or finished no longer returns under another name.",
     "New companions' character sheets now know what recently happened to them, and finished story arcs close their quests too.",

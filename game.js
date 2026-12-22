@@ -2585,6 +2585,8 @@ function detectGhostConsumables(playerTxt,raw){
     if(!Object.keys(worldState.consumableKept).length)delete worldState.consumableKept;
   }
   if(worldState.consumablePending){worldState.consumablePending=worldState.consumablePending.filter(function(x){return x&&liveKeys[x.key];});if(!worldState.consumablePending.length)delete worldState.consumablePending;}
+  /* #899: the queue too. A check waiting out a fight is dropped here once its item has left the sheet. */
+  if(worldState.consumableChecks){worldState.consumableChecks=worldState.consumableChecks.filter(function(x){return x&&liveKeys[x.key];});if(!worldState.consumableChecks.length)delete worldState.consumableChecks;}
 }
 // ── THE GM-turn commit pipeline (audit 07-16 #5) ─────────────────────────────────────────────
 // One home for the formerly duplicated sendAction/beginAdventure commit sequences. sendAction's

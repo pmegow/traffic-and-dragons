@@ -2153,10 +2153,28 @@ function buildDupItemNudge(){
   var ren=d.owner?"COMPANION_ITEM_RENAMED:"+d.owner+"|":"ITEM_RENAMED:";
   return "[ENGINE NOTE — DUPLICATE ITEM GRANT (not a player action): the last response granted '"+d.item+"' but "+whose+" sheet already carried it, so the grant STACKED. If that was the SAME item re-described — not a second copy — emit ["+lost+d.item+"] now to undo the stack; if the fiction renamed or evolved the item, also emit ["+ren+d.item+"|<new name>] so the sheet follows the story. If it is genuinely a second copy, emit nothing — the stack is correct.]";
 }
+/* #899: THE one test of whether a consumable check still has something to ask about: its owner (the player, or a living party
+   member with a sheet) holds an item of that exact name. The same identity detectGhostConsumables keys its checks by. */
+function consumableStillHeld(c){
+  if(!c||!worldState||!worldState.character)return false;
+  var inv=null,i,party;
+  if(c.who){party=livingPartyCompanions();for(i=0;i<party.length;i++)if(party[i].name===c.who){inv=party[i].charSheet.inventory;break;}}
+  else inv=worldState.character.inventory;
+  if(!inv)return false;
+  var es=invEntries(inv),want=itemKey(c.item);
+  for(i=0;i<es.length;i++)if(itemKey(es[i].name)===want)return true;
+  return false;
+}
 function buildConsumableNudge(){
   if(!worldState||worldState.combat)return"";
   var q=worldState.consumableChecks,c=null,i,p=worldState.consumablePending||[];
-  if(q&&q.length){c=q.shift();if(!q.length)delete worldState.consumableChecks;for(i=0;i<p.length;i++)if(p[i].key===c.key){c=p[i];break;}if(i===p.length){if(p.length>=6)p.shift();c={key:c.key,who:c.who,item:c.item,attempts:0,lastFired:-9999};p.push(c);worldState.consumablePending=p;}}
+  /* #899: a check is asked only while its owner still holds the item. One queued in combat (where this note is silent) outlives
+     the item when a later combat turn removes it; asking then drew a removal tag the item registry refuses whole, and the
+     rollback restored the queue, so every reply was refused (field, turn 128 of the Sonnet 5.6 playtest). */
+  while(q&&q.length&&!c){c=q.shift();if(!consumableStillHeld(c)){console.warn("[consumable] check dropped: "+(c.who||"the player")+" no longer holds '"+c.item+"' (#899)");c=null;}}
+  if(q&&!q.length)delete worldState.consumableChecks;
+  if(p.length){p=p.filter(function(x){if(x&&consumableStillHeld(x))return true;if(x)console.warn("[consumable] pending check dropped: "+(x.who||"the player")+" no longer holds '"+x.item+"' (#899)");return false;});if(p.length)worldState.consumablePending=p;else delete worldState.consumablePending;}
+  if(c){for(i=0;i<p.length;i++)if(p[i].key===c.key){c=p[i];break;}if(i===p.length){if(p.length>=6)p.shift();c={key:c.key,who:c.who,item:c.item,attempts:0,lastFired:-9999};p.push(c);worldState.consumablePending=p;}}
   if(!c){for(i=0;i<p.length;i++){if((p[i].attempts||0)<3&&worldState.turn-(p[i].lastFired||0)>=CONSUMABLE_NUDGE_COOLDOWN){c=p[i];break;}}}
   if(!c)return"";
   if(!worldState.consumableNudged)worldState.consumableNudged=keyedDict();

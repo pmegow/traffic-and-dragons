@@ -16040,6 +16040,67 @@ function runEngineTests(R){
     return warned?true:"failed silently — no warn";
   });
 
+  // ── #899 (field, the Sonnet 5.6 playtest 2026-12-22, turn 128): a check queued in combat for a flask that was
+  // then used up asked the GM, once combat ended, to remove an item nobody held. The reply that obeyed was refused
+  // whole by the item registry, the rollback restored the queue, and no action could advance the turn again.
+  section("#899: a consumable check never asks about an item that is no longer held");
+  function __cons899(){
+    __consWorld();
+    worldState.npcs.push({name:"Frizwick",status:"steady",partyMember:true,charSheet:{name:"Frizwick",inventory:["Radiant Cinder Flask","Blasting charge"],conditions:[],relationships:[]}});
+  }
+  function __friz899(){return worldState.npcs[worldState.npcs.length-1];}
+  t("#899 the field case: queued in combat, the flask is used up in combat, combat ends: no note, and the queue is empty",function(){
+    __cons899();worldState.combat={round:2,enemies:[]};
+    detectGhostConsumables("","Frizwick hurls the flask; it bursts in radiant fire.");
+    var q=worldState.consumableChecks;
+    if(!q||q.length!==1||q[0].item!=="Radiant Cinder Flask")return "setup: the flask did not queue: "+JSON.stringify(q);
+    if(buildConsumableNudge()!=="")return "setup: fired mid-combat";
+    __friz899().charSheet.inventory=["Blasting charge"];/* a later combat turn removed it properly */
+    worldState.combat=null;worldState.turn=103;
+    var n=buildConsumableNudge();
+    if(n!=="")return "the note asked about an item Frizwick no longer holds: "+n;
+    if(worldState.consumableChecks!==undefined)return "the dead entry stayed queued: "+JSON.stringify(worldState.consumableChecks);
+    return worldState.consumablePending===undefined?true:"a pending check was opened for an item nobody holds: "+JSON.stringify(worldState.consumablePending);
+  });
+  t("#899 a gone item ahead of a held one is passed over: the held item's check still fires this turn",function(){
+    __cons899();
+    worldState.consumableChecks=[{who:"Frizwick",item:"Radiant Cinder Flask",key:"Frizwick|radiant cinder flask"},{who:null,item:"Blasting charge",key:"|blasting charge"}];
+    __friz899().charSheet.inventory=["Blasting charge"];
+    var n=buildConsumableNudge();
+    if(n.indexOf("Radiant Cinder Flask")>=0)return "asked about the gone flask: "+n;
+    return n.indexOf("[ITEM_LOST:Blasting charge]")>=0?true:"the held item's check was lost with the gone one: "+JSON.stringify(n);
+  });
+  t("#899 a check already asked once is not asked again after the item is gone, and its record is dropped",function(){
+    __cons899();
+    detectGhostConsumables("","Frizwick hurls the flask.");
+    if(buildConsumableNudge().indexOf("Radiant Cinder Flask")<0)return "setup: the first ask did not fire";
+    __friz899().charSheet.inventory=["Blasting charge"];
+    worldState.turn+=CONSUMABLE_NUDGE_COOLDOWN;
+    var n=buildConsumableNudge();
+    if(n!=="")return "re-asked about a gone item: "+n;
+    return worldState.consumablePending===undefined?true:"the dead record was kept: "+JSON.stringify(worldState.consumablePending);
+  });
+  t("#899 the owner is no longer a living party member: no note",function(){
+    __cons899();
+    detectGhostConsumables("","Frizwick hurls the flask.");
+    __friz899().status="dead — fell at the bridge";
+    var n=buildConsumableNudge();
+    return n===""&&worldState.consumableChecks===undefined?true:"asked a dead member's pack: "+JSON.stringify([n,worldState.consumableChecks]);
+  });
+  t("#899 the sweep after a turn drops a queued check whose item has left the sheet",function(){
+    __cons899();worldState.combat={round:1,enemies:[]};
+    detectGhostConsumables("","Frizwick hurls the flask.");
+    __friz899().charSheet.inventory=["Blasting charge"];
+    detectGhostConsumables("","The fight goes on.");
+    return worldState.consumableChecks===undefined?true:"the queue kept a check for a gone item: "+JSON.stringify(worldState.consumableChecks);
+  });
+  t("#899 a held item is asked about exactly as before",function(){
+    __cons899();
+    detectGhostConsumables("","Frizwick hurls the flask.");
+    var n=buildConsumableNudge();
+    return n.indexOf("[COMPANION_ITEM_LOST:Frizwick|Radiant Cinder Flask]")>=0&&n.indexOf("[COMPANION_ITEM_KEPT:Frizwick|Radiant Cinder Flask]")>=0?true:"the live check changed: "+n;
+  });
+
   // ── Group A perf pass (AUDIT_FABLE_07_16 #1-#3) — folded from agent fragments ──
   section("transcript LZ memo (audit 07-16 #1)");
   t("memo hit: two serializes of an unchanged worldState are byte-identical and compress ONCE",function(){
