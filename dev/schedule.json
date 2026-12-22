@@ -1,8 +1,8 @@
 [
   {
     "id": "playtest",
-    "due": "2026-12-19",
+    "due": "2027-01-05",
     "every_days": 14,
-    "note": "Playtest-harness run due (#22) — owner green-lights; last run 2026-12-05 (audits/AUDIT_playtest_v11540_gemini38.md — signed in, gemini-3.8-flash); coordinating session advances due on completion"
+    "note": "Playtest-harness run due (#22) — owner green-lights; last run 2026-12-22 (audits/AUDIT_playtest_v1589_model_comparison.md — signed in, four played runs: gemini-3.8-flash, gemini-helium low and high, claude-sonnet-5-6); coordinating session advances due on completion"
   }
 ]

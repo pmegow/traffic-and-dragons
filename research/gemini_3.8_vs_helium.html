@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gemini 3.8 Flash vs Gemini Helium vs Claude Sonnet 5.6 as the GM — Traffic and Dragons</title>
+<style>
+  :root{
+    --bg:#101010; --panel:#181818; --panel2:#1f1c16;
+    --acc:#b8935a; --txt:#d8d2c8; --dim:#8a8478;
+    --good:#7aa86a; --bad:#c06a5a; --warn:#c9a24b;
+    --border:#2c2c2c;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{background:var(--bg); color:var(--txt); font-family:Georgia,'Times New Roman',serif; line-height:1.65; padding:32px 16px 80px;}
+  .wrap{max-width:980px; margin:0 auto;}
+  header{border-bottom:1px solid var(--acc); padding-bottom:18px; margin-bottom:28px;}
+  h1{font-size:1.8em; color:var(--acc); font-weight:normal; letter-spacing:.5px;}
+  .subtitle{color:var(--dim); font-style:italic; margin-top:6px; font-size:.95em;}
+  .meta{color:var(--dim); font-size:.8em; margin-top:10px; font-family:Consolas,monospace;}
+  h2{color:var(--acc); font-size:1.35em; font-weight:normal; margin:38px 0 12px; padding-bottom:6px; border-bottom:1px solid var(--border);}
+  h3{color:var(--txt); font-size:1.05em; margin:22px 0 8px;}
+  p{margin:0 0 12px;}
+  ul{margin:0 0 14px 22px;} li{margin-bottom:6px;}
+  code{font-family:Consolas,monospace; font-size:.88em; color:#cdbf9f;}
+  .box{background:var(--panel); border:1px solid var(--border); border-left:3px solid var(--acc); padding:14px 18px; margin:14px 0 18px;}
+  .box.good{border-left-color:var(--good);} .box.warn{border-left-color:var(--warn);} .box.bad{border-left-color:var(--bad);}
+  .scroll{overflow-x:auto; margin:12px 0 18px;}
+  table{border-collapse:collapse; width:100%; font-size:.9em; min-width:720px;}
+  th,td{border:1px solid var(--border); padding:7px 10px; text-align:left; vertical-align:top;}
+  th{background:var(--panel2); color:var(--acc); font-weight:normal;}
+  td.n{text-align:right; font-family:Consolas,monospace; white-space:nowrap;}
+  tr.sep td{background:var(--panel2); color:var(--dim); font-style:italic;}
+  .best{color:var(--good);} .worst{color:var(--bad);}
+  .lean{display:inline-block; background:#182215; border:1px solid #7aa86a; color:rgba(255,255,255,.4); font-family:Consolas,monospace; font-weight:bold; text-transform:uppercase; border-radius:12px; padding:2px 10px; font-size:.78em; letter-spacing:1px;}
+  .lean.w{background:#28200f; border-color:#c9a24b;} .lean.b{background:#261512; border-color:#c06a5a;}
+  .bar{height:12px; background:var(--acc); display:inline-block; vertical-align:middle; margin-right:8px;}
+  .bars td{border:none; padding:3px 8px;} .bars{min-width:0;}
+  blockquote{border-left:2px solid var(--border); padding:4px 14px; margin:8px 0 14px; color:#c4bdb0; font-size:.93em;}
+  .cap{color:var(--dim); font-size:.82em; margin-top:-8px; margin-bottom:16px;}
+  .small{color:var(--dim); font-size:.85em;}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Which model should run the table?</h1>
+  <div class="subtitle">Gemini 3.8 Flash, Gemini Helium (low and high thinking) and Claude Sonnet 5.6, each playing <em>The Silence Between Leaves</em> as the GM</div>
+  <div class="meta">Played 2026-12-21 and 22 · engine v1.1589 (Sonnet: v1.1589 plus the Sonnet 5.6 change) · signed in, through the game server · hero Ammut with Frizwick, Morwen Zethran and Daeris</div>
+</header>
+
+<h2>Recommendation</h2>
+<div class="box good">
+  <p><strong>Keep Gemini 3.8 Flash at low thinking as the default GM for now.</strong> It is the cheapest by a factor of three, as fast as anything tested, and writes well. Its weakness in this test was holding the authored story together over a long campaign.</p>
+  <p><strong>Make Gemini Helium at low thinking the candidate to replace it in January</strong>, on one condition: its prompt caching must be made to work first. Helium low was the only run that reached the module's ending, it was the fastest per reply, and after Flash's price doubles on 1 January the gap between them shrinks from 3.0 times to 1.5 times. With caching working the gap would shrink further.</p>
+  <p><strong>Do not use Helium at high thinking.</strong> It cost the most per turn of the Gemini runs, was three to four times slower, and got less far in the story than Helium low.</p>
+  <p><strong>Offer Claude Sonnet 5.6 as a premium choice, not the default.</strong> Its writing was the best of the four. It costs five times what Flash costs per turn today.</p>
+</div>
+<p class="small">Read this with its limits in mind: one campaign per model, each played by a different sequence of player choices, so the story-progress figures are single observations. The cost, speed, cache and tag figures come from 500 to 700 model calls per run and are firm.</p>
+
+<h2>The four runs at a glance</h2>
+<div class="scroll"><table>
+<tr><th></th><th>Gemini 3.8 Flash<br>low thinking</th><th>Gemini Helium<br>low thinking</th><th>Gemini Helium<br>high thinking</th><th>Claude Sonnet 5.6<br>low effort</th></tr>
+<tr class="sep"><td colspan="5">Outcome</td></tr>
+<tr><td>How the run ended</td><td>Turn cap (150)</td><td class="best">Story ending reached, turn 138</td><td>Stopped at 100 on cost</td><td class="worst">Blocked at turn 128 by an engine fault</td></tr>
+<tr><td>Acts completed (of 4)</td><td class="n">2</td><td class="n best">4</td><td class="n">1</td><td class="n">1</td></tr>
+<tr><td>Story arcs completed (of 15)</td><td class="n">9</td><td class="n best">15</td><td class="n">7</td><td class="n">6</td></tr>
+<tr class="sep"><td colspan="5">Cost</td></tr>
+<tr><td>Cost of the run</td><td class="n best">$5.92</td><td class="n">$16.22</td><td class="n">$19.54</td><td class="n worst">$25.09</td></tr>
+<tr><td>Cost per turn, today</td><td class="n best">$0.039</td><td class="n">$0.118</td><td class="n">$0.195</td><td class="n">$0.196</td></tr>
+<tr><td>Cost per turn, from 1 January 2027</td><td class="n best">$0.079</td><td class="n">$0.118</td><td class="n">$0.195</td><td class="n">$0.196</td></tr>
+<tr><td>Prompt served from cache</td><td class="n">24%</td><td class="n worst">0.5%</td><td class="n worst">0.5%</td><td class="n best">37%</td></tr>
+<tr class="sep"><td colspan="5">Speed</td></tr>
+<tr><td>GM reply, median</td><td class="n">5.9 s</td><td class="n best">4.9 s</td><td class="n worst">18.8 s</td><td class="n">10.6 s</td></tr>
+<tr><td>GM reply, slowest tenth</td><td class="n">8.5 s</td><td class="n best">7.6 s</td><td class="n worst">32.8 s</td><td class="n">17.1 s</td></tr>
+<tr><td>Whole turn with map and memory calls, median</td><td class="n">17.3 s</td><td class="n best">16.3 s</td><td class="n worst">40.6 s</td><td class="n">23.5 s</td></tr>
+<tr class="sep"><td colspan="5">Shape of the replies</td></tr>
+<tr><td>Output tokens per GM reply, median (thinking included)</td><td class="n">411</td><td class="n">644</td><td class="n">3,804</td><td class="n">1,311</td></tr>
+<tr><td>Story words per reply, median</td><td class="n">151</td><td class="n">186</td><td class="n">335</td><td class="n">196</td></tr>
+<tr><td>Dice rolls asked for</td><td class="n">16 in 150 turns</td><td class="n">31 in 138</td><td class="n">60 in 100</td><td class="n">75 in 128</td></tr>
+<tr><td>GM calls per turn played</td><td class="n best">1.16</td><td class="n">1.26</td><td class="n worst">1.67</td><td class="n">1.55</td></tr>
+<tr><td>Replies opening with the player's own line reprinted</td><td class="n">2 of 38</td><td class="n worst">21 of 68</td><td class="n">2 of 47</td><td class="n">2 of 57</td></tr>
+<tr><td>Replies with no tags at all</td><td class="n">0</td><td class="n">1</td><td class="n">0</td><td class="n">0</td></tr>
+<tr><td>Dead characters speaking</td><td class="n">0</td><td class="n">0</td><td class="n">0</td><td class="n">0</td></tr>
+</table></div>
+<p class="cap">Costs use list prices read on 2026-12-21. Flash: $0.75 in / $3.75 out per million tokens, cached input $0.075, rising on 1 January 2027 to $1.50 / $7.50 and $0.15. Helium: $1.50 / $7.50, cached $0.075. Sonnet 5.6: $2 / $10, cache read $0.10, cache write $2.50. Server-side cache storage fees for Flash are not included. "GM calls per turn" is above 1 when a turn needs a roll and its resolution, or when a reply is refused and sent again.</p>
+
+<h3>Cost per turn</h3>
+<table class="bars">
+<tr><td>Flash 3.8, today</td><td><span class="bar" style="width:40px"></span>$0.039</td></tr>
+<tr><td>Flash 3.8, from 1 January</td><td><span class="bar" style="width:79px"></span>$0.079</td></tr>
+<tr><td>Helium low</td><td><span class="bar" style="width:118px"></span>$0.118</td></tr>
+<tr><td>Helium high</td><td><span class="bar" style="width:195px"></span>$0.195</td></tr>
+<tr><td>Sonnet 5.6</td><td><span class="bar" style="width:196px"></span>$0.196</td></tr>
+</table>
+
+<h2>Compatibility</h2>
+<div class="scroll"><table>
+<tr><th></th><th>Gemini 3.8 Flash</th><th>Gemini Helium</th><th>Claude Sonnet 5.6</th></tr>
+<tr><td>Work needed to run it</td><td>None. It is the default.</td><td>One line on the server's list of allowed models. The game's Gemini adapter worked unchanged.</td><td>An engine change. The game turned thinking off for every Claude 5 model, and Sonnet 5.6 answers that with an error, so every call would have failed. Shipped as v1.1607.</td></tr>
+<tr><td>Thinking</td><td>Low, medium, high. The game runs story turns at low.</td><td>Five levels, minimal to extra-high. It thinks even at low: a short probe used 147 thought tokens at low and 326 at high.</td><td>Always on. The only control is effort; the game sends the lowest.</td></tr>
+<tr><td>Prompt caching</td><td>Explicit cache through the server. 24% of input read from cache.</td><td class="worst">Google refuses the explicit cache on this model. Its automatic cache was expected to take over and did not: 0.5% of input was read from cache.</td><td>Works as built: 37% of input read from cache.</td></tr>
+<tr><td>Tags the engine reads</td><td>Sound. Every reply carried tags.</td><td>Sound. One reply in 170 carried none.</td><td>Sound. Every reply carried tags.</td></tr>
+<tr><td>Suggested-action buttons</td><td colspan="3">Present on every story reply from all three. The only replies without them are roll requests, which carry none by design.</td></tr>
+<tr><td>Sampling settings, prefilled replies</td><td>Accepted.</td><td>Temperature is ignored; a prefilled reply is refused. The game uses neither.</td><td>Both are refused. The game uses neither.</td></tr>
+<tr><td>Context and output limits</td><td>Not re-read for this test; the game's 48,000-token prompts are far inside it.</td><td>1,048,576 tokens in, 65,536 out.</td><td>1 million tokens in, 128,000 out.</td></tr>
+</table></div>
+
+<h2>How each one ran the story</h2>
+
+<h3>Gemini 3.8 Flash, low thinking <span class="lean">cheapest</span></h3>
+<p>Fast, vivid, and fair with dice. The player reported clear stakes on every roll, distinct companion voices, and scenes that respected a non-lethal approach. Over 150 turns it lost the thread of the authored story twice.</p>
+<ul>
+  <li><strong>It let the party go home in the first act.</strong> By turn 32 the party had freed both heirs and captured the villain. Flash sent them home through the Waystone Arch at turn 34 and narrated a winter at a homestead. The location tags confirm it: the quarry, then home from turn 34 to 64, then the same quarry again at turn 68.</li>
+  <li><strong>It then replayed the rescue.</strong> A local debt scam led back to a goblin runner, and the heirs were freed from a cage and the villain captured a second time. The story never said how either had come undone. The arc "The Empty Cell" completed at turn 70, 38 turns after the cell was first emptied.</li>
+  <li><strong>A second sending-home at turn 112</strong>, with the third act one arc in. The last 30 turns were a quiet homestead epilogue with no open objective.</li>
+  <li><strong>Memory strain showed:</strong> two rings of truth, a villain bound and then at large, and chapter filing that failed twice on a pronoun check before succeeding.</li>
+</ul>
+<blockquote>Turn 60: "The old man behind the trestle table does not drop his quill, though a blob of dark ink pools on his parchment. His hair is like sheep's wool caught on a briar, and his knuckles are swollen around the tallow dip."</blockquote>
+
+<h3>Gemini Helium, low thinking <span class="lean">finished the story</span></h3>
+<p>The only run to reach the ending and write the epilogue. It kept a forgery clue consistent across 30 turns, let escaped sentries raise a bridge against the party, and accepted a non-violent solution where a kill was expected. It is also the fastest per reply.</p>
+<ul>
+  <li><strong>It moved fast, sometimes too fast.</strong> Two acts were complete by turn 42. Arcs closed at turns 20, 23, 27, 30, 37 and 41, some after one or two actions. One closed "trace the trail to the mine" while the party stood outside it.</li>
+  <li><strong>It also sent the party home early,</strong> at turn 67 with the third act one arc in, and ran local side quests for about 45 turns. Unlike Flash it led back to the plot without replaying anything, and finished the last six arcs between turns 119 and 138.</li>
+  <li><strong>The epilogue contradicted the climax.</strong> It said neither king had agreed to the vows, three turns after both had given their word on the page.</li>
+  <li><strong>A habit:</strong> it opens with the player's spoken line reprinted word for word in about a third of replies.</li>
+  <li><strong>Slips:</strong> a crown that changed material, a payment misremembered twice (50 and 400 gold for 25 and 200), a companion raising a crossbow she never carried.</li>
+</ul>
+<blockquote>Turn 60: "'Nobody put me up to it.' He spits once toward the edge of the stone. 'Eighty years ago, in the Frostfall Strife, both crowns marched past this hill and shut the mine behind them. No trade. No lamp oil. Just smoke and cold stone.'"</blockquote>
+
+<h3>Gemini Helium, high thinking <span class="lean b">not recommended</span></h3>
+<p>More thought bought longer replies and more dice, not a better story. It spent a median 3,804 output tokens a reply, most of it thinking, and a turn took 41 seconds end to end.</p>
+<ul>
+  <li><strong>Slowest progress:</strong> the first act took 82 turns. Helium low had finished two acts by turn 42.</li>
+  <li><strong>It asked for a roll on six turns in ten.</strong> The player found the stakes fair; the pace suffered.</li>
+  <li><strong>Most lost turns:</strong> the player reported about fourteen refused actions, several after a won roll.</li>
+  <li><strong>What it did well:</strong> a coherent evidence chain, a false trail that returned as a real cost ten turns later, honest limits on what a spell can do.</li>
+  <li><strong>It still invented:</strong> a copied letter nobody copied, a villain's crown back on his head after it was left on the floor, a phrase quoted from a letter that held no such phrase.</li>
+</ul>
+
+<h3>Claude Sonnet 5.6, low effort <span class="lean w">best writing, five times the price</span></h3>
+<p>The strongest voice and the best use of what had come before. It never sent the party home early and never replayed an event. The players singled out its callbacks, and a Ring of Truth that the GM made cost something each time it was used.</p>
+<ul>
+  <li><strong>It stayed on the authored plot for all 128 turns</strong> and resolved the heirs' capture through a hearing between both kings.</li>
+  <li><strong>It was the slowest to advance the acts:</strong> act one took 33 turns, and it was still in act two at turn 128.</li>
+  <li><strong>It asked for the most rolls</strong> (75), often turning a described action into a check on the hero's weakest skill.</li>
+  <li><strong>It narrated scenes the hero could not see</strong> for a stretch of about 13 turns.</li>
+  <li><strong>Slips:</strong> two characters whose gender changed between turns, a healed companion still nursing her ribs, three garbled sentences.</li>
+  <li><strong>The run ended on an engine fault,</strong> described below. It is not a verdict on the model's ability to finish.</li>
+</ul>
+<blockquote>Turn 61: "The collar comes off the boy and goes around you. It shuts with a small, tidy sound. Daeris has Auden out of the chair before the sound is finished. [...] 'That was a poor trade,' says Morwen. She does not take her eyes off the hinge, and her raised hand is not quite steady."</blockquote>
+
+<h2>How the thinking level changed play</h2>
+<div class="scroll"><table>
+<tr><th>Helium</th><th>Low</th><th>High</th></tr>
+<tr><td>Cost per turn</td><td class="n">$0.118</td><td class="n">$0.195</td></tr>
+<tr><td>GM reply, median</td><td class="n">4.9 s</td><td class="n">18.8 s</td></tr>
+<tr><td>Output tokens per reply</td><td class="n">644</td><td class="n">3,804</td></tr>
+<tr><td>Story words per reply</td><td class="n">186</td><td class="n">335</td></tr>
+<tr><td>Rolls asked per 100 turns</td><td class="n">22</td><td class="n">60</td></tr>
+<tr><td>Turns to finish act one</td><td class="n">24</td><td class="n">82</td></tr>
+<tr><td>Contradictions the players caught</td><td>About as many</td><td>About as many</td></tr>
+</table></div>
+<p>High thinking made the GM more cautious and more procedural: more checks, longer scenes, slower plot. It did not make it more consistent. Prose length is not counted as a gain here; narration is billed again by duration when it is read aloud.</p>
+
+<h2>What the test found in the engine</h2>
+<p>These appeared under more than one model, so they belong to the engine or the module rather than to a model. All were seen on v1.1589; master was 17 versions ahead when the test ended, and each needs checking there before work starts.</p>
+<div class="scroll"><table>
+<tr><th>Finding</th><th>Seen under</th><th>Example</th></tr>
+<tr><td><strong>An item fault can end a campaign.</strong> Every Sonnet reply from turn 128 opened with a tag removing a flask Frizwick had already lost at turn 115. The engine refused each whole reply, whatever the player typed. Four actions in a row were refused.</td><td>Sonnet</td><td>"Item change refused: missing Radiant Cinder Flask with Frizwick"</td></tr>
+<tr><td><strong>One refused item change discards the whole reply,</strong> including a roll the player had just won. Several refusals were on moves the game's own button had suggested.</td><td>All four</td><td>Helium high turn 45: a roll of 30 lost to "ambiguous transfer of Tarred pitch-twig bundle"</td></tr>
+<tr><td><strong>Nothing stops the GM sending the party home mid-story.</strong> The module's way home opened with acts still pending.</td><td>Flash (twice), Helium low</td><td>Flash turn 34, Helium low turn 67</td></tr>
+<tr><td><strong>Arcs and quests close early.</strong> Live quests are closed at an arc boundary as "side threads"; arcs complete before their objective is met.</td><td>All four</td><td>Helium low turn 27: "Find Princess Willow" accepted and closed in the same turn, with Willow still missing</td></tr>
+<tr><td><strong>The name mask misfires both ways.</strong> Named characters are shown as "the stranger"; a hidden name appears in a roll's stake and the quest list; a whole description is filed as a name.</td><td>All four</td><td>Sonnet turns 47 to 50: the story says "the stranger", the roll card says "Grist refusing the bargain"</td></tr>
+<tr><td><strong>The spoiler guard refuses ordinary questions.</strong></td><td>Helium low (2), Helium high (1), Sonnet (1)</td><td>"The reply gave away an undiscovered detail. Retry for a fresh reply."</td></tr>
+<tr><td><strong>Stale display:</strong> the time-of-day chip stays on "dusk" for whole days; the place label lags the party; "Location changed:" prints a cut-off sentence of scenery.</td><td>All four</td><td>Helium low turn 62: "Location changed: Coal cart wedged sideways across the rear tunnel rails"</td></tr>
+<tr><td><strong>Suggestions point backwards:</strong> "Press on toward" the place just left; shop buttons in the middle of a standoff.</td><td>All four</td><td>Sonnet turn 127: "Buy the Reed punt (40 gp)" during an interrogation beside a rising flood</td></tr>
+<tr><td><strong>Internal warnings reach the player.</strong></td><td>All four</td><td>"⚠ COMBAT_GROUP refused", "⚠ Cast omits ... arrival not stamped", "Memory filing failed ... retry 1 of 3"</td></tr>
+<tr><td><strong>Unrelated names in the first turn's changes line:</strong> "Sable Pallwick" and "Victor Marlow" appear in no scene of the campaign.</td><td>Flash, Sonnet</td><td>Turn 1: "Sable Pallwick: bond axis confirmed: Victor Marlow (beloved)"</td></tr>
+</table></div>
+
+<h2>Before changing the default</h2>
+<ul>
+  <li><strong>Find out why Helium's automatic cache does not hit.</strong> Google documents it at 4,096 tokens and above with 95% off; the game's prompts are about 48,000 tokens and 0.5% was read from cache. If the stable part of the prompt were cached, Helium low's cost per turn would fall well below $0.118.</li>
+  <li><strong>Update the game's price table on 1 January.</strong> It still lists Flash at $0.75 / $3.75 and has no Helium row, so the in-game cost readout showed Helium as free.</li>
+  <li><strong>Run Helium low a second time</strong> on a different module before switching, to see whether finishing the story repeats.</li>
+  <li><strong>Fix the item fault that blocked the Sonnet run,</strong> since it can strand any campaign on any model.</li>
+</ul>
+
+<h2>Method</h2>
+<ul>
+  <li><strong>Campaign:</strong> the bundled blueprint <em>The Silence Between Leaves</em> (four acts, fifteen arcs, tone high, author voice Gaiman).</li>
+  <li><strong>Party:</strong> Ammut (Rogue, level 19) with Frizwick, Morwen Zethran and Daeris, copied from the owner's character library. This is a high-level party in a low-level module, which made early rescues easy for every GM.</li>
+  <li><strong>Players:</strong> each turn was chosen by a player agent that read only what a player sees, decided what the hero would do, and typed it or rolled. Each run was played in sittings of about 50 turns, with the story so far handed from one player to the next. A first Flash run with random button presses was stopped at turn 35 and is not counted.</li>
+  <li><strong>Route:</strong> signed in, through the game server, as a subscriber plays.</li>
+  <li><strong>Interruption:</strong> the server's Google credit ran out early in the three Gemini runs; play resumed from the same turn after it was topped up. Those failed calls are excluded.</li>
+  <li><strong>Player observations</strong> (contradictions, best scenes, lost turns) are reports from the player agents. Arc and location timing, costs, speed, cache and tag counts were read from the saved corpora.</li>
+  <li><strong>Kept:</strong> all four campaigns remain in the owner's account, and a memento of each is in Home, My mementos. No character was exported.</li>
+</ul>
+<p class="small">Corpora: <code>dev/corpus_playtest_v1589_silence_played_flash38.json</code>, <code>..._helium_low.json</code>, <code>..._helium_high.json</code>, <code>dev/corpus_playtest_v1590_silence_played_sonnet56.json</code>. Numbers: <code>node dev/compare-sweeps.js &lt;corpus&gt; ...</code>. Audit: <code>audits/AUDIT_playtest_v1589_model_comparison.md</code>.</p>
+</div>
+</body>
+</html>
