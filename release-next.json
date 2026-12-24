@@ -1,5 +1,5 @@
 {
-  "version": "v1.1609",
+  "version": "v1.1610",
   "actions": [
     "When the game cannot file an item change, it now asks the storyteller again by itself and keeps your roll.",
     "A reminder about a used-up item no longer blocks every reply after a fight.",

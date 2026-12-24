@@ -47,7 +47,7 @@ function gmSays(list, seen, mark) {
   callGM = function (msg) {
     if (String(msg).indexOf(mark || ACT) < 0) return Promise.resolve("{}");
     seen.push(String(msg)); if (i >= 6) return Promise.reject(new Error("the scripted GM was asked a seventh time"));   /* a loop ends here, loudly */
-    var r = list[Math.min(i, list.length - 1)]; i++; return Promise.resolve(typeof r === "function" ? r() : r);
+    var r = list[Math.min(i, list.length - 1)]; i++; if (typeof r === "function") r = r(); return (r instanceof Error) ? Promise.reject(r) : Promise.resolve(r);
   };
 }
 function snap() { var ws = worldState; return JSON.stringify([ws.turn, ws.transcript, ws.character.inventory, ws.character.hp, ws.character.coin, ws.itemRegistry, sessionLog]); }
@@ -84,7 +84,8 @@ kase("R2: a second refusal negates the turn — nothing filed, no third request,
     assert.strictEqual(sys.length, 1, "the player reads " + sys.length + " lines, not one: " + JSON.stringify(sys));
     assert.strictEqual(sys[0], "system: " + custodyRefusalLine("Item change refused: unknown or unavailable item I999"), "the line is not the rule's line: " + sys[0]);
     assert.ok(!/I999|GM error|Item change refused|ITEM_OP/.test(sys[0]), "the line shows the engine's own words: " + sys[0]);
-    assert.ok(/Nothing happened/.test(sys[0]) && /[Tt]ry something else/.test(sys[0]), "the line does not say the turn was not played: " + sys[0]);
+    assert.ok(/Nothing was changed/.test(sys[0]) && /[Tt]ry something else/.test(sys[0]), "the line does not say the turn was not played: " + sys[0]);
+    assert.ok(sys[0].indexOf("roll") < 0, "a turn with no roll speaks of one: " + sys[0]);
     assert.strictEqual(KEPT["action-input"].value, ACT, "the action was not put back in the box");
     assert.strictEqual(busy, false, "the turn never let go");
     assert.ok(said.warns.some(function (w) { return w.indexOf("refused again") >= 0 && w.indexOf("unknown or unavailable item I999") >= 0; }), "the reason of the negated turn is nowhere on the console");
@@ -140,18 +141,19 @@ kase("R5: the note is the engine's, carries the reason as plain words, and canno
   assert.ok(/nothing of it happened/i.test(n) && /does not hold/i.test(n), "the note does not say the draft is gone, or what to do when the item is not held");
 });
 
-kase("R6: the player's line — an item the hero does not hold is said so by name; the engine's words never show", function () {
+kase("R6: the player's line \u2014 always true, and the engine's words never show", function () {
   world();
-  assert.strictEqual(custodyRefusalLine("Item change refused: missing Potion of Godhood with hero"), "You possess no Potion of Godhood. Nothing happened. Try something else.");
-  assert.strictEqual(custodyRefusalLine("Item change refused: missing Silver Key with Hilde"), "Hilde holds no Silver Key. Nothing happened. Try something else.");
-  var gen = custodyRefusalLine("Item change refused: duplicate operation for I4");
-  assert.ok(!/I4|duplicate|Item change refused/.test(gen) && /Nothing happened/.test(gen), "an unlisted reason leaks: " + gen);
-  var ref = custodyRefusalLine("Item change refused: missing I7 with hero");
-  assert.ok(!/I7/.test(ref) && /Nothing happened/.test(ref), "a bare reference is named to the player: " + ref);
-  var leak = custodyRefusalLine("Item change refused: missing I7 [GOLD:+5] with hero");
-  assert.ok(!/[\[\]]|I7/.test(leak), "a tag or a reference reached the player's line: " + leak);
-  assert.strictEqual(custodyRefusalLine("The exchange was left unapplied. Retry or say what to take and what to leave."), "The exchange was left unapplied. Retry or say what to take and what to leave.", "the exchange's own line was reworded");
-  assert.ok(Array.isArray(CUSTODY_REFUSAL_LINES) && CUSTODY_REFUSAL_LINES.length >= 2, "the lines are not one table");
+  var plain = "The story could not settle who holds what. Nothing was changed. Try something else, or ask again.";
+  /* a missing item is not said to be missing: the GM may have misnamed one the hero holds (review, finding 3) */
+  ["Item change refused: missing the Cloud Lamp with hero", "Item change refused: missing Ghost Key with Nobody Real", "Item change refused: duplicate operation for I4",
+    "Item change refused: missing I7 [GOLD:+5] with hero", "Item change refused: use the item reference in ITEM_OP", ""].forEach(function (m) {
+    assert.strictEqual(custodyRefusalLine(m), plain, "a reason reached the player's line: " + m);
+  });
+  assert.strictEqual(custodyRefusalLine("Item change refused: no witnessed handoff with Hilde", true), plain + " Your roll is kept.", "a negated roll's reply does not say the roll is kept");
+  var own = "The exchange was left unapplied. Retry or say what to take and what to leave.";
+  assert.strictEqual(custodyRefusalLine(own), own, "the exchange's own line was reworded");
+  assert.strictEqual(custodyRefusalLine(own, true), own + " Your roll is kept.");
+  assert.ok(Array.isArray(CUSTODY_REFUSAL_LINES) && CUSTODY_REFUSAL_LINES.length >= 1, "the lines are not one table");
 });
 
 kase("R7: the player's own no at the exchange is not asked again", function () {
@@ -184,6 +186,74 @@ kase("R8: the second ask is a whole new request \u2014 notes built fresh, the la
     assert.strictEqual(sessionLog.length, 2, "the history holds " + sessionLog.length + " entries for one turn");
     assert.ok(JSON.stringify(sessionLog).indexOf("sky splits") < 0, "the refused reply is in the history the GM is shown");
   }, function (e) { done(); throw e; });
+});
+
+function twoPlayers() {
+  var ws = world();
+  ws.npcs.push({ name: "Bryn", partyMember: true, isPC: true, status: "alive", charSheet: JSON.parse(JSON.stringify(ws.character)) });
+  var bs = ws.npcs[ws.npcs.length - 1].charSheet; bs.name = "Bryn"; bs.inventory = ["Rope"]; delete bs.sheetVer; itemRegistryAdmit(ws);
+  assert.strictEqual(playerCount(), 2, "fixture: the world does not hold two players");
+  return ws;
+}
+kase("R9: a round of two players refused twice leaves the box empty \u2014 the round's text is never put back as one player's action", function () {
+  twoPlayers(); var seen = [], box = document.getElementById("action-input");
+  gmSays([BAD, BAD], seen, "I open the door");
+  return sendAction("I open the door").then(function () {
+    assert.strictEqual(seen.length, 0, "the round was sent before the second player spoke");
+    return sendAction("I guard the rear");
+  }).then(function () {
+    assert.strictEqual(seen.length, 2, "the round was asked for " + seen.length + " time(s)");
+    assert.strictEqual(box.value, "", "the assembled round is in the box, where Send files it as one player's action: " + JSON.stringify(box.value));
+    assert.strictEqual(worldState.turn, 9);
+  });
+});
+kase("R9: a round of two players refused once is one turn, and the second ask does not queue the round again", function () {
+  twoPlayers(); var seen = [];
+  gmSays([BAD, GOOD], seen, "I open the door");
+  return sendAction("I open the door").then(function () { return sendAction("I guard the rear"); }).then(function () {
+    assert.strictEqual(seen.length, 2, "the round was asked for " + seen.length + " time(s)");
+    assert.strictEqual(worldState.turn, 10, "the round was not played once: turn " + worldState.turn);
+    assert.deepStrictEqual(worldState.mpQueue || [], [], "the second ask queued the round as a player's action: " + JSON.stringify(worldState.mpQueue));
+    assert.strictEqual(worldState.transcript.filter(function (e) { return e.r === "player"; }).length, 1, "the round is in the book more than once");
+  });
+});
+kase("R10: the second ask is a story turn whatever tab the player switched to meanwhile", function () {
+  world(); var seen = [];
+  gmSays([function () { activeChatTab = "tabletalk"; return BAD; }, GOOD], seen);
+  return sendAction(ACT).then(function () {
+    activeChatTab = "story";
+    assert.strictEqual(seen.length, 2);
+    assert.ok(seen[1].indexOf("ITEM CHANGE NOT FILED") >= 0, "the second ask went out without its note (as a Table Talk question)");
+    assert.strictEqual(worldState.turn, 10, "the second ask was not played as the turn: " + worldState.turn);
+    assert.ok(!said.msgs.some(function (m) { return m.indexOf("tabletalk: ") === 0; }), "the story's reply was shown as a Table Talk answer: " + JSON.stringify(said.msgs));
+    assert.deepStrictEqual(worldState.transcript.map(function (e) { return e.r; }), ["player", "gm"]);
+  }, function (e) { activeChatTab = "story"; throw e; });
+});
+kase("R11: a second ask that dies on the network is an ordinary failed turn \u2014 and Retry sends the action without the stale note", function () {
+  world(); var seen = [], before = snap();
+  gmSays([BAD, new Error("Network: Load failed"), GOOD], seen);
+  return sendAction(ACT).then(function () {
+    assert.strictEqual(seen.length, 2);
+    assert.strictEqual(snap(), before, "a failed second ask changed the campaign");
+    assert.ok(said.msgs.some(function (m) { return m === "system: GM error: Network: Load failed"; }), "the network failure is not said as one: " + JSON.stringify(said.msgs));
+    assert.strictEqual(document.getElementById("action-input").value, ACT, "the action was not put back");
+    document.getElementById("action-input").value = "";
+    retryLast(); return wait(300);
+  }).then(function () {
+    assert.strictEqual(seen.length, 3, "Retry did not send the action");
+    assert.ok(seen[2].indexOf("ITEM CHANGE NOT FILED") < 0, "Retry carried the note of a refusal that is over");
+    assert.strictEqual(worldState.turn, 10);
+  });
+});
+kase("R12: a negated roll's reply says the roll is kept", function () {
+  world(); var seen = [], r = resolveCheck({ label: "Climb the wall", mod: 2, dc: 12 }, 15);
+  worldState.transcript.push({ r: "player", t: 9, x: "I climb." });
+  gmSays([BAD, BAD], seen, r.note);
+  return sendAction(r.note, { silent: true, rollTag: r.diceTag }).then(function () {
+    var sys = said.msgs.filter(function (m) { return m.indexOf("system: ") === 0; });
+    assert.strictEqual(sys.length, 1, JSON.stringify(sys));
+    assert.ok(/Your roll is kept\.$/.test(sys[0]) && !/Nothing happened/.test(sys[0]), "the line misleads after a roll: " + sys[0]);
+  });
 });
 
 // ── runner ──────────────────────────────────────────────────────────────────────────────────────────────

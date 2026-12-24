@@ -667,19 +667,17 @@ function custodyReasonWords(message){
 function custodyReaskNote(message){
   return "[ENGINE NOTE \u2014 ITEM CHANGE NOT FILED (not a player action): your previous draft of this reply was discarded and nothing of it happened; the player never saw it. The game could not file an item change it stated: "+custodyReasonWords(message)+". Write the reply again for the same action. Change an item only when the ITEMS register shows it with the holder you name, and name it by its reference. When the character does not hold the item the action needs, narrate that they do not have it and change no item. Do not mention this note.]";
 }
-/* What the player reads when the second reply is refused too. One row per reason the player can act on; anything else gets
-   the plain line. The engine's own words (a reference, a tag, the error's label) never show: the reason is on the console. */
+/* What the player reads when the second reply is refused too. It is always true: the engine cannot tell an item that is not
+   held from one the GM misnamed, so no reason is put to the player (review 2026-12-24). The engine's own words (a reference,
+   a tag, the error's label) never show: the reason is on the console. A row keeps a message that is already the player's. */
 var CUSTODY_REFUSAL_LINES=[
-  {re:/^The exchange was left unapplied\./,line:function(m,msg){return msg;}},
-  {re:/^Item change refused: missing (.+) with (.+)$/,line:function(m){
-    var what=custodyLineName(m[1]),who=custodyLineName(m[2]);if(!what||!who)return null;
-    return (/^(?:hero|you)$/i.test(who)?"You possess no ":who+" holds no ")+what+". Nothing happened. Try something else.";}}
+  {re:/^The exchange was left unapplied\./,line:function(m,msg){return msg;}}
 ];
-function custodyLineName(s){s=String(s||"").trim();return (/[\[\]|]/.test(s)||/^I[0-9]+$/i.test(s)||s.length>60)?"":s;}
-function custodyRefusalLine(message){
-  var msg=String(message==null?"":message),i,m,out;
-  for(i=0;i<CUSTODY_REFUSAL_LINES.length;i++){m=CUSTODY_REFUSAL_LINES[i].re.exec(msg);if(m){out=CUSTODY_REFUSAL_LINES[i].line(m,msg);if(out)return out;}}
-  return "The story could not settle who holds what. Nothing happened. Try something else, or ask again.";
+function custodyRefusalLine(message,rolled){
+  var msg=String(message==null?"":message),i,m,out="";
+  for(i=0;i<CUSTODY_REFUSAL_LINES.length&&!out;i++){m=CUSTODY_REFUSAL_LINES[i].re.exec(msg);if(m)out=CUSTODY_REFUSAL_LINES[i].line(m,msg)||"";}
+  if(!out)out="The story could not settle who holds what. Nothing was changed. Try something else, or ask again.";
+  return out+(rolled?" Your roll is kept.":"");
 }
 function reviewCustody(raw,playerTxt,kind,decide,receipt){
   if(/\[ITEM_OP\b/.test(raw)&&kind!=="story")custodyRefuse();
