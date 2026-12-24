@@ -70,6 +70,8 @@ kase("R1: a refused item change is asked again once, by the game, and the second
     assert.ok(tr[1].x.indexOf("no such potion") >= 0 && tr[1].x.indexOf("sky splits") < 0, "the book kept the refused reply: " + tr[1].x);
     assert.strictEqual(said.msgs.filter(function (m) { return m.indexOf("player: ") === 0; }).length, 1, "the player's line is on the page more than once");
     assert.ok(!said.msgs.some(function (m) { return /GM error|Item change refused|sky splits/.test(m); }), "the page shows the refused reply or an error: " + JSON.stringify(said.msgs));
+    assert.ok(!said.msgs.some(function (m) { return m.indexOf("system: ") === 0; }), "a turn that was played is followed by a failure line: " + JSON.stringify(said.msgs));
+    assert.strictEqual(document.getElementById("action-input").value, "", "the action of a played turn was put back in the box");
     assert.strictEqual(busy, false, "the turn never let go");
   });
 });
@@ -254,6 +256,57 @@ kase("R12: a negated roll's reply says the roll is kept", function () {
     assert.strictEqual(sys.length, 1, JSON.stringify(sys));
     assert.ok(/Your roll is kept\.$/.test(sys[0]) && !/Nothing happened/.test(sys[0]), "the line misleads after a roll: " + sys[0]);
   });
+});
+
+kase("R13: a second ask that is turned away at the door leaves an ordinary failed turn \u2014 the line, the action back, the button free", function () {
+  world(); var seen = [], realOwed = turnSettleOwed, btn = document.getElementById("sendbtn");
+  gmSays([function () { turnSettleOwed = function () { return true; }; return BAD; }, GOOD], seen);   /* something of the last turn is owed by the time the game asks again */
+  function done() { turnSettleOwed = realOwed; }
+  return sendAction(ACT).then(function () {
+    done();
+    assert.strictEqual(seen.length, 1, "fixture: the second ask got through the door");
+    var sys = said.msgs.filter(function (m) { return m.indexOf("system: ") === 0; });
+    assert.strictEqual(sys.length, 1, "the player is told nothing of a turn that was not played: " + JSON.stringify(said.msgs));
+    assert.strictEqual(sys[0], "system: " + custodyRefusalLine("Item change refused: unknown or unavailable item I999"));
+    assert.strictEqual(document.getElementById("action-input").value, ACT, "the action was not put back");
+    assert.strictEqual(btn.disabled, false, "the send button is left dead");
+    assert.strictEqual(busy, false); assert.strictEqual(worldState.turn, 9);
+  }, function (e) { done(); throw e; });
+});
+kase("R14: in Car Mode an exchange that cannot be asked is not asked of the GM again (the note could say nothing)", function () {
+  world(); var seen = [], realPrep = prepareStoryCustody;
+  gmSays(["A peddler presses a ring on you. [ITEM_GAINED:Brass ring]"], seen);
+  prepareStoryCustody = function (t) { return { text: t, ask: ["You \u2014 Brass ring"], changes: [] }; };
+  carMode = true;
+  function done() { carMode = false; prepareStoryCustody = realPrep; }
+  return sendAction(ACT).then(function () {
+    done();
+    assert.strictEqual(seen.length, 1, "the GM was asked " + seen.length + " time(s) for an exchange the car cannot put to the driver");
+    assert.ok(said.msgs.some(function (m) { return m === "system: The exchange was left unapplied. Retry or say what to take and what to leave."; }), "the exchange's own line is not shown: " + JSON.stringify(said.msgs));
+  }, function (e) { done(); throw e; });
+});
+kase("R15: the second ask repeats no notice of the first \u2014 an out-of-character action is said once, and its clock hold stands", function () {
+  world(); var seen = [], act = "GM: can I drink the potion of turning into a god?";
+  assert.ok(oocActionPrefix(act), "fixture: the action is not read as out of character");
+  var held = null;
+  gmSays([BAD, function () { held = worldState.clockHold ? worldState.clockHold.turn : null; return GOOD; }], seen, "can I drink the potion");
+  return sendAction(act).then(function () {
+    assert.strictEqual(seen.length, 2);
+    assert.strictEqual(held, 9, "the clock is not held while the second ask is out: " + held);
+    assert.strictEqual(said.toasts.filter(function (t) { return /Out-of-character/.test(t); }).length, 1, "the notice was shown " + said.toasts.filter(function (t) { return /Out-of-character/.test(t); }).length + " times");
+  });
+});
+kase("R16: the player's own no at the exchange reads as the exchange's line, never as a GM error", function () {
+  world(); var seen = [], realChoose = chooseStoryTransfer, realPrep = prepareStoryCustody;
+  gmSays(["A peddler presses a ring on you. [ITEM_GAINED:Brass ring]"], seen);
+  chooseStoryTransfer = function () { return new Promise(function (res, rej) { try { custodyRefuse(true); } catch (e) { rej(e); } }); };
+  prepareStoryCustody = function (t) { return { text: t, ask: ["You \u2014 Brass ring"], changes: [] }; };
+  function done() { chooseStoryTransfer = realChoose; prepareStoryCustody = realPrep; }
+  return sendAction(ACT).then(function () {
+    done();
+    assert.ok(!said.msgs.some(function (m) { return /GM error/.test(m); }), "the player's own choice is called a GM error: " + JSON.stringify(said.msgs));
+    assert.ok(said.msgs.some(function (m) { return m === "system: The exchange was left unapplied. Retry or say what to take and what to leave."; }));
+  }, function (e) { done(); throw e; });
 });
 
 // ── runner ──────────────────────────────────────────────────────────────────────────────────────────────

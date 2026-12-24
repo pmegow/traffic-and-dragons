@@ -582,7 +582,7 @@ function buildSceneManifest(){
 /* This choice lives on the pending story line, never in saved state. A
    detached line, switched campaign or changed turn cannot approve a trade. */
 function chooseStoryTransfer(plan,action){
-  if((typeof carMode!=="undefined"&&carMode)||typeof document==="undefined")custodyRefuse();
+  if((typeof carMode!=="undefined"&&carMode)||typeof document==="undefined")custodyRefuse(true);/* #900: an exchange that cannot be put to the player is not asked of the GM again - the note could say nothing */
   var ws=worldState,turn=ws.turn,hero=ws.character,raw=plan.text;
   var list=plan.ask.join("\n");
   if(plan.changes.length)list+="\n"+plan.changes.join("\n").replace(/\[GOLD:/g,"Coin · ").replace(/\[ITEM_LOST:/g,"Give · ").replace(/\[COMPANION_ITEM_LOST:/g,"Party gives · ").replace(/\]/g,"").replace(/\|/g," · ");
@@ -3113,8 +3113,8 @@ async function sendAction(override,opts){
     if(_ep==="offer"||(_eoTxt&&endingChoiceFromText(_eoTxt)&&endingOffered())){if(inp)inp.value="";if(typeof showEndingOfferModal==="function")showEndingOfferModal();else endingDecide("write");return;}}
   var txt=override!==null?override:inp.value.trim();if(!txt)return;
   if(!(opts&&opts.silent)&&!(opts&&opts.replaceRefusal)&&refusalAgainChosen(txt)&&unappliedRefusalNow()){if(inp)inp.value="";return rerollLast();}/* #777 U3: the engine's own button after a refusal — a decision, not an action */
-  if(worldState.clockHold)delete worldState.clockHold;/* #368: a hold lives for exactly one turn */
-  if(!(opts&&opts.silent)&&typeof oocActionPrefix==="function"&&oocActionPrefix(txt)){worldState.clockHold={turn:worldState.turn};if(typeof showToast==="function")showToast("Out-of-character question \u2014 the clock will not move this turn.");}
+  if(!(opts&&opts.custodyReask))if(worldState.clockHold)delete worldState.clockHold;/* #368: a hold lives for exactly one turn *//* #900: the second ask is the same turn - the first ask's hold stands */
+  if(!(opts&&opts.silent)&&!(opts&&opts.custodyReask)/* #900: said once */&&typeof oocActionPrefix==="function"&&oocActionPrefix(txt)){worldState.clockHold={turn:worldState.turn};if(typeof showToast==="function")showToast("Out-of-character question \u2014 the clock will not move this turn.");}
   if(typeof recklessArmIfChosen==="function"&&!(opts&&opts.silent))recklessArmIfChosen(txt);/* #305: the wildcard's reward note */
   if(typeof montageArmIfChosen==="function"&&!(opts&&opts.silent))montageArmIfChosen(txt);/* #308: the montage contract */
   // B10/v1.421 — repair the audio context HERE, in the send gesture. iOS interrupts the context
@@ -3174,6 +3174,7 @@ async function sendAction(override,opts){
   // Talk question must never land there: ask a TT question, switch to Story, hit Retry, and the
   // out-of-character question would be replayed as a real player action — transcript-logged,
   // applyMuts'd, turn advanced. TT keeps its retry payload in the catch closure instead (#76).
+  if(opts&&opts.custodyDoor)opts.custodyDoor.through=true;/* #900: the second ask is past every gate above */
   busy=true;if(!(opts&&opts.custodyReask))inp.value="";/* #900: the game's own second ask leaves what the player typed meanwhile */document.getElementById("sendbtn").disabled=true;if(!isTT)lastAction=txt;if(!isTT)lastActionOpts=(opts&&opts.silent)?{silent:true,rollTag:opts.rollTag||null}:null;/* #329: Retry must not turn an engine continuation into the player's words (the #76 literal stays intact) */
   if(!(opts&&opts.silent)&&!(opts&&opts.custodyReask)/* #900: the line is already on the page */&&!_mpResolve&&!(opts&&opts.replaceRefusal))addMsg(isTT?"tabletalk":"player",isTT?"[Table Talk] "+escHtml(txt):escHtml(txt));/* U3: a refused turn's line is already on screen *//* escape player input into the DOM (audit E11); a resolved round already displayed its per-PC lines */
   // #28 (v1.670): the player transcript write moved INTO commitGmTurn (logPlayer below) — an
@@ -3315,8 +3316,10 @@ async function sendAction(override,opts){
     if(custodyReaskDue(e,{committed:_committed,isTT:isTT,asked:!!(opts&&opts.custodyReask)})){
       if(typeof console!=="undefined")console.warn("[items] #900 "+e.message+" - the reply is negated and the GM is asked again once");
       if(typeof erCrumb==="function")erCrumb("turn-item-reask",String(e.message).slice(0,40));
-      busy=false;
-      return sendAction(txt,Object.assign({},opts||{},{custodyReask:String(e.message),custodyRound:_mpResolve,mpBypass:true}));
+      busy=false;var _door={through:false};
+      await sendAction(txt,Object.assign({},opts||{},{custodyReask:String(e.message),custodyRound:_mpResolve,mpBypass:true,custodyDoor:_door}));
+      if(_door.through)return;/* the second ask ran and ended its own turn; turned away at a gate above (review 2026-12-24), this refusal ends as a failed turn below */
+      if(typeof console!=="undefined")console.warn("[items] #900 the second ask was turned away before it was sent - the turn is negated");
     }
     if(e&&e.custody&&opts&&opts.custodyReask&&typeof console!=="undefined")console.warn("[items] #900 refused again: "+e.message+" - the turn is negated");
     var _hid1=(typeof document!=="undefined"&&document.hidden)?1:0;
