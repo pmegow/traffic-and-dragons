@@ -87,7 +87,7 @@ kase("R2: a second refusal negates the turn — nothing filed, no third request,
     assert.ok(/Nothing happened/.test(sys[0]) && /[Tt]ry something else/.test(sys[0]), "the line does not say the turn was not played: " + sys[0]);
     assert.strictEqual(KEPT["action-input"].value, ACT, "the action was not put back in the box");
     assert.strictEqual(busy, false, "the turn never let go");
-    assert.ok(said.warns.some(function (w) { return w.indexOf("unknown or unavailable item I999") >= 0; }), "the reason is nowhere on the console");
+    assert.ok(said.warns.some(function (w) { return w.indexOf("refused again") >= 0 && w.indexOf("unknown or unavailable item I999") >= 0; }), "the reason of the negated turn is nowhere on the console");
   });
 });
 
