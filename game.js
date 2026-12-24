@@ -618,9 +618,9 @@ function chooseStoryTransfer(plan,action){
       var current=worldState===ws&&ws.turn===turn&&ws.character===hero&&line.parentNode===story&&document.contains(line);
       line.remove();
       try{
-        if(!current)custodyRefuse();
+        if(!current)custodyRefuse(true);
         if(!accept&&plan.leave){resolve(plan.leave);return;}
-        if(!accept)custodyRefuse();
+        if(!accept)custodyRefuse(true);
         plan.receipt=reviewCustody(raw,action,"story",function(){return true;});
         resolve(plan);
       }catch(e){reject(e);}
@@ -3172,8 +3172,8 @@ async function sendAction(override,opts){
   // Talk question must never land there: ask a TT question, switch to Story, hit Retry, and the
   // out-of-character question would be replayed as a real player action — transcript-logged,
   // applyMuts'd, turn advanced. TT keeps its retry payload in the catch closure instead (#76).
-  busy=true;inp.value="";document.getElementById("sendbtn").disabled=true;if(!isTT)lastAction=txt;if(!isTT)lastActionOpts=(opts&&opts.silent)?{silent:true,rollTag:opts.rollTag||null}:null;/* #329: Retry must not turn an engine continuation into the player's words (the #76 literal stays intact) */
-  if(!(opts&&opts.silent)&&!_mpResolve&&!(opts&&opts.replaceRefusal))addMsg(isTT?"tabletalk":"player",isTT?"[Table Talk] "+escHtml(txt):escHtml(txt));/* U3: a refused turn's line is already on screen *//* escape player input into the DOM (audit E11); a resolved round already displayed its per-PC lines */
+  busy=true;if(!(opts&&opts.custodyReask))inp.value="";/* #900: the game's own second ask leaves what the player typed meanwhile */document.getElementById("sendbtn").disabled=true;if(!isTT)lastAction=txt;if(!isTT)lastActionOpts=(opts&&opts.silent)?{silent:true,rollTag:opts.rollTag||null}:null;/* #329: Retry must not turn an engine continuation into the player's words (the #76 literal stays intact) */
+  if(!(opts&&opts.silent)&&!(opts&&opts.custodyReask)/* #900: the line is already on the page */&&!_mpResolve&&!(opts&&opts.replaceRefusal))addMsg(isTT?"tabletalk":"player",isTT?"[Table Talk] "+escHtml(txt):escHtml(txt));/* U3: a refused turn's line is already on screen *//* escape player input into the DOM (audit E11); a resolved round already displayed its per-PC lines */
   // #28 (v1.670): the player transcript write moved INTO commitGmTurn (logPlayer below) — an
   // action reaches the permanent record only once its answer commits, so failed calls can no
   // longer strand orphan player lines. The same-text retry dedup guard that lived here is dead
@@ -3212,6 +3212,7 @@ async function sendAction(override,opts){
     var apiTxt=txt,_audioScope=audioRequestScope();
     if(!isTT&&!(opts&&opts.silent)&&typeof villageReturnObserve==="function")villageReturnObserve(Date.now());/* #6 C1: a return after a real absence arms the greeting before the notes build (same TT/silent guard as the notes) */
     if(!isTT&&!(opts&&opts.silent)){var _latchSnap=snapshotNoteLatches();/* #151: capture BEFORE the builders stamp/consume — the catch restores when the turn dies pre-commit */var _en=buildEngineNotes();if(_en)apiTxt=_en+"\n\n"+txt;}/* v1.255: the engine-notes registry (quest escalation + condition audit; adding a check = a NOTE_BUILDERS entry) */
+    if(!isTT&&opts&&opts.custodyReask)apiTxt=custodyReaskNote(opts.custodyReask)+"\n\n"+apiTxt;/* #900: the second ask says why the first reply was not filed - a roll's reply too, which builds no other note */
     _tSent=Date.now();_hid0=(typeof document!=="undefined"&&document.hidden)?1:0;
     if(typeof erCrumb==="function")erCrumb("turn-start","t"+worldState.turn+(isTT?" tt":"")+((opts&&opts.silent)?" sil":"")+" "+String(apiTxt).length+"ch bg"+_hid0);/* pre-increment turn — commitGmTurn's "turn" crumb carries the post-increment one, so the pair brackets the request */
     // #76: TT sends noHistory — the narrative sessionLog is what used to overpower the
@@ -3307,6 +3308,15 @@ async function sendAction(override,opts){
     if(_rfPair&&!_rfLogged){sessionLog.push(_rfPair[0],_rfPair[1]);_rfLogged=true;}/* U3: the refused exchange goes back — the turn keeps its place in the history */
     if(typeof atlasDiscoveryDiscard==="function"&&atlasDiscoveryDiscard(e,_committed?null:_mapTurnContext)){busy=false;document.getElementById("sendbtn").disabled=false;return;}
     if(!_committed&&typeof _latchSnap!=="undefined"&&_latchSnap&&typeof restoreNoteLatches==="function"){restoreNoteLatches(_latchSnap);if(typeof noteLogDiscard==="function")noteLogDiscard();}/* #309 *//* #151: the request never committed — un-burn every audit/nudge latch the builders stamped composing it, so the same audit fires again next turn instead of silently skipping its cooldown window */
+    /* #900 (owner 2026-12-23): a reply whose item change the checks refuse is negated whole and the GM is asked again ONCE for
+       the same action, the roll included (inventory.js, custodyReaskDue). Nothing landed: the commit throws before its tags. */
+    if(custodyReaskDue(e,{committed:_committed,isTT:isTT,asked:!!(opts&&opts.custodyReask)})){
+      if(typeof console!=="undefined")console.warn("[items] #900 "+e.message+" - the reply is negated and the GM is asked again once");
+      if(typeof erCrumb==="function")erCrumb("turn-item-reask",String(e.message).slice(0,40));
+      busy=false;
+      return sendAction(txt,Object.assign({},opts||{},{custodyReask:String(e.message),mpBypass:true}));
+    }
+    if(e&&e.custody&&opts&&opts.custodyReask&&typeof console!=="undefined")console.warn("[items] #900 refused again: "+e.message+" - the turn is negated");
     var _hid1=(typeof document!=="undefined"&&document.hidden)?1:0;
     if(typeof erCrumb==="function")erCrumb("turn-fail",(_tSent?(Date.now()-_tSent)+"ms":"pre-send")+(_committed?" post":" pre")+" bg"+_hid0+_hid1+" "+String((e&&e.message)||"?").slice(0,28));/* survives a page kill via the crumb ring, unlike the report below */
     // B16: ctx:"turn" alone could not tell a Story turn from a Table Talk question from a silent
@@ -3318,7 +3328,7 @@ async function sendAction(override,opts){
     if(_committed){addMsg("system","Turn applied, but a display step failed: "+e.message);if(typeof carNotify==="function")carNotify("say","The turn was applied, but it could not be shown.");}/* audit 2026-11-19, V1: "error" arms tap-to-retry in the car — the tap sent the same action again, over state that had already landed; "say" (owner 2026-11-19) speaks it and arms nothing *//* no Retry — the mutation already landed (E82) */
     else{if(!_mpResolve&&!(opts&&opts.silent)&&!_rfPair/* U3: the action is not put back to be sent as a NEW turn — the refused turn stands and can be re-rolled again */){_restored=restoreFailedInput(inp,txt);if(!isTT)savePendingAction(txt);/* #14: survive a page kill too — story turns only (a TT question restored into the story box would cross channels) */}
       if(!isTT&&opts&&opts.silent&&opts.rollTag&&!_rfPair&&typeof savePendingRoll==="function")savePendingRoll(txt,opts.rollTag);/* audit 2026-11-19, U7: a roll that did not get through survives a reload too */
-      var em=addMsg(isTT?"tabletalk":"system","GM error: "+e.message);if(typeof carNotify==="function")carNotify(isTT?"warn":"error",isTT?"Question failed":"Turn failed — tap to retry");/* V1: a failed Table Talk question armed a retry of the last STORY action */var _retryFn=isTT?function(){sendAction(txt,{ttRetry:true});}:function(){retryLast();};if(_rfPair)_retryFn=function(){rerollLast();};/* U3: a failed replacement is retried as the re-roll it was, never as a new turn */if(_attachGMErrorUI(em,_retryFn,e.message)){busy=false;document.getElementById("sendbtn").disabled=false;return;}}
+      var em=addMsg(isTT?"tabletalk":"system",(e&&e.custody&&!isTT)?custodyRefusalLine(e.message)/* #900: the player's line, never the engine's words */:"GM error: "+e.message);if(typeof carNotify==="function")carNotify(isTT?"warn":"error",isTT?"Question failed":"Turn failed — tap to retry");/* V1: a failed Table Talk question armed a retry of the last STORY action */var _retryFn=isTT?function(){sendAction(txt,{ttRetry:true});}:function(){retryLast();};if(_rfPair)_retryFn=function(){rerollLast();};/* U3: a failed replacement is retried as the re-roll it was, never as a new turn */if(_attachGMErrorUI(em,_retryFn,e.message)){busy=false;document.getElementById("sendbtn").disabled=false;return;}}
   }
   busy=false;document.getElementById("sendbtn").disabled=false;if(typeof focusStoryBox==="function")focusStoryBox();/* #481 F3: yields while a dialog is open (ui-shell.js) */
   // A non-empty box here normally means STT heard something WHILE the turn was in flight. Since

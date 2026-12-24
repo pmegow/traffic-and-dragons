@@ -1,0 +1,107 @@
+// dev/sabotage-900-custody-reask.js — proves the #900 guards guard: a reply whose item change the checks refuse is negated
+// whole, the GM is asked again once for the same action (the roll included) with the reason in an engine note, and a second
+// refusal leaves the turn un-played under one plain line. Each clause plants one regression; the NAMED case of
+// dev/tests-900-custody-reask.js must then fail (each clause runs its own case: the group's `only:`). A mutation that changes
+// no bytes is a hard failure.
+//   node dev/sabotage-900-custody-reask.js
+var sabotage = require("./sabotage.js");
+var SUITE = ["node", ["dev/tests-900-custody-reask.js"]], P = "FAIL #900 ";
+var R1 = P + "R1: a refused item change is asked again once", R2 = P + "R2: a second refusal negates the turn", R3 = P + "R3: the roll rides the second request",
+  R4 = P + "R4: when to ask again", R5 = P + "R5: the note is the engine's", R6 = P + "R6: the player's line", R7 = P + "R7: the player's own no", R8 = P + "R8: the second ask is a whole new request";
+var rc = 0;
+
+rc |= sabotage.prove({ file: "inventory.js", command: SUITE, only: P, cases: [
+  { label: "the game asks again without end (a second refusal is asked a third time)",
+    find: "return !!(e&&e.custody&&!e.declined&&!o.committed&&!o.isTT&&!o.asked);",
+    replace: "return !!(e&&e.custody&&!e.declined&&!o.committed&&!o.isTT);",
+    mustFail: R4 },
+  { label: "the player's own no at the exchange is asked of the GM again",
+    find: "return !!(e&&e.custody&&!e.declined&&!o.committed&&!o.isTT&&!o.asked);",
+    replace: "return !!(e&&e.custody&&!o.committed&&!o.isTT&&!o.asked);",
+    mustFail: R7 },
+  { label: "a turn whose tags landed is asked again (its changes would land twice)",
+    find: "return !!(e&&e.custody&&!e.declined&&!o.committed&&!o.isTT&&!o.asked);",
+    replace: "return !!(e&&e.custody&&!e.declined&&!o.isTT&&!o.asked);",
+    mustFail: R4 },
+  { label: "any failed turn is asked again as an item refusal (a network failure doubles its request)",
+    find: "return !!(e&&e.custody&&!e.declined&&!o.committed&&!o.isTT&&!o.asked);",
+    replace: "return !!(e&&!e.declined&&!o.committed&&!o.isTT&&!o.asked);",
+    mustFail: R4 },
+  { label: "the player's no is not marked on the refusal",
+    find: "if(declined)err.declined=true;",
+    replace: "",
+    mustFail: R4 },
+  { label: "the reason carries a bracket into the note (a tag rides the engine's own words)",
+    find: "replace(/^Item change refused:\\s*/,\"\").replace(/[\\[\\]]/g,\"\")",
+    replace: "replace(/^Item change refused:\\s*/,\"\")",
+    mustFail: R5 },
+  { label: "the reason is not cut (a long name fills the prompt)",
+    find: ".trim().slice(0,CUSTODY_REASK_REASON_MAX);",
+    replace: ".trim();",
+    mustFail: R5 },
+  { label: "the note does not tell the GM what to do when the item is not held",
+    find: "When the character does not hold the item the action needs, narrate that they do not have it and change no item. ",
+    replace: "",
+    mustFail: R5 },
+  { label: "an unlisted reason is shown to the player in the engine's words",
+    find: "return \"The story could not settle who holds what. Nothing happened. Try something else, or ask again.\";",
+    replace: "return msg;",
+    mustFail: R6 },
+  { label: "a bare item reference is named to the player",
+    find: "/[\\[\\]|]/.test(s)||/^I[0-9]+$/i.test(s)||s.length>60",
+    replace: "/[\\[\\]|]/.test(s)||s.length>60",
+    mustFail: R6 },
+  { label: "a tag in an item's name reaches the player's line",
+    find: "/[\\[\\]|]/.test(s)||/^I[0-9]+$/i.test(s)||s.length>60",
+    replace: "/^I[0-9]+$/i.test(s)||s.length>60",
+    mustFail: R6 },
+  { label: "a companion's missing item is said to be the hero's",
+    find: "(/^(?:hero|you)$/i.test(who)?\"You possess no \":who+\" holds no \")",
+    replace: "(\"You possess no \")",
+    mustFail: R6 }
+] });
+
+rc |= sabotage.prove({ file: "game.js", command: SUITE, only: P, cases: [
+  { label: "a refused item change is not asked again (the reply is thrown away and the player must retry by hand)",
+    find: "if(custodyReaskDue(e,{committed:_committed,isTT:isTT,asked:!!(opts&&opts.custodyReask)})){",
+    replace: "if(false){",
+    mustFail: R1 },
+  { label: "the second ask does not know it is the second (a refusal is asked again without end)",
+    find: "if(custodyReaskDue(e,{committed:_committed,isTT:isTT,asked:!!(opts&&opts.custodyReask)})){",
+    replace: "if(custodyReaskDue(e,{committed:_committed,isTT:isTT,asked:!!(opts&&opts.custodyReasked)})){",
+    mustFail: R2 },
+  { label: "the second ask carries no note (the GM writes the same reply again)",
+    find: "if(!isTT&&opts&&opts.custodyReask)apiTxt=custodyReaskNote(opts.custodyReask)+\"\\n\\n\"+apiTxt;",
+    replace: "",
+    mustFail: R1 },
+  { label: "the second ask drops the roll (a won roll is sent as the player's words)",
+    find: "return sendAction(txt,Object.assign({},opts||{},{custodyReask:String(e.message),mpBypass:true}));",
+    replace: "return sendAction(txt,{custodyReask:String(e.message),mpBypass:true});",
+    mustFail: R3 },
+  { label: "the second ask prints the player's line a second time",
+    find: "&&!(opts&&opts.custodyReask)/* #900: the line is already on the page */",
+    replace: "",
+    mustFail: R1 },
+  { label: "the second ask wipes what the player typed meanwhile",
+    find: "busy=true;if(!(opts&&opts.custodyReask))inp.value=\"\";",
+    replace: "busy=true;inp.value=\"\";",
+    mustFail: R8 },
+  { label: "a negated turn shows the engine's own words",
+    find: "(e&&e.custody&&!isTT)?custodyRefusalLine(e.message)/* #900: the player's line, never the engine's words */:\"GM error: \"+e.message",
+    replace: "\"GM error: \"+e.message",
+    mustFail: R2 },
+  { label: "the reason of a negated turn is nowhere on the console",
+    find: "if(e&&e.custody&&opts&&opts.custodyReask&&typeof console!==\"undefined\")console.warn(\"[items] #900 refused again: \"+e.message+\" - the turn is negated\");",
+    replace: "",
+    mustFail: R2 },
+  { label: "the player's Revise at the exchange is asked of the GM again",
+    find: "if(!accept)custodyRefuse(true);",
+    replace: "if(!accept)custodyRefuse();",
+    mustFail: R4 },
+  { label: "a choice that outlived its turn is asked of the GM again",
+    find: "if(!current)custodyRefuse(true);",
+    replace: "if(!current)custodyRefuse();",
+    mustFail: R4 }
+] });
+
+process.exit(rc ? 1 : 0);

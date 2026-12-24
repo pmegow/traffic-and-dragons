@@ -208,6 +208,7 @@ var SUITES = [
   "dev/tests-audit-voice.js",
   "dev/tests-dedup-b.js",
   "dev/tests-modal-shell.js",
+  "dev/tests-900-custody-reask.js",/* #900: a reply whose item change is refused is negated whole and the GM is asked again once, the roll included */
   "dev/tests-docs-only.js",/* a documentation-only commit skips the engine suite in the hook, and only such a commit; any doubt runs it */
   "dev/tests-806-module-map.js",/* #806 step 1: a module's map, the format, the checker and the approval key; a blueprint carrying one changes nothing in the game */
   "dev/tests-806-module-map-draft.js",/* #806 step 4: the draft of a module's map, the request and the reading of a model's reply; the three recorded replies */

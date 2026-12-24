@@ -649,9 +649,37 @@ function custodyAssessment(text,action,kind){
   if(!blocked&&kind==="story"&&worldState.itemRegistry)itemLegacyQuestions(text,pending,ask);
   return {ask:ask,blocked:blocked,changes:text.match(/\[(?:GOLD|(?:COMPANION_)?ITEM_LOST):[^\]]+\]/g)||[]};
 }
-function custodyRefuse(){
+function custodyRefuse(declined){
   var err=new Error("The exchange was left unapplied. Retry or say what to take and what to leave.");
-  err.custody=true;err.storyReview=true;console.warn("[inventory] "+err.message);throw err;
+  err.custody=true;err.storyReview=true;if(declined)err.declined=true;/* #900: the player's own no is never asked of the GM again */console.warn("[inventory] "+err.message);throw err;
+}
+/* #900 (owner 2026-12-23): A REPLY WHOSE ITEM CHANGE THE CHECKS REFUSE IS NEGATED WHOLE. Nothing of it is filed and nothing of
+   it is read to guess what may stay (three builds that tried failed their reviews: the handlers each read a reply their own
+   way). The game asks the GM again ONCE for the same action, the roll included, with the reason in an engine note; a second
+   refusal leaves the turn un-played and the player reads one line. The checks themselves are unchanged. */
+var CUSTODY_REASK_REASON_MAX=200;
+/* THE test of when the game asks again: a refused item change (never the player's own no), before any tag landed, once. */
+function custodyReaskDue(e,o){o=o||{};return !!(e&&e.custody&&!e.declined&&!o.committed&&!o.isTT&&!o.asked);}
+/* The reason as plain words: no bracket (a reason quotes the reply's own names, and a tag must not ride the note), one line, cut. */
+function custodyReasonWords(message){
+  return String(message==null?"":message).replace(/^Item change refused:\s*/,"").replace(/[\[\]]/g,"").replace(/\s+/g," ").trim().slice(0,CUSTODY_REASK_REASON_MAX);
+}
+function custodyReaskNote(message){
+  return "[ENGINE NOTE \u2014 ITEM CHANGE NOT FILED (not a player action): your previous draft of this reply was discarded and nothing of it happened; the player never saw it. The game could not file an item change it stated: "+custodyReasonWords(message)+". Write the reply again for the same action. Change an item only when the ITEMS register shows it with the holder you name, and name it by its reference. When the character does not hold the item the action needs, narrate that they do not have it and change no item. Do not mention this note.]";
+}
+/* What the player reads when the second reply is refused too. One row per reason the player can act on; anything else gets
+   the plain line. The engine's own words (a reference, a tag, the error's label) never show: the reason is on the console. */
+var CUSTODY_REFUSAL_LINES=[
+  {re:/^The exchange was left unapplied\./,line:function(m,msg){return msg;}},
+  {re:/^Item change refused: missing (.+) with (.+)$/,line:function(m){
+    var what=custodyLineName(m[1]),who=custodyLineName(m[2]);if(!what||!who)return null;
+    return (/^(?:hero|you)$/i.test(who)?"You possess no ":who+" holds no ")+what+". Nothing happened. Try something else.";}}
+];
+function custodyLineName(s){s=String(s||"").trim();return (/[\[\]|]/.test(s)||/^I[0-9]+$/i.test(s)||s.length>60)?"":s;}
+function custodyRefusalLine(message){
+  var msg=String(message==null?"":message),i,m,out;
+  for(i=0;i<CUSTODY_REFUSAL_LINES.length;i++){m=CUSTODY_REFUSAL_LINES[i].re.exec(msg);if(m){out=CUSTODY_REFUSAL_LINES[i].line(m,msg);if(out)return out;}}
+  return "The story could not settle who holds what. Nothing happened. Try something else, or ask again.";
 }
 function reviewCustody(raw,playerTxt,kind,decide,receipt){
   if(/\[ITEM_OP\b/.test(raw)&&kind!=="story")custodyRefuse();
