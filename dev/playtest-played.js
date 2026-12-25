@@ -23,6 +23,35 @@
       finally { window.__sw.calls.push({ label: window.__sw.label, t: t0, ms: Date.now() - t0, kind: k, ok: ok, err: msg, turn: worldState ? worldState.turn : null }); }
     };
   }
+  // Row 905: a reply the item checks refuse is never committed, so the corpus's raw replies do not hold it. Every turn reply is
+  // remembered until the next one, and each "[items] #900" console line (the refusal and its reason) files that draft with
+  // the action sent and what every sheet held. __swDump carries them as `refusals`.
+  if (!window.__swDrafts) {
+    window.__swDrafts = true;
+    window.__sw.refusals = window.__sw.refusals || [];
+    var _cg2 = callGM;
+    window.callGM = async function () {
+      var k = (arguments[4] && arguments[4].kind) || "turn", r = await _cg2.apply(this, arguments);
+      if (k === "turn") { try { window.__sw.lastDraft = { t: Date.now(), text: typeof r === "string" ? r : JSON.stringify(r), user: String(arguments[0] == null ? "" : (typeof arguments[0] === "string" ? arguments[0] : JSON.stringify(arguments[0]))).slice(0, 1500) }; } catch (e) {} }
+      return r;
+    };
+    if (typeof console !== "undefined" && console.warn) {
+      var _cw = console.warn;
+      console.warn = function () {
+        try {
+          var s = Array.prototype.slice.call(arguments).map(String).join(" ");
+          if (s.indexOf("[items] #900") === 0) {
+            var S = window.__sw, w = worldState, d = S.lastDraft || {};
+            var held = function (who, inv) { return who + ": " + (inv || []).map(function (i) { return (i.instance && i.instance.ref ? i.instance.ref + " " : "") + i.name + (i.qty > 1 ? " x" + i.qty : "") + (i.equipped ? " (worn)" : ""); }).join("; "); };
+            S.refusals.push({ label: S.label, t: Date.now(), turn: w ? w.turn : null, line: s.slice(0, 500), action: S.pendingAct ? S.pendingAct.text : null, kind: S.pendingAct ? S.pendingAct.kind : null, draft: d.text || null, sent: d.user || null,
+              held: w ? [held("hero", w.character.inventory)].concat((w.npcs || []).filter(function (n) { return n.partyMember && n.charSheet; }).map(function (n) { return held(n.name, n.charSheet.inventory); })) : [],
+              place: w ? w.world.location : null, gold: w ? w.character.gold : null });
+          }
+        } catch (e) {}
+        return _cw.apply(console, arguments);
+      };
+    }
+  }
   function vis(e) { if (!e) return false; var r = e.getBoundingClientRect(), s = getComputedStyle(e); return r.width > 0 && r.height > 0 && s.display !== "none" && s.visibility !== "hidden"; }
   function btns(root) { return Array.prototype.slice.call(root.querySelectorAll("button")).filter(function (b) { return vis(b) && !b.disabled; }); }
   function openChoice() { var cc = document.querySelectorAll("#story-narrative .custody-choice"), c = cc[cc.length - 1]; if (!c || !btns(c).length) return null; return c; }
@@ -114,6 +143,6 @@
   window.__swEnd = function () { var w = worldState; if (busy) return "refused: a turn is in flight"; if (campaignEnded()) return "already ended: " + w.ended.cause + (w.denouementOwed ? " (epilogue still being written)" : " (epilogue written)"); if (!w.spineComplete) return "refused: the tale is not told yet"; var r = endingDecide("write"); return "ending asked: " + JSON.stringify(r); };
   window.__swEpilogue = function () { var w = worldState; return { ended: w.ended || null, owed: !!w.denouementOwed, busy: !!busy }; };
   window.__swStatus = function () { var S = window.__sw, w = worldState, sk = w && w.skeleton; return { label: S.label, turn: w && w.turn, log: __pt.log.length, errors: __pt.errors.length, busy: busy, acts: sk && sk.acts ? sk.acts.map(function (a) { return a.status; }).join(",") : null, spine: !!(w && w.spineComplete), ended: (w && w.ended) || null, loc: w && w.world.location, usageCalls: S.usage.filter(function (u) { return u.label === S.label; }).length, failedCalls: S.calls.filter(function (c) { return c.label === S.label && !c.ok; }).slice(-3) }; };
-  window.__swDump = function () { var S = window.__sw; return JSON.stringify({ SWDUMP: 1, label: S.label, ver: APP_VERSION, model: providerModels[activeProvider] || PROVIDERS[activeProvider].defaultModel, provider: activeProvider, thinking: thinkingLevelFor(PROVIDERS[activeProvider], "turn"), run: __pt.run, log: __pt.log, errors: __pt.errors, raw: __pt.raw, clicks: S.clicks || [], usage: S.usage.filter(function (u) { return u.label === S.label; }), calls: S.calls.filter(function (u) { return u.label === S.label; }), final: { turn: worldState.turn, ended: worldState.ended || null, spineComplete: worldState.spineComplete || null, acts: (worldState.skeleton && worldState.skeleton.acts || []).map(function (a) { return { title: a.title, status: a.status, arcs: (a.arcs || []).map(function (r) { return r.status; }) }; }), quests: (worldState.questLog || []).map(function (q) { return q.title + " [" + q.status + "]"; }), usage: worldState.usage || null } }); };
+  window.__swDump = function () { var S = window.__sw; return JSON.stringify({ SWDUMP: 1, label: S.label, ver: APP_VERSION, model: providerModels[activeProvider] || PROVIDERS[activeProvider].defaultModel, provider: activeProvider, thinking: thinkingLevelFor(PROVIDERS[activeProvider], "turn"), run: __pt.run, log: __pt.log, errors: __pt.errors, raw: __pt.raw, clicks: S.clicks || [], refusals: (S.refusals || []).filter(function (u) { return u.label === S.label; }), usage: S.usage.filter(function (u) { return u.label === S.label; }), calls: S.calls.filter(function (u) { return u.label === S.label; }), final: { turn: worldState.turn, ended: worldState.ended || null, spineComplete: worldState.spineComplete || null, acts: (worldState.skeleton && worldState.skeleton.acts || []).map(function (a) { return { title: a.title, status: a.status, arcs: (a.arcs || []).map(function (r) { return r.status; }) }; }), quests: (worldState.questLog || []).map(function (q) { return q.title + " [" + q.status + "]"; }), usage: worldState.usage || null } }); };
   return "played driver installed";
 })();
