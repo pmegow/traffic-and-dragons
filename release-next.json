@@ -1,6 +1,8 @@
 {
-  "version": "v1.1611",
+  "version": "v1.1612",
   "actions": [
+    "Giving, throwing, eating or using up an item is no longer refused for how you worded it.",
+    "Before a one-of-a-kind item leaves your party for good, the game now asks you.",
     "When the game cannot file an item change, it now asks the storyteller again by itself and keeps your roll.",
     "A reminder about a used-up item no longer blocks every reply after a fight.",
     "Claude Sonnet 5.6 replaces Sonnet 5 as the Claude storyteller. Gemini 3.8 Flash stays the default.",

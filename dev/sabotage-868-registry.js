@@ -16,9 +16,7 @@ process.exitCode = sabotage.prove({
     { label: "a paid purchase consumes the player's existing stash",
       find: "var local=!paid[block]&&place&&place.rows.some", replace: "var local=place&&place.rows.some",
       mustFail: "#868 registered stock cannot pay a purchase" },
-    { label: "an inspection can rename a copy",
-      find: 'f[0]==="update"&&f[3]==="name"&&', replace: 'false&&',
-      mustFail: "#868 an unauthorized, repeated or different object" },
+    /* #905 (owner 2026-12-24): the clause "an inspection can rename a copy" left with the wording check it mutated. */
     { label: "a partial transfer duplicates the source identity",
       find: "if(!moving.instance.uuid&&commit)itemAssign(reg,moving.instance);",
       replace: "moving.instance.uuid=a.uuid;moving.instance.ref=a.ref;",

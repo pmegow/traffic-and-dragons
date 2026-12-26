@@ -221,7 +221,7 @@ function itemDisplayCharge(row){
   return a&&a.kind==="device"&&itemDetails(row).identified?" · "+a.charges+"/"+a.maxCharges+" charges":"";
 }
 function itemPromptRules(){
-  return "\nITEM IDENTITIES: For registered items these instructions supersede older name-only examples. Use one ITEM_OP per listed reference, never invent a reference. [ITEM_OP:move|I17|hero|Hilde] hands over the object and unequips it. [ITEM_OP:move|I17|Hilde|hero|2] transfers two stack charges. Use exact holder names, hero for the player, here for the current mapped place. Only move to or from here without a change of scene. Use a present named NPC for a witnessed handoff. Do not repeat the move with gain, loss, location or equipment tags. Showing, inspecting or keeping an item is no change. [ITEM_OP:update|I17|hero|equipped|on] equips it, off removes it. [ITEM_OP:use|I17|1] spends a charge. Refill only with an actual listed source, e.g. [ITEM_OP:recharge|I17|2|water] or magic. Rest is automatic. Unit value is catalog information, never a payment. [ITEM_OP:create|hero|Travel rations|3] only for newly acquired goods, never a loan, return or existing copy. [ITEM_OP:destroy|I17|hero|1] removes one sold or destroyed unit. Include GOLD for the actual trade in the same block. [ITEM_OP:update|I17|hero|name|Rain stone] renames a copy. Use update|I17|hero|owner|hero only for a confirmed gift from the previous owner to the current holder. Do not combine ITEM_OP with rest or canon transactions. For ITEM_DEF include description=visible appearance, magical=true or false only when established, weight=known pounds per unit if known, and effect=mechanics separately. Never disclose unidentified powers. For ITEM_DEF uses describe a device as N/day, N charges (water), N charges (magic) or N uses.\n";
+  return "\nITEM IDENTITIES: For registered items these instructions supersede older name-only examples. Use one ITEM_OP per listed reference, never invent a reference. [ITEM_OP:move|I17|hero|Hilde] hands over the object and unequips it. [ITEM_OP:move|I17|Hilde|hero|2] transfers two stack charges. Use exact holder names, hero for the player, here for the current mapped place. Only move to or from here without a change of scene. Use a present named NPC for a witnessed handoff. Do not repeat the move with gain, loss, location or equipment tags. Showing, inspecting or keeping an item is no change. [ITEM_OP:update|I17|hero|equipped|on] equips it, off removes it. [ITEM_OP:use|I17|1] spends a charge; an item with no charges that is used up is destroyed, not used. Refill only with an actual listed source, e.g. [ITEM_OP:recharge|I17|2|water] or magic. Rest is automatic. Unit value is catalog information, never a payment. [ITEM_OP:create|hero|Travel rations|3] only for newly acquired goods, never a loan, return or existing copy. [ITEM_OP:destroy|I17|hero|1] removes one sold or destroyed unit. Include GOLD for the actual trade in the same block. [ITEM_OP:update|I17|hero|name|Rain stone] renames a copy. Use update|I17|hero|owner|hero only for a confirmed gift from the previous owner to the current holder. Do not combine ITEM_OP with rest or canon transactions. For ITEM_DEF include description=visible appearance, magical=true or false only when established, weight=known pounds per unit if known, and effect=mechanics separately. Never disclose unidentified powers. For ITEM_DEF uses describe a device as N/day, N charges (water), N charges (magic) or N uses.\n";
 }
 function itemPromptRegister(ws){
   var lines=[];
@@ -307,9 +307,18 @@ function itemLabel(name){
   if(typeof name!=="string"||!name.trim()||/[\[\]|\x00-\x1f]|^I[0-9]+$|\s+x[+-]?\d+$/i.test(name))itemIssue("invalid item name");
   return name.trim();
 }
+/* #905: of several single copies with one name and one holder that nothing tells apart, a name means the oldest one not worn.
+   Stacks, and copies that differ (charges, owner, condition, notes), stay ambiguous: null. */
+function itemSameCopy(index,keys){
+  var loose=keys.filter(function(k){return !index[k].equipped;}),pool=loose.length?loose:keys;
+  function mark(k){var e=index[k];return JSON.stringify([e.kind,e.charges,e.maxCharges,e.owner,e.identified,e.condition,e.provenance,e.questRef,e.customNotes,e.properties||{}]);}
+  if(!pool.length||pool.some(function(k){return index[k].kind==="stack"||mark(k)!==mark(pool[0]);}))return null;
+  return pool.slice().sort(function(a,b){return +a.slice(1)-+b.slice(1);})[0];
+}
 function itemResolve(index,who,name){
   var holder=who==="here"?"location "+currentNodeKey():who;
   var hits=Object.keys(index).filter(function(k){return index[k].holder===holder&&itemKey(index[k].name)===itemKey(name);});
+  if(hits.length>1){var one=itemSameCopy(index,hits);if(one)hits=[one];}
   if(hits.length!==1)itemIssue((hits.length?"ambiguous ":"missing ")+name+" with "+who);
   return hits[0];
 }
@@ -383,7 +392,15 @@ function itemBatch(ws,bodies,commit,receipt){
   function use(e,f){
     if(f.length!==3)itemIssue("expected an amount");
     var a=e.row.instance,n=amount(f[2]);
-    if(a.kind==="object"||a.charges<n)itemIssue("insufficient charges on "+e.row.name);
+    if(a.kind==="object"){
+      /* #905: a single object has no charges. One the catalog NOW calls consumed (a vial of salve filed before its
+         definition said so) is used up by one use, and the story door puts that to the player first (itemLossAsks). Any
+         other object cannot be used up: a pole used to vault a ditch is still a pole. */
+      if(n!==1||itemProfile(e.row.name,1).kind!=="stack")itemIssue(e.row.name+" has no charges to spend (an item that is used up is destroyed, not used)");
+      e.source.rows.splice(e.pos,1);
+      return e.row.name+" used up";
+    }
+    if(a.charges<n)itemIssue("insufficient charges on "+e.row.name);
     a.charges-=n;
     if(a.kind==="stack"){
       if(a.charges)e.row.qty=a.charges;
@@ -469,8 +486,13 @@ function itemBatch(ws,bodies,commit,receipt){
     var f=itemFields(body),found=null;
     if(f[0]==="create"){log.push(create(null,f,body));return;}
     if(!Object.prototype.hasOwnProperty.call(actions,f[0])||!/^I[1-9]\d*$/.test(f[1]))itemIssue("invalid item operation");
-    if(seen[f[1]])itemIssue("duplicate operation for "+f[1]);
-    seen[f[1]]=true;
+    /* #905: a reply may MOVE one item more than once (taken back, then handed on; a stack shared between two people). The
+       moves run in the order told and each is checked against where the item then is. A move to the holder it is already
+       with is no operation. Anything else twice for one item is still refused: a second spend or loss is the same event
+       told in two tags, and two settings that disagree have no order (#868, #893). */
+    var moving=f[0]==="move",still=moving&&f[2]===f[3];
+    if(seen[f[1]]&&!still&&!(moving&&seen[f[1]]==="move"))itemIssue("duplicate operation for "+f[1]);
+    if(!still)seen[f[1]]=moving?"move":"set";
     sheets.forEach(function(s){
       s.rows.forEach(function(r,i){if(r.instance&&r.instance.ref===f[1])found={source:s,pos:i,row:r};});
     });
@@ -535,6 +557,7 @@ function itemCanonicalText(ws,text,pairAll){
       named=keys.filter(function(k){return said.some(function(q){return q[1]===k&&q[2]===who&&q[4]===state;});});
       if(named.length===1)keys=named;
     }
+    if(keys.length>1&&!state){var one=itemSameCopy(idx,keys);if(one)keys=[one];}
     if(keys.length>1)itemIssue("ambiguous item "+name+" with "+who);
     return keys.length===1?keys[0]:null;
   }
@@ -629,7 +652,7 @@ function itemStoryPlan(ws,text){
   if(/\[CANON_TXN_(?:BEGIN|END)\b/.test(text))return null;
   text=itemCanonicalText(ws,text,true);
   var idx=itemRegistryIndex(ws),place=itemHere(ws),ops=[],payments=[],trade=[],spans=tagBlockSpans(text);
-  var paid=keyedDict();
+  var paid=keyedDict(),lastMove="",lastEnd=-1;
   text.replace(/\[GOLD:\s*-\d[^\]]*\]/g,function(tag,at){paid[tagBlockIndex(spans,at)]=true;return tag;});
   var changing=/\[(?:LOCATION|SUBLOCATION|SUBLOCATION_LEAVE)\b/.test(text);
   var rest=text.replace(/\[(ITEM_OP|(?:COMPANION_)?ITEM_(?:GAINED|LOST|RENAMED)|LOCATION_ITEM|GOLD):([^\[\]]+)\]/g,function(tag,key,body,at){
@@ -641,6 +664,12 @@ function itemStoryPlan(ws,text){
     }
     if(key==="ITEM_OP"){
       op.fields=itemFields(body);
+      /* #905: the same move written twice with nothing between the two tags is one move (#893's rule: a tag repeated by
+         mistake). A move told again after prose or another tag is a second move: there and back and there again is three. */
+      var told=op.fields[0]==="move"?op.fields.join("|"):"";
+      var again=told&&told===lastMove&&!/\S/.test(text.slice(lastEnd,at));
+      lastMove=told;lastEnd=at+tag.length;
+      if(again)return "";
       if(f[0]==="move"&&(f[2]==="here"||f[3]==="here")&&changing)itemIssue("choose the place before moving items");
     }else{
       var companion=key.indexOf("COMPANION_")===0,who=companion?f.shift():"hero";
@@ -665,6 +694,7 @@ function itemStoryPlan(ws,text){
   });
   if(/\[(?:ITEM_OP|(?:COMPANION_)?ITEM_(?:GAINED|LOST|RENAMED)|LOCATION_ITEM|EQUIPPED|WORN|GOLD)\b/.test(rest))itemIssue("incomplete or unresolved item operation");
   trade.forEach(function(t){
+    if(t.cp<0)return;/* #905: coin spent is a fact the purse settles (itemBatch); it needs no goods beside it - a toll, a bribe, a gift */
     if(!ops.some(function(o){
       var f=o.fields;
       return o.block===t.block&&t.block>=0&&(f[0]==="create"&&f[1]==="hero"||t.cp>0&&f[0]==="destroy"&&f[2]==="hero");
@@ -686,6 +716,7 @@ function itemLandStory(ws,text,R){
   var packs=keyedDict();
   itemHolders(ws).forEach(function(h){packs[h.name]=h.sheet.inventory||[];});
   var log=itemBatch(ws,plan.ops,true,R),losses=[];
+
   plan.ops.forEach(function(op,i){
     var f=op.fields,old=plan.index[f[1]];
     if(f[0]==="create"&&!op.map){
@@ -739,32 +770,36 @@ function itemLegacyQuestions(text,pending,ask){
     if(n)ask.push(q.base+" · carried "+n+" → "+Math.max(0,n-q.n)+". Confirm the additional loss?");
   }
 }
-function itemHandoffEvidence(ws,f,intent,prose,gain,text){
-  var away=f[2]==="here"||f[3]==="here";
-  var taking=/\b(?:take|accept|collect|retrieve|recover|pick up|bring back|borrow|receive|gather)\b/i;
-  var giving=/\b(?:give|pass|return|hand|offer|lend|deliver|transfer|send|leave|put|place|drop|set|stash|store|stow|hide|deposit)\b/i;
-  var declined=/\b(?:without (?:taking|returning|leaving|giving|placing|dropping|handing|accepting)|(?:never|don't|do not|refuse to|won't) (?:take|give|move|leave|return|hand|accept|drop|put|place|stash|surrender))\b/i;
-  if(declined.test(intent))itemIssue("you declined that handoff");
-  if(away){
-    if(!(f[2]==="here"?taking:giving).test(intent))itemIssue("no placement or pickup requested");
-    return;
-  }
-  [2,3].forEach(function(pos){
-    var name=f[pos],n=name==="hero"?null:wsNpcByName(name);
-    if(!n||n.partyMember)return;
-    var mem=memory&&memory.npcs&&ownValue(memory.npcs,name);
-    var who=name.split(" (")[0].toLowerCase(),said=prose.toLowerCase();
-    var named=" "+intent.toLowerCase().replace(/[^a-z0-9\u00c0-\uffff]+/g," ")+" ";
-    var recipient=who.split(/[^a-z0-9\u00c0-\uffff]+/).some(function(w){
-      return w.length>1&&!/^(?:king|queen|the|prince|princess|captain|lord|lady|sir|of)$/.test(w)&&named.indexOf(" "+w+" ")>=0;
-    });
-    if(!recipient)itemIssue("the handoff does not name "+name);
-    if(mem&&mem.lastSeenAt&&mem.lastSeenAt!==currentNodeKey()||said.indexOf(who)<0||
-       !/\b(?:gives?|gave|hands?|returns?|takes?|took|accepts?|passes?|receives?|lends?|presses?|places?)\b/i.test(prose)||
-       !(pos===2?taking:giving).test(intent)||pos===2&&custodyEvidence(gain,intent,prose,true,text)!==true)
-      itemIssue("no witnessed handoff with "+name);
+/* #905 (owner 2026-12-24, "Facts only, ask on loss"): THE ENGINE CHECKS WHAT IT KNOWS, NEVER HOW A THING WAS WORDED. A 40-turn
+   played run had 16 replies refused and none rightly: the checks here read the PLAYER'S action against word lists ("toss" is
+   not "throw away", "salt meat" is not "travel rations") and asked for a character's name the game itself hides. They are
+   gone. What stays is what the engine knows for certain (itemBatch: the item exists, the named holder holds it, there are
+   enough, a party holder takes part) and the player's own plain no (ITEM_DECLINES). One guard replaces the lists: a
+   one-of-a-kind item that would leave the party is put to the player on the exchange card (itemLossAsks).
+   NOT CHANGED: what the party GAINS. An item taken from someone outside the party still needs its witnessed handoff
+   (itemTakeEvidence), and a new item its evidence or the card (custodyEvidence, inventory.js). None of the 16 was one. */
+function itemTakeEvidence(ws,f,intent,prose,gain,text){
+  var name=f[2],n=name==="hero"||name==="here"?null:wsNpcByName(name);
+  if(!n||n.partyMember)return;
+  var mem=memory&&memory.npcs&&ownValue(memory.npcs,name);
+  var who=name.split(" (")[0].toLowerCase(),said=prose.toLowerCase();
+  var named=" "+intent.toLowerCase().replace(/[^a-z0-9\u00c0-\uffff]+/g," ")+" ";
+  var giver=who.split(/[^a-z0-9\u00c0-\uffff]+/).some(function(w){
+    return w.length>1&&!/^(?:king|queen|the|prince|princess|captain|lord|lady|sir|of)$/.test(w)&&named.indexOf(" "+w+" ")>=0;
   });
+  if(!giver)itemIssue("the handoff does not name "+name);
+  if(mem&&mem.lastSeenAt&&mem.lastSeenAt!==currentNodeKey()||said.indexOf(who)<0||
+     !/\b(?:gives?|gave|hands?|returns?|takes?|took|accepts?|passes?|receives?|lends?|presses?|places?)\b/i.test(prose)||
+     !/\b(?:take|accept|collect|retrieve|recover|pick up|bring back|borrow|receive|gather)\b/i.test(intent)||
+     custodyEvidence(gain,intent,prose,true,text)!==true)itemIssue("no witnessed handoff with "+name);
 }
+var ITEM_DECLINES={
+  move:/\b(?:without (?:taking|returning|leaving|giving|placing|dropping|handing|accepting|moving)|(?:never|don't|do not|refuse to|won't) (?:take|give|move|leave|return|hand|accept|drop|put|place|stash|surrender|transfer))\b/i,
+  equip:/\b(?:without (?:wearing|equipping|removing|taking off)|(?:never|don't|do not|refuse to|won't) (?:wear|equip|unequip|remove|put on|take off))\b/i,
+  use:/\b(?:without (?:using|consuming|spending)|(?:never|don't|do not|refuse to) (?:use|eat|drink|consume|spend|activate))\b/i,
+  destroy:/\b(?:without (?:\w+(?:,| or| and|, or|, and) )*(?:destroying|breaking|burning|selling|discarding|throwing|losing)|(?:never|don't|do not|refuse to|won't|will not) (?:destroy|break|burn|sell|discard|throw|lose))\b/i
+};
+var ITEM_DECLINE_SAYS={move:"you declined that handoff",equip:"you declined that equipment change",use:"you declined that use",destroy:"you declined that loss"};
 function itemReviewProposal(ws,text,action,roll){
   var labels=/\[(?:(?:COMPANION_)?ITEM_(?:GAINED|LOST)|ITEM_RENAMED):([^\]]+)\]/g,match;
   while((match=labels.exec(text)))if(match[1].split("|").some(function(label){return /^I[1-9]\d*$/i.test(_qtyParse(label).base);}))itemIssue("use the item reference in ITEM_OP");
@@ -777,37 +812,62 @@ function itemReviewProposal(ws,text,action,roll){
   text.replace(/\[ITEM_OP:([^\[\]]+)\]/g,function(tag,body){
     var f=itemFields(body);
     if(f[0]==="update"&&f[3]==="equipped")f=["equip",f[1],f[2],f[4]];
-    if(f[0]==="update"&&f[3]==="name"&&(!/\b(?:rename|name|call|label)\b/i.test(intent)||
-        /\b(?:not|never|without|don't|won't|refuse)\b|\?/i.test(intent)||prose.toLowerCase().indexOf(f[4].toLowerCase())<0))itemIssue("no confirmed rename");
-    if(f[0]==="destroy"){
-      var lost=itemPairKey(index[f[1]].name),act=itemPairKey(intent);
-      if(!lost||act.indexOf(lost)<0||!/\b(?:destroy|discard|break|burn|sell|shatter|throw away)\b/i.test(intent)||
-          /\b(?:not|never|without|don't|won't|refuse|avoid|inspect|consider)\b|\?/i.test(intent)||
-          !/\b(?:destroys?|destroyed|discard\w*|breaks?|broken|burn\w*|sell|sold|buys?|bought|shatter\w*|throw\w*|ashes)\b/i.test(prose))itemIssue("no confirmed sale or destruction of "+lost);
-    }
     if(f[0]==="update"&&f[3]==="owner"){
       var old=index[f[1]].owner,donor=wsNpcByName(old);
-      if(f[2]!=="hero"||!donor||!donor.partyMember||npcIsDead(donor)||!donor.charSheet||donor.charSheet.splitLoc&&donor.charSheet.splitLoc.location||
-         prose.indexOf(old)<0||!/\b(?:yours to keep|gives? you|gift(?:s|ed)? you)\b/i.test(prose)||
-         !/\baccept\b/i.test(intent)||/\b(?:not|never|without|don't|won't|refuse|decline)\b|\?/i.test(intent))itemIssue("no confirmed gift from "+old);
+      if(f[2]!=="hero"||!donor||!donor.partyMember||npcIsDead(donor)||!donor.charSheet||donor.charSheet.splitLoc&&donor.charSheet.splitLoc.location)itemIssue("no confirmed gift from "+old);
     }
-    if(f[0]==="equip"&&/\b(?:without (?:wearing|equipping|removing|taking off)|(?:never|don't|do not|refuse to|won't) (?:wear|equip|unequip|remove|put on|take off))\b/i.test(intent))itemIssue("you declined that equipment change");
-    if(f[0]==="equip"||f[0]==="use"||f[0]==="update"||f[0]==="move"&&f[2]!==f[3]){
-      var words=itemPairKey(index[f[1]].name).split(/[^a-z0-9\u00c0-\uffff]+/i);
-      var scene=" "+(intent+" "+prose).toLowerCase().replace(/[^a-z0-9\u00c0-\uffff]+/g," ")+" ";
-      var mentioned=words.some(function(w){return w.length>1&&(scene.indexOf(" "+w+" ")>=0||scene.indexOf(" "+w+"s ")>=0);});
-      if(!mentioned&&!/\b(?:use|consume|eat|drink|pass|give|take|return|hand|move|transfer|accept) (?:it|them)\b/i.test(intent))itemIssue("no action established for "+index[f[1]].name);
-      if(f[0]==="use"&&/\b(?:without (?:using|consuming|spending)|(?:never|don't|do not|refuse to) (?:use|eat|drink|consume|spend|activate))\b/i.test(intent))itemIssue("you declined that use");
-    }
-    if(f[0]==="move"&&f[2]!==f[3]){
+    var kind=f[0]==="move"?(f[2]!==f[3]?"move":""):f[0];
+    if(Object.prototype.hasOwnProperty.call(ITEM_DECLINES,kind)&&ITEM_DECLINES[kind].test(intent))itemIssue(ITEM_DECLINE_SAYS[kind]);
+    if(kind==="move"){
       var gain=[tag,null,"",index[f[1]].name];
-      itemHandoffEvidence(ws,f,intent,prose,gain,text);
-      if(f[3]==="hero"&&custodyEvidence(gain,intent,prose,true,text)===false)itemIssue("you declined that item");
-      if(/\b(?:without (?:giving|moving|handing)|(?:never|don't|do not|refuse to) (?:give|move|hand|transfer))\b/i.test(intent))itemIssue("you declined that handoff");
+      itemTakeEvidence(ws,f,intent,prose,gain,text);
+      /* the gain reader is for what comes from OUTSIDE the party; a companion handing the hero an item is the party's own (#905 review) */
+      var giver=wsNpcByName(f[2]),inParty=f[2]==="hero"||!!(giver&&giver.partyMember);
+      if(f[3]==="hero"&&!inParty&&custodyEvidence(gain,intent,prose,true,text)===false)itemIssue("you declined that item");
     }
-    if(f[0]==="recharge"&&!(f[3]==="water"?/\b(?:water|well|spring|stream|river|fountain|lake|rain)\b/i:/\b(?:magic\w*|enchant\w*|spell|arcane|ritual)\b/i).test(prose))itemIssue("no recharge source in the scene");
     return tag;
   });
+}
+/* THE ONE GUARD (#905): what a reply would take from the party for good, as lines for the exchange card. One-of-a-kind means
+   not a stack: a single object or a charged device. Leaving the party means destroyed, used up, or handed to someone who is
+   not of the party. An item put down at the place the party stands in is not asked: it is on the map and can be picked up. */
+/* What the guard reads of a reply. A canon claim (a death) makes the planner stand aside: the engine files the claim and the
+   rest apart, by the older tags. The guard reads the ITEM tags of the whole all the same, or a one-of-a-kind item would be
+   lost unasked beside every death (review 2). It does not read the coin there: the rule that coin gained needs goods in its
+   block is the commit's, judged on each part, and read across the whole it refused a kill's loot beside a ration eaten
+   earlier in the reply (review 4). */
+function itemGuardText(text){
+  text=String(text||"");
+  /* a marker written without its brackets is one too (the commit restores it later, tagRestoreBareMarkers; review 5) */
+  if(!/CANON_TXN_(?:BEGIN|END)\b/.test(text))return text;
+  return text.replace(/\[?CANON_TXN_(?:BEGIN|END)\b[^\]\n]*\]?/g,"").replace(/\[GOLD:[^\]]*\]/g,"");
+}
+function itemLossAsks(ws,text){
+  var out=[];
+  if(!ws||!ws.itemRegistry)return out;
+  var plan=itemStoryPlan(ws,itemGuardText(text));
+  if(!plan)return out;
+  var leaving=keyedDict();
+  /* read as the PARTY_MEMBER handler reads it: the name resolved (a first name, an alias), any value but true a departure */
+  String(text||"").replace(/\[PARTY_MEMBER:([^|\]]+)\|([^\]]+)\]/g,function(tag,who,val){
+    var name=resolveNpcName(who.trim()),gone=wsNpcByName(name);
+    leaving[itemKey(gone?gone.name:name)]=val.trim().toLowerCase()!=="true";return tag;
+  });
+  function party(name){
+    if(name==="hero")return true;
+    var n=wsNpcByName(name);
+    return !!(n&&n.partyMember)&&!leaving[itemKey(n.name)];/* one who leaves in this reply takes the item out of the party */
+  }
+  var asked=keyedDict();
+  plan.ops.forEach(function(op){
+    var f=op.fields,e=plan.index[f[1]];
+    if(!e||op.map||e.kind==="stack"||asked[f[1]]||!party(e.holder))return;
+    var whose=e.holder==="hero"?"":" ("+e.holder+")",line="";
+    if(f[0]==="destroy"||f[0]==="use"&&e.kind==="object"&&itemProfile(e.name,1).kind==="stack")line="Lose \u00b7 "+e.name+whose;
+    else if(f[0]==="move"&&f[3]!=="here"&&!party(f[3]))line="Give \u00b7 "+e.name+whose+" \u2192 "+f[3];
+    if(line){asked[f[1]]=true;out.push(line);}
+  });
+  return out;
 }
 /* Trusted UI plans use structured fields. Text from a model can never carry
    a private patch, authorize a rest or reverse a journal entry. */

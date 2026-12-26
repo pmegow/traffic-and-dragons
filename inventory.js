@@ -774,7 +774,30 @@ function custodyUnexplainedLoss(text,action){
   if(!kept.length||cleanTxt(next)!==prose)return null;
   return {text:next,ask:[],notice:"Kept "+kept.join(", ")+" — no transfer or loss in the scene."};
 }
+/* #905: THE ONE GUARD at the story door. Whatever the gain review settles, a one-of-a-kind item the reply would take from the
+   party for good is put to the player on the same card. A plan that asks nothing else is marked lossOnly: where no card
+   can be shown (Car Mode) it is filed as told, never refused. */
 function prepareStoryCustody(raw,playerTxt,roll){
+  var plan=prepareStoryGains(raw,playerTxt,roll);
+  if(!plan||plan.leave||!worldState||!worldState.itemRegistry)return plan;
+  function named(line){return line.replace(/^(?:Lose|Give) \u00b7 /,"").split(" \u2192 ")[0].toLowerCase();}
+  var lost=itemLossAsks(worldState,plan.text);
+  if(!lost.length)return plan;
+  /* a change the engine would refuse is refused before the player is asked (beside a canon claim too: the dry run reads the item tags alone) */
+  itemOpsFromText(worldState,itemGuardText(plan.text),false);
+  if(!plan.ask||!plan.ask.length){plan.lossOnly=true;plan.changes=plan.text.match(/\[GOLD:[^\]]+\]/g)||[];}
+  plan.ask=(plan.ask||[]).concat(lost);
+  /* one line for one loss: the card's list of other changes does not name again what the guard asks about */
+  plan.changes=(plan.changes||[]).filter(function(c){
+    /* the very item and holder the guard names, never a like-named one: a stack lost beside it stays on the list */
+    var m=/^\[(COMPANION_)?ITEM_LOST:\s*(?:([^|\]]*?)\s*\|\s*)?([^|\]]+?)\s*\]$/.exec(c);
+    if(!m)return true;
+    var whose=m[1]&&m[2]?" ("+m[2]+")":"",label=(m[3]+whose).toLowerCase(),one=(m[3].replace(/\s+x1$/i,"")+whose).toLowerCase();
+    return !lost.some(function(line){return named(line)===label||named(line)===one;});
+  });
+  return plan;
+}
+function prepareStoryGains(raw,playerTxt,roll){
   raw=itemCanonicalText(worldState,String(raw||""));
   if(worldState&&worldState.itemRegistry)itemReviewProposal(worldState,String(raw||""),String(playerTxt||""),roll);
   var text=String(raw||""),action=String(playerTxt||""),plan={text:text,ask:[]};
@@ -783,7 +806,9 @@ function prepareStoryCustody(raw,playerTxt,roll){
       var onlyRes=custodyOnlyReturn(text,action);
       if(onlyRes)return onlyRes;
     }
-    if(/\[ITEM_LOST:/.test(text)){
+    /* #905 (review): with a registry the loss of a one-of-a-kind item is put to the player (itemLossAsks); the reader below,
+       which kept an item whose name neither the action nor the prose used, is for an unregistered campaign only. */
+    if(/\[ITEM_LOST:/.test(text)&&!(worldState&&worldState.itemRegistry)){
       var lossRes=custodyUnexplainedLoss(text,action);
       if(lossRes)return lossRes;
     }

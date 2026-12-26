@@ -34675,7 +34675,7 @@ t("genderLabel: F→Female, NB→Non-binary, else Male (incl. unset)",function()
   });
   t("#868 a reference never authorizes an unrelated or refused charge debit",function(){
     pack868();var before=JSON.stringify(worldState);
-    try{prepareStoryCustody("The council votes. [ITEM_OP:use|I4|1]","I vote yes.");return "silent debit";}catch(err){if(!err.custody)throw err;}
+    prepareStoryCustody("The council votes. [ITEM_OP:use|I4|1]","I vote yes.");/* #905 (owner 2026-12-24): a debit the scene does not word is the GM's to tell; the engine checks the charge is there */
     try{prepareStoryCustody("The lamp lights up. [ITEM_OP:use|I4|1]","I do not use the lamp.");return "refusal ignored";}catch(err){if(!err.custody)throw err;}
     prepareStoryCustody("The lamp lights up. [ITEM_OP:use|I4|1]","I use the lamp.");
     return JSON.stringify(worldState)===before;
@@ -34887,7 +34887,8 @@ t("genderLabel: F→Female, NB→Non-binary, else Male (incl. unset)",function()
   t("#868 only witnessed local NPC receipts enter the live register, with the same identity on joining",function(){
     pack868();startNodeStamp();var n={name:"Rowan"},id=by868("I4").uuid;worldState.npcs.push(n);
     var raw="Rowan takes your Cloud lamp. [ITEM_OP:move|I4|hero|Rowan]";
-    try{prepareStoryCustody(raw,"I hand Hilde the lamp.");return "wrong recipient";}catch(e){if(!e.custody)throw e;}
+    var asked=prepareStoryCustody(raw,"I hand Hilde the lamp.");/* #905: a recipient the player did not name is no longer refused by wording; a one-of-a-kind item leaving the party is put to the player */
+    if(asked.ask.length!==1||asked.ask[0].indexOf("Rowan")<0)return "wrong recipient not put to the player";
     op868("move|I4|hero|Rowan");
     memory.npcs.Rowan={lastSeenAt:"Another town",lastSeenTurn:worldState.turn};
     if(itemPromptPlaces(worldState).indexOf("I4 ")>=0)return "remote holder leaked";
@@ -35080,7 +35081,6 @@ t("genderLabel: F→Female, NB→Non-binary, else Male (incl. unset)",function()
   });
   t("#868 an unauthorized, repeated or different object cannot ride a transaction",function(){
     pack868();var cases=[
-      ["A lamp shines. [ITEM_OP:update|I4|hero|name|Amulet]","I just inspect my lamp."],
       ["Hilde gives you a lamp. [ITEM_OP:update|I1|hero|owner|hero]","I accept the lamp."],
       ["You sell a Cloud lamp. [ITEM_OP:destroy|I4|hero][GOLD:+1 gp]","I will not sell my Cloud lamp."],
       ["You take a stone. [ITEM_OP:create|hero|Rain stone|1][ITEM_GAINED:Rain stone]","I take the Rain stone."],
@@ -35091,6 +35091,7 @@ t("genderLabel: F→Female, NB→Non-binary, else Male (incl. unset)",function()
       var a=unchanged868(function(){prepareStoryCustody(cases[i][0],cases[i][1]);});
       if(a!==true)return cases[i][0]+" "+a;
     }
+    prepareStoryCustody("A lamp shines. [ITEM_OP:update|I4|hero|name|Amulet]","I just inspect my lamp.");/* #905: a new name for a copy the hero holds takes nothing from anyone; its wording check is gone */
     return true;
   });
   t("#868 an authorized sale and relabel land once without resetting a device",function(){
@@ -35267,6 +35268,298 @@ t("genderLabel: F→Female, NB→Non-binary, else Male (incl. unset)",function()
     var g=__fsForTests.readFileSync(__rootForTests+"/game.js","utf8");
     var fn=g.slice(g.indexOf("function chooseStoryTransfer("),g.indexOf("function validateSuggestion("));
     return /custody-preview/.test(fn)&&/cleanTxt\(raw\)/.test(fn)?true:"chooseStoryTransfer still asks blind without previewing prose";
+  });
+
+  section("#905 item changes are checked by facts");
+  /* The 16 replies a 40-turn played run had refused (audits/AUDIT_playtest_v1611_custody905.md), none of them rightly. Each
+     case below is the player's own words and the tags the GM wrote; what is held is the run's pack in small. */
+  function pack905(){
+    w503();startNodeStamp();
+    worldState.character.inventory=["Travel rations x6","Short blade","Vial of healing salve","Warded ring x4","Carved birch signal whistle x2","Reed-woven lantern basket","Marsh pole"];
+    worldState.character.coin=5000;
+    worldState.npcs=[{name:"Morwen Zethran",partyMember:true,charSheet:{name:"Morwen Zethran",inventory:["Lantern blossom"],coin:0}},
+      {name:"Frizwick",partyMember:true,charSheet:{name:"Frizwick",inventory:[],coin:0}},{name:"Tallow"},{name:"Princess Willow"}];
+    worldState.itemBible={};
+    itemRegistryAdmit(worldState);
+  }
+  function ref905(name,who){
+    var idx=itemRegistryIndex(worldState),k=Object.keys(idx).filter(function(r){return idx[r].name===name&&idx[r].holder===(who||"hero");});
+    if(k.length!==1)throw new Error("fixture: "+k.length+" of "+name);
+    return k[0];
+  }
+  function has905(who,name){
+    var idx=itemRegistryIndex(worldState),n=0;
+    Object.keys(idx).forEach(function(r){if(idx[r].name===name&&idx[r].holder===who)n+=idx[r].kind==="stack"?idx[r].charges:1;});
+    return n;
+  }
+  /* the story door, then the commit: the plan's questions, or the refusal's reason */
+  function play905(raw,action,roll){
+    var p;
+    try{p=prepareStoryCustody(raw,action,roll);}catch(e){if(!e.custody)throw e;return {refused:e.message};}
+    if(p.ask.length)reviewCustody(p.text,action,"story",function(){return true;});
+    applyMuts(p.text,{deferSave:true});
+    return p;
+  }
+  t("#905 a thing thrown, tossed or eaten is filed whatever verb the player used and whatever the item is called in the story",function(){
+    pack905();var r=ref905("Travel rations"),p;
+    p=play905("You flick the dried beef across the grass. [ITEM_OP:destroy|"+r+"|hero|1]","I toss a strip of my salt meat to the otter to draw it off.");
+    if(p.refused)return "a tossed ration was refused: "+p.refused;
+    if(p.ask.length)return "one of a stack was put to the player: "+p.ask.join("; ");
+    p=play905("The salt meat is tough. Morwen chews hers slowly. [ITEM_OP:use|"+r+"|1]","I share a bit of my salt meat and eat some myself.");
+    if(p.refused)return "an eaten ration was refused: "+p.refused;
+    return has905("hero","Travel rations")===4?true:"the rations were not spent: "+has905("hero","Travel rations");
+  });
+  t("#905 a blade hurled lies at the place the party stands in, and no card is shown for it",function(){
+    pack905();var b=ref905("Short blade");
+    var p=play905("The blade leaves your hand and sticks in the muck of the ditch. [ITEM_OP:move|"+b+"|hero|here]","I hurl the grey-corded blade at the otter-rider's spear arm.");
+    if(p.refused)return "refused: "+p.refused;
+    if(p.ask.length)return "an item put down here was put to the player";
+    return has905("hero","Short blade")===0&&itemRegistryIndex(worldState)[b].holder.indexOf("location ")===0?true:"the blade is not at the place";
+  });
+  t("#905 one item moved twice in a reply runs in the order told, and a stack is shared between two people",function(){
+    pack905();var bl=ref905("Lantern blossom","Morwen Zethran"),bk=ref905("Reed-woven lantern basket"),po=ref905("Marsh pole"),w=ref905("Carved birch signal whistle"),p;
+    p=play905("You set the blossom in the basket. Morwen takes the handle and Frizwick the pole. [ITEM_OP:move|"+bl+"|Morwen Zethran|hero][ITEM_OP:move|"+bk+"|hero|Morwen Zethran][ITEM_OP:move|"+bl+"|hero|Morwen Zethran][ITEM_OP:move|"+po+"|hero|Frizwick]",
+      "I take the blossom back from Morwen, set it in the reed basket, and give the basket to Morwen and the pole to Frizwick.");
+    if(p.refused)return "the round trip was refused: "+p.refused;
+    if(has905("Morwen Zethran","Lantern blossom")!==1||has905("Morwen Zethran","Reed-woven lantern basket")!==1||has905("Frizwick","Marsh pole")!==1)return "the round trip did not land";
+    p=play905("Morwen tucks hers into her sleeve. Frizwick pockets hers. [ITEM_OP:move|"+w+"|hero|Morwen Zethran|1][ITEM_OP:move|"+w+"|hero|Frizwick|1]","I give one whistle to Morwen and one to Frizwick.");
+    if(p.refused)return "the shared stack was refused: "+p.refused;
+    if(p.ask.length)return "a hand-off inside the party was put to the player";
+    return has905("Morwen Zethran","Carved birch signal whistle")===1&&has905("Frizwick","Carved birch signal whistle")===1&&has905("hero","Carved birch signal whistle")===0?true:"the whistles did not land one each";
+  });
+  t("#905 the same move told twice is one move, and a move to the holder it is with is no operation",function(){
+    pack905();var g=ref905("Warded ring"),v=ref905("Vial of healing salve"),p;
+    p=play905("You hand Frizwick a ring. [ITEM_OP:move|"+g+"|hero|Frizwick|1][ITEM_OP:move|"+g+"|hero|Frizwick|1]","I hand Frizwick one of the rings.");
+    if(p.refused)return "refused: "+p.refused;
+    if(has905("Frizwick","Warded ring")!==1||has905("hero","Warded ring")!==3)return "told twice moved twice";
+    p=play905("You dig the vial from your own pouch and smooth the resin over your neck. [ITEM_OP:move|"+v+"|hero|hero][ITEM_OP:destroy|"+v+"|hero|1]","I ask Morwen for her healing draught and drink it.");
+    if(p.refused)return "a move to its own holder still blocks the loss: "+p.refused;
+    return has905("hero","Vial of healing salve")===0?true:"the vial was not used";
+  });
+  t("#905 a single object the catalog now calls consumed is used up by one use; any other object is not, and of two copies nothing tells apart a name means the oldest",function(){
+    pack905();var v=ref905("Vial of healing salve"),po=ref905("Marsh pole"),p;
+    p=play905("You plant the pole and swing across. [ITEM_OP:use|"+po+"|1]","I use the marsh pole to vault the ditch.");
+    if(!p.refused||!/has no charges to spend/.test(p.refused))return "a pole was used up by a vault: "+JSON.stringify(p.refused||p.ask);
+    if(has905("hero","Marsh pole")!==1)return "the pole is gone";
+    worldState.itemBible["vial of healing salve"]={category:"consumable",uses:"single use",desc:"A cooling salve."};
+    if(itemRegistryIndex(worldState)[v].kind!=="object")return "fixture: the vial was filed before its definition and is an object";
+    p=play905("The willow salve cools the scorch. [ITEM_OP:use|"+v+"|1]","I smear the salve on my shoulder.");
+    if(p.refused)return "a use of a consumed single object was refused: "+p.refused;
+    if(p.ask.length!==1||p.ask[0]!=="Lose \u00b7 Vial of healing salve")return "the use-up was not put to the player: "+JSON.stringify(p.ask);
+    if(has905("hero","Vial of healing salve")!==0)return "the object was not used up";
+    pack905();v=ref905("Vial of healing salve");
+    worldState.character.inventory.push({name:"Vial of healing salve",qty:1,equipped:false});itemRegistryAdmit(worldState);
+    if(has905("hero","Vial of healing salve")!==2)return "fixture: two copies expected, "+has905("hero","Vial of healing salve");
+    p=play905("You swallow the bitter wash. [ITEM_LOST:Vial of healing salve]","Use your Vial of healing salve.");
+    if(p.refused)return "two copies with one name were refused: "+p.refused;
+    if(has905("hero","Vial of healing salve")!==1||itemRegistryIndex(worldState)[v])return "the oldest copy was not the one taken";
+    /* beside a typed operation the older spelling is translated first (itemCanonicalText), and that door resolves the name too */
+    pack905();v=ref905("Vial of healing salve");var r=ref905("Travel rations");
+    worldState.character.inventory.push({name:"Vial of healing salve",qty:1,equipped:false});itemRegistryAdmit(worldState);
+    p=play905("Morwen takes a vial and you chew a ration. [ITEM_LOST:Vial of healing salve][COMPANION_ITEM_GAINED:Morwen Zethran|Vial of healing salve][ITEM_OP:use|"+r+"|1]","I hand Morwen a vial of salve and eat a ration.");
+    if(p.refused)return "two copies with one name were refused beside a typed operation: "+p.refused;
+    return has905("hero","Vial of healing salve")===1&&has905("Morwen Zethran","Vial of healing salve")===1&&!has905("hero","Vial of healing salve")===false?true:"the hand-off by name did not land";
+  });
+  t("#905 copies that differ are not told apart by a name: two lamps with different charges stay ambiguous",function(){
+    pack868();addInventoryItem(worldState.character.inventory,"Cloud lamp");itemRegistryAdmit(worldState);op868("use|I4|1");
+    var before=JSON.stringify(worldState);
+    try{prepareStoryCustody("The lamp slips from your fingers into the well. [ITEM_LOST:Cloud lamp]","I drop a lamp down the well.");return "a name chose between two lamps that differ";}
+    catch(e){if(!e.custody)throw e;if(!/ambiguous/.test(e.message))return "refused for another reason: "+e.message;}
+    return JSON.stringify(worldState)===before?true:"the refusal changed the campaign";
+  });
+  t("#905 coin spent needs no goods beside it, and coin is never made: a companion handed coin gets no purse credit from an item tag",function(){
+    pack905();var r=ref905("Travel rations"),p;
+    p=play905("The guard takes the toll and you chew a ration as you pass. [GOLD:-10 gp]\n\n[ITEM_OP:use|"+r+"|1]","I pay the toll and eat a ration.");
+    if(p.refused)return "a toll beside an unrelated item was refused: "+p.refused;
+    if(worldState.character.coin!==4000)return "the toll was not paid once: "+worldState.character.coin;
+    /* review 2026-12-25: a credit read off a coin-NAMED item beside a payment minted coin (a sword bought for 50 gp also paid
+       the companion 50) and swallowed goods ("Gold crown"). Coin to a companion is row 907; until then no purse is credited. */
+    var bought=["[GOLD:-10 gp][ITEM_GAINED:Longsword][COMPANION_ITEM_GAINED:Frizwick|a few coins]","[GOLD:-10 gp][COMPANION_ITEM_GAINED:Frizwick|Gold crown]","[GOLD:-10 gp][COMPANION_ITEM_GAINED:Morwen Zethran|five gold pieces][COMPANION_ITEM_GAINED:Frizwick|5 gold]"];
+    for(var i=0;i<bought.length;i++){
+      pack905();p=play905("Coins and goods change hands. "+bought[i],"I buy it and tip my friends.");
+      var total=worldState.character.coin+wsNpcByName("Frizwick").charSheet.coin+wsNpcByName("Morwen Zethran").charSheet.coin;
+      if(!p.refused&&total!==4000)return "coin was made or lost: "+bought[i]+" -> "+total;
+      if(p.refused&&total!==5000)return "a refused reply moved coin: "+bought[i];
+    }
+    pack905();p=play905("Frizwick takes the circlet. [GOLD:-10 gp][COMPANION_ITEM_GAINED:Frizwick|Gold crown]","I buy the gold crown for Frizwick.");
+    return p.refused||has905("Frizwick","Gold crown")===1?true:"goods named like coin were swallowed";
+  });
+  t("#905 an item handed to a character needs no name in the player's words; one of a stack is filed, a one-of-a-kind is put to the player",function(){
+    pack905();var g=ref905("Warded ring"),v=ref905("Vial of healing salve"),p;
+    p=play905("The aproned goblin picks up the iron and tucks it into a pocket. [ITEM_OP:move|"+g+"|hero|Tallow|1]","I slide the ring through the laths to him.");
+    if(p.refused)return "a ring to an unnamed character was refused: "+p.refused;
+    if(p.ask.length)return "one of a stack was put to the player";
+    if(has905("Tallow","Warded ring")!==1)return "the ring is not with the tinker";
+    try{p=prepareStoryCustody("Willow takes the small vial through the bars. [ITEM_OP:move|"+v+"|hero|Princess Willow]","Roll the waiting check: Lockpick",true);}catch(e){if(!e.custody)throw e;return "a reply to a roll was refused: "+e.message;}
+    if(p.ask.length!==1||p.ask[0].indexOf("Vial of healing salve")<0||p.ask[0].indexOf("Princess Willow")<0||p.ask[0].indexOf("Give")!==0)return "the card does not ask about the vial: "+JSON.stringify(p.ask);
+    return p.lossOnly===true?true:"a plan that asks only about a loss is not marked";
+  });
+  t("#905 THE ONE GUARD: a one-of-a-kind item destroyed, used up or handed out of the party is asked; a stack, the party and the place are not",function(){
+    pack905();var b=ref905("Short blade"),g=ref905("Warded ring"),bl=ref905("Lantern blossom","Morwen Zethran"),asks;
+    asks=itemLossAsks(worldState,"[ITEM_OP:destroy|"+b+"|hero]");
+    if(asks.length!==1||asks[0]!=="Lose · Short blade")return "destroy: "+JSON.stringify(asks);
+    asks=itemLossAsks(worldState,"[ITEM_OP:move|"+bl+"|Morwen Zethran|Tallow]");
+    if(asks.length!==1||asks[0]!=="Give · Lantern blossom (Morwen Zethran) → Tallow")return "a companion's item: "+JSON.stringify(asks);
+    asks=itemLossAsks(worldState,"[ITEM_LOST:Short blade]");
+    if(asks.length!==1)return "a loss by name is not asked: "+JSON.stringify(asks);
+    var quiet905=["[ITEM_OP:destroy|"+g+"|hero|1]","[ITEM_OP:destroy|"+g+"|hero]","[ITEM_OP:move|"+g+"|hero|Tallow|4]","[ITEM_OP:move|"+b+"|hero|Frizwick]","[ITEM_OP:move|"+b+"|hero|here]","[ITEM_OP:update|"+b+"|hero|equipped|on]","[ITEM_OP:use|"+b+"|1]","[ITEM_GAINED:Brass key]","No item here."];
+    for(var i=0;i<quiet905.length;i++){asks=itemLossAsks(worldState,quiet905[i]);if(asks.length)return "asked without a one-of-a-kind loss: "+quiet905[i];}
+    return true;
+  });
+  t("#905 the card's yes files the loss, and where no card can be shown a plan that asks only about a loss is filed as told",function(){
+    pack905();var b=ref905("Short blade");
+    var p=play905("The smith weighs the blade and counts out coin. [ITEM_OP:destroy|"+b+"|hero][GOLD:+3 gp]","I sell the old blade to the smith.");
+    if(p.refused)return "refused: "+p.refused;
+    if(!p.lossOnly||p.ask.length!==1||p.changes.join("")!=="[GOLD:+3 gp]")return "the card does not carry the loss and the coin: "+JSON.stringify([p.ask,p.changes]);
+    if(has905("hero","Short blade")!==0||worldState.character.coin!==5300)return "the accepted sale did not land";
+    var was=typeof carMode!=="undefined"?carMode:false,plan={lossOnly:true,ask:["Lose · Short blade"],changes:[],text:"x"},out;
+    carMode=true;
+    var cw905=console.warn;console.warn=function(){};
+    try{out=chooseStoryTransfer(plan,"I sell it.");}finally{carMode=was;console.warn=cw905;}
+    if(out!==plan)return "a loss was refused where no card can be shown";
+    carMode=true;
+    console.warn=function(){};
+    try{chooseStoryTransfer({ask:["You — Brass ring"],changes:[],text:"x"},"I take it.");carMode=was;console.warn=cw905;return "a gain was filed unasked where no card can be shown";}
+    catch(e){carMode=was;console.warn=cw905;if(!e.custody)throw e;}
+    return true;
+  });
+  t("#905 WHAT THE ENGINE KNOWS still refuses: an item that is not there, more than are held, a holder who does not hold it, and the player's plain no",function(){
+    pack905();var r=ref905("Travel rations"),b=ref905("Short blade"),bl=ref905("Lantern blossom","Morwen Zethran");
+    var bad=[
+      ["You hand Morwen the spear. [ITEM_OP:move|I9142|hero|Morwen Zethran]","I hand Morwen the spear.",/unknown or unavailable/],
+      ["You eat seven. [ITEM_OP:destroy|"+r+"|hero|7]","I eat seven rations.",/not enough/],
+      ["Frizwick hands you the blossom. [ITEM_OP:move|"+bl+"|Frizwick|hero]","I take the blossom from Frizwick.",/not with Frizwick/],
+      ["You hand over the blade. [ITEM_OP:move|"+b+"|hero|Tallow]","I show him the blade without giving it to him.",/declined that handoff/],
+      ["The blade snaps. [ITEM_OP:destroy|"+b+"|hero]","I test the blade without breaking it.",/declined that loss/],
+      ["You eat. [ITEM_OP:use|"+r+"|1]","I do not eat anything.",/declined that use/],
+      ["You eat. [ITEM_OP:use|"+r+"|1][ITEM_OP:use|"+r+"|1]","I eat a ration.",/duplicate operation/],
+      ["You eat. [ITEM_OP:use|"+r+"|1][ITEM_LOST:Travel rations]","I eat a ration.",/duplicate operation/],
+      ["You eat one and hand one over. [ITEM_OP:use|"+r+"|1][ITEM_OP:move|"+r+"|hero|Frizwick|1]","I eat a ration and give one to Frizwick.",/duplicate operation/],
+      ["Two coins change hands. [GOLD:+5 gp]\n\n[ITEM_OP:use|"+r+"|1]","I eat a ration.",/payment has no matching item/]
+    ];
+    for(var i=0;i<bad.length;i++){
+      pack905();var before=JSON.stringify(worldState),c=null;
+      try{prepareStoryCustody(bad[i][0],bad[i][1]);}catch(e){if(!e.custody)throw e;c=e;}
+      if(!c)return "accepted: "+bad[i][0];
+      if(!bad[i][2].test(c.message))return "refused for another reason: "+bad[i][0]+": "+c.message;
+      if(JSON.stringify(worldState)!==before)return "a refused reply changed the campaign: "+bad[i][0];
+    }
+    return true;
+  });
+  t("#905 REVIEW: there and back and there again is three moves; a loss the prose words differently is asked, never silently kept",function(){
+    pack905();var po=ref905("Marsh pole"),v=ref905("Vial of healing salve"),p;
+    p=play905("The pole goes to Frizwick, back to you, and to Frizwick again. [ITEM_OP:move|"+po+"|hero|Frizwick][ITEM_OP:move|"+po+"|Frizwick|hero][ITEM_OP:move|"+po+"|hero|Frizwick]","I pass the pole back and forth with Frizwick and leave it with her.");
+    if(p.refused)return "three moves were refused: "+p.refused;
+    if(has905("Frizwick","Marsh pole")!==1)return "the third move was dropped: the pole is not with Frizwick";
+    try{p=prepareStoryCustody("You smear the willow paste on the burn. [ITEM_LOST:Vial of healing salve]","I treat the burn with the willow paste.");}catch(e){if(!e.custody)throw e;return "refused: "+e.message;}
+    if(!/\[ITEM_LOST:Vial of healing salve\]/.test(p.text))return "the loss was silently kept (the tag was taken out)";
+    return p.ask.length===1&&p.ask[0]==="Lose \u00b7 Vial of healing salve"?true:"the loss is not asked once: "+JSON.stringify(p.ask);
+  });
+  t("#905 REVIEW: no card is shown for a change the engine refuses, a copy with its own properties is not the same copy, a reveal may rename, and one loss is one line",function(){
+    pack905();worldState.character.inventory.push({name:"Dagger",qty:1,equipped:false});itemRegistryAdmit(worldState);
+    worldState.character.inventory.push({name:"Dagger",qty:1,equipped:false});itemRegistryAdmit(worldState);
+    if(has905("hero","Dagger")!==2)return "fixture: two daggers";
+    var c=null;
+    try{prepareStoryCustody("Both daggers go over the rail. [ITEM_LOST:Dagger x2]","I throw both daggers overboard.");}catch(e){if(!e.custody)throw e;c=e;}
+    if(!c)return "a card was offered for a change the engine then refuses";
+    var idx=itemRegistryIndex(worldState),ds=Object.keys(idx).filter(function(k){return idx[k].name==="Dagger";}).sort();
+    if(!itemSameCopy(idx,ds))return "fixture: two plain daggers are the same copy";
+    worldState.character.inventory.filter(function(r){return r&&r.name==="Dagger";})[0].instance.properties={bonus:"+1"};idx=itemRegistryIndex(worldState);
+    if(itemSameCopy(idx,ds)!==null)return "a copy with properties of its own was taken for the plain one";
+    /* the reveal the GM is told to write: a thing renamed to what it turns out to be, a catalog name included */
+    pack905();var v=ref905("Vial of healing salve");
+    worldState.itemBible["healing potion"]={category:"consumable",uses:"single use",desc:"Restores health.",effect:"2d4+2"};
+    try{prepareStoryCustody("The alchemist sniffs it: a healing potion. [ITEM_OP:update|"+v+"|hero|name|Healing potion]","I ask what the vial is.");}catch(e3){if(!e3.custody)throw e3;return "the reveal of what an item is was refused: "+e3.message;}
+    /* one line for one loss on a mixed card, and a gain of one name never hides the loss of another */
+    pack905();worldState.character.inventory.push({name:"Sword",qty:1,equipped:false});itemRegistryAdmit(worldState);
+    worldState.character.inventory.push({name:"Sword (old)",qty:1,equipped:false});itemRegistryAdmit(worldState);
+    var so=ref905("Sword (old)"),p=prepareStoryCustody("The smith hands you a sword and melts the old one. [ITEM_GAINED:Sword][ITEM_OP:destroy|"+so+"|hero]","I trade my old sword in for a new sword from the smith.");
+    if(p.ask.indexOf("Lose \u00b7 Sword (old)")<0)return "the loss of another item hid behind a gain: "+JSON.stringify(p.ask);
+    pack905();var b=ref905("Short blade");
+    p=prepareStoryCustody("A stranger swaps. [ITEM_GAINED:Brass key][ITEM_LOST:Short blade][GOLD:-2 gp]","I look around.");
+    if(p.lossOnly||p.ask.length!==2)return "fixture: a card that asks about a gain and a loss: "+JSON.stringify(p.ask);
+    var all=p.ask.concat(p.changes).join("\n"),n=all.split("Short blade").length-1;
+    if(n!==1)return "one loss is named "+n+" times on the card: "+all;
+    pack905();p=prepareStoryCustody("A stranger swaps. [ITEM_GAINED:Brass key][ITEM_LOST:Short blade x1][COMPANION_ITEM_LOST:Morwen Zethran|Lantern blossom][GOLD:-2 gp]","I look around.");
+    all=p.ask.concat(p.changes).join("\n");
+    if(all.split("Short blade").length!==2||all.split("Lantern blossom").length!==2)return "a loss written with a count, or a companion's, is not named exactly once: "+all;
+    /* a stack lost beside a like-named one-of-a-kind item stays on the card's list */
+    pack905();worldState.character.inventory.push({name:"Warded ring (old)",qty:1,equipped:false});itemRegistryAdmit(worldState);
+    p=prepareStoryCustody("A stranger swaps. [ITEM_GAINED:Brass key][ITEM_LOST:Warded ring (old)][ITEM_LOST:Warded ring x2]","I look around.");
+    if(p.lossOnly)return "a card that asks about a gain is marked as asking only about a loss";
+    if(p.ask.indexOf("Lose \u00b7 Warded ring (old)")<0)return "the one-of-a-kind loss is not asked: "+JSON.stringify(p.ask);
+    if(p.changes.join("").indexOf("[ITEM_LOST:Warded ring x2]")<0)return "the stack's loss is shown nowhere on the card: "+JSON.stringify(p.changes);
+    if(p.changes.join("").indexOf("(old)")>=0)return "the asked loss is named twice";
+    return true;
+  });
+  t("#905 REVIEW 2: a death told in the same reply does not hide a loss; a move told again after prose is a second move; an item lying here is picked up as told",function(){
+    pack905();var b=ref905("Short blade"),g=ref905("Warded ring"),p;
+    var death="[CANON_TXN_BEGIN:t1|npc-death|Tallow|tallow|-][SCENE_DEATH:tallow][CANON_TXN_END:t1]";
+    p=prepareStoryCustody("The tinker dies and your blade is gone. "+death+"\n\n[ITEM_LOST:Short blade]","I strike the tinker.");
+    if(p.ask.length!==1||p.ask[0]!=="Lose \u00b7 Short blade")return "a loss beside a death is not asked: "+JSON.stringify(p.ask);
+    p=prepareStoryCustody("The tinker dies. "+death+"[COMPANION_ITEM_LOST:Morwen Zethran|Lantern blossom]","I strike the tinker.");
+    if(p.ask.length!==1||p.ask[0].indexOf("Lantern blossom (Morwen Zethran)")<0)return "a companion's loss beside a death is not asked: "+JSON.stringify(p.ask);
+    p=play905("You hand her two rings. [ITEM_OP:move|"+g+"|hero|Frizwick|2]\n\nLater, at the gate, you hand her the other two. [ITEM_OP:move|"+g+"|hero|Frizwick|2]","I give Frizwick two rings now and two at the gate.");
+    if(p.refused)return "two hand-offs were refused: "+p.refused;
+    if(has905("Frizwick","Warded ring")!==4)return "a move told again after prose was dropped: "+has905("Frizwick","Warded ring");
+    pack905();g=ref905("Warded ring");
+    p=play905("You press rings on her. [ITEM_OP:move|"+g+"|hero|Frizwick|1][ITEM_OP:move|"+g+"|hero|Frizwick|1] [ITEM_OP:move|"+g+"|hero|Frizwick|1]\n[ITEM_OP:move|"+g+"|hero|Frizwick|1]","I hand Frizwick a ring.");
+    if(p.refused||has905("Frizwick","Warded ring")!==1)return "the same tag four times in a row is not one move: "+(p.refused||has905("Frizwick","Warded ring"));
+    /* review 3: a companion who leaves the party in the same reply takes a one-of-a-kind item out of it */
+    pack905();b=ref905("Short blade");
+    var asks=itemLossAsks(worldState,"Frizwick takes the blade and leaves for good. [ITEM_OP:move|"+b+"|hero|Frizwick][PARTY_MEMBER:Frizwick|false]");
+    if(asks.length!==1||asks[0]!=="Give \u00b7 Short blade \u2192 Frizwick")return "an item leaving with a departing companion is not asked: "+JSON.stringify(asks);
+    asks=itemLossAsks(worldState,"[PARTY_MEMBER:frizwick | false][ITEM_OP:move|"+b+"|hero|Frizwick]");
+    if(asks.length!==1)return "the departure is read only in one order or spelling";
+    if(itemLossAsks(worldState,"[ITEM_OP:move|"+b+"|hero|Frizwick][PARTY_MEMBER:Morwen Zethran|false]").length)return "another companion's departure asked about a hand-off inside the party";
+    if(itemLossAsks(worldState,"[ITEM_OP:move|"+b+"|hero|Frizwick][PARTY_MEMBER:Frizwick|true]").length)return "a companion who stays was read as leaving";
+    /* review 4: the departure is read as the game reads it: a first name or an alias, and any value but true */
+    memory.npcs["Morwen Zethran"]={attitude:"",knowledge:[],events:[],aliases:["The Lantern Witch"],partyMember:true};
+    var gone905=["[PARTY_MEMBER:Morwen|false]","[PARTY_MEMBER:The Lantern Witch|false]","[PARTY_MEMBER:Morwen Zethran|no]","[PARTY_MEMBER:Morwen Zethran|false|left in anger]"];
+    for(var gi=0;gi<gone905.length;gi++){
+      if(resolveNpcName(gone905[gi].replace(/^\[PARTY_MEMBER:|\|.*$/g,""))!=="Morwen Zethran")return "fixture: the name does not resolve: "+gone905[gi];
+      asks=itemLossAsks(worldState,"[ITEM_OP:move|"+b+"|hero|Morwen Zethran]"+gone905[gi]);
+      if(asks.length!==1||asks[0]!=="Give \u00b7 Short blade \u2192 Morwen Zethran")return "a departure in this spelling is not read: "+gone905[gi]+" "+JSON.stringify(asks);
+    }
+    /* review 4: a kill's loot coin beside an item change elsewhere in the reply is not refused by the guard */
+    pack905();var r4=ref905("Travel rations"),loot="[CANON_TXN_BEGIN:t1|npc-death|Tallow|tallow|-][SCENE_DEATH:tallow][GOLD:+8 gp][CANON_TXN_END:t1]";
+    var kills=["You chew a ration, then strike. [ITEM_LOST:Travel rations]\n\nThe tinker falls; his purse is yours. "+loot,
+      "The tinker falls; his purse is yours. "+loot+"\n\nIn his apron you find a key. [ITEM_GAINED:Iron key]",
+      "The tinker falls; his purse is yours. "+loot+"\n\nYou let the pole drop. [ITEM_LOST:Marsh pole][LOCATION_ITEM:Marsh pole|placed]"];
+    for(var ki=0;ki<kills.length;ki++){
+      try{p=prepareStoryCustody(kills[ki],"I strike the tinker down and search him.");}catch(ek){if(!ek.custody)throw ek;return "a kill with loot coin was refused by the guard: "+ek.message+" :: "+kills[ki].slice(0,60);}
+      if(p.ask.some(function(a){return /^(?:Lose|Give) /.test(a);}))return "a kill with no one-of-a-kind loss shows a loss card: "+JSON.stringify(p.ask);
+    }
+    try{prepareStoryCustody("You wolf down a strip of salt meat. [ITEM_LOST:Travel rations]\n\nCANON_TXN_BEGIN:t1|npc-death|Tallow|tallow|-\n[SCENE_DEATH:tallow]\n[GOLD:+8 gp]\nCANON_TXN_END:t1\n[COMBAT_END:victory]","I strike the tinker down.");}
+    catch(eb){if(!eb.custody)throw eb;return "a kill told with bare markers was refused by the guard: "+eb.message;}
+    p=prepareStoryCustody("The tinker falls; your blade snaps on his skull. "+loot+"[ITEM_LOST:Short blade]","I strike the tinker down.");
+    if(p.ask.length!==1||p.ask[0]!=="Lose \u00b7 Short blade")return "a loss beside a kill with loot is not asked: "+JSON.stringify(p.ask);
+    /* no card for a change the engine refuses, beside a death too */
+    pack905();worldState.character.inventory.push({name:"Dagger",qty:1,equipped:false});itemRegistryAdmit(worldState);
+    worldState.character.inventory.push({name:"Dagger",qty:1,equipped:false});itemRegistryAdmit(worldState);
+    try{prepareStoryCustody("The tinker dies; both daggers go over the rail. "+death+"[ITEM_LOST:Dagger x2]","I strike the tinker.");return "a card was offered beside a death for a change the engine refuses";}catch(e0){if(!e0.custody)throw e0;}
+    /* owner 2026-12-25: an item lying at the place the party stands in is picked up as told; that it is there is the fact */
+    pack905();applyMuts("A crown lies on the altar. [LOCATION_ITEM:Jeweled crown|placed]",{deferSave:true});
+    var idx=itemRegistryIndex(worldState),cr=Object.keys(idx).filter(function(k){return idx[k].name==="Jeweled crown";})[0];
+    if(!cr)return "fixture: the crown is not registered at the place";
+    p=play905("You lift the crown from the altar. [ITEM_OP:move|"+cr+"|here|hero]","I look around.");
+    if(p.refused)return "a pickup from the place was refused: "+p.refused;
+    if(p.ask.length)return "a pickup from the place was put to the player";
+    if(has905("hero","Jeweled crown")!==1)return "the crown is not in the pack";
+    try{prepareStoryCustody("You lift it. [ITEM_OP:move|"+ref905("Short blade")+"|here|hero]","I look around.");return "an item that is not at the place was picked up from it";}catch(e){if(!e.custody)throw e;}
+    return true;
+  });
+  t("#905 the wording checks are gone from the review of what the party holds, and a gain keeps its own",function(){
+    var src=__fsForTests.readFileSync(__rootForTests+"/item-registry.js","utf8");
+    var fn=src.slice(src.indexOf("function itemReviewProposal("),src.indexOf("function itemLossAsks("));
+    var gone=["no confirmed sale or destruction","no action established","no placement or pickup requested","no confirmed rename","no recharge source in the scene"];
+    for(var i=0;i<gone.length;i++)if(src.indexOf(gone[i])>=0)return "a wording check is back: "+gone[i];
+    if(!/ITEM_DECLINES\[kind\]\.test\(intent\)/.test(fn))return "the player's plain no is not read";
+    if(!/itemTakeEvidence\(ws,f,intent,prose,gain,text\)/.test(fn))return "an item taken from outside the party lost its evidence";
+    pack905();var bl=ref905("Lantern blossom","Morwen Zethran");
+    op868("move|"+bl+"|Morwen Zethran|Tallow");
+    try{prepareStoryCustody("A lamp glows somewhere. [ITEM_OP:move|"+bl+"|Tallow|hero]","I look around.");return "an item was taken from outside the party with no handoff";}catch(e){if(!e.custody)throw e;}
+    return true;
   });
 
   section("#864 custody before credit");

@@ -582,6 +582,7 @@ function buildSceneManifest(){
 /* This choice lives on the pending story line, never in saved state. A
    detached line, switched campaign or changed turn cannot approve a trade. */
 function chooseStoryTransfer(plan,action){
+  if(plan.lossOnly&&((typeof carMode!=="undefined"&&carMode)||typeof document==="undefined")){console.warn("[items] #905 no card can be shown here - filed as told: "+plan.ask.join("; "));return plan;}
   if((typeof carMode!=="undefined"&&carMode)||typeof document==="undefined")custodyRefuse(true);/* #900: an exchange that cannot be put to the player is not asked of the GM again - the note could say nothing */
   var ws=worldState,turn=ws.turn,hero=ws.character,raw=plan.text;
   var list=plan.ask.join("\n");
