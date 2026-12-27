@@ -27,6 +27,9 @@ rc |= sabotage.prove({
 
     { label: "the re-home forgets the #365 memory stamp — the next load toasts an owner mismatch",
       mustFail: "memory.campId not restamped",
+      // Row 908: this clause runs the 423 suite alone. In the whole run a newer suite (tests-581-stash-persistence.js)
+      // catches the same mutation first and the run ends before the 423 suite prints its words (MISATTRIBUTED).
+      command: ["node", ["dev/tests-423-import-ownership.js"]],
       find: "  if(typeof memory!==\"undefined\"&&memory&&old&&memory.campId===old)memory.campId=nid;",
       replace: "" },
 
