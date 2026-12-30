@@ -48,7 +48,7 @@ var CLASS_BIBLE = {
       },
       {
         "nm": "Shield Wall",
-        "ds": "Reduce incoming damage by 3 until next turn."
+        "ds": "Until your next turn, reduce incoming damage by 3."
       },
       {
         "nm": "Weapon Mastery",

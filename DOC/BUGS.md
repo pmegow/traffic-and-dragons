@@ -977,7 +977,7 @@ url: https://traffic-and-dragons.pages.dev/ · ua: Mozilla/5.0 (Windows NT 10.0;
 - 2026-12-30 — v1.1613 (B64) shipped the first half of the log sketch: damage to a foe is now said in the line under each reply. The starting count and the log pane are not built.
 
 ## B63 — A timed condition from a Warrior ability did not show on the character sheet after the ability was used (v1.1612, Steeg_01 t2)
-**Status:** not-a-bug (the engine did what it is designed to do; a card reword is the owner's call)
+**Status:** not-a-bug (the engine did what it is designed to do; the card was reworded in v1.1614)
 **Kind:** user-report · **First seen:** 2026-12-30 (v1.1612) · **Last seen:** 2026-12-30 (v1.1612) · **Count:** 1 · **Campaign:** Steeg_01 · **Turn:** 2
 **Fingerprint:** `user-report · user-report · v1.1612 · Used the shield wall ability. 3 turn condition. Condition does not appear in my character sheet.`
 **Report ids:** 3be6fbfe-9d7a-4907-97ee-9010858ca345
@@ -1040,6 +1040,7 @@ url: https://traffic-and-dragons.pages.dev/ · ua: Mozilla/5.0 (Windows NT 10.0;
 
 - 2026-12-29 — filed by /bugs sync (hand sync).
 - 2026-12-30 — investigated (read-only agent): not a bug — the card promises one round, and one-round stances are deliberately not filed as conditions; no code change.
+- 2026-12-30 — owner ruling: reword the card. v1.1614: the class card reads "Until your next turn, reduce incoming damage by 3." The capability entry is left as published ("Reduce all incoming damage by 3 until the start of your next turn."): its text is pinned by hash to the approved capability publication (dev/tests-603-capability-renames.js) and already names the turn. No mechanism changed.
 
 ## B64 — The player's own attack damage is shown as numbers but a companion's damage is not (v1.1612, Steeg_01 t5)
 **Status:** fixed (v1.1613, 2026-12-30 — every change to a foe is said in the line under the reply; live verification owed)
@@ -1114,7 +1115,7 @@ url: https://traffic-and-dragons.pages.dev/ · ua: Mozilla/5.0 (Windows NT 10.0;
 
 - 2026-12-29 — filed by /bugs sync (hand sync).
 - 2026-12-30 — investigated (read-only agent): root-caused — the engine applies a companion's damage and prints nothing; no code change.
-- 2026-12-30 — fixed in v1.1613 (sketch A): the `ENEMY_HP` handler says each change through `foeHpSay` (tag_table.js) — "<public name> took N damage (hp/max)" or "regained N HP (hp/max)", nothing for no change. No prompt or tag change; the stable half is untouched. Five engine tests (section "B64", the field turn among them); battery `dev/sabotage-b64-foe-damage-line.js` 6/6. Not done: attribution by attacker (sketches B and C); the `[COMPANION_ABILITY:]` misuse has no row. Owed: the owner's look in a live fight.
+- 2026-12-30 — fixed in v1.1613 (sketch A): the `ENEMY_HP` handler says each change through `foeHpSay` (tag_table.js) — "<public name> took N damage (hp/max)" or "regained N HP (hp/max)", nothing for no change. No prompt or tag change; the stable half is untouched. Five engine tests (section "B64", the field turn among them); battery `dev/sabotage-b64-foe-damage-line.js` 6/6. Not done: attribution by attacker (sketches B and C); the `[COMPANION_ABILITY:]` misuse is TODO row 909 (filed 2026-12-30). Owed: the owner's look in a live fight.
 
 ## Completed
 

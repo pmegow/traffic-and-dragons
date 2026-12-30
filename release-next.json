@@ -1,6 +1,7 @@
 {
-  "version": "v1.1613",
+  "version": "v1.1614",
   "actions": [
+    "The Warrior's Shield Wall card now reads clearly: it lasts until your next turn and reduces damage by 3.",
     "In a fight, the line under each reply now says the damage a foe took and what it has left, a companion's blow included.",
     "Giving, throwing, eating or using up an item is no longer refused for how you worded it.",
     "Before a one-of-a-kind item leaves your party for good, the game now asks you.",
