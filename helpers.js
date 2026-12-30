@@ -2754,6 +2754,15 @@ function racialCapsHtml(caps){var out=[],i;for(i=0;i<(caps||[]).length;i++){var 
    as a blank STORY. Pure; syncUI paints it into data-welcome and index.html's #story-tabletalk:empty::before shows it
    until the first exchange lands (the first .msg ends :empty — no bookkeeping). Markup is stripped: one text, one renderer. */
 function tableTalkWelcome(cs){var n=String(cs&&cs.name||"").replace(/<[^>]*>/g,"").trim();return n?n+" has joined table talk":"You have joined table talk";}
+/* #910 (owner rulings 2026-12-30): THE AGE STATEMENT. The image provider's terms make the operator answerable for every
+   player being 18 or older, so the account carries a statement, "I am 18 or older", made at sign-up; an account with
+   none is asked once by the game (ageStatementAsk, ui-modals.js) and the server serves it no turns or pictures until
+   it answers (402, reason "age"). Owed ONLY on an explicit false: a server that predates the statement sends no field,
+   and nothing is asked of its players. The refusal text must never look auth-shaped (no "key", no "401"): see
+   gmServerRefusalMessage. The device's 18+ content switch is a different thing and stays where it is. */
+var AGE_STATEMENT_LABEL="I am 18 or older";
+var AGE_REFUSAL_TEXT="Please confirm that you are 18 or older to go on \u2014 your story is safe.";
+function ageStatementOwed(acct){return !!(acct&&acct.ageConfirmed===false);}
 function menuTierHidesDev(acct){
   if(!acct)return false;
   return acct.isAdmin!==true;

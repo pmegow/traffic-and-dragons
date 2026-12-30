@@ -512,6 +512,44 @@ function showConnectModal(use,then,expired){
   document.getElementById("cn-"+doors[0][0]).focus();/* the keyboard starts on the first door, not on the close button */
   return modal;
 }
+// ── The age statement (#910, owner rulings 2026-12-30) ────────────────────────
+// An account with no statement (a player who was here before it existed, or one who signed in through the game's own
+// dialog and never saw the sign-up page) is asked ONCE per account: the same words as the sign-up page, a box to tick
+// and Continue. Asked whenever the account readout says it is owed and the dialog is not already open: at sign-in, at
+// start-up, and after a refusal (the turn path refreshes the account; the picture doors ask directly). "Not now" closes
+// it; the server goes on refusing turns and pictures, and the next refusal asks again. A failure to record is said in
+// the dialog, which stays open. Returns true when the statement is owed.
+function ageStatementAsk(){
+  if(typeof serverAccount==="undefined"||!ageStatementOwed(serverAccount))return false;
+  if(typeof document==="undefined"||document.getElementById("age-modal"))return true;
+  var later="width:100%;padding:9px;font-size:12px;font-family:var(--font);background:var(--bg2);color:var(--t1);border:1px solid var(--brd2);border-radius:var(--r);cursor:pointer;";
+  var h="<div id='ag-title' style='font-size:15px;color:var(--t0);font-weight:bold;margin-bottom:12px;'>One thing before you play</div>"
+    +"<p id='ag-why' style='margin:0 0 14px;font-size:13px;line-height:1.6;color:var(--t1);'>Traffic &amp; Dragons is for adults. Please confirm your age to keep playing. Your campaigns and saves are untouched.</p>"
+    +"<label style='display:flex;gap:10px;align-items:center;margin:0 0 14px;font-size:14px;color:var(--t0);cursor:pointer;'><input type='checkbox' id='ag-box' style='width:18px;height:18px;flex:none;'> <span>"+escHtml(AGE_STATEMENT_LABEL)+"</span></label>"
+    +"<button class='btn-p' id='ag-ok' style='width:100%;margin-bottom:8px;opacity:.45;' disabled>Continue</button>"
+    +"<div id='ag-status' role='status' style='min-height:18px;margin:4px 0 8px;font-size:12px;line-height:1.5;color:var(--t1);'></div>"
+    +"<button id='ag-later' style='"+later+"'>Not now</button>";
+  var modal=modalShell("age-modal",h,{maxWidth:400,z:410,focusId:"ag-box"}),box=document.getElementById("ag-box"),okBtn=document.getElementById("ag-ok"),status=document.getElementById("ag-status"),sending=false;
+  function open(){return document.getElementById("age-modal")===modal;}
+  function setOk(off){okBtn.disabled=off;okBtn.style.opacity=off?".45":"";}/* a waiting Continue looks like one */
+  box.addEventListener("change",function(){setOk(sending||!box.checked);});
+  document.getElementById("ag-later").addEventListener("click",function(){modal.remove();});
+  okBtn.addEventListener("click",function(){
+    if(sending||!box.checked)return;
+    sending=true;setOk(true);box.disabled=true;status.style.color="var(--t1)";status.textContent="Saving your answer.";
+    storageAdapter.confirmAge(function(err){
+      sending=false;
+      if(err){
+        var said="Your answer could not be saved: "+err+". Try again.";console.warn("[age] "+said);
+        if(open()){box.disabled=false;setOk(!box.checked);status.style.color="var(--dng)";status.textContent=said;}else showToast(said);
+        return;
+      }
+      if(open())modal.remove();
+      showToast("Thank you. You can keep playing.");
+    });
+  });
+  return true;
+}
 // ── Account modal (§3 gateway — the subscription front end, v1.753) ────────────
 // Thin DOM shell over GET /api/account (serverAccount cache + a fresh fetch on open).
 // Shows who you are, what your subscription allows, how many turns you've used, and the

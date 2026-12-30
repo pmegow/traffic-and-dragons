@@ -4096,7 +4096,16 @@ function falViaServer(){
   return !!(typeof serverAccount!=="undefined"&&serverAccount&&serverAccount.entitled);
 }
 function falAvailable(){return !!falKey||falViaServer();}
+/* #910: a picture on the operator's account waits for the age statement. Asked here, at the two doors every server render
+   goes through, so the player is told before a round trip and the dialog opens; a player on their own fal key never
+   reaches this. The server refuses the same call on its own. */
+function ageRefusalIfOwed(){
+  if(!(falViaServer()&&typeof serverAccount!=="undefined"&&ageStatementOwed(serverAccount)))return null;
+  if(typeof ageStatementAsk==="function")ageStatementAsk();
+  return new Error(AGE_REFUSAL_TEXT);
+}
 function falFetch(endpoint,body){
+  var _age=ageRefusalIfOwed();if(_age)return Promise.reject(_age);
   if(falViaServer()){
     var h={"Content-Type":"application/json"};var a=storageAdapter.authHeader();for(var k in a)h[k]=a[k];
     return fetch(storageAdapter.getServerUrl()+"/api/render/"+endpoint,{method:"POST",headers:h,body:JSON.stringify(body)});
@@ -4120,6 +4129,7 @@ async function _falQueueGet(url){
   return r.json();
 }
 async function falQueueRender(endpoint,body,onStatus){
+  var _age=ageRefusalIfOwed();if(_age)throw _age;/* #910 */
   var sub;
   if(falViaServer())sub=await fetch(storageAdapter.getServerUrl()+"/api/render-queue/submit/"+endpoint,{method:"POST",headers:_falQueueHeaders(),body:JSON.stringify(body)});
   else sub=await fetch("https://queue.fal.run/"+endpoint,{method:"POST",headers:{"Authorization":"Key "+falKey,"Content-Type":"application/json"},body:JSON.stringify(body)});
@@ -4146,6 +4156,7 @@ async function falQueueRender(endpoint,body,onStatus){
 function gmServerRefusalMessage(status,payload){
   if(status===401)return "Your server sign-in has expired — use File ▸ Connect to server, then retry.";
   var r=payload&&payload.reason;
+  if(r==="age")return AGE_REFUSAL_TEXT;/* #910: access is fine, the age statement is owed; the account refresh that follows a refusal opens the dialog */
   if(r==="out_of_turns")return "You've used all "+(payload&&payload.cap?payload.cap:"your")+" turns for this 30-day window — your story is safe, and turns free up as older ones age out.";
   if(r==="lapsed")return "Your subscription has lapsed — your story is safe. Renew access to continue playing.";
   return "This account has no active subscription yet — ask the operator for access. (Operators can also run on their own provider credentials from File ▸ Settings ▸ Language Model.)";/* #307: the old copy pointed players at a row #289 hides from them */

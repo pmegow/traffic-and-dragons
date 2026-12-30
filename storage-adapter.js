@@ -1581,7 +1581,17 @@ var storageAdapter = (function() {
     _apiJson("/api/account", "GET", null, function(err, data) {
       if (!err && data && typeof serverAccount !== "undefined") serverAccount = data;
       if (!err && data && typeof applyMenuTier === "function") applyMenuTier(); // #289: the menus were built before the tier was known
+      if (!err && data && typeof ageStatementAsk === "function") ageStatementAsk(); // #910: an account with no age statement is asked (the game only; other pages define no asker)
       if (cb) cb(err, data);
+    });
+  }
+  // #910: the account states "I am 18 or older". The server records the first statement and never moves it. A reply
+  // that does not confirm it is a failure, said to the caller: nothing is assumed.
+  function confirmAge(cb) {
+    _apiJson("/api/account/age", "POST", { adult: true }, function(err, data) {
+      if (!err && !(data && data.ageConfirmed === true)) err = "the server did not confirm the statement";
+      if (!err && typeof serverAccount !== "undefined" && serverAccount) serverAccount.ageConfirmed = true;
+      if (cb) cb(err || null, data);
     });
   }
   function getCampaignState(campId, cb) { _apiJson("/api/campaigns/" + encodeURIComponent(campId), "GET", null, cb); }
@@ -1678,6 +1688,7 @@ var storageAdapter = (function() {
     markFlushDirty:        markFlushDirty,       // #423: the marker follows a re-homed campaign to its new id (rehomeCampaign)
     clearSyncSizeWarn:     clearSyncSizeWarn,    // D13: prune a deleted campaign's payload-size latch segment
     whoAmI:                whoAmI,
+    confirmAge:            confirmAge,           // #910: POST the age statement
     fetchAccount:          fetchAccount,         // §3 gateway: account/entitlement readout → serverAccount global
     listAdminUsers:        listAdminUsers,
     getAdminStats:         getAdminStats,

@@ -7,13 +7,14 @@ function fixture(connected=false,confirm=true){
  const get=id=>elements[id]||(elements[id]={hidden:false,disabled:false,textContent:'',addEventListener(){}});
  const adapter={isServerMode:()=>connected,whoAmI:cb=>{calls.push('identity');adapter.identity=cb;},
   loginWithServer:(url,cb,provider)=>{calls.push({url,provider});adapter.login=(err,info)=>{if(!err)connected=true;cb(err,info);};},
-  logoutFromServer:cb=>{calls.push('logout');connected=false;adapter.logout=cb;}};
+  logoutFromServer:cb=>{calls.push('logout');connected=false;adapter.logout=cb;},
+  confirmAge:cb=>{calls.push('age');adapter.age=cb;}};/* #910: the age statement's recorder */
  adapter.fetchAccount=adapter.whoAmI;
  const box={document:{getElementById:get},storageAdapter:adapter,console:{warn:(...a)=>warns.push(a)},window:{addEventListener(){}},
   setTimeout:fn=>{timers.set(++seq,fn);return seq;},clearTimeout:id=>timers.delete(id)};
  vm.createContext(box);const html=read('signup.html');
  for(const m of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g))if(m[1].trim())vm.runInContext(m[1],box);
- if(confirm)box.window.__signupTest.confirmSignup();
+ if(confirm){get('signup-adult').checked=true;/* #910: the statement is ticked before the affirmative choice */box.window.__signupTest.confirmSignup();}
  return {elements,adapter,calls,warns,timers,seam:box.window.__signupTest};
 }
 test('Sign up has a dedicated destination even with saved credentials',()=>{
@@ -41,6 +42,6 @@ test('access must be explicitly verified before offering play',()=>{for(const en
 test('checking access again handles both a grant and a revocation',()=>{const f=fixture(true);f.adapter.identity(null,{username:'Test player',entitled:false});f.seam.refresh();assert.equal(f.elements['account-home'].hidden,true);f.adapter.identity(null,{username:'Test player',entitled:true});assert.equal(f.elements['account-home'].hidden,false);assert.equal(f.elements['continue-game'].hidden,false);f.seam.refresh();f.adapter.identity(null,{username:'Test player',entitled:false});assert.equal(f.elements['account-home'].hidden,true);assert.equal(f.elements['continue-game'].hidden,true);});
 test('every visit asks whether to sign up before proceeding, including saved sessions',()=>{for(const connected of [false,true]){const f=fixture(connected,false);assert.equal(f.elements.heading.textContent,'Would you like to sign up?');assert.equal(f.elements.invitation.hidden,false);assert.equal(f.elements.providers.hidden,true);assert.equal(f.elements.account.hidden,true);assert.deepEqual(f.calls,[]);}});
 test('sign-in and refresh cannot skip signup confirmation',()=>{const f=fixture(false,false);f.seam.signIn('google');f.seam.refresh();assert.deepEqual(f.calls,[]);assert.equal(f.elements.invitation.hidden,false);});
-test('only the affirmative choice exposes providers or checks the saved account',()=>{for(const connected of [false,true]){const f=fixture(connected,false);assert.equal(typeof f.seam.confirmSignup,'function');f.seam.confirmSignup();assert.equal(f.elements.invitation.hidden,true);assert.equal(f.elements.providers.hidden,connected);assert.deepEqual(f.calls,connected?['identity']:[]);}});
+test('only the affirmative choice exposes providers or checks the saved account',()=>{for(const connected of [false,true]){const f=fixture(connected,false);assert.equal(typeof f.seam.confirmSignup,'function');f.elements['signup-adult']={checked:true};f.seam.confirmSignup();assert.equal(f.elements.invitation.hidden,true);assert.equal(f.elements.providers.hidden,connected);assert.deepEqual(f.calls,connected?['identity']:[]);}});
 test('declining signup has a plain return-home link and never invokes authentication',()=>{assert(read('signup.html').includes('<a id="signup-decline" class="primary" href="https://trafficanddragons.com/">Not now</a>'));});
 console.log(`${passed} sign-up checks passed, ${failed} failed`);process.exitCode=failed?1:0;

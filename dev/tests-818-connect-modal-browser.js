@@ -25,8 +25,11 @@ const tests = []; function test(name, fn) { tests.push([name, fn]); }
   const save = world(), browser = await chromium.launch({ headless: true }); let count = 0, failed = 0;
   try {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: 'block' });
+    const ageCalls = [], AGE_OK = { status: 200, contentType: 'application/json', body: '{"ageConfirmed":true,"ageConfirmedAt":"2026-12-30T00:00:00.000Z"}' }; let ageReply = AGE_OK;/* #910 */
     await ctx.route('**/*', r => {
-      const u = new URL(r.request().url()); if (u.hostname !== 'connect818.test') return r.abort();
+      const u = new URL(r.request().url());
+      if (u.hostname === 'srv910.test') { ageCalls.push({ path: u.pathname, method: r.request().method(), auth: r.request().headers().authorization || null, body: r.request().postData() }); return r.fulfill(ageReply); }/* #910: the server the age statement is posted to */
+      if (u.hostname !== 'connect818.test') return r.abort();
       const file = path.resolve(root, '.' + decodeURIComponent(u.pathname)); if (!file.startsWith(root + path.sep)) return r.abort();
       try { return r.fulfill({ status: 200, contentType: TYPES[path.extname(file)] || 'application/octet-stream', body: fs.readFileSync(file) }); } catch (e) { return r.fulfill({ status: 404, body: '' }); }
     });
@@ -161,6 +164,50 @@ const tests = []; function test(name, fn) { tests.push([name, fn]); }
         assert.ok((await page.evaluate(() => Array.from(document.querySelectorAll('#connect-modal .btn-p,#cn-later')).map(b => b.getBoundingClientRect().height))).every(h => h >= 34), 'doors and Not now are tall enough'); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
         await page.screenshot({ path: path.join(shots, 'connect-phone.png') });
       } finally { await page.setViewportSize({ width: 1280, height: 800 }); }
+    });
+
+    // ── #910: the age statement's dialog (owner rulings 2026-12-30). The REAL adapter posts to a server this suite answers. ──
+    const ageFresh = account => page.evaluate(a => {
+      ['age-modal', 'connect-modal', 'camp-modal', 'account-modal'].forEach(function (id) { var m = document.getElementById(id); if (m) m.remove(); });
+      [].forEach.call(document.querySelectorAll('.tnd-toast'), function (t) { t.remove(); }); consoleClear(); window.__warns = [];
+      serverAccount = a; localStorage.setItem('tnd_server_url_v1', 'http://srv910.test'); localStorage.setItem('tnd_server_tok_v1', 'tok910'); storageAdapter.reloadSession();
+    }, account).then(() => { ageCalls.length = 0; ageReply = AGE_OK; });
+    const ageDialog = () => page.evaluate(() => { const all = document.querySelectorAll('#age-modal'), m = all[0]; if (!m) return null; const ok = document.getElementById('ag-ok'), box = m.firstChild.getBoundingClientRect(), r = ok.getBoundingClientRect(), top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return { count: all.length, title: document.getElementById('ag-title').textContent, why: document.getElementById('ag-why').textContent, label: m.querySelector('label').textContent.trim(), ticked: document.getElementById('ag-box').checked, boxOff: document.getElementById('ag-box').disabled, okOff: ok.disabled, status: document.getElementById('ag-status').textContent, buttons: Array.from(m.querySelectorAll('button')).map(b => b.textContent.trim()), focusOn: document.activeElement && document.activeElement.id, onTop: m.contains(top), fits: box.left >= 0 && box.right <= innerWidth && box.bottom <= innerHeight }; });
+    const ask = () => page.evaluate(() => ageStatementAsk());
+    const said = () => page.evaluate(() => consoleEntries().map(l => l.msg).concat([].map.call(document.querySelectorAll('.tnd-toast'), t => t.firstChild.textContent)));
+
+    test('#910 the age dialog: an account with no statement is asked; Continue waits for the box; the answer is posted and the dialog goes', async () => {
+      await ageFresh({ entitled: true, ageConfirmed: false }); assert.equal(await ask(), true, 'the statement is owed');
+      let d = await ageDialog(); assert.ok(d, 'the dialog is open');
+      assert.deepEqual([d.title, d.label, d.buttons, d.ticked, d.okOff], ['One thing before you play', 'I am 18 or older', ['Continue', 'Not now'], false, true], 'the same words as the sign-up page, unticked, Continue waiting');
+      assert.match(d.why, /for adults/); assert.match(d.why, /campaigns and saves are untouched/); assert.deepEqual([d.focusOn, d.onTop, d.fits], ['ag-box', true, true], 'the keyboard starts on the box; the dialog is on top and on screen');
+      await page.evaluate(() => document.getElementById('ag-ok').click()); assert.deepEqual(ageCalls, [], 'Continue without the box sends nothing');
+      assert.equal(await ask(), true); assert.equal((await ageDialog()).count, 1, 'asking again while it is open opens no second one');
+      await page.locator('#ag-box').click(); d = await ageDialog(); assert.deepEqual([d.ticked, d.okOff], [true, false], 'ticking the box frees Continue');
+      await page.locator('#ag-ok').click(); await page.waitForFunction(() => !document.getElementById('age-modal'));
+      assert.deepEqual(ageCalls, [{ path: '/api/account/age', method: 'POST', auth: 'Bearer tok910', body: '{"adult":true}' }], 'one POST, the statement in so many words, as this account');
+      assert.equal(await page.evaluate(() => serverAccount.ageConfirmed), true, 'the account in hand has it'); assert.equal(await ask(), false, 'and is not asked again'); assert.equal(await ageDialog(), null);
+      assert.ok((await said()).some(t => /Thank you\. You can keep playing\./.test(t)), 'the player is told: ' + JSON.stringify(await said()));
+    });
+
+    test('#910 the age dialog: an answer that could not be saved is said in the dialog, which stays open for another try', async () => {
+      for (const [reply, why] of [[{ status: 500, contentType: 'application/json', body: '{"error":"down"}' }, /could not be saved: HTTP 500\. Try again\./], [{ status: 200, contentType: 'application/json', body: '{}' }, /could not be saved: the server did not confirm the statement\. Try again\./]]) {
+        await ageFresh({ entitled: true, ageConfirmed: false }); ageReply = reply; await ask(); await page.locator('#ag-box').click(); await page.locator('#ag-ok').click();
+        await page.waitForFunction(() => /could not be saved/.test((document.getElementById('ag-status') || {}).textContent || ''));
+        const d = await ageDialog(); assert.match(d.status, why); assert.deepEqual([d.ticked, d.boxOff, d.okOff], [true, false, false], 'the box and Continue are live again');
+        assert.equal(await page.evaluate(() => serverAccount.ageConfirmed), false, 'nothing is assumed'); assert.ok((await page.evaluate(() => window.__warns)).some(w => /\[age\]/.test(w)), 'and it is on the console');
+        ageReply = AGE_OK; await page.locator('#ag-ok').click(); await page.waitForFunction(() => !document.getElementById('age-modal')); assert.equal(ageCalls.length, 2, 'the second try goes through');
+      }
+    });
+
+    test('#910 the age dialog: nobody else is asked; Not now closes it and the next ask opens it again; it fits a phone', async () => {
+      for (const account of [{ entitled: true, ageConfirmed: true }, { entitled: true }, { entitled: false, reason: 'none' }, null]) { await ageFresh(account); assert.equal(await ask(), false, JSON.stringify(account)); assert.equal(await ageDialog(), null, 'no dialog for ' + JSON.stringify(account)); }
+      await ageFresh({ entitled: true, ageConfirmed: false }); await ask(); await page.locator('#ag-later').click(); assert.equal(await ageDialog(), null, 'Not now closes it'); assert.deepEqual(ageCalls, [], 'and records nothing');
+      assert.equal(await page.evaluate(() => serverAccount.ageConfirmed), false); assert.equal(await ask(), true); assert.ok(await ageDialog(), 'the next ask opens it again');
+      await page.setViewportSize({ width: 375, height: 812 });
+      try { await ageFresh({ entitled: true, ageConfirmed: false }); await ask(); const d = await ageDialog(); assert.deepEqual([d.fits, d.onTop], [true, true]); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); await page.screenshot({ path: path.join(shots, 'age-phone.png') }); }
+      finally { await page.setViewportSize({ width: 1280, height: 800 }); await page.evaluate(() => { var m = document.getElementById('age-modal'); if (m) m.remove(); }); }
     });
 
     for (const [name, fn] of tests) {

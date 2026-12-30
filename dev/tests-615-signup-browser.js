@@ -32,7 +32,7 @@ const root=path.resolve(__dirname,'..'),shots=process.env.SIGNUP_SHOTS;
  for(const width of [390,320]){await page.setViewportSize({width,height:850});await shot('signup-invitation-'+width);assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'invitation fits '+width);}
  await page.locator('#signup-decline').click();/* the click starts a navigation: read the address once it has happened (CI 2026-12-16) */await page.waitForFunction(()=>location.hostname==='trafficanddragons.com');assert.equal(await page.evaluate(()=>location.hostname),'trafficanddragons.com');
  await page.locator('.module-return a').click();await page.waitForFunction(()=>!document.getElementById('invitation').hidden);
- await page.locator('#signup-confirm').click();
+ await page.locator('#signup-adult').click();/* #910: the age statement comes first */await page.locator('#signup-confirm').click();
  await page.setViewportSize({width:1200,height:900});
  try{await page.waitForFunction(()=>document.getElementById('account')&&!document.getElementById('account').hidden);}
  catch(e){/* the flake of 2026-10-19: say what the page showed, not just that it timed out */
@@ -52,7 +52,7 @@ const root=path.resolve(__dirname,'..'),shots=process.env.SIGNUP_SHOTS;
  await page.setViewportSize({width:1200,height:900});
  await page.locator('#signout').click();await page.waitForFunction(()=>!document.getElementById('invitation').hidden);
  assert.equal(await page.evaluate(()=>document.getElementById('providers').hidden),true);
- await page.locator('#signup-confirm').click();await page.waitForFunction(()=>!document.getElementById('providers').hidden);
+ await page.locator('#signup-adult').click();/* #910: the age statement comes first */await page.locator('#signup-confirm').click();await page.waitForFunction(()=>!document.getElementById('providers').hidden);
  await shot('signup-fresh-desktop');
  for(const width of [390,320]){await page.setViewportSize({width,height:850});await shot('signup-fresh-'+width);assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'no horizontal overflow at '+width);}
  await page.evaluate(()=>{window.open=function(url){window.__opened=url;return null;};});

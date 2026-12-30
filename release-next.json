@@ -1,6 +1,7 @@
 {
-  "version": "v1.1615",
+  "version": "v1.1616",
   "actions": [
+    "Sign-up now asks you to confirm you are 18 or older. Existing players are asked once in the game.",
     "With 18+ on, a picture of an intimate scene is composed as an implied frame, so the image engines accept it.",
     "The Warrior's Shield Wall card now reads clearly: it lasts until your next turn and reduces damage by 3.",
     "In a fight, the line under each reply now says the damage a foe took and what it has left, a companion's blow included.",

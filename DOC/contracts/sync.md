@@ -197,6 +197,18 @@ Direct editing of HP, max HP, gold, XP, level, sub-location, location, time, wea
 **Deploy:** `cd C:\Users\hannu\Projects\traffic-and-dragons-server && flyctl deploy --ha=false` — the server repo lives OUTSIDE the OneDrive-synced tree (DOC/todos_completed/PROJECT_ONE_DRIVE_EXODUS.html Phase 4); it is NOT a sibling of the game repo.
 **TTS app (#90, M1):** `https://tnd-tts.fly.dev` — a SECOND Fly app in the same server repo (`tts/` subdir; deploy `cd tts && flyctl deploy --ha=false`). `POST /api/tts` {text, voiceId, rate} → audio/wav (warm piper daemons, LRU 3, 10min idle kill; voices HF→3GB volume on first use); auth = the game server's session token proxy-validated via `/auth/me` (10min memo); `/health` unauthenticated (the client's prewarm probe — wakes the auto-stopped machine). Design: DOC/Research/DOC_server_tts.html; Kokoro M2 is TODO #91 (benchmark-gated).
 
+### The age statement (#910, v1.1616, server 1.17.0, owner rulings 2026-12-30)
+
+The image provider's terms make the operator answerable for every player being 18 or older. The account carries a STATEMENT, "I am 18 or older": the time it was made (`users.age_confirmed_at` on the server), never a birth date or a document. It is a statement, not a check of identity, and no route takes it back. It is not the device's 18+ content switch (`tnd_adult_v1`), which stays a device setting.
+
+- **Made at sign-up:** `signup.html` offers no provider and checks no account until the box is ticked; an account whose readout says `ageConfirmed:false` has it recorded (`storageAdapter.confirmAge` → `POST /api/account/age {adult:true}`) before the page shows it as requested or ready; a failure is said and offers the retry; signing out clears the box.
+- **Asked once in the game:** every account readout (`fetchAccount`) calls `ageStatementAsk` (ui-modals.js): for an account that owes it, a dialog with the same words, a box and Continue. "Not now" closes it; the next refusal asks again.
+- **Owed only on an explicit `false`** (`ageStatementOwed`, helpers.js): a server that predates the statement sends no field and nothing is asked.
+- **The server refuses what spends** (turns, pictures, narration, dictation) for an account with access and no statement: 402, reason `age`. The game says `AGE_REFUSAL_TEXT` (`gmServerRefusalMessage`), and the two picture doors (`falFetch`, `falQueueRender`) refuse before a request leaves and open the dialog (`ageRefusalIfOwed`). A player on their own fal key is not asked by the picture doors.
+- **Order of deployment:** the game first, then the server. A build older than v1.1616 reads reason `age` as "no subscription".
+
+Tests `dev/tests-910-age-statement.js` and the "#910" tests of `dev/tests-818-connect-modal-browser.js`; battery `dev/sabotage-910-age-statement.js`. Server: `test-age-statement.mjs`, `sabotage-age-statement.mjs`.
+
 ## 23. Reload behavior
 
 On `init()`, if a saved game is found, `rebuildNarrativeFromTranscript()` (ui-boot.js) repaints the last 20 `worldState.transcript` entries into `#story-narrative` (with an "earlier entries omitted" note when trimmed); the last response's suggested action buttons (`worldState.lastActions`) are live and clickable. The same rebuild serves campaign loads and the server reconcile (`clearFirst=true` there). Fallbacks for pre-transcript saves: last sessionLog exchange, else a "Previously:" chapter recap, else legacy `narrativeHtml` from old server blobs. Dice blocks and system messages are not replayed (the transcript stores story prose only, by design).
