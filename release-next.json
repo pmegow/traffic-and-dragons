@@ -1,6 +1,7 @@
 {
-  "version": "v1.1612",
+  "version": "v1.1613",
   "actions": [
+    "In a fight, the line under each reply now says the damage a foe took and what it has left, a companion's blow included.",
     "Giving, throwing, eating or using up an item is no longer refused for how you worded it.",
     "Before a one-of-a-kind item leaves your party for good, the game now asks you.",
     "When the game cannot file an item change, it now asks the storyteller again by itself and keeps your roll.",

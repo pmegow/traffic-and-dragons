@@ -974,6 +974,7 @@ url: https://traffic-and-dragons.pages.dev/ · ua: Mozilla/5.0 (Windows NT 10.0;
 
 - 2026-12-29 — filed by /bugs sync (hand sync).
 - 2026-12-30 — investigated (read-only agent): the current count is shown, the starting count is not stored, foe damage leaves no line; no code change.
+- 2026-12-30 — v1.1613 (B64) shipped the first half of the log sketch: damage to a foe is now said in the line under each reply. The starting count and the log pane are not built.
 
 ## B63 — A timed condition from a Warrior ability did not show on the character sheet after the ability was used (v1.1612, Steeg_01 t2)
 **Status:** not-a-bug (the engine did what it is designed to do; a card reword is the owner's call)
@@ -1041,7 +1042,7 @@ url: https://traffic-and-dragons.pages.dev/ · ua: Mozilla/5.0 (Windows NT 10.0;
 - 2026-12-30 — investigated (read-only agent): not a bug — the card promises one round, and one-round stances are deliberately not filed as conditions; no code change.
 
 ## B64 — The player's own attack damage is shown as numbers but a companion's damage is not (v1.1612, Steeg_01 t5)
-**Status:** findings-ready (root-caused; drift surface YES — Fable tier)
+**Status:** fixed (v1.1613, 2026-12-30 — every change to a foe is said in the line under the reply; live verification owed)
 **Kind:** user-report · **First seen:** 2026-12-30 (v1.1612) · **Last seen:** 2026-12-30 (v1.1612) · **Count:** 1 · **Campaign:** Steeg_01 · **Turn:** 5
 **Fingerprint:** `user-report · user-report · v1.1612 · I see the player attack damage numbers. I do not see the companion damage numbers.`
 **Report ids:** b9832152-a6b5-4262-bfd4-f1006b756389
@@ -1113,6 +1114,7 @@ url: https://traffic-and-dragons.pages.dev/ · ua: Mozilla/5.0 (Windows NT 10.0;
 
 - 2026-12-29 — filed by /bugs sync (hand sync).
 - 2026-12-30 — investigated (read-only agent): root-caused — the engine applies a companion's damage and prints nothing; no code change.
+- 2026-12-30 — fixed in v1.1613 (sketch A): the `ENEMY_HP` handler says each change through `foeHpSay` (tag_table.js) — "<public name> took N damage (hp/max)" or "regained N HP (hp/max)", nothing for no change. No prompt or tag change; the stable half is untouched. Five engine tests (section "B64", the field turn among them); battery `dev/sabotage-b64-foe-damage-line.js` 6/6. Not done: attribution by attacker (sketches B and C); the `[COMPANION_ABILITY:]` misuse has no row. Owed: the owner's look in a live fight.
 
 ## Completed
 

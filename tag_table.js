@@ -314,6 +314,18 @@ function combatSlainRecord(name,R){
   if(typeof _w2HealCombatSlain==="function")_w2HealCombatSlain(nm,R);
 }
 function foeSlain(foe,R){foe.down="slain";combatSlainRecord(foe.name,R);}
+/* B64 (field report 2026-12-30, Steeg_01 t5): [ENEMY_HP:] changed a foe's hit points and said nothing, so a companion's
+   blow, which the GM files as this tag alone, never showed the player a number; the hero's own was on the dice card.
+   Each change is now said in the line under the reply: the damage as the tag stated it, a heal as what was regained,
+   and what the foe has left, the same figures the combat panel shows. The public name only (foePublicName, as the
+   panel); a change of nothing says nothing. The wording stays clear of the risk reader's patterns (turnsSinceRisk,
+   helpers.js: "Took N damage", "… took N HP"). Display and provenance only: no prompt builder reads it. */
+function foeHpSay(foe,dv,hpWas,R){
+  if(!foe||!R||!R.muts||!dv)return;
+  var left=" ("+foe.hp+(typeof foe.maxHp==="number"&&isFinite(foe.maxHp)?"/"+foe.maxHp:"")+")",who=foePublicName(foe);
+  if(dv<0)R.muts.push(who+" took "+Math.abs(dv)+" damage"+left);
+  else if(foe.hp>hpWas)R.muts.push(who+" regained "+(foe.hp-hpWas)+" HP"+left);
+}
 function propagateSlainFoes(R){
   var f=(worldState.combat&&worldState.combat.foes)||[],i;
   for(i=0;i<f.length;i++){
@@ -1365,7 +1377,9 @@ combatAttrEntry("COMBAT_VULN","vuln"),
         if(eng&&!eng.down&&eng.hp>0)foe=eng;
         else{foe=living[0];console.warn("[combat] ambiguous bare ENEMY_HP with "+living.length+" foes up — routed to "+foe.name+"; use [ENEMY_HP:Name|-X]");}}}
     else continue;
+    var hpWas=foe.hp;
     foe.hp=Math.max(0,foe.hp+dv);if(typeof foe.maxHp==="number"&&isFinite(foe.maxHp)&&foe.hp>foe.maxHp)foe.hp=foe.maxHp;/* audit 2026-11-19, T10: a heal took a foe above its own maximum */
+    foeHpSay(foe,dv,hpWas,R);
     worldState.combat.engaged=foe.name;
     if(foe.hp<=0){if(typeof plotArmor==="function"&&plotArmor(foe.name)){foe.hp=1;foe.down="fled";plotArmorRefuse(foe.name,R,"combat");R.muts.push(creaturePublicName(foe.name)+" breaks and flees");}else foeSlain(foe,R);/* #345 */worldState.combat.engaged=null;}/* #319 */
   }}},

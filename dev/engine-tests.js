@@ -39665,4 +39665,54 @@ t("#527(15) own speaker stays exempt and current memories remain available",func
     return set>=0&&paint>set?true:"the reply's cards are not narrowed before it is painted";
   });
 
+  // ── B64 damage dealt to a foe is said ───────────────────────────────────────────────────────
+  // Field report 2026-12-30 (Steeg_01 t5, v1.1612): the hero's damage is on the dice card and in "Took N damage"; a
+  // companion's blow is filed as [ENEMY_HP:] alone, which changed the foe's hit points and said nothing. The handler
+  // now says each change in the line under the reply.
+  section("B64 damage dealt to a foe is said");
+  function b64Muts(text){var r=applyMuts(text);return (r&&r.muts)?r.muts:(r||[]);}
+  function b64Fight(){makeWorld();worldState.turn=5;applyMuts("[COMBAT_START:Iron-Clad Vanguard|65|13|+4|1d8+2|10]");}
+  t("B64 a blow a foe survives is said with the number and what is left, the field case",function(){
+    b64Fight();
+    var m=b64Muts("[TIME_ADVANCE:1m]\n[HP:-4]\n[ENEMY_HP:Iron-Clad Vanguard|-6]\n\nA pillar of white radiance descends.");
+    if(worldState.combat.foes[0].hp!==59)return "the damage was not applied: "+worldState.combat.foes[0].hp;
+    if(m.indexOf("Iron-Clad Vanguard took 6 damage (59/65)")<0)return "the foe's damage is not said: "+JSON.stringify(m);
+    return m.indexOf("Took 4 damage")>=0?true:"the hero's own line is gone: "+JSON.stringify(m);
+  });
+  t("B64 two blows in one reply are two lines, each with the running total, and a bare tag names the foe it was routed to",function(){
+    b64Fight();
+    var m=b64Muts("[ENEMY_HP:Iron-Clad Vanguard|-7][ENEMY_HP:-6 radiant]");
+    var a=m.indexOf("Iron-Clad Vanguard took 7 damage (58/65)"),b=m.indexOf("Iron-Clad Vanguard took 6 damage (52/65)");
+    return a>=0&&b>a?true:"each blow is not said in order: "+JSON.stringify(m);
+  });
+  t("B64 a killing blow says its number before the foe is said to fall; healing says what was regained; no change says nothing",function(){
+    b64Fight();applyMuts("[COMBAT_START:Wolf|9|12|+2|d6|low]");
+    var m=b64Muts("[ENEMY_HP:Wolf|-12]");
+    if(m.indexOf("Wolf took 12 damage (0/9)")<0)return "the killing blow's number is not said: "+JSON.stringify(m);
+    if(worldState.combat.foes[1].down!=="slain")return "the foe did not fall";
+    applyMuts("[ENEMY_HP:Iron-Clad Vanguard|-10]");
+    m=b64Muts("[ENEMY_HP:Iron-Clad Vanguard|+4]");
+    if(m.indexOf("Iron-Clad Vanguard regained 4 HP (59/65)")<0)return "healing is not said: "+JSON.stringify(m);
+    m=b64Muts("[ENEMY_HP:Iron-Clad Vanguard|+40]");
+    if(m.indexOf("Iron-Clad Vanguard regained 6 HP (65/65)")<0)return "a heal past the maximum must say what was regained: "+JSON.stringify(m);
+    m=b64Muts("[ENEMY_HP:Iron-Clad Vanguard|+3][ENEMY_HP:Iron-Clad Vanguard|0][ENEMY_HP:Nobody Here|-5]");
+    return m.some(function(l){return /took|regained/.test(l);})?"a change of nothing, or a target that is not in the fight, was said: "+JSON.stringify(m):true;
+  });
+  t("B64 the line says the foe's public name, never the hidden one, and it is a story line, not a Console line",function(){
+    creature719();worldState.skeleton.acts[1].status="active";
+    applyMuts("[COMBAT_START:SECRET-RAIDER|12|13|3|1d6|wary]");
+    var m=b64Muts("[ENEMY_HP:SECRET-RAIDER|-3]");
+    if(JSON.stringify(m).indexOf("SECRET-RAIDER")>=0)return "the hidden name leaked: "+JSON.stringify(m);
+    if(m.indexOf("Reed Rider took 3 damage (9/12)")<0)return "the public name is not said: "+JSON.stringify(m);
+    return mutLineIsConsole("Reed Rider took 3 damage (9/12)")?"the line was sent to the Console":true;
+  });
+  t("B64 the new line is never read as the hero's or a companion's loss by the risk reader",function(){
+    b64Fight();worldState.turn=6;applyMuts("[ENEMY_HP:Iron-Clad Vanguard|-6][COMPANION_HP:Nobody|+0]");
+    var e=worldState.tagLog[worldState.tagLog.length-1];
+    if(!e||(e.m||[]).indexOf("Iron-Clad Vanguard took 6 damage (59/65)")<0)return "the provenance ring does not carry the line: "+JSON.stringify(e);
+    e.tags=["HP","COMPANION_HP","ENEMY_HP"];/* the worst case: both risk tags ride the same reply */
+    var r=turnsSinceRisk(worldState);
+    return r.kind==="HP loss"||r.kind==="companion HP loss"?"a foe's damage was read as the party's: "+JSON.stringify(r):true;
+  });
+
 }
