@@ -100,7 +100,7 @@ test('the render hands them over on both paths, read before the wait for the wri
   const src = fs.readFileSync(path.join(__dirname, '..', 'game.js'), 'utf8'), a = src.indexOf('async function doRender('), fn = src.slice(a, src.indexOf('\nasync function ', a + 10) > 0 ? src.indexOf('\nasync function ', a + 10) : a + 6000);
   const read = fn.indexOf('others=renderOthersFor(hist?ctx:null).map(function(o){return o.text;});'), wait = fn.indexOf('await callGM(');
   assert.ok(read > 0 && wait > read, 'the others are read before the writer is asked');
-  assert.ok(fn.indexOf('weatherInProse:ctx.weatherInProse},others):buildSceneRenderRequest(c,party,w,undefined,others);') > 0, 'a past frame and the live one both carry them');
+  assert.ok(fn.indexOf('weatherInProse:ctx.weatherInProse},others,adultMode):buildSceneRenderRequest(c,party,w,undefined,others,adultMode);') > 0, 'a past frame and the live one both carry them');
 });
 
 console.log(count + ' passed, ' + failed + ' failed' + (only && !count && !failed ? ' — matched 0 tests' : ''));

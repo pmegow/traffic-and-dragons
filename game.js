@@ -4337,7 +4337,14 @@ function renderOthersFor(ctx){
   rows.sort(function(a,b){return b.seen-a.seen||a.at-b.at;});/* the ones seen most lately first; the roster's order between equals */
   return rows.slice(0,RENDER_OTHERS_MAX);
 }
-function buildSceneRenderRequest(c,party,w,opts,others){/* others (#819): the words for each character in the scene who is not of the party */
+/* #910 (owner 2026-12-30, "Go with implied frame for now"): with 18+ on the story tells an intimate scene in full, and every
+   engine the game may use refuses to paint it: fal's Acceptable Use Policy bars a sexually explicit picture and no setting of
+   ours changes that. So the painter's writer composes the moment beside the act, every body covered, in a prompt with no
+   sexual word in it (an engine reads the words before it paints). Said to the writer only while 18+ is on: with it off the
+   request is what it was, to the byte. The clause keeps the words it bans out of itself. */
+var RENDER_IMPLIED_FRAME="INTIMATE SCENES ARE PAINTED AS THE IMPLIED FRAME: when the scene is sexual, or shows a body unclothed, the picture shows the moment beside the act \u2014 an embrace, a kiss, two faces close, a hand on a shoulder, two figures under a blanket or a cloak, a silhouette against firelight, a drawn bed-curtain \u2014 and every body is covered from chest to thigh by cloth, bedding, deep shadow or the edge of the frame; say in each pose clause what covers that character. Every figure is an adult and is described as one. The prompt you write carries no sexual or anatomical word: the painter reads the words before it paints and refuses a prompt that has one, so write only what the picture shows. A scene that is not intimate is painted exactly as the rules here say. ";
+function renderImpliedFrame(on){return on?RENDER_IMPLIED_FRAME:"";}
+function buildSceneRenderRequest(c,party,w,opts,others,implied){/* others (#819): the words for each character in the scene who is not of the party; implied (#910): the 18+ switch */
   var gw=genderWord(c.gender);/* #11③: shared mapping (local renamed — the old `var genderWord` would shadow the helper) */
   var charDesc=c.name+", a "+gw+(c.age?" "+c.age:"")+(c.ancestry?" "+c.ancestry:"")+(c.cls?" "+c.cls:"")+(c.appear?", "+c.appear:"")/* audit 2026-11-19, C16: a hero with no age or look was described to the painter as "undefined" */+(c.mark?", "+c.mark:"")+(typeof attireRenderText==="function"&&attireRenderText(c)?", "+attireRenderText(c):"");/* #388: the sheet's attire reaches the painter (a robe, bare, in full scale) */
   var compDescs=[],pi;
@@ -4359,6 +4366,7 @@ function buildSceneRenderRequest(c,party,w,opts,others){/* others (#819): the wo
     +(opts&&!w.weather?(opts.weatherInProse?"Weather: only as the scene text describes it. ":"Weather: the record names none for this moment — paint no weather, only the place and its light. "):"")/* #206: omit unless the prose names it */
     +(hasParty?"All "+(compDescs.length+1)+" party members must be present and individually recognizable in the scene. ":"")
     +"Depict the current moment faithfully. Derive each character's actual activity and posture from the scene, with a concrete pose clause for that character. Stillness is valid. Movement and its intensity must be supported by the scene; each character keeps the activity the story gives them. "
+    +renderImpliedFrame(implied)/* #910 */
     /* Owner follow-up: scattered gazes read as separate figures sharing a canvas — converging
        eye-lines are what bind a composition into ONE event. The writer must NAME the focal point
        and aim every gaze at it; the one sanctioned exception must still serve the same scene. */
@@ -4490,7 +4498,7 @@ async function doRender(rOpts){
     var subjects=JSON.parse(JSON.stringify({character:worldState.character,party:hist?partyForRender(ctx):livingPartyCompanions()}));
     var c=subjects.character,w=worldState.world,party=subjects.party;
     var others=renderOthersFor(hist?ctx:null).map(function(o){return o.text;});/* #819: read now, before the wait */
-    var rp=hist?buildSceneRenderRequest(c,party,{location:ctx.location,region:w.region,weather:ctx.weather},{scene:ctx.prose,timeText:(ctx.ck!=null&&typeof clockStamp==="function")?clockStamp(ctx.ck):null,sublocation:ctx.sublocation,weatherInProse:ctx.weatherInProse},others):buildSceneRenderRequest(c,party,w,undefined,others);
+    var rp=hist?buildSceneRenderRequest(c,party,{location:ctx.location,region:w.region,weather:ctx.weather},{scene:ctx.prose,timeText:(ctx.ck!=null&&typeof clockStamp==="function")?clockStamp(ctx.ck):null,sublocation:ctx.sublocation,weatherInProse:ctx.weatherInProse},others,adultMode):buildSceneRenderRequest(c,party,w,undefined,others,adultMode);
     var _wsys="You are an image prompt writer for a dark fantasy RPG. Output ONLY the image generation prompt. Describe EVERY listed character's exact physical appearance with full specificity — gender, colouring, build — never invent or alter them. No narration, no tags.";
     var resp=hist?await callGM(rp,_wsys,undefined,null,{noHistory:true}):await callGM(rp,_wsys);
     if(!_renderJobLive(_job)){if(th&&th.parentNode)th.remove();_renderJobDrop(_job,"the scene prompt");return;}/* #440: the campaign changed while the writer worked */

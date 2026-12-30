@@ -15,8 +15,8 @@ var CASE = P + "the owner's case: a character in the scene with a sheet of her o
   WIRED = P + "the render hands them over on both paths, read before the wait for the writer";
 var failed = sabotage.prove({ file: "game.js", command: CMD, only: P, cases: [
   { label: "the request leaves the others out", find: '    +(others&&others.length?"Others in the scene, not of the party — paint each one the scene has in view, describe each exactly as written, do not invent appearance: "+others.join("; ")+". ":"")/* #819 */\n', replace: "", mustFail: CASE },
-  { label: "the live render does not hand them over", find: "buildSceneRenderRequest(c,party,w,undefined,others);", replace: "buildSceneRenderRequest(c,party,w);", mustFail: WIRED },
-  { label: "a past frame's render does not hand them over", find: "weatherInProse:ctx.weatherInProse},others):", replace: "weatherInProse:ctx.weatherInProse}):", mustFail: WIRED },
+  { label: "the live render does not hand them over", find: "buildSceneRenderRequest(c,party,w,undefined,others,adultMode);", replace: "buildSceneRenderRequest(c,party,w,undefined,undefined,adultMode);", mustFail: WIRED },
+  { label: "a past frame's render does not hand them over", find: "weatherInProse:ctx.weatherInProse},others,adultMode):", replace: "weatherInProse:ctx.weatherInProse},undefined,adultMode):", mustFail: WIRED },
   { label: "a sheet's look is not read", find: "  if(cs&&(cs.appear||cs.mark)){", replace: "  if(false){", mustFail: CASE },
   { label: "the sheet's mark is dropped", find: '(cs.cls?" "+cs.cls:"")+(cs.appear?", "+cs.appear:"")+(cs.mark?", "+cs.mark:"")+(typeof', replace: '(cs.cls?" "+cs.cls:"")+(cs.appear?", "+cs.appear:"")+(typeof', mustFail: CASE },
   { label: "a sheet with no look on it blocks the other sources", find: "  if(cs&&(cs.appear||cs.mark)){", replace: "  if(cs){", mustFail: SOURCE },
