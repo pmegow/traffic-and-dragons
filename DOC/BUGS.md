@@ -834,7 +834,7 @@ url: file:///C:/Projects/traffic-and-dragons/index.html · ua: Mozilla/5.0 (Wind
 - 2026-11-13 — fixed in v1.1409: `diceLivePageRefusal()` refuses a `file:` page before the module is asked for — one console line, one toast at the first roll, the reason shown in Dice appearance, no report. Verified by booting index.html from file:// in headless Chrome (state failed, no module tag, no report, one toast). The toast was built on the ambience precedent; the owner may rule it out.
 
 ## B61 — The owner asks for a way to ask for a fresh set of suggested actions when the three shown do not suit (v1.1612, Steeg_01 t0, desktop Chrome)
-**Status:** new
+**Status:** findings-ready (a feature request; drift surface YES — Fable tier)
 **Kind:** user-report · **First seen:** 2026-12-30 (v1.1612) · **Last seen:** 2026-12-30 (v1.1612) · **Count:** 2 · **Campaign:** Steeg_01 · **Turn:** 0
 **Fingerprint:** `user-report · user-report · v1.1612 · Add a refresh button for the AI suggested story beats. 3 is a great start, but I may want to see a different 3 options, ` · also `user-report · user-report · v1.1612 · For the suggested AI reply prompts, add a refresh button to get more choices. The first 3 options may not be good enough`
 **Report ids:** ed593885-72ec-4f7f-bc81-62b7fe94a3b1, 750ede18-fec6-4056-98be-ca15aa06a454
@@ -885,12 +885,29 @@ url: https://traffic-and-dragons.pages.dev/ · ua: Mozilla/5.0 (Windows NT 10.0;
 
 ### Findings
 
+**2026-12-30 — read-only investigation. Verdict: not a defect — a feature request; the player has no such control today. Drift surface: YES (conservative). Confidence: high on the mechanism, medium on the hazard list being complete.**
+
+- **How the buttons are made:** the GM ends its turn with `[SUGGEST:a|b|c]`, filed as `worldState.suggestInband` (`tag_table.js:626`) and read once by `generateActions` (`game.js:890`). With fewer than three in-band actions a separate call still runs (`callGM` with `kind:"actions"`, `game.js:922`), about once in 40 turns.
+- **What a refresh can reuse:** that separate call already carries a line telling the model not to repeat the previous set (`suggestionVarietyLine`, `game.js:181`). Multi-PC play already re-asks through `mpRefreshSuggestions()` (`game.js:3018`). The mask, the gate, the fourth button, the `lastActions` write, the reload repaint and Car Mode's `_carActions` need no change.
+- **Hazards a button must handle:**
+  - **A false engine note.** The fallback call arms `worldState.suggestMissPing` (`game.js:921`), which tells the GM next turn that its reply lacked suggestions. On a refresh that is untrue. `mpRefreshSuggestions` may carry the same side effect today (not traced).
+  - **A stale capture.** `buildSuggestionSys` reuses the turn's prompt only for five minutes (`game.js:188`); after that it calls `buildSysPrompt()`, which is not pure (a second RAG pass, scene refs, a retcon-pin expiry).
+  - **`busy`.** `generateActions` neither holds nor checks it; the button must refuse during a turn and during a refresh in flight.
+  - **States with no buttons:** a pending check, the death scene, downed, an unapplied refusal. The control is painted from live state, never stored with the turn.
+  - **Cost.** One full-prompt call per click plus a save; it wants a cap per turn.
+  - **Variety.** Only the last set is remembered, so a third click can bring back the first set unless the turn's sets are kept in the page.
+- **Build sketch (not applied):** an "other options" control at the end of the button row that runs `generateActions` with a refresh flag: skip arming the miss note, pass every set shown this turn to the variety line, count against a cap, and decide the over-five-minutes case on purpose.
+- **Alternatives:** six in-band suggestions rotated for free (changes the tag doc and the stable half, costs output every turn); an engine-only reshuffle from the fallback candidates (no tokens, stock phrases).
+- **Existing rows:** none in TODO.md or the archive.
+- **Not verified:** nothing was run; `callGM`'s own `busy` handling; the cache behaviour of a late `actions` call on Gemini; TODO_Atlas.md was not searched. Side observation: `DOC/contracts/prompt.md` §13 says five exchanges where the code uses three (`game.js:297`).
+
 ### Action log
 
 - 2026-12-29 — filed by /bugs sync (hand sync).
+- 2026-12-30 — investigated (read-only agent): a feature request, most of the machinery exists; no code change.
 
 ## B62 — The owner finds combat hard to follow inside the story prose — asks for a count of the foes still standing and a running record of each combat action until the fight ends (v1.1612, Steeg_01 t2)
-**Status:** new
+**Status:** findings-ready (a feature request with two real gaps; drift surface YES — Fable tier)
 **Kind:** user-report · **First seen:** 2026-12-30 (v1.1612) · **Last seen:** 2026-12-30 (v1.1612) · **Count:** 1 · **Campaign:** Steeg_01 · **Turn:** 2
 **Fingerprint:** `user-report · user-report · v1.1612 · Combat improvement feedback. Show total number of opponents (4/5) etc. I also want an easy to follow combat log. This wi`
 **Report ids:** b25aa907-2dd7-47b5-8bcf-061dcb65c2cf
@@ -940,12 +957,26 @@ url: https://traffic-and-dragons.pages.dev/ · ua: Mozilla/5.0 (Windows NT 10.0;
 
 ### Findings
 
+**2026-12-30 — read-only investigation. Verdict: not a defect — a feature request with two real gaps behind it. Drift surface: YES for both engine changes, NO for the log pane. Confidence: high on what exists today, medium on the sketch.**
+
+- **The current count is shown.** `foeLabel` appends ` (N)` (`helpers.js:3915`); the combat panel row uses it (`ui-panels.js:540`), so this fight read "Iron-Clad Vanguard (4)". The phone's enemy card shows it as Group size (`ui-mobile.js:125`).
+- **The starting count is stored nowhere.** `foe.count` has one writer, `[COMBAT_GROUP:]`, which overwrites it (`tag_table.js:1302`). "4/5" cannot be painted from today's state.
+- **The count falls only when the GM says so.** `[ENEMY_HP:]` changes hit points alone; the count is authored and never inferred (the #612 ruling). How reliably the GM re-states it as members fall is unmeasured.
+- **Damage to a foe that survives leaves no line.** The `ENEMY_HP` handler pushes nothing to `R.muts` (`tag_table.js:1352-1371`, confirmed by the syncing session); only a kill or a rout prints. `[COMBAT_ROUND:]` prints nothing either.
+- **What a log could read today:** the dice log (`worldState.diceLog`, a ring of 500 that rides the save), the hero's damage and healing, kills, the open and close lines. Missing: damage dealt to foes, which is the half the request needs most.
+- **Build sketch, the count (not applied):** keep `foe.countStart` the first time a count lands and never overwrite it; `foeLabel` prints `(4/5)` when both exist. Keep the GM's combat line on the old form, or accept a volatile-half text change.
+- **Build sketch, the log (not applied):** have `ENEMY_HP` push a line such as "Iron-Clad Vanguard −5 (41/65)" (the same change B64 asks for), then a combat-log pane opened from the combat panel: a thin shell over a pure reader of each turn's combat lines and dice rows, grouped by round, cleared at the close. Session-scoped needs no save change.
+- **Risks:** `foeLabel` is pinned by `dev/sabotage-612-group-count.js`; "4/5" in the GM's line may be echoed into names; a GM-authored count can go stale while hit points fall; the new line must use the public foe name and pass the name mask; it counts against the ten-label cap of a provenance entry.
+- **Existing rows:** none open; the nearest closed are #612 (the group count) and #350 (the dice record).
+- **Not verified:** the screenshot; the full combat line at `api.js:2840`; every `foeLabel` call site; whether the panel was visible at the player's viewport.
+
 ### Action log
 
 - 2026-12-29 — filed by /bugs sync (hand sync).
+- 2026-12-30 — investigated (read-only agent): the current count is shown, the starting count is not stored, foe damage leaves no line; no code change.
 
 ## B63 — A timed condition from a Warrior ability did not show on the character sheet after the ability was used (v1.1612, Steeg_01 t2)
-**Status:** new
+**Status:** not-a-bug (the engine did what it is designed to do; a card reword is the owner's call)
 **Kind:** user-report · **First seen:** 2026-12-30 (v1.1612) · **Last seen:** 2026-12-30 (v1.1612) · **Count:** 1 · **Campaign:** Steeg_01 · **Turn:** 2
 **Fingerprint:** `user-report · user-report · v1.1612 · Used the shield wall ability. 3 turn condition. Condition does not appear in my character sheet.`
 **Report ids:** 3be6fbfe-9d7a-4907-97ee-9010858ca345
@@ -991,12 +1022,26 @@ url: https://traffic-and-dragons.pages.dev/ · ua: Mozilla/5.0 (Windows NT 10.0;
 
 ### Findings
 
+**2026-12-30 — read-only investigation. Verdict: not a bug as the engine is designed. Drift surface: NO for a card reword, YES for any change that would show the stance. Confidence: high on the mechanism, medium on why three turns were expected.**
+
+- **The card promises one round, not three.** `class_bible.js:51` reads "Reduce incoming damage by 3 until next turn." (confirmed by the syncing session); `capability_bible.js:157` gives an at-will cost and the duration "until your next turn". The only 3 is the damage reduction. That the 3 was read as turns is an inference.
+- **No condition is derived from it, by design.** `capabilityLastingSelf` (`helpers.js:2993-3002`) excludes a duration that ends before the next turn (the #644 ruling), so the lasting-ability note (`api.js:1448`) never asks for it.
+- **The GM was not asked for a tag.** An at-will ability's prompt line carries no use clause (`abilityUseAsk`, `api.js:3337`). Where the GM volunteered `[ABILITY_USED:Shield Wall]` three turns later (the B64 body), the handler's free branch changes nothing (`tag_table.js:484`).
+- **Ruled out:** a tag the GM owed and omitted; a tag applied that the sheet failed to paint. The only condition writers are the `CONDITION` handler (`tag_table.js:1703`) and the own-spell filer on `SPELL_USED` (`tag_table.js:451`).
+- **Side observation:** the reduction is the GM's arithmetic alone; the engine enforces nothing. Whether the `[HP:-3]` on that turn honoured it cannot be told from the report.
+- **Options (owner's call):**
+  - **Reword the card** so the 3 cannot be read as turns, e.g. "Until your next turn, reduce incoming damage by 3." A bible entry edit, off the drift surface.
+  - **Show one-round stances as conditions** (Shield Wall and Reckless Attack share the duration). Reverses #644 and needs an expiry by combat round and a use signal the engine lacks for at-will abilities. A stale stance would be told to the GM as standing fact.
+- **Existing rows:** none for Shield Wall; the governing rulings are #644, #648 and #751 in the archive.
+- **Not verified:** the screenshot; whether Brim's own sheet carries a description that differs from the bible text.
+
 ### Action log
 
 - 2026-12-29 — filed by /bugs sync (hand sync).
+- 2026-12-30 — investigated (read-only agent): not a bug — the card promises one round, and one-round stances are deliberately not filed as conditions; no code change.
 
 ## B64 — The player's own attack damage is shown as numbers but a companion's damage is not (v1.1612, Steeg_01 t5)
-**Status:** new
+**Status:** findings-ready (root-caused; drift surface YES — Fable tier)
 **Kind:** user-report · **First seen:** 2026-12-30 (v1.1612) · **Last seen:** 2026-12-30 (v1.1612) · **Count:** 1 · **Campaign:** Steeg_01 · **Turn:** 5
 **Fingerprint:** `user-report · user-report · v1.1612 · I see the player attack damage numbers. I do not see the companion damage numbers.`
 **Report ids:** b9832152-a6b5-4262-bfd4-f1006b756389
@@ -1049,9 +1094,25 @@ url: https://traffic-and-dragons.pages.dev/ · ua: Mozilla/5.0 (Windows NT 10.0;
 
 ### Findings
 
+**2026-12-30 — read-only investigation. Verdict: root-caused. The engine receives a companion's damage as a number and applies it, but no surface prints it. Drift surface: YES. Confidence: high on the mechanism.**
+
+- **Where the hero's numbers come from:** the dice card of a `[CHECK:]` roll (`resolveCheck`, `helpers.js:306`; `diceTxt`, `api.js:3475`) and the changes line's "Took N damage" (`tag_table.js:566`). Both are hero-only.
+- **Companions are never rolled for.** The GM decides the blow and files the result: `combatAlliesLine` (`helpers.js:2313`) asks for what each companion does and the tags it changes; no check, no dice record.
+- **`[ENEMY_HP:]` is silent and anonymous.** The handler changes the foe's hit points and pushes nothing to `R.muts` for damage (`tag_table.js:1352-1371`, confirmed by the syncing session); it has no attacker field and discards any text after the number.
+- **The report's own turn shows it.** The action at turn 5 was a defence with no hero attack, so the single `[ENEMY_HP:…|-6]` is the companion's alone. The engine applied it and printed nothing, while the same reply's `[HP:-4]` printed. The only trace is the hit-point readout on the combat panel.
+- **Fix sketches (not applied):**
+  - **A. Print the delta (recommended first).** `ENEMY_HP` pushes a line such as "<public foe name> −6 (11/65)". No prompt change; unattributed, but the hero's own number is on the dice card. The same change B62's combat log needs.
+  - **B. An optional source field** on the tag. A STATE TAGS doc edit: the stable half changes once, and it depends on the GM complying.
+  - **C. A companion dice record** asked for in the allies line. No parser change; costs tokens every round and may bring back the hero-roll echo (#791).
+- **Risks for A:** `R.muts` feeds the provenance ring, the repeat collapse, the Console routing and the name mask; the line must use the public foe name; tests that count muts will move.
+- **Side finding (a row of its own):** the GM used `[COMPANION_ABILITY:name|ability|description]` as a "used this round" marker. It is a grant tag (`tag_table.js:2041`), so the ability was probably written onto the companion's sheet with a description the GM invented. The use marker is `COMPANION_ABILITY_USED`.
+- **Existing rows:** none found; #877 (the allies line) is the adjacent shipped work.
+- **Not verified:** the screenshot and which roll mode was on, so which hero surface the report means; every reader of `R.muts`; two archive lines that mention companion damage.
+
 ### Action log
 
 - 2026-12-29 — filed by /bugs sync (hand sync).
+- 2026-12-30 — investigated (read-only agent): root-caused — the engine applies a companion's damage and prints nothing; no code change.
 
 ## Completed
 
