@@ -500,7 +500,7 @@ var PROVIDERS={
     tokScale:4 // generous ceiling (maxTok*4 ≈ 4k-8k), NOT sky-high: the old x1000 sent maxOutputTokens=1,000,000+, which Gemini rejects with HTTP 400 on models capped well below that (audit E89). The prose voice still controls actual length.
   }
 };
-var APP_VERSION="v1.1616";
+var APP_VERSION="v1.1617";
 // #290: the home page's one-shot blueprint handoff — home.html writes {bp,at} here and navigates to
 // the game; initState (no save) / newGame consume it into _applyBlueprint. ONE name for both sides.
 // #307: the home page's QUICK START handoff — a pre-made hero + a curated blueprint, consumed at boot by
@@ -571,34 +571,38 @@ var RENDER_MODELS=[
    // (player first) for a group render; a lone data-URL is wrapped so single-subject renders still work.
    // #165: multiSeed marks a compositor img2img — doRender gathers COMPANION portraits only for
    // entries that declare it (a table property, never an id check at the call site).
-   // #208 ② (owner ruling 2026-09-01): partyRefs marks the ONE engine that composes a party
-   // from reference portraits (the five-way test: 4/4, one body each). Every other entry
-   // renders a party scene TEXT-ONLY — collectRenderSeeds returns no seeds when party size > 1
-   // and this flag is absent (single-ref models repaint the solo portrait; Grok duplicated its
-   // seeded faces and dropped the described-only member). Table data, never an id check.
-   img2img:{endpoint:"fal-ai/nano-banana-2/edit",multiSeed:true,partyRefs:true,
+   // #208 ② → #911 (owner 2026-12-30): partyRefs marks an engine that composes a party from the
+   // party's reference portraits; maxSeeds is the most reference images its fal page states
+   // (read 2026-12-30; absent = the page states none). #208 gave the flag to this engine alone,
+   // on the five-way test of 2026-08-21; #911 gives it to every engine whose edit takes several
+   // images. The exact-count clause (#208 ①) and the legend (#166) came after that test and ride
+   // every such render. An entry without the flag renders a party scene TEXT-ONLY
+   // (collectRenderSeeds). Table data, never an id check. Nano Banana 2: 14 references.
+   img2img:{endpoint:"fal-ai/nano-banana-2/edit",multiSeed:true,partyRefs:true,maxSeeds:14,
             body:function(p,imgUrl){return {prompt:p,image_urls:(Array.isArray(imgUrl)?imgUrl:[imgUrl]),aspect_ratio:"4:3",resolution:"1K",num_images:1};}}},
   /* Owner request 2026-12-14: Nano Banana 3. On fal it lives under google/ (the fal-ai/
      id answers 404; ids and schema read off fal's API pages 2026-12-14). Same body shape as
      Nano Banana 2: aspect_ratio takes 4:3 and the portrait override's 3:4, resolution "1K".
      Billed by tokens, about $0.04 an image at 1K; a higher resolution costs much more, so 1K is
-     stated. Edit composites image_urls like its sibling, so multiSeed; NO partyRefs: the
-     five-way test certified Nano Banana 2 alone, so a party scene renders text-only here until
-     this engine is put through the same test. Not marked slow: its render time is unmeasured. */
+     stated. Edit composites image_urls like its sibling, so multiSeed and (#911) partyRefs; its
+     page calls it multi-reference and states no number, so no maxSeeds (a party is five at
+     most). Not put through the five-way test. Not marked slow: its render time is unmeasured. */
   {id:"google/nano-banana-3",label:"Nano Banana 3",
    body:function(p){return {prompt:p,aspect_ratio:"4:3",resolution:"1K",num_images:1};},
-   img2img:{endpoint:"google/nano-banana-3/edit",multiSeed:true,
+   img2img:{endpoint:"google/nano-banana-3/edit",multiSeed:true,partyRefs:true,
             body:function(p,imgUrl){return {prompt:p,image_urls:(Array.isArray(imgUrl)?imgUrl:[imgUrl]),aspect_ratio:"4:3",resolution:"1K",num_images:1};}}},
   /* #210 (owner request 2026-08-21): GPT Image 2 — arena #1 on every image board; quality
      "medium" IS the config that tops the boards and runs ~4x cheaper than high (~$0.04-0.10 vs
      $0.15-0.40/img). t2i defaults to landscape_4_3; stated anyway so portraitRenderBody (which
      keys on the image_size FIELD) can flip portraits to portrait_4_3. Edit is an edit-style
-     multiSeed compositor (image_urls, no documented cap, no strength knob). 4/4 on the five-way
-     with minor hair drift; slowest arm (~40s at medium). Schema probe-verified 2026-08-21. */
+     multiSeed compositor (image_urls, at most 16 by its page, no strength knob). 4/4 on the five-way
+     with minor hair drift; slowest arm (~40s at medium). Schema probe-verified 2026-08-21.
+     #911: partyRefs; the edit states image_size (its default is auto, which follows the 3:4
+     portraits it is handed). */
   {id:"openai/gpt-image-2",   label:"GPT Image 2",
    body:function(p){return {prompt:p,image_size:"landscape_4_3",quality:"medium",num_images:1};},
-   img2img:{endpoint:"openai/gpt-image-2/edit",multiSeed:true,
-            body:function(p,imgUrl){return {prompt:p,image_urls:(Array.isArray(imgUrl)?imgUrl:[imgUrl]),quality:"medium",num_images:1};}}},
+   img2img:{endpoint:"openai/gpt-image-2/edit",multiSeed:true,partyRefs:true,maxSeeds:16,
+            body:function(p,imgUrl){return {prompt:p,image_urls:(Array.isArray(imgUrl)?imgUrl:[imgUrl]),image_size:"landscape_4_3",quality:"medium",num_images:1};}}},
   // Sunburst's documented defaults match the owner's successful appearance-only render.
   // It can exceed the gateway's synchronous window, so every t2i caller must use the queue.
   {id:"openai/gpt-image-2.5/flare/text-to-image",label:"GPT Image 2.5 Flare",slow:true,
@@ -622,7 +626,8 @@ var RENDER_MODELS=[
    // ⚠ Field note 2026-08-11: the edit endpoint ACCEPTED aspect_ratio:"4:3" (no 422) but the
    // output followed the 3:4 reference portraits' ratio anyway — Grok edit treats the field
    // as soft when references dominate. Nano honors 4:3; use it when the frame matters.
-   img2img:{endpoint:"xai/grok-imagine-image/edit",multiSeed:true,maxSeeds:3,
+   // #911: partyRefs. On the five-way test (before the exact-count clause) it painted seeded faces twice.
+   img2img:{endpoint:"xai/grok-imagine-image/edit",multiSeed:true,partyRefs:true,maxSeeds:3,
             body:function(p,imgUrl){return {prompt:p,image_urls:(Array.isArray(imgUrl)?imgUrl.slice(0,3):[imgUrl]),aspect_ratio:"4:3",resolution:"1k",num_images:1};}}},
   /* #210: Seedream 5 Pro — the latest Seedream on fal (NOTE: the newest partner models drop the
      fal-ai/ prefix — the prefixed id 404s). $0.0675/img ≤1536², $0.135 to 2048²; edit takes up
@@ -633,7 +638,8 @@ var RENDER_MODELS=[
   {id:"bytedance/seedream/v5/pro/text-to-image",label:"Seedream 5 Pro",
    slow:true, // #293: a 4-ref party edit ran >120s live (2026-08-31) — scene renders ride the fal QUEUE lane (falQueueRender) instead of the sync window
    body:function(p){return {prompt:p,image_size:"landscape_4_3",num_images:1};},
-   img2img:{endpoint:"bytedance/seedream/v5/pro/edit",multiSeed:true,
+   // #911: partyRefs, 10 references by its page (past 10 it keeps the last 10, so the cap is here).
+   img2img:{endpoint:"bytedance/seedream/v5/pro/edit",multiSeed:true,partyRefs:true,maxSeeds:10,
             body:function(p,imgUrl){return {prompt:p,image_urls:(Array.isArray(imgUrl)?imgUrl:[imgUrl]),image_size:"landscape_4_3",num_images:1};}}},
   {id:"fal-ai/qwen-image-2512",label:"Qwen Image 2512",
    body:function(p){return {prompt:p,image_size:"landscape_4_3",num_inference_steps:28,guidance_scale:4,num_images:1};},

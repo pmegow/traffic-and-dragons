@@ -4433,11 +4433,11 @@ function buildSceneRenderRequest(c,party,w,opts,others,implied){/* others (#819)
 // portrait-less members land in `omitted` and are declared described-only.
 function collectRenderSeeds(mdlCfg,character,party){
   var urls=[],names=[],omitted=[],pj;
-  /* #208 ② (owner ruling 2026-09-01): a PARTY scene seeds references only on an engine that
-     declares img2img.partyRefs (Nano Banana 2 — the five-way champion). Everywhere else the
-     party renders text-only: a single-reference model's solo-portrait seed collapses the
-     party to one figure, and Grok's compositor painted its seeded faces twice while dropping
-     the described-only member. Solo scenes (no companions) keep every engine's own seeding. */
+  /* #208 ② → #911 (owner 2026-12-30): a PARTY scene seeds references only on an engine that
+     declares img2img.partyRefs: since #911 every engine whose edit takes several images.
+     Everywhere else the party renders text-only: a single-reference model's solo-portrait
+     seed collapses the party to one figure. Solo scenes (no companions) keep every engine's
+     own seeding. */
   if(party&&party.length&&!(mdlCfg&&mdlCfg.img2img&&mdlCfg.img2img.partyRefs))return {urls:[],names:[],omitted:[],textOnly:true};
   if(character.portrait){urls.push(character.portrait);names.push(character.name||"the protagonist");}
   var multi=!!(mdlCfg&&mdlCfg.img2img&&mdlCfg.img2img.multiSeed);
@@ -4609,7 +4609,7 @@ async function doRender(rOpts){
         // #166: and NAME each numbered reference — three anonymous refs against four described
         // characters made Grok guess, and Daeris's likeness averaged away.
         if(isMulti&&seeds.length)falPrompt+=" IMPORTANT: the supplied reference image(s) define each character's facial likeness, colouring and costume ONLY — do NOT copy their frontal, posed headshot framing or stance. Follow each character's WRITTEN posture, activity and orientation exactly, including stillness."+buildSeedLegend(sc.names,sc.omitted);
-        else if(sc.textOnly)falPrompt+=" "+renderBodyCount(party.length+1)+".";/* #667: the #208 ① count reaches the text-only party render too (Seedream, GPT Image and Grok paint a party from text alone) */
+        else if(sc.textOnly)falPrompt+=" "+renderBodyCount(party.length+1)+".";/* #667: the #208 ① count reaches the text-only party render too (an engine with no partyRefs paints a party from text alone) */
         var falBody=usingI2I?mdlCfg.img2img.body(falPrompt,seeds,img2imgStrength(mdlCfg)):mdlCfg.body(falPrompt);
         // Elapsed-seconds heartbeat (owner call 2026-08-31, the Seedream hang): a frozen status
         // line reads as broken long before it reads as slow — a ticking counter is what tells

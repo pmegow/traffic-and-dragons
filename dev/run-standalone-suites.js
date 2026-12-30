@@ -218,7 +218,8 @@ var SUITES = [
   "dev/tests-806-module-map-view.js",/* #806, the game side: the player's copy of a module's map, only what the story has shown, and nothing drawn moves */
   "dev/tests-806-module-map-sheets.js",/* #806, the game side, step 2: the public map draws a declared place from the module's map, hidden until shown; the leak test */
   "dev/tests-910-age-statement.js",/* #910: the age statement, owed only on the server's explicit no; the picture doors, the adapter and the sign-up page */
-  "dev/tests-910-implied-frame.js",/* #910: with 18+ on the painter's writer composes the implied frame for an intimate scene; with it off the request is unchanged */
+  "dev/tests-910-implied-frame.js",
+  "dev/tests-911-party-portraits.js",/* #911: the party's portraits on every engine whose edit takes several images, to the number its page states *//* #910: with 18+ on the painter's writer composes the implied frame for an intimate scene; with it off the request is unchanged */
   "dev/tests-819-render-others.js",/* #819: a character in the scene who is not of the party is described to the painter's writer from their own record */
   "dev/tests-815-marker-label.js",/* #815: the party marker's label is cut to the map library's limit, so a long place name never refuses its sheet */
   "dev/tests-810-home-parcel.js",/* #810: Play on the Home shelf hands the blueprint to the game as a parcel; the game stages it before start-up reads the hand-offs */

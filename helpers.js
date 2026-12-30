@@ -747,7 +747,7 @@ function capabilityQuickText(nm,ds){
 function renderStatusText(mdlCfg,sc,isMulti,usingI2I){
   var label=(mdlCfg&&mdlCfg.label)||"the image model",urls=(sc&&sc.urls)||[],om=(sc&&sc.omitted)||[];
   if(usingI2I)return (isMulti&&urls.length>1)?("Generating party scene on "+label+" ("+urls.length+" portraits seeded"+(om.length?" — "+om.join(", ")+" by description":"")+")…"):("Generating scene on "+label+" (player portrait seeded)…");
-  if(sc&&sc.textOnly)return "Generating party scene on "+label+" (text-only — only Nano Banana 2 composes a party from portraits)…";/* #208 ②: say why no portrait seeded */
+  if(sc&&sc.textOnly)return "Generating party scene on "+label+" (text-only — "+label+" takes no party portraits)…";/* #208 ② → #911: say why no portrait seeded, of THIS engine */
   return "Generating image on "+label+"…";
 }
 function resolveRenderModel(storedId){

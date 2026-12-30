@@ -10376,11 +10376,11 @@ function runEngineTests(R){
     var ids=RENDER_MODELS.map(function(m){return m.id;}).join("|");
     return ids==="fal-ai/nano-banana-2|google/nano-banana-3|openai/gpt-image-2|openai/gpt-image-2.5/flare/text-to-image|openai/gpt-image-2.6/sunburst/text-to-image|xai/grok-imagine-image|bytedance/seedream/v5/pro/text-to-image|fal-ai/qwen-image-2512"?true:"roster drifted: "+ids;
   });
-  t("Nano Banana 3 (owner 2026-12-14): the google/ ids, the 1K 4:3 bodies, a compositor edit, and no party references",function(){
+  t("Nano Banana 3 (owner 2026-12-14): the google/ ids, the 1K 4:3 bodies, a compositor edit, and (#911) the party's references",function(){
     var m=__rm("google/nano-banana-3");if(!m)return "Nano Banana 3 is not on the menu";
     if(m.label!=="Nano Banana 3"||m.slow)return "label or lane drifted: "+m.label+" slow="+m.slow;
     var b=m.body("scene");if(!(b.prompt==="scene"&&b.aspect_ratio==="4:3"&&b.resolution==="1K"&&b.num_images===1))return "t2i body drifted: "+JSON.stringify(b);
-    if(m.img2img.endpoint!=="google/nano-banana-3/edit"||!m.img2img.multiSeed||m.img2img.partyRefs)return "edit entry drifted: "+JSON.stringify(m.img2img);
+    if(m.img2img.endpoint!=="google/nano-banana-3/edit"||!m.img2img.multiSeed||!m.img2img.partyRefs)return "edit entry drifted: "+JSON.stringify(m.img2img);
     var e=m.img2img.body("scene","data:solo"),e2=m.img2img.body("scene",["data:a","data:b"]);
     if(!(e.image_urls.length===1&&e.image_urls[0]==="data:solo"&&e2.image_urls.length===2&&e.resolution==="1K"&&e.aspect_ratio==="4:3"))return "edit body drifted: "+JSON.stringify(e);
     if(img2imgStrength(m)!==null)return "an edit-style engine has no strength knob";
@@ -10419,17 +10419,16 @@ function runEngineTests(R){
     var b=m.img2img.body("scene",["data:p1","data:p2"]);
     return Array.isArray(b.image_urls)&&b.image_urls.length===2?true:"seed array not carried";
   });
-  t("#210 → #208 ②: the multiSeed compositors (GPT Image 2, Seedream 5) render a PARTY scene text-only and still seed the player for a SOLO scene",function(){
-    /* Superseded pin: until v1.761 these entries gathered the whole party. The five-way test
-       (party_render_engines.html) certified Nano ALONE as a party compositor — Seedream dropped a
-       member and migrated a glow; GPT drifted hair — so the ruling routes every non-Nano party
-       scene through text-to-image. multiSeed stays declared (solo scenes, future promotion). */
+  t("#210 → #208 ② → #911: the multiSeed compositors (GPT Image 2, Seedream 5) gather the PARTY again and still seed the player for a SOLO scene",function(){
+    /* History: until v1.761 these entries gathered the whole party; #208 ② (the five-way test,
+       party_render_engines.html) routed every non-Nano party scene through text-to-image; #911
+       (owner 2026-12-30) gives the party's portraits to every engine whose edit takes several. */
     var c={name:"Ammut",portrait:"data:img/player"};
     var party=mk165Party();
     var g2=collectRenderSeeds(__rm("openai/gpt-image-2"),c,party);
-    if(!g2.textOnly||g2.urls.length!==0)return "gpt-image-2 must render a party scene text-only: "+JSON.stringify(g2);
+    if(g2.textOnly||g2.urls.length!==4)return "gpt-image-2 must gather the player and three companions: "+JSON.stringify(g2);
     var s5=collectRenderSeeds(__rm("bytedance/seedream/v5/pro/text-to-image"),c,party);
-    if(!s5.textOnly||s5.urls.length!==0)return "Seedream 5 must render a party scene text-only: "+JSON.stringify(s5);
+    if(s5.textOnly||s5.urls.length!==4)return "Seedream 5 must gather the player and three companions: "+JSON.stringify(s5);
     var g2s=collectRenderSeeds(__rm("openai/gpt-image-2"),c,[]);
     return g2s.urls.length===1&&g2s.names[0]==="Ammut"?true:"a solo scene must still seed the player on a compositor: "+JSON.stringify(g2s);
   });
@@ -10548,11 +10547,10 @@ function runEngineTests(R){
     if(nano.urls.length!==4||nano.urls[0]!=="data:img/player")return "Nano must gather player + all 3 companions: "+JSON.stringify(nano.urls);
     if(nano.names.join(",")!=="Ammut,Frizwick,Daeris,Morwen")return "names must align with urls: "+nano.names.join(",");
     if(nano.omitted.length!==0)return "Nano omits nobody";
-    /* #208 ② (v1.761): Grok's party scene is text-only now (its compositor painted seeded faces
-       twice); maxSeeds stays as defensive collection data — exercised here through a synthetic
-       partyRefs entry so the cap-and-omit contract keeps a live pin should Grok ever be promoted. */
+    /* #911: Grok composes the party again, to the three references its page states. The synthetic
+       entry below keeps the cap-and-omit contract pinned apart from any one engine. */
     var grok=collectRenderSeeds(__rm("xai/grok-imagine-image"),c,party);
-    if(!grok.textOnly||grok.urls.length!==0)return "Grok must render a party scene text-only: "+JSON.stringify(grok.urls);
+    if(grok.textOnly||grok.urls.length!==3||grok.omitted.join(",")!=="Morwen")return "Grok must gather to its three references and report the fourth by description: "+JSON.stringify(grok);
     var capped=collectRenderSeeds({img2img:{multiSeed:true,maxSeeds:3,partyRefs:true}},c,party);
     if(capped.urls.length!==3)return "a partyRefs entry collects to its DECLARED maxSeeds (3) — the legend must match what is actually sent: "+JSON.stringify(capped.urls);
     if(capped.names.join(",")!=="Ammut,Frizwick,Daeris")return "capped names wrong: "+capped.names.join(",");
@@ -10562,19 +10560,21 @@ function runEngineTests(R){
     var solo=collectRenderSeeds(__rm("fal-ai/qwen-image-2512"),c,[]);
     return solo.urls.length===1&&solo.urls[0]==="data:img/player"?true:"a single-ref model must still seed the player for a SOLO scene: "+JSON.stringify(solo.urls);
   });
-  t("#208 ②: party scenes seed references on Nano Banana 2 ONLY — Grok's compositor goes text-only for a party, keeps its seed for a solo scene",function(){
+  t("#208 ② → #911: party scenes seed references on every engine that declares partyRefs, and only there; a solo scene keeps its seed",function(){
     var c={name:"Ammut",portrait:"data:img/player"};
     var party=[{name:"Frizwick",portrait:"data:img/f"},{name:"Daeris",portrait:"data:img/d"}];
     var nano=collectRenderSeeds(__rm("fal-ai/nano-banana-2"),c,party);
     if(nano.textOnly||nano.urls.length!==3)return "Nano must keep the party's references: "+JSON.stringify(nano);
     var grok=collectRenderSeeds(__rm("xai/grok-imagine-image"),c,party);
-    if(!grok.textOnly||grok.urls.length!==0||grok.names.length!==0)return "Grok must render a party scene text-only (it painted seeded faces twice and dropped the described-only member): "+JSON.stringify(grok);
+    if(grok.textOnly||grok.urls.length!==3||grok.names.length!==3)return "Grok must keep the party's references (#911): "+JSON.stringify(grok);
     var grokSolo=collectRenderSeeds(__rm("xai/grok-imagine-image"),c,[]);
     if(grokSolo.textOnly||grokSolo.urls.length!==1)return "Grok must still seed the player for a solo scene: "+JSON.stringify(grokSolo);
     var gpt=collectRenderSeeds(__rm("openai/gpt-image-2"),c,party);
-    if(!gpt.textOnly)return "GPT Image 2 (multiSeed, no partyRefs) must go text-only for a party: "+JSON.stringify(gpt);
-    var i,others=0;for(i=0;i<RENDER_MODELS.length;i++)if(RENDER_MODELS[i].img2img&&RENDER_MODELS[i].img2img.partyRefs&&RENDER_MODELS[i].id!=="fal-ai/nano-banana-2")others++;
-    return others===0?true:"partyRefs is declared on an engine other than Nano — the five-way test certified Nano alone";
+    if(gpt.textOnly||gpt.urls.length!==3)return "GPT Image 2 must keep the party's references (#911): "+JSON.stringify(gpt);
+    var bare=collectRenderSeeds({img2img:{multiSeed:true}},c,party);
+    if(!bare.textOnly||bare.urls.length!==0)return "an entry WITHOUT partyRefs must still render a party text-only: "+JSON.stringify(bare);
+    var i,stray=0;for(i=0;i<RENDER_MODELS.length;i++)if(RENDER_MODELS[i].img2img&&RENDER_MODELS[i].img2img.partyRefs&&!RENDER_MODELS[i].img2img.multiSeed)stray++;
+    return stray===0?true:"partyRefs is declared on an engine whose edit takes ONE image: its body would send the player alone under a legend that names the party";
   });
   t("#208 ①: the reference legend states the EXACT body count — one body per named character, described-only names still appear",function(){
     var legend=buildSeedLegend(["Ammut","Frizwick","Daeris"],["Morwen"]);
