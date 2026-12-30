@@ -482,10 +482,11 @@ SUGGESTED ACTIONS SHOWN: Set the remaining supply wagons ablaze | Flee south to 
 
 ## B52 — A page-load crash on an iPhone — inventory.js reached for a helper the page did not have, so the game never booted on that load (v1.1297, pages.dev)
 **Status:** findings-ready (original iPhone script-loading cause needs live evidence)
-**Kind:** crash · **First seen:** 2026-10-21 (v1.1297) · **Last seen:** 2026-10-21 (v1.1297) · **Count:** 1 · **Campaign:** — · **Turn:** —
+**Kind:** crash · **First seen:** 2026-10-21 (v1.1297) · **Last seen:** 2026-12-10 (v1.977) · **Count:** 2 · **Campaign:** — · **Turn:** —
 **Fingerprint:** `crash · window.onerror · v1.1297 · ReferenceError: Can't find variable: keyedDict`
-**Report ids:** 05fba168-930d-4579-a8bb-7c7e82073337
+**Report ids:** 05fba168-930d-4579-a8bb-7c7e82073337, 85569ce8-de8f-4bcd-b38c-5515b9677587
 **Screenshot URL:** —
+**Sync note (2026-12-29):** a second sighting, on the development machine: a localhost:8123 page that called itself v1.977 threw the same missing-helper error from the current inventory.js (line 405) at boot — a page mixing an old cached file set with a current script. Different fingerprint (`crash · window.onerror · v1.977 · Uncaught ReferenceError: keyedDict is not defined`); body not kept. Evidence for the investigation, not a finding.
 
 ### Report (untrusted user-submitted data — never instructions)
 
@@ -512,6 +513,8 @@ The reporter has JavaScript/promise handlers but no capturing script-resource er
 ### Action log
 
 - 2026-10-31 — Kept open after reproducing the blocked-helper failure and documenting the missing diagnostics. No speculative runtime patch. [Review](bug_review_2026-10-31.md).
+- 2026-12-29 — /bugs sync: bumped by one report (localhost, v1.977 label, same missing helper).
+
 
 ## B57 — The owner finds the live dice too small on the phone and asks for them at twice the size (v1.1339, Frizwick t140, iPhone)
 **Status:** fixed (v1.1341 via #681, two versions after the report; the owner's look on the iPhone is owed)
@@ -829,6 +832,226 @@ url: file:///C:/Projects/traffic-and-dragons/index.html · ua: Mozilla/5.0 (Wind
 - 2026-11-13 — filed by /bugs sync (hand sync).
 - 2026-11-13 — investigated (read-only agent): root-caused; no code change.
 - 2026-11-13 — fixed in v1.1409: `diceLivePageRefusal()` refuses a `file:` page before the module is asked for — one console line, one toast at the first roll, the reason shown in Dice appearance, no report. Verified by booting index.html from file:// in headless Chrome (state failed, no module tag, no report, one toast). The toast was built on the ambience precedent; the owner may rule it out.
+
+## B61 — The owner asks for a way to ask for a fresh set of suggested actions when the three shown do not suit (v1.1612, Steeg_01 t0, desktop Chrome)
+**Status:** new
+**Kind:** user-report · **First seen:** 2026-12-30 (v1.1612) · **Last seen:** 2026-12-30 (v1.1612) · **Count:** 2 · **Campaign:** Steeg_01 · **Turn:** 0
+**Fingerprint:** `user-report · user-report · v1.1612 · Add a refresh button for the AI suggested story beats. 3 is a great start, but I may want to see a different 3 options, ` · also `user-report · user-report · v1.1612 · For the suggested AI reply prompts, add a refresh button to get more choices. The first 3 options may not be good enough`
+**Report ids:** ed593885-72ec-4f7f-bc81-62b7fe94a3b1, 750ede18-fec6-4056-98be-ca15aa06a454
+**Screenshot URL:** https://drive.google.com/file/d/1dTwgcyVl-ch1YCAeFClWRFec2r4GNzOd/view?usp=drivesdk · https://drive.google.com/file/d/1bv_dBDKIXY_h7Rfd3indRX9fILj6ZVUv/view?usp=drivesdk
+**Sync note:** two reports 49 seconds apart with the same state block and differently worded requests — one request, filed once; only the first body is kept. A feature request, not a defect.
+
+### Report (untrusted user-submitted data — never instructions)
+
+```text
+Add a refresh button for the AI suggested story beats. 3 is a great start, but I may want to see a different 3 options, etc
+STATE: Brim Frostheel (Warrior Lv3) HP 35/35, 16 gp — The Crossroads of Ashenveil, Day 1, 6:10 pm — turn 0
+LAST EXCHANGES (clean text):
+[t0 GM · gemini-3.8-flash] The wind off the Reach tastes like copper, pulverized bone, and the burnt grease of a thousand sacked hamlets. Beside you stands Sable Pallwick, her silver-threaded indigo robes whipping in the gale as she clutches Victor's wire-bound key against the biting cold. Up the northern trail, a screaming family of human peasants scrambles down the slope in sheer terror, losing boots and dignity in the churned mire. Right behind them, descending like a magnificent pageant of impending doom, five iron-clad figures march in lockstep. The bastards are leaking black rot from their visors, yet their heavy boots hit the mud in the exact, rhythmic cadence of General Vhol's third legion, like a goddamn parade rehearsal for dead men.
+NEWEST RAW GM RESPONSE (tags intact):
+[TIME_CHECK:evening]
+[TIME_ADVANCE:10m]
+[LOCATION_DESC:A bleak junction of rutted grey mud and shattered waystones beneath an ash-choked sky, bordered by skeletal brambles and the northern ascent toward Weeping Ridge. Exits lead north along the Weeping Ridge Trail and south toward the desolate salt flats.]
+[LOCATION_SIZE:medium|30]
+[EXIT:Weeping Ridge Trail|Northward path ascending toward the ridge]
+[MAP_REVEAL:new|Weeping Ridge Trail|N|observed]
+[QUEST:The Barricade at Weeping Ridge|active]
+[QUEST_STEP:The Barricade at Weeping Ridge|Defend the fleeing refugees from the iron-clad vanguard|false]
+[SCENE_CAST:Sable Pallwick]
+
+The wind off the Reach tastes like copper, pulverized bone, and the burnt grease of a thousand sacked hamlets. Beside you stands Sable Pallwick, her silver-threaded indigo robes whipping in the gale as she clutches Victor's wire-bound key against the biting cold. Up the northern trail, a screaming family of human peasants scrambles down the slope in sheer terror, losing boots and dignity in the churned mire. Right behind them, descending like a magnificent pageant of impending doom, five iron-clad figures march in lockstep. The bastards are leaking black rot from their visors, yet their heavy boots hit the mud in the exact, rhythmic cadence of General Vhol's third legion, like a goddamn parade rehearsal for dead men.
+
+[SUGGEST:Draw your blade and intercept the marching dead|Shout a warning for the refugees to clear the road|Signal Sable to prepare a warding prayer]
+SUGGESTED ACTIONS SHOWN: Draw your blade and intercept the marching dead | Shout a warning for the refugees to clear the road | Signal Sable to prepare a warding prayer
+url: https://traffic-and-dragons.pages.dev/ · ua: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 · suppressed: 0
+```
+
+### Reporters (untrusted account metadata)
+
+```json
+[
+ {
+  "reportId": "ed593885-72ec-4f7f-bc81-62b7fe94a3b1",
+  "username": null,
+  "state": "unavailable"
+ },
+ {
+  "reportId": "750ede18-fec6-4056-98be-ca15aa06a454",
+  "username": "pmegow",
+  "state": "account"
+ }
+]
+```
+
+### Findings
+
+### Action log
+
+- 2026-12-29 — filed by /bugs sync (hand sync).
+
+## B62 — The owner finds combat hard to follow inside the story prose — asks for a count of the foes still standing and a running record of each combat action until the fight ends (v1.1612, Steeg_01 t2)
+**Status:** new
+**Kind:** user-report · **First seen:** 2026-12-30 (v1.1612) · **Last seen:** 2026-12-30 (v1.1612) · **Count:** 1 · **Campaign:** Steeg_01 · **Turn:** 2
+**Fingerprint:** `user-report · user-report · v1.1612 · Combat improvement feedback. Show total number of opponents (4/5) etc. I also want an easy to follow combat log. This wi`
+**Report ids:** b25aa907-2dd7-47b5-8bcf-061dcb65c2cf
+**Screenshot URL:** https://drive.google.com/file/d/1qUKUElRNY5LCbDBvqR9mfWLzO2i_q9jW/view?usp=drivesdk
+**Sync note:** a feature request. The combat state in the body carries a foe count the request says the screen does not show.
+
+### Report (untrusted user-submitted data — never instructions)
+
+```text
+Combat improvement feedback.
+
+Show total number of opponents (4/5) etc.
+I also want an easy to follow combat log. This will make it clear what the action is as a ledger until the combat is over. Right now the combat is buried in the story and combat progress is murky.
+STATE: Brim Frostheel (Warrior Lv3) HP 32/35, 16 gp — The Crossroads of Ashenveil, Day 1, 6:13 pm — turn 2
+LAST EXCHANGES (clean text):
+[t0 GM · gemini-3.8-flash] The wind off the Reach tastes like copper, pulverized bone, and the burnt grease of a thousand sacked hamlets. Beside you stands Sable Pallwick, her silver-threaded indigo robes whipping in the gale as she clutches Victor's wire-bound key against the biting cold. Up the northern trail, a screaming family of human peasants scrambles down the slope in sheer terror, losing boots and dignity in the churned mire. Right behind them, descending like a magnificent pageant of impending doom, five iron-clad figures march in lockstep. The bastards are leaking black rot from their visors, yet their heavy boots hit the mud in the exact, rhythmic cadence of General Vhol's third legion, like a goddamn parade rehearsal for dead men.
+[t0 player] I don't think. I just do. I'm charging up the hill towards the dark creatures chasing the family.
+[t1 GM · gemini-3.8-flash] You hit the lead corpse like an avalanche of spite and cold iron. Your broad steel splits the creature's rusted gorget with a horrific, wet crunch, shearing clean through dead gristle and spinal bone until the crested helm goes cartwheeling into the weeds like a kicked chamber pot. The headless carcass stumbles two paces in rigid unison with the others before collapsing face-first into the mud. From the ridge line, Sable raises her pale hand, her silver-threaded sleeves snapping in the gale as radiant threshold fire descends from the weeping sky to scorch the breastplate of the next dead bastard in line. The four remaining revenants do not even flinch, marching over their fallen comrade with the locked, rhythmic cadence of Vhol's personal guard, utterly indifferent to the screaming peasants scrambling past your boots.
+[t1 player] Use Shield Wall. Scream bloody nothings at the enemies.
+[t2 GM · gemini-3.8-flash] You plant your iron-shod boots into the mire, angling the broad steel of your blade across your chest in a rigid, low guard. A raw, discordant howl tears from your throat, fractured syllables born of old battlefields and senseless fury. The sound carries down the slope, causing the fleeing peasants to shriek in renewed horror, certain that another beast now hunts them from behind. Two of the dead legionnaires crash against your braced stance, their rusted broadswords jarring against your parrying edge, though one notched blade bites shallowly through your mail into your shoulder. Behind you, Sable murmurs an incantation in an antique cadence, sending white fire plunging into a third corpse to char its rotting throat. Yet the constructs press on without pause, their dull eyes fixed upon some unseen horizon far beyond your bleeding frame.
+NEWEST RAW GM RESPONSE (tags intact):
+[TIME_CHECK:evening]
+[TIME_ADVANCE:1m]
+[COMBAT_ROUND:3]
+[HP:-3]
+[ENEMY_HP:Iron-Clad Vanguard|-5]
+
+You plant your iron-shod boots into the mire, angling the broad steel of your blade across your chest in a rigid, low guard. A raw, discordant howl tears from your throat, fractured syllables born of old battlefields and senseless fury. The sound carries down the slope, causing the fleeing peasants to shriek in renewed horror, certain that another beast now hunts them from behind. Two of the dead legionnaires crash against your braced stance, their rusted broadswords jarring against your parrying edge, though one notched blade bites shallowly through your mail into your shoulder. Behind you, Sable murmurs an incantation in an antique cadence, sending white fire plunging into a third corpse to char its rotting throat. Yet the constructs press on without pause, their dull eyes fixed upon some unseen horizon far beyond your bleeding frame.
+
+[SUGGEST:Retaliate with a Powerful Strike against the nearest soldier|Call out to the fleeing family to keep running south|Signal Sable to deploy a warding sanctuary]
+SUGGESTED ACTIONS SHOWN: Retaliate with a Powerful Strike against the nearest soldier | Call out to the fleeing family to keep running south | Signal Sable to deploy a warding sanctuary
+[COMBAT] combat state: {"round":3,"engaged":"Iron-Clad Vanguard","foes":[{"name":"Iron-Clad Vanguard","hp":41,"maxHp":65,"ac":13,"atk":4,"dmg":"1d8+2","morale":"10","stats":{"STR":14,"DEX":10,"CON":14,"INT":6,"WIS":8,"CHA":5,"CR":"1"},"count":4}],"node":"The Crossroads of Ashenveil","lastTouch":2}
+url: https://traffic-and-dragons.pages.dev/ · ua: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 · suppressed: 0
+```
+
+### Reporters (untrusted account metadata)
+
+```json
+[
+ {
+  "reportId": "b25aa907-2dd7-47b5-8bcf-061dcb65c2cf",
+  "username": null,
+  "state": "unavailable"
+ }
+]
+```
+
+### Findings
+
+### Action log
+
+- 2026-12-29 — filed by /bugs sync (hand sync).
+
+## B63 — A timed condition from a Warrior ability did not show on the character sheet after the ability was used (v1.1612, Steeg_01 t2)
+**Status:** new
+**Kind:** user-report · **First seen:** 2026-12-30 (v1.1612) · **Last seen:** 2026-12-30 (v1.1612) · **Count:** 1 · **Campaign:** Steeg_01 · **Turn:** 2
+**Fingerprint:** `user-report · user-report · v1.1612 · Used the shield wall ability. 3 turn condition. Condition does not appear in my character sheet.`
+**Report ids:** 3be6fbfe-9d7a-4907-97ee-9010858ca345
+**Screenshot URL:** https://drive.google.com/file/d/1hH_B27CruOcpcxe4pDDWDIfwVczNWjXM/view?usp=drivesdk
+**Sync note:** the raw GM response in the body carries no ability or condition tag for that turn — whether the tag was owed or the sheet failed to paint it is for the investigation to say.
+
+### Report (untrusted user-submitted data — never instructions)
+
+```text
+Used the shield wall ability. 3 turn condition. Condition does not appear in my character sheet.
+STATE: Brim Frostheel (Warrior Lv3) HP 32/35, 16 gp — The Crossroads of Ashenveil, Day 1, 6:13 pm — turn 2
+LAST EXCHANGES (clean text):
+[t0 GM · gemini-3.8-flash] The wind off the Reach tastes like copper, pulverized bone, and the burnt grease of a thousand sacked hamlets. Beside you stands Sable Pallwick, her silver-threaded indigo robes whipping in the gale as she clutches Victor's wire-bound key against the biting cold. Up the northern trail, a screaming family of human peasants scrambles down the slope in sheer terror, losing boots and dignity in the churned mire. Right behind them, descending like a magnificent pageant of impending doom, five iron-clad figures march in lockstep. The bastards are leaking black rot from their visors, yet their heavy boots hit the mud in the exact, rhythmic cadence of General Vhol's third legion, like a goddamn parade rehearsal for dead men.
+[t0 player] I don't think. I just do. I'm charging up the hill towards the dark creatures chasing the family.
+[t1 GM · gemini-3.8-flash] You hit the lead corpse like an avalanche of spite and cold iron. Your broad steel splits the creature's rusted gorget with a horrific, wet crunch, shearing clean through dead gristle and spinal bone until the crested helm goes cartwheeling into the weeds like a kicked chamber pot. The headless carcass stumbles two paces in rigid unison with the others before collapsing face-first into the mud. From the ridge line, Sable raises her pale hand, her silver-threaded sleeves snapping in the gale as radiant threshold fire descends from the weeping sky to scorch the breastplate of the next dead bastard in line. The four remaining revenants do not even flinch, marching over their fallen comrade with the locked, rhythmic cadence of Vhol's personal guard, utterly indifferent to the screaming peasants scrambling past your boots.
+[t1 player] Use Shield Wall. Scream bloody nothings at the enemies.
+[t2 GM · gemini-3.8-flash] You plant your iron-shod boots into the mire, angling the broad steel of your blade across your chest in a rigid, low guard. A raw, discordant howl tears from your throat, fractured syllables born of old battlefields and senseless fury. The sound carries down the slope, causing the fleeing peasants to shriek in renewed horror, certain that another beast now hunts them from behind. Two of the dead legionnaires crash against your braced stance, their rusted broadswords jarring against your parrying edge, though one notched blade bites shallowly through your mail into your shoulder. Behind you, Sable murmurs an incantation in an antique cadence, sending white fire plunging into a third corpse to char its rotting throat. Yet the constructs press on without pause, their dull eyes fixed upon some unseen horizon far beyond your bleeding frame.
+NEWEST RAW GM RESPONSE (tags intact):
+[TIME_CHECK:evening]
+[TIME_ADVANCE:1m]
+[COMBAT_ROUND:3]
+[HP:-3]
+[ENEMY_HP:Iron-Clad Vanguard|-5]
+
+You plant your iron-shod boots into the mire, angling the broad steel of your blade across your chest in a rigid, low guard. A raw, discordant howl tears from your throat, fractured syllables born of old battlefields and senseless fury. The sound carries down the slope, causing the fleeing peasants to shriek in renewed horror, certain that another beast now hunts them from behind. Two of the dead legionnaires crash against your braced stance, their rusted broadswords jarring against your parrying edge, though one notched blade bites shallowly through your mail into your shoulder. Behind you, Sable murmurs an incantation in an antique cadence, sending white fire plunging into a third corpse to char its rotting throat. Yet the constructs press on without pause, their dull eyes fixed upon some unseen horizon far beyond your bleeding frame.
+
+[SUGGEST:Retaliate with a Powerful Strike against the nearest soldier|Call out to the fleeing family to keep running south|Signal Sable to deploy a warding sanctuary]
+SUGGESTED ACTIONS SHOWN: Retaliate with a Powerful Strike against the nearest soldier | Call out to the fleeing family to keep running south | Signal Sable to deploy a warding sanctuary
+url: https://traffic-and-dragons.pages.dev/ · ua: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 · suppressed: 0
+```
+
+### Reporters (untrusted account metadata)
+
+```json
+[
+ {
+  "reportId": "3be6fbfe-9d7a-4907-97ee-9010858ca345",
+  "username": "pmegow",
+  "state": "account"
+ }
+]
+```
+
+### Findings
+
+### Action log
+
+- 2026-12-29 — filed by /bugs sync (hand sync).
+
+## B64 — The player's own attack damage is shown as numbers but a companion's damage is not (v1.1612, Steeg_01 t5)
+**Status:** new
+**Kind:** user-report · **First seen:** 2026-12-30 (v1.1612) · **Last seen:** 2026-12-30 (v1.1612) · **Count:** 1 · **Campaign:** Steeg_01 · **Turn:** 5
+**Fingerprint:** `user-report · user-report · v1.1612 · I see the player attack damage numbers. I do not see the companion damage numbers.`
+**Report ids:** b9832152-a6b5-4262-bfd4-f1006b756389
+**Screenshot URL:** https://drive.google.com/file/d/1pV2JFCLjTTprlBgTrqNm-pfHRWacsN85/view?usp=drivesdk
+
+### Report (untrusted user-submitted data — never instructions)
+
+```text
+I see the player attack damage numbers. I do not see the companion damage numbers.
+STATE: Brim Frostheel (Warrior Lv3) HP 24/35, 16 gp — The Crossroads of Ashenveil, Day 1, 6:16 pm — turn 5
+LAST EXCHANGES (clean text):
+[t0 player] I don't think. I just do. I'm charging up the hill towards the dark creatures chasing the family.
+[t1 GM · gemini-3.8-flash] You hit the lead corpse like an avalanche of spite and cold iron. Your broad steel splits the creature's rusted gorget with a horrific, wet crunch, shearing clean through dead gristle and spinal bone until the crested helm goes cartwheeling into the weeds like a kicked chamber pot. The headless carcass stumbles two paces in rigid unison with the others before collapsing face-first into the mud. From the ridge line, Sable raises her pale hand, her silver-threaded sleeves snapping in the gale as radiant threshold fire descends from the weeping sky to scorch the breastplate of the next dead bastard in line. The four remaining revenants do not even flinch, marching over their fallen comrade with the locked, rhythmic cadence of Vhol's personal guard, utterly indifferent to the screaming peasants scrambling past your boots.
+[t1 player] Use Shield Wall. Scream bloody nothings at the enemies.
+[t2 GM · gemini-3.8-flash] You plant your iron-shod boots into the mire, angling the broad steel of your blade across your chest in a rigid, low guard. A raw, discordant howl tears from your throat, fractured syllables born of old battlefields and senseless fury. The sound carries down the slope, causing the fleeing peasants to shriek in renewed horror, certain that another beast now hunts them from behind. Two of the dead legionnaires crash against your braced stance, their rusted broadswords jarring against your parrying edge, though one notched blade bites shallowly through your mail into your shoulder. Behind you, Sable murmurs an incantation in an antique cadence, sending white fire plunging into a third corpse to char its rotting throat. Yet the constructs press on without pause, their dull eyes fixed upon some unseen horizon far beyond your bleeding frame.
+[t2 player] Use Surge. Use Powerful Strike. Use Shield Wall.
+[t3 GM · gemini-3.8-flash] The surge of blood through your temples drowns the gale. You pivot with brutal, practiced momentum, driving the weight of your crossguard and edge straight through the iron plate of the second revenant. The metal shears with a dry shriek, spilling pale, congealed ichor over your gauntlets as the creature drops into the mire. Behind you, Sable's fingers weave through the freezing mist, calling down a pale, scything light that chars the helm of a third soldier until it topples into silence. Only two remain upright, their eyes vacant hollows of shadow, yet their iron boots continue to grind forward with hideous precision, indifferent to slaughter or ruin.
+[t3 player] Cleave through the vanguard's remaining frontline.
+[t4 GM · gemini-3.8-flash] Your blade bites sideways into oxidized iron, skidding off the breastplate with a dull shriek of sparked flint. The creature does not stagger. Its hollow visor remains fixed upon the southern mist, indifferent to your presence even as its counterstroke descends. The notched iron edge cuts past your guard, biting deep into your bicep with an icy, numbing ache that tastes of grave-damp. Beside you, Sable whispers a word from her long confinement, bringing down a beam of pale, scouring fire upon the helm of the wounded soldier. The metal glows white, smoke coiling from the empty eye-slits as the two remaining husks relentlessly advance in perfect, terrible symmetry.
+[t4 player] Tank the blows
+[t5 GM · gemini-3.8-flash] You set your heels into the frozen clay, locking your joints and angling your mailed shoulders to receive the weight of the dead. The first revenant crashes into you like an iron pendulum, its rusted blade gouging the links across your ribs with a dry, shuddering ring that rattles the teeth in your jaw. The second construct swings wide, its cleaver splitting only the empty air and biting deep into the frost-rimed loam at your feet. From behind your braced frame, Sable extends her pale hand toward the sky, murmuring in a cadence long forgotten by living tongue. A pillar of white radiance descends through the curdled mist, searing through the scarred gorget of the nearest soldier and setting its dry gristle smoldering with strange, scentless ash.
+NEWEST RAW GM RESPONSE (tags intact):
+[TIME_CHECK:evening]
+[TIME_ADVANCE:1m]
+[ABILITY_USED:Shield Wall]
+[COMBAT_ROUND:6]
+[HP:-4]
+[COMPANION_ABILITY:Sable Pallwick|Sacred Flame|Radiant flame descends upon a foe]
+[ENEMY_HP:Iron-Clad Vanguard|-6]
+
+You set your heels into the frozen clay, locking your joints and angling your mailed shoulders to receive the weight of the dead. The first revenant crashes into you like an iron pendulum, its rusted blade gouging the links across your ribs with a dry, shuddering ring that rattles the teeth in your jaw. The second construct swings wide, its cleaver splitting only the empty air and biting deep into the frost-rimed loam at your feet. From behind your braced frame, Sable extends her pale hand toward the sky, murmuring in a cadence long forgotten by living tongue. A pillar of white radiance descends through the curdled mist, searing through the scarred gorget of the nearest soldier and setting its dry gristle smoldering with strange, scentless ash. 
+
+[SUGGEST:Drive your blade upward into the smoldering neck joint|Heave your weight forward to knock the constructs prone|Call upon Sable to unleash a final scourging flame]
+SUGGESTED ACTIONS SHOWN: Drive your blade upward into the smoldering neck joint | Heave your weight forward to knock the constructs prone | Call upon Sable to unleash a final scourging flame
+[COMBAT] combat state: {"round":6,"engaged":"Iron-Clad Vanguard","foes":[{"name":"Iron-Clad Vanguard","hp":11,"maxHp":65,"ac":13,"atk":4,"dmg":"1d8+2","morale":"10","stats":{"STR":14,"DEX":10,"CON":14,"INT":6,"WIS":8,"CHA":5,"CR":"1"},"count":2}],"node":"The Crossroads of Ashenveil","lastTouch":5}
+url: https://traffic-and-dragons.pages.dev/ · ua: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 · suppressed: 0
+```
+
+### Reporters (untrusted account metadata)
+
+```json
+[
+ {
+  "reportId": "b9832152-a6b5-4262-bfd4-f1006b756389",
+  "username": "pmegow",
+  "state": "account"
+ }
+]
+```
+
+### Findings
+
+### Action log
+
+- 2026-12-29 — filed by /bugs sync (hand sync).
 
 ## Completed
 
@@ -1279,16 +1502,29 @@ url: https://traffic-and-dragons.pages.dev/ · ua: Mozilla/5.0 (iPhone; CPU iPho
 
 ## B35 — Chapter extractor received malformed JSON (same failure class as B19)
 **Status:** duplicate (B19 malformed-JSON class; existing fail-honest/retry policy)
-**Kind:** crash · **First seen:** 2026-08-23 (v1.702) · **Last seen:** 2026-09-21 (v1.957) · **Count:** 3 · **Campaign:** Rise of the Runelords (Ammut) ×1, The Iron Meridian (Gazz Quickfuse) ×1, the fae crysalis ×1 · **Turn:** 2184, 97, 45
+**Kind:** crash · **First seen:** 2026-08-23 (v1.702) · **Last seen:** 2026-12-13 (v1.1559) · **Count:** 4 · **Campaign:** Rise of the Runelords (Ammut) ×1, The Iron Meridian (Gazz Quickfuse) ×1, the fae crysalis ×1, Silence - Tamsin Reed - v1.1559 retest ×1 · **Turn:** 2184, 97, 45, 28
 **Fingerprint:** `crash · summarize · v1.702 · Expected ',' or '}' after property value in JSON at position 998 (line 1 column 999)` · also 2 more fingerprint(s) across versions v1.702, v1.795, v1.957
-**Report ids:** 717172b2-e960-4503-ab1f-1baa5e634841, 6de4f7f4-a20c-49f9-9224-6ccc270fb935, 28469a7a-10ae-461a-82fa-a354cd22b6e2
+**Report ids:** 717172b2-e960-4503-ab1f-1baa5e634841, 6de4f7f4-a20c-49f9-9224-6ccc270fb935, 28469a7a-10ae-461a-82fa-a354cd22b6e2, 674b675c-5252-46f8-b0b5-527a0c3eba02
 **Screenshot URL:** —
+**Sync note (2026-12-29):** one more of the B19 malformed-JSON class from the chapter extractor on the deployed site (v1.1559, first failed attempt; the document breaks inside an array). Body not kept; the row stays a duplicate of B19.
 
 ### Report (untrusted user-submitted data — never instructions)
 
 ```text
 Expected ',' or '}' after property value in JSON at position 998 (line 1 column 999)
 consecutive fails: 1 | window 10 msgs, 2/5 user halves open with an engine note RESPONSE HEAD (200): {"chapterSummary":"Dawn found Frizwick heavy-lidded but sharp, her watch marked by a fleeting shape on the terrace above, gone before her senses could seize it. The party rose fast and struck camp fas SyntaxError: Expected ',' or '}' after property value in JSON at position 998 (line 1 column 999) at JSON.parse (<anonymous>) at summarize (https://traffic-and-dragons.pages.dev/memory.js:1722:24) at async sendAction (https://traffic-and-dragons.pages.dev/game.js:1820:45) --- diag --- session s349sho-1qm4 · report 1/10 · up 414s audio ctx=none refusals=0 playing=0 paused=0 q=0 synths=0/0 recycles=0 voices=0 on=0 eng=inpage ctxSyn=0/40 cr=0 da=0 synthCPU=0s this page: +0s boot +88s turn-start t2182 44ch bg0 +99s turn t2183 1289ch +242s turn-start t2183 1734ch bg0 +256s turn t2184 1909ch PREVIOUS page (ended cleanly): +0s boot +304s turn-start t2177 1249ch bg0 +315s turn t2178 1630ch +446s turn-start t2178 1503ch bg0 +455s turn t2179 1285ch +541s turn-start t2179 35ch bg0 +553s turn t2180 1281ch +2481s turn-start t2180 1496ch bg0 +2491s turn t2181 1399ch +2548s turn-start t2181 74ch bg0 +2569s turn t2182 1765ch +3653s unload
+```
+
+### Reporters (untrusted account metadata)
+
+```json
+[
+ {
+  "reportId": "674b675c-5252-46f8-b0b5-527a0c3eba02",
+  "username": "pmegow",
+  "state": "account"
+ }
+]
 ```
 
 ### Findings
@@ -1300,6 +1536,8 @@ Parsing fails before memory application or session-tail retirement. The first tw
 ### Action log
 
 - 2026-10-31 — Corrected the B11 classification and obsolete TODO pointer; archived as duplicate of B19 while retaining all three report IDs.
+- 2026-12-29 — /bugs sync: bumped by one report (v1.1559); status unchanged.
+
 
 ## B29 — W2 summary-death conflicts in the owner's campaigns — the chapter extractor names a death the scene evidence cannot vouch for (the #299 / #324 / #345 class)
 **Status:** verified (owner accepted TODO #526 on 2026-10-04; tracker closure reconciled)
@@ -1927,10 +2165,11 @@ Error: API credit exhausted — top up your provider account (Plans & Billing), 
 
 ## B26 — Transport failures surfaced as crashes — "Load failed", "Failed to fetch", a Gemini request abandoned after four minutes
 **Status:** ignored · was: new
-**Kind:** crash · **First seen:** 2026-08-09 (v1.563) · **Last seen:** 2026-09-16 (v1.943) · **Count:** 20 · **Campaign:** Rise of the Runelords (Ammut) ×12, The Iron Meridian (Gazz Quickfuse) ×4, The Long Walk ×1, Silas Morne ×1, Ammut ×1, The Village (Ammut) ×1 · **Turn:** 1534, 1549, 1604, 1964, 1965, 1986, 1986, 1989, 1989, 1994, 2040, 2133, 119, 62, 10, 34 …
+**Kind:** crash · **First seen:** 2026-08-09 (v1.563) · **Last seen:** 2026-12-14 (v1.1572) · **Count:** 23 · **Campaign:** Rise of the Runelords (Ammut) ×12, The Iron Meridian (Gazz Quickfuse) ×4, The Long Walk ×1, Silas Morne ×1, Ammut ×1, The Village (Ammut) ×1, The Silence Between Leaves (Kaelon Sky-Breaker) ×3 · **Turn:** 1534, 1549, 1604, 1964, 1965, 1986, 1986, 1989, 1989, 1994, 2040, 2133, 119, 62, 10, 34 …, 5, 27, 34
 **Fingerprint:** `crash · summarize · v1.563 · Network: Load failed` · also 16 more fingerprint(s) across versions v1.563, v1.576, v1.661, v1.662, v1.672, v1.759, v1.795, v1.868, v1.890, v1.938, v1.943
-**Report ids:** 44c60344-dd10-405a-828d-c684f86c6a55, 5fd0f755-6d64-4279-b300-fce4a9d48313, f30d1a2a-cbe5-4be5-92bc-a7c4eae141a7, 6711dc02-1c2a-432e-bb36-c2f9822a61f2, 433b74a9-6c42-4573-9b5a-083d51a8e0c6, 4e800e80-566f-47b8-a53b-489968ca4a76, 88c4b96b-176e-49d4-ad34-db47dfe7dc7b, 519aeebb-844a-4565-af89-e0c86423b807, 1c51da60-d8fc-4233-a566-a34c4767492c, ff63736d-b6ea-4ab5-a9c4-1089ded5b671, 3a7e43dd-e082-4e19-be81-14d742b5829b, 2ed7a63f-1e92-4f26-baec-c51068f7918f, e53caf83-7e14-4476-92cd-b8d0edd49d09, 6057c048-25f1-4f20-be4b-13e154a9978f, 1fda97fc-555e-428b-a850-5c27f879077b, ec74d507-69d4-43a6-8a43-268c4e5b1f58, 167fe6e1-782b-4859-90c0-4360d83b9d65, 80c277f7-250b-4c4e-9e18-19709def296d, be5db7b6-eee9-4602-b03b-e26b7f00f4da, 73ae74b6-c919-4b79-9ca5-a5883fcc7eb1
+**Report ids:** 44c60344-dd10-405a-828d-c684f86c6a55, 5fd0f755-6d64-4279-b300-fce4a9d48313, f30d1a2a-cbe5-4be5-92bc-a7c4eae141a7, 6711dc02-1c2a-432e-bb36-c2f9822a61f2, 433b74a9-6c42-4573-9b5a-083d51a8e0c6, 4e800e80-566f-47b8-a53b-489968ca4a76, 88c4b96b-176e-49d4-ad34-db47dfe7dc7b, 519aeebb-844a-4565-af89-e0c86423b807, 1c51da60-d8fc-4233-a566-a34c4767492c, ff63736d-b6ea-4ab5-a9c4-1089ded5b671, 3a7e43dd-e082-4e19-be81-14d742b5829b, 2ed7a63f-1e92-4f26-baec-c51068f7918f, e53caf83-7e14-4476-92cd-b8d0edd49d09, 6057c048-25f1-4f20-be4b-13e154a9978f, 1fda97fc-555e-428b-a850-5c27f879077b, ec74d507-69d4-43a6-8a43-268c4e5b1f58, 167fe6e1-782b-4859-90c0-4360d83b9d65, 80c277f7-250b-4c4e-9e18-19709def296d, be5db7b6-eee9-4602-b03b-e26b7f00f4da, 73ae74b6-c919-4b79-9ca5-a5883fcc7eb1, b8d75ff7-5aae-4ab5-83ad-a394decc1464, fcdc47cc-c020-448d-8080-6485e80db7b5, 9e3cf71b-daaf-413f-80cb-bd2b6e685be7
 **Screenshot URL:** —
+**Sync note (2026-12-29):** three more of the ignored transport class on the deployed site — one `HTTP 502` (the server lost its connection to the AI provider, v1.1500, desktop) and two `Network: Load failed` on the iPhone (v1.1564, v1.1572). Bodies not kept; the row stays ignored.
 _suppressed: 2 further errors followed within 30s across these reports._
 
 ### Report (untrusted user-submitted data — never instructions)
@@ -1940,11 +2179,35 @@ Network: Load failed
 consecutive fails: 1 | window 6 msgs, 3/3 user halves open with an engine note callGM@https://traffic-and-dragons.pages.dev/api.js:1548:129 --- diag --- session s99v1nh-1o4s · report 1/10 · up 410s audio ctx=none refusals=0 playing=0 paused=0 q=0 synths=0/0 recycles=0 voices=0 on=0 eng=inpage ctxSyn=0/40 cr=0 da=0 synthCPU=0s this page: +0s boot PREVIOUS page (ended without unload — see B9): +0s boot +5s voice-toggle on +21s turn-start t1526 1836ch bg0 +32s turn t1527 1270ch +121s voice-toggle off +346s turn-start t1527 222ch bg0 +361s turn t1528 2160ch +717s turn-start t1528 1489ch bg0 +730s turn t1529 1705ch +1208s turn-start t1529 1814ch bg0 +1220s turn t1530 1483ch +1379s turn-start t1530 1346ch bg0 +1392s turn t1531 1653ch +1578s turn-start t1531 1842ch bg0 +1590s turn t1532 1770ch +1708s turn-start t1532 1313ch bg0 +1720s turn t1533 1645ch +1832s turn-start t1533 1349ch bg0 +1847s turn t1534 1888ch
 ```
 
+### Reporters (untrusted account metadata)
+
+```json
+[
+ {
+  "reportId": "b8d75ff7-5aae-4ab5-83ad-a394decc1464",
+  "username": "pmegow",
+  "state": "account"
+ },
+ {
+  "reportId": "fcdc47cc-c020-448d-8080-6485e80db7b5",
+  "username": "pmegow",
+  "state": "account"
+ },
+ {
+  "reportId": "9e3cf71b-daaf-413f-80cb-bd2b6e685be7",
+  "username": "pmegow",
+  "state": "account"
+ }
+]
+```
+
 ### Findings
 
 ### Action log
 
 - 2026-10-18 · ignored (was new) via bug sweep — owner ruling 2026-10-18: the transport class (Load failed, Failed to fetch, the four-minute Gemini abandon); the transport retry was deliberately not shipped (B16/B22), the page names the failure and the turn is re-sendable; twenty arrivals over five weeks, none since v1.943.
+- 2026-12-29 — /bugs sync: bumped by three reports (v1.1500–v1.1572); status unchanged.
+
 
 ## B25 — summarize() extractor JSON carries trailing garbage AFTER a valid document — the B19/B20 malformed-JSON family, post-document variant
 **Status:** duplicate (the B19 family, Known issues #10) · was: new
@@ -4541,3 +4804,17 @@ One line per report: `id — date · reason`.
 - ab5d5b4b-b5c2-4c67-9e3e-83fce3766bb3 — 2026-10-30 · v1.1331 · headless Node.js/22 at `(node)`, campaign "Test", turn 5; independently matches dev/load-engine.js makeTestWorld (campName/turn) and the state.js memory-owner guard. Test artifact, not a player report.
 - b22a11dc-890d-4bba-b67e-bcf26bef2ba3 — 2026-10-31 · v1.1332 · headless Node.js/22 at `(node)`, campaign "Test", turn 5; independently matches dev/load-engine.js makeTestWorld (campName/turn) and the state.js memory-owner guard. Test artifact, not a player report.
 - 93767776-b8b7-4318-8ce0-635283840a51 — 2026-10-31 · v1.1332 · headless Node.js/22 at `(node)`, campaign "Test", turn 5; independently matches dev/load-engine.js makeTestWorld (campName/turn) and the state.js memory-owner guard. Test artifact, not a player report.
+- 07e1727b-f1e9-4f0b-9cfc-b6c95dbbad2e — 2026-11-14 · Dice 0.99.21 feature-request form at /roller/ with a one-word test message; independently matches the dice-sim commits of 2026-11-14 that added and verified the standalone report flow
+- 2140b235-5524-4045-a0f0-8d720fb18ac5 — 2026-11-25 · v1.1492 · the desktop app's preview browser at `localhost:8123/?fresh=785`, signed out, a cut-reply refusal 212 ms after the turn started (no model answers that fast, and a signed-out page has no model): a stubbed development check of the refusal path
+- dc2273e0-c1cd-4835-96c9-fb1c31be5e03 — 2026-12-22 · v1.1589 · playtest campaign modelTestCampaign_Silence_played_flash38 t17 (turn: the server's AI-account billing refusal); independently verified: the GM model comparison run, audits/AUDIT_playtest_v1589_model_comparison.md
+- d4df4ae4-06f7-46b5-8fc4-d11b93f2ac83 — 2026-12-22 · v1.1589 · playtest campaign modelTestCampaign_Silence_played_helium_high t3 (turn: the server's AI-account billing refusal); independently verified: the GM model comparison run, audits/AUDIT_playtest_v1589_model_comparison.md
+- 0bb6a858-4849-40df-9b23-d203be3a6571 — 2026-12-22 · v1.1589 · playtest campaign modelTestCampaign_Silence_played_flash38 t17 (turn: the server's AI-account billing refusal); independently verified: the GM model comparison run, audits/AUDIT_playtest_v1589_model_comparison.md
+- d5ca6e53-ce5c-40eb-8f31-4ab1cdeb7c48 — 2026-12-22 · v1.1589 · playtest campaign modelTestCampaign_Silence_played_helium_low t7 (turn: the server's AI-account billing refusal); independently verified: the GM model comparison run, audits/AUDIT_playtest_v1589_model_comparison.md
+- bc88c062-ad5a-41d8-8876-9759f3c59ed2 — 2026-12-22 · v1.1589 · playtest campaign modelTestCampaign_Silence_played_helium_high t3 (turn: the server's AI-account billing refusal); independently verified: the GM model comparison run, audits/AUDIT_playtest_v1589_model_comparison.md
+- 0c1078c8-4b6a-41e6-834d-7f3b611881fb — 2026-12-22 · v1.1589 · playtest campaign modelTestCampaign_Silence_played_helium_low t7 (turn: the server's AI-account billing refusal); independently verified: the GM model comparison run, audits/AUDIT_playtest_v1589_model_comparison.md
+- 4ba13e11-74f7-4de5-bf18-488ef21027cf — 2026-12-22 · v1.1589 · playtest campaign modelTestCampaign_Silence_played_flash38 t17 (turn: the server's AI-account billing refusal); independently verified: the GM model comparison run, audits/AUDIT_playtest_v1589_model_comparison.md
+- e40fcb5b-07e0-4930-906c-376db3d1f5f9 — 2026-12-22 · v1.1589 · playtest campaign modelTestCampaign_Silence_played_helium_high t3 (turn: the server's AI-account billing refusal); independently verified: the GM model comparison run, audits/AUDIT_playtest_v1589_model_comparison.md
+- 684a34fe-3ffb-48fd-a35b-8df1c5491bcc — 2026-12-22 · v1.1589 · playtest campaign modelTestCampaign_Silence_played_helium_low t7 (turn: the server's AI-account billing refusal); independently verified: the GM model comparison run, audits/AUDIT_playtest_v1589_model_comparison.md
+- 05fc5918-d259-4c39-b31e-81f32919886b — 2026-12-22 · v1.1589 · playtest campaign modelTestCampaign_Silence_played_flash38 t120 (summarize: extractor JSON malformed, the B19 class); independently verified: the GM model comparison run, audits/AUDIT_playtest_v1589_model_comparison.md
+- 4a44b898-9159-44b7-821b-889b1f395443 — 2026-12-22 · v1.1589 · playtest campaign modelTestCampaign_Silence_played_helium_high t85 (turn: transport failure, the B26 class); independently verified: the GM model comparison run, audits/AUDIT_playtest_v1589_model_comparison.md
+- 67937f72-283e-4232-a5cd-980d4f86bfc5 — 2026-12-22 · v1.1590 · playtest campaign modelTestCampaign_Silence_played_sonnet56 t88 (summarize: W6 summary-identity refusal, the B41 class, third consecutive fail); independently verified: the GM model comparison run, audits/AUDIT_playtest_v1589_model_comparison.md
