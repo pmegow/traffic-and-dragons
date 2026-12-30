@@ -4424,7 +4424,7 @@ function buildSceneRenderRequest(c,party,w,opts,others,implied){/* others (#819)
     +(hasParty?"Give EVERY character ONE full sentence of physical description before any scene detail — never compress a character to a bare role noun — then that character's pose clause, then 1-2 sentences for the environment":"3-4 sentences including the protagonist's scene-appropriate posture")+". Output ONLY the prompt, no game tags.";
 }
 // #165: portrait-seed selection as DATA — a model's img2img entry declares multiSeed (Nano, Grok)
-// and gets the companions' portraits; single-reference APIs (Flux family, Qwen) get the player
+// and gets the companions' portraits; a single-reference API (none in the table since #911) gets the player
 // only. Replaces the hardcoded isNano check that silently starved Grok's 3-reference capability.
 // #166: returns {urls,names,omitted} — names align with urls so the reference LEGEND can tell
 // the compositor which face belongs to which character (Grok received 3 anonymous refs for 4

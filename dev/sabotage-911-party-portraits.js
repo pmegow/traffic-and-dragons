@@ -9,6 +9,7 @@ var EVERY = P + "every engine whose edit takes several images composes the party
   FRAME = P + "a party scene on such an engine is framed as a scene, not as the portraits it was given",
   PAST = P + "the member past the number, or without a portrait, is painted from the description and the legend says so",
   WORDS = P + "an engine with no such endpoint paints a party from words, and the status names no other engine",
+  SLOW = P + "the slow engines keep the queue for a seeded render, and no engine of the table is left on words",
   SOLO = P + "a scene with no companions is seeded as before on every engine";
 var failed = 0;
 failed += sabotage.prove({ file: "globals.js", command: CMD, only: P, cases: [
@@ -17,6 +18,12 @@ failed += sabotage.prove({ file: "globals.js", command: CMD, only: P, cases: [
   { label: "Seedream is handed more references than its page takes", find: "multiSeed:true,partyRefs:true,maxSeeds:10,", replace: "multiSeed:true,partyRefs:true,", mustFail: EVERY },
   { label: "Nano Banana 2 loses the number its page states", find: "multiSeed:true,partyRefs:true,maxSeeds:14,", replace: "multiSeed:true,partyRefs:true,", mustFail: EVERY },
   { label: "Grok is handed a fourth reference", find: "multiSeed:true,partyRefs:true,maxSeeds:3,", replace: "multiSeed:true,partyRefs:true,maxSeeds:4,", mustFail: EVERY },
+  { label: "Flare paints a party from words again", find: "   img2img:{endpoint:\"openai/gpt-image-2.5/flare/edit\",multiSeed:true,partyRefs:true,maxSeeds:16,", replace: "   img2img:{endpoint:\"openai/gpt-image-2.5/flare/edit\",multiSeed:true,maxSeeds:16,", mustFail: EVERY },
+  { label: "Sunburst is handed a seventeenth reference", find: "   img2img:{endpoint:\"openai/gpt-image-2.6/sunburst/edit\",multiSeed:true,partyRefs:true,maxSeeds:16,", replace: "   img2img:{endpoint:\"openai/gpt-image-2.6/sunburst/edit\",multiSeed:true,partyRefs:true,maxSeeds:17,", mustFail: EVERY },
+  { label: "Qwen goes back to an edit the party is not sent to", find: "   img2img:{endpoint:\"fal-ai/qwen-image-edit-2511\",multiSeed:true,partyRefs:true,", replace: "   img2img:{endpoint:\"fal-ai/qwen-image-edit-2511\",multiSeed:true,", mustFail: EVERY },
+  { label: "Qwen's edit follows the portraits' frame", find: "image_size:\"landscape_4_3\",num_inference_steps:28,guidance_scale:4.5,num_images:1};}}}", replace: "num_inference_steps:28,guidance_scale:4.5,num_images:1};}}}", mustFail: FRAME },
+  { label: "Flare's seeded render leaves the queue", find: "label:\"GPT Image 2.5 Flare\",slow:true,", replace: "label:\"GPT Image 2.5 Flare\",", mustFail: SLOW },
+  { label: "Sunburst's edit states a quality the text entry does not", find: "            body:function(p,imgUrl){return {prompt:p,image_urls:(Array.isArray(imgUrl)?imgUrl:[imgUrl]),image_size:\"landscape_4_3\",num_images:1};}}},\n  {id:\"xai/grok-imagine-image\"", replace: "            body:function(p,imgUrl){return {prompt:p,image_urls:(Array.isArray(imgUrl)?imgUrl:[imgUrl]),image_size:\"landscape_4_3\",quality:\"medium\",num_images:1};}}},\n  {id:\"xai/grok-imagine-image\"", mustFail: SLOW },
   { label: "GPT Image 2's edit follows the portraits' frame", find: "image_size:\"landscape_4_3\",quality:\"medium\",num_images:1};}}},", replace: "quality:\"medium\",num_images:1};}}},", mustFail: FRAME }
 ] });
 failed += sabotage.prove({ file: "game.js", command: CMD, only: P, cases: [

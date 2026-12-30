@@ -500,7 +500,7 @@ var PROVIDERS={
     tokScale:4 // generous ceiling (maxTok*4 ≈ 4k-8k), NOT sky-high: the old x1000 sent maxOutputTokens=1,000,000+, which Gemini rejects with HTTP 400 on models capped well below that (audit E89). The prose voice still controls actual length.
   }
 };
-var APP_VERSION="v1.1617";
+var APP_VERSION="v1.1618";
 // #290: the home page's one-shot blueprint handoff — home.html writes {bp,at} here and navigates to
 // the game; initState (no save) / newGame consume it into _applyBlueprint. ONE name for both sides.
 // #307: the home page's QUICK START handoff — a pre-made hero + a curated blueprint, consumed at boot by
@@ -605,10 +605,16 @@ var RENDER_MODELS=[
             body:function(p,imgUrl){return {prompt:p,image_urls:(Array.isArray(imgUrl)?imgUrl:[imgUrl]),image_size:"landscape_4_3",quality:"medium",num_images:1};}}},
   // Sunburst's documented defaults match the owner's successful appearance-only render.
   // It can exceed the gateway's synchronous window, so every t2i caller must use the queue.
+  // #911: each has an edit sibling that takes 16 images (pages read 2026-12-30; server 1.17.1 lists them). A seeded
+  // render rides the queue like the text one (slow). No quality stated: the provider default, as the text entry.
   {id:"openai/gpt-image-2.5/flare/text-to-image",label:"GPT Image 2.5 Flare",slow:true,
-   body:function(p){return {prompt:p,image_size:"landscape_4_3",num_images:1};}},
+   body:function(p){return {prompt:p,image_size:"landscape_4_3",num_images:1};},
+   img2img:{endpoint:"openai/gpt-image-2.5/flare/edit",multiSeed:true,partyRefs:true,maxSeeds:16,
+            body:function(p,imgUrl){return {prompt:p,image_urls:(Array.isArray(imgUrl)?imgUrl:[imgUrl]),image_size:"landscape_4_3",num_images:1};}}},
   {id:"openai/gpt-image-2.6/sunburst/text-to-image",label:"GPT Image 2.6 Sunburst",slow:true,
-   body:function(p){return {prompt:p,image_size:"landscape_4_3",num_images:1};}},
+   body:function(p){return {prompt:p,image_size:"landscape_4_3",num_images:1};},
+   img2img:{endpoint:"openai/gpt-image-2.6/sunburst/edit",multiSeed:true,partyRefs:true,maxSeeds:16,
+            body:function(p,imgUrl){return {prompt:p,image_urls:(Array.isArray(imgUrl)?imgUrl:[imgUrl]),image_size:"landscape_4_3",num_images:1};}}},
   {id:"xai/grok-imagine-image",label:"Grok Imagine",
    // fal schema (verified 2026-08-10): lowercase "1k", aspect_ratio enum includes 4:3 AND the
    // portrait override's 3:4. Response is the standard fal images[].url shape.
@@ -643,11 +649,11 @@ var RENDER_MODELS=[
             body:function(p,imgUrl){return {prompt:p,image_urls:(Array.isArray(imgUrl)?imgUrl:[imgUrl]),image_size:"landscape_4_3",num_images:1};}}},
   {id:"fal-ai/qwen-image-2512",label:"Qwen Image 2512",
    body:function(p){return {prompt:p,image_size:"landscape_4_3",num_inference_steps:28,guidance_scale:4,num_images:1};},
-   img2img:{endpoint:"fal-ai/qwen-image-edit/image-to-image",strength:0.9,
-            // qwen-image-edit is edit-style: it preserves the input image unless strength is high.
-            // At 0.6 it returned near-copies of the portrait instead of the scene prompt.
-            // Single-image denoise: array seed collapses to the first (player) — Nano-only multi-image.
-            body:function(p,imgUrl,s){return {prompt:p,image_url:(Array.isArray(imgUrl)?imgUrl[0]:imgUrl),strength:s,num_inference_steps:30,guidance_scale:4,num_images:1};}}}
+   // #911: the several-image edit (page read 2026-12-30: image_urls, no number stated; steps 28 and guidance 4.5
+   // are its defaults; a null image_size follows the portraits, so the frame is stated). It replaces the
+   // single-image fal-ai/qwen-image-edit/image-to-image and its strength: no engine of the table has that knob now.
+   img2img:{endpoint:"fal-ai/qwen-image-edit-2511",multiSeed:true,partyRefs:true,
+            body:function(p,imgUrl){return {prompt:p,image_urls:(Array.isArray(imgUrl)?imgUrl:[imgUrl]),image_size:"landscape_4_3",num_inference_steps:28,guidance_scale:4.5,num_images:1};}}}
 ];
 var renderModel="fal-ai/nano-banana-2";/* #208a: the five-way champion is the shipped default */
 var renderStrength={}; // per-model img2img strength overrides {modelId:0.2-0.95} (#42); persisted under RENDER_STR_K

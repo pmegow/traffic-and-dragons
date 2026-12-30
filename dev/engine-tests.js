@@ -10282,20 +10282,22 @@ function runEngineTests(R){
 
   section("img2imgStrength (#42)");
   function __rm(id){var i;for(i=0;i<RENDER_MODELS.length;i++){if(RENDER_MODELS[i].id===id)return RENDER_MODELS[i];}return null;}
-  /* #208a: fixtures re-pointed from the dropped Flux entries to Qwen (the one remaining
-     strength-knob model) — the MECHANISM under test (default vs override vs no-knob) is unchanged. */
+  /* #208a re-pointed these from the dropped Flux entries to Qwen; #911 moved Qwen to its several-image edit, which
+     has no strength, so no engine of the table has the knob. The MECHANISM (default vs override vs no knob) is held
+     on a made-up row. */
+  var __sk={id:"test/strength-knob",img2img:{strength:0.9,body:function(p,u,s){return {prompt:p,image_url:u,strength:s};}}};
   t("model default when no override",function(){
     renderStrength={};
-    return eq(img2imgStrength(__rm("fal-ai/qwen-image-2512")),0.9);
+    return eq(img2imgStrength(__sk),0.9);
   });
   t("per-model user override wins",function(){
-    renderStrength={"fal-ai/qwen-image-2512":0.35};
-    var r=eq(img2imgStrength(__rm("fal-ai/qwen-image-2512")),0.35);
+    renderStrength={"test/strength-knob":0.35};
+    var r=eq(img2imgStrength(__sk),0.35);
     renderStrength={};return r;
   });
   t("override keyed to another model doesn't leak",function(){
     renderStrength={"some-departed-model":0.35};
-    var r=eq(img2imgStrength(__rm("fal-ai/qwen-image-2512")),0.9);
+    var r=eq(img2imgStrength(__sk),0.9);
     renderStrength={};return r;
   });
   t("null for a model with no strength knob (nano-banana edit)",function(){
@@ -10303,8 +10305,9 @@ function runEngineTests(R){
     return eq(img2imgStrength(__rm("fal-ai/nano-banana-2")),null);
   });
   t("strength flows into the img2img request body",function(){
-    var b=__rm("fal-ai/qwen-image-2512").img2img.body("a scene","data:img",0.45);
-    return eq(b.strength,0.45);
+    var b=__sk.img2img.body("a scene","data:img",img2imgStrength(__sk));
+    if(b.strength!==0.9)return "the knob's value must reach the body: "+JSON.stringify(b);
+    return eq(img2imgStrength(__rm("fal-ai/qwen-image-2512")),null);/* #911: Qwen's several-image edit has no strength */
   });
 
   section("#211 the [NO_CHANGE] acknowledgment channel (the B5/#60b class, third instance)");
@@ -10330,13 +10333,15 @@ function runEngineTests(R){
   t("#727 Sunburst keeps the verified endpoint, defaults and queue requirement",function(){
     var m=__rm("openai/gpt-image-2.6/sunburst/text-to-image");
     if(!m)return "Sunburst is missing";
-    if(m.label!=="GPT Image 2.6 Sunburst"||m.slow!==true||m.img2img)return "wrong label, queue flag or invented edit endpoint";
+    if(m.label!=="GPT Image 2.6 Sunburst"||m.slow!==true)return "wrong label or queue flag";
+    if(!m.img2img||m.img2img.endpoint!=="openai/gpt-image-2.6/sunburst/edit"||m.img2img.maxSeeds!==16)return "#911: the edit endpoint read off its page (16 images) is missing or changed";
     return JSON.stringify(m.body("appearance"))===JSON.stringify({prompt:"appearance",image_size:"landscape_4_3",num_images:1})?true:"provider defaults or prompt changed";
   });
 
   t("#727 Flare keeps the exact requested endpoint and provider defaults",function(){
     var m=__rm("openai/gpt-image-2.5/flare/text-to-image");
-    if(!m||m.label!=="GPT Image 2.5 Flare"||!m.slow||m.img2img)return "Flare missing or wrong transport";
+    if(!m||m.label!=="GPT Image 2.5 Flare"||!m.slow)return "Flare missing or wrong transport";
+    if(!m.img2img||m.img2img.endpoint!=="openai/gpt-image-2.5/flare/edit"||m.img2img.maxSeeds!==16)return "#911: the edit endpoint read off its page (16 images) is missing or changed";
     return JSON.stringify(m.body("appearance"))===JSON.stringify({prompt:"appearance",image_size:"landscape_4_3",num_images:1})?true:"Flare body changed";
   });
 
@@ -10555,9 +10560,10 @@ function runEngineTests(R){
     if(capped.urls.length!==3)return "a partyRefs entry collects to its DECLARED maxSeeds (3) — the legend must match what is actually sent: "+JSON.stringify(capped.urls);
     if(capped.names.join(",")!=="Ammut,Frizwick,Daeris")return "capped names wrong: "+capped.names.join(",");
     if(capped.omitted.join(",")!=="Morwen")return "the over-cap member must be reported as omitted (described-only): "+JSON.stringify(capped.omitted);
-    var single=collectRenderSeeds(__rm("fal-ai/qwen-image-2512"),c,party);/* #208a: single-ref fixture re-pointed from the dropped Flux to Qwen */
+    var __one={id:"test/one",img2img:{strength:0.9}};/* #911: no engine of the table is single-reference any more; the rule is held on a made-up row */
+    var single=collectRenderSeeds(__one,c,party);
     if(!single.textOnly||single.urls.length!==0)return "a single-ref model must render a PARTY scene text-only (#208 ②): "+JSON.stringify(single.urls);
-    var solo=collectRenderSeeds(__rm("fal-ai/qwen-image-2512"),c,[]);
+    var solo=collectRenderSeeds(__one,c,[]);
     return solo.urls.length===1&&solo.urls[0]==="data:img/player"?true:"a single-ref model must still seed the player for a SOLO scene: "+JSON.stringify(solo.urls);
   });
   t("#208 ② → #911: party scenes seed references on every engine that declares partyRefs, and only there; a solo scene keeps its seed",function(){
@@ -10600,7 +10606,7 @@ function runEngineTests(R){
   t("#165: multiSeed is declared on the Nano and Grok img2img entries — never an id check at a call site",function(){
     if(!__rm("fal-ai/nano-banana-2").img2img.multiSeed)return "Nano img2img must declare multiSeed";
     if(!__rm("xai/grok-imagine-image").img2img.multiSeed)return "Grok img2img must declare multiSeed";
-    return !__rm("fal-ai/qwen-image-2512").img2img.multiSeed?true:"Qwen must NOT declare multiSeed (single-ref API)";/* #208a: Flux pins died with the entries */
+    return __rm("fal-ai/qwen-image-2512").img2img.multiSeed?true:"#911: Qwen's edit (qwen-image-edit-2511) takes several images and must declare multiSeed";
   });
 
   // ── #163b: falErrorMsg — fal failures must name the failing field ──────────
@@ -10656,13 +10662,13 @@ function runEngineTests(R){
     var b=__rm("fal-ai/nano-banana-2").img2img.body("scene","data:solo");
     return Array.isArray(b.image_urls)&&b.image_urls.length===1&&b.image_urls[0]==="data:solo";
   });
-  t("Qwen img2img collapses an array seed to the first",function(){
+  t("#911: Qwen's edit sends every seed as a list",function(){
     var b=__rm("fal-ai/qwen-image-2512").img2img.body("scene",["data:player","data:comp"],0.9);
-    return eq(b.image_url,"data:player");
+    return b.image_url===undefined&&b.strength===undefined&&b.image_urls.join(",")==="data:player,data:comp"?true:JSON.stringify(b);
   });
-  t("Qwen img2img still accepts a bare string (backward compat)",function(){/* #208a: re-pointed from the dropped Flux */
+  t("#911: Qwen's edit wraps a bare string as a list",function(){
     var b=__rm("fal-ai/qwen-image-2512").img2img.body("scene","data:img",0.5);
-    return eq(b.image_url,"data:img");
+    return Array.isArray(b.image_urls)&&b.image_urls.length===1&&b.image_urls[0]==="data:img"?true:JSON.stringify(b);
   });
   t("livingPartyCompanions returns only partyMember + charSheet + alive",function(){
     var savedWS=worldState;

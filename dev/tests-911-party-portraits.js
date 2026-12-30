@@ -26,8 +26,11 @@ const READ = {
   'fal-ai/nano-banana-2': ['fal-ai/nano-banana-2/edit', 14],
   'google/nano-banana-3': ['google/nano-banana-3/edit', null],
   'openai/gpt-image-2': ['openai/gpt-image-2/edit', 16],
+  'openai/gpt-image-2.5/flare/text-to-image': ['openai/gpt-image-2.5/flare/edit', 16],
+  'openai/gpt-image-2.6/sunburst/text-to-image': ['openai/gpt-image-2.6/sunburst/edit', 16],
   'xai/grok-imagine-image': ['xai/grok-imagine-image/edit', 3],
-  'bytedance/seedream/v5/pro/text-to-image': ['bytedance/seedream/v5/pro/edit', 10]
+  'bytedance/seedream/v5/pro/text-to-image': ['bytedance/seedream/v5/pro/edit', 10],
+  'fal-ai/qwen-image-2512': ['fal-ai/qwen-image-edit-2511', null]
 };
 
 test('every engine whose edit takes several images composes the party from portraits, up to the number its page states', () => {
@@ -62,13 +65,27 @@ test('the member past the number, or without a portrait, is painted from the des
 });
 
 test('an engine with no such endpoint paints a party from words, and the status names no other engine', () => {
-  const left = RENDER_MODELS.filter(m => !(m.img2img && m.img2img.partyRefs));
+  // Since the second part (Flare, Sunburst, Qwen) every engine of the table composes a party; the rule is held on
+  // two made-up rows: one with no edit at all, one whose edit takes a single image.
+  const left = RENDER_MODELS.filter(m => !(m.img2img && m.img2img.partyRefs)).concat([{ id: 'test/words', label: 'Words Only' }, { id: 'test/one', label: 'One Image', img2img: { endpoint: 'test/one/edit', strength: 0.9 } }]);
   for (const m of left) {
     const sc = collectRenderSeeds(m, HERO, PARTY4); assert.equal(sc.textOnly, true, m.id); assert.deepEqual(sc.urls, []);
     const said = renderStatusText(m, sc, false, false);
     assert.equal(said, 'Generating party scene on ' + m.label + ' (text-only — ' + m.label + ' takes no party portraits)…');
   }
   assert.equal(fs.readFileSync(path.resolve(__dirname, '..', 'helpers.js'), 'utf8').indexOf('only Nano Banana 2 composes'), -1, 'the old sentence is gone');
+});
+
+test('the slow engines keep the queue for a seeded render, and no engine of the table is left on words', () => {
+  for (const id of ['openai/gpt-image-2.5/flare/text-to-image', 'openai/gpt-image-2.6/sunburst/text-to-image']) {
+    const m = model(id); assert.equal(m.slow, true, id + ' is queued'); assert.ok(m.img2img, id + ' has an edit entry');
+    assert.deepEqual(m.img2img.body('scene', ['data:a', 'data:b']), { prompt: 'scene', image_urls: ['data:a', 'data:b'], image_size: 'landscape_4_3', num_images: 1 });
+    assert.deepEqual(m.img2img.body('scene', 'data:a').image_urls, ['data:a'], 'a lone portrait is sent as a list');
+  }
+  const q = model('fal-ai/qwen-image-2512').img2img.body('scene', ['data:a', 'data:b'], 0.4);
+  assert.deepEqual(q, { prompt: 'scene', image_urls: ['data:a', 'data:b'], image_size: 'landscape_4_3', num_inference_steps: 28, guidance_scale: 4.5, num_images: 1 }, 'the several-image Qwen edit takes no strength');
+  assert.equal(img2imgStrength(model('fal-ai/qwen-image-2512')), null, 'so Render Options shows no strength for it');
+  assert.deepEqual(RENDER_MODELS.filter(m => !(m.img2img && m.img2img.partyRefs)).map(m => m.id), [], 'every engine of the table composes a party from portraits');
 });
 
 test('a scene with no companions is seeded as before on every engine', () => {
