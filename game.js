@@ -117,6 +117,12 @@ function upgradeModelFor(){
   var prov=(typeof PROVIDERS!=="undefined"&&PROVIDERS[activeProvider])||null;
   return(prov&&typeof allowModelUpgrade!=="undefined"&&allowModelUpgrade&&prov.upgradeModel)?prov.upgradeModel:null;
 }
+// #912 (3B): per-provider fast model for Player-Eyes-Only suggestions (gemini-3.8-flash, gpt-5.6-luna;
+// null on Anthropic so Claude stays on its active model — never Haiku).
+function fastModelFor(){
+  var prov=(typeof PROVIDERS!=="undefined"&&PROVIDERS[activeProvider])||null;
+  return(prov&&typeof prov.fastModel==="string"&&prov.fastModel)?prov.fastModel:null;
+}
 // UA38 ②③ + UA39 ①: the suggestion call was scene-starved — head-sliced prose, no geography,
 // spell NAMES without canon — so it invented a lockable exit (t333) and recommended a cross-town
 // Message, a 120ft cantrip (t355). A tapped suggestion becomes player INTENT the GM then tends
@@ -213,9 +219,11 @@ function buildSuggestionSys(prevActs){
      block. The buttons still see the outcome — the GM's own last response is in the history pairs. */
   return {stable:useCap?cap.stable:s.stable+(rf||""),volatile:useCap?cap.volatile:s.volatile,extra:SUGGESTION_MODE_BLOCK+suggestionTacticalLine()+suggestionVarietyLine(prevActs)+mpPov};
 }
-// #305 ②: the FOURTH button — engine-authored from state, no token. Priority: rest when wounded
-// (never mid-fight) → use a carried consumable with defined canon → accept the offered quest →
-// buy when a want is on the table and there is coin → the periodic wildcard. Null when nothing applies.
+// #305 ② / #912: the FOURTH button — engine-authored from state, no token. Priority: rest when wounded
+// (never mid-fight) → use a carried consumable with defined canon → village rung → buy when a want is on
+// the table and there is coin (never mid-fight) → the periodic wildcard. Null when nothing applies.
+// #912 (owner 2027-01-01): the `accept` rung ("Accept the offer: <title>.") is RETIRED — offered quests live
+// in the Quest Journal, and real in-scene offers are handled naturally by the Player-Eyes-Only suggestions.
 function engineFourthAction(){
   if(!worldState||!worldState.character)return null;
   var c=worldState.character,i;
@@ -232,17 +240,16 @@ function engineFourthAction(){
   var wounded=typeof c.hp==="number"&&c.hp<c.maxHp,conds=c.conditions||[];
   if((wounded||conds.length>0)&&typeof itemLookup==="function"){var cands=[],_es=invEntries(c.inventory||[]);/* #599 (b4): read through the module */for(i=0;i<_es.length;i++){var it=_es[i].name,e=itemLookup(it);if(e&&e.category==="consumable"&&e.effect&&e.effect!=="N/A"&&consumableAnswersNeed(e.effect,wounded,conds))cands.push(it);}
     if(cands.length){var pick=cands[(worldState.turn||0)%cands.length];return {kind:"use",text:"Use your "+pick+"."};}}
-  var q=worldState.questLog||[];for(i=0;i<q.length;i++)if(q[i]&&q[i].status==="offered")return {kind:"accept",text:"Accept the offer: "+q[i].title+"."};
   /* #6 D1: the village rung (a resident call or a commons look-in). It takes turns with nothing: the village's buy and sell
      rungs are retired (#496), their choices are inside the counter. */
   if(typeof kindDef==="function"&&kindDef().villageRung){
     if(typeof montageDue==="function"&&montageDue()&&!kindDef().montage&&typeof console!=="undefined")console.info("[village] montage would be due at t"+worldState.turn+" — off in v1 for the village kind, logged for the measure");/* #6 phase B: the measure survives the rung */
     var _vr=villageRung();if(_vr)return _vr;
   }
-  /* The buy rung — a kind WITHOUT a counter only (the adventure). A tradeOnlyInShops kind trades through the counter: its
+  /* The buy rung — a kind WITHOUT a counter only (the adventure), never during combat (#912). A tradeOnlyInShops kind trades through the counter: its
      "Buy the X (price) from Y." and "Sell your X to Y" rungs (#6 F6, #481 D4) were retired by #496, their choices are inside it. */
   var _tk=(typeof kindDef==="function")?kindDef():null;
-  if(!(_tk&&_tk.tradeOnlyInShops)&&(c.coin||0)>0&&memory&&memory.map&&worldState.world&&worldState.world.location){
+  if(!worldState.combat&&!(_tk&&_tk.tradeOnlyInShops)&&(c.coin||0)>0&&memory&&memory.map&&worldState.world&&worldState.world.location){
     var key=worldState.world.location;if(typeof locResolve==="function")key=locResolve(key);var node=memory.map.nodes[key];var live=(node&&typeof waresOfferedHere==="function")?waresOfferedHere(node,buildSceneManifest().local):[];/* a seller or their shop must be IN the scene (2026-09-03); #392: the SCENE, not the town */var _ab=firstWareNotHeld(live,c.inventory);/* #492: never the item just bought */if(_ab)return {kind:"buy",text:"Buy the "+_ab.item+" ("+_ab.price+")."};}
   if(montageDue()){if(kindDef().montage)return {kind:"montage",text:"Skip ahead — a montage to the next real decision."};/* #308 */
     if(typeof console!=="undefined")console.info("[village] montage would be due at t"+worldState.turn+" — off in v1 for the village kind, logged for the measure");}/* #6 phase B: off but measured (Laws: do not mute on theory) */
@@ -906,34 +913,35 @@ async function generateActions(msgEl){
   var _actMark=campaignMark();/* audit X4: the turn number alone matched another campaign at the same turn — its buttons were saved there */
   function _cleanup(){for(var _c=0;_c<3;_c++){if(btns[_c].parentNode)btns[_c].parentNode.removeChild(btns[_c]);}if(btnDiv.parentNode)btnDiv.parentNode.removeChild(btnDiv);}
   try{
-    // v1.288 un-starve: the full gameplay system prompt (stable byte-identical → cache read;
-    // SUGGESTION MODE appended to volatile) + the last 5 exchanges as labeled pairs. noHistory
-    // stays true — the window IS the history, at a bounded cost. Runs on the ACTIVE model (null
-    // override): caches are model-scoped, an escalated model would pay full freight. See the
-    // block comment above the suggestion helpers for the whole incident history.
-    /* #328 (owner ruling 2026-09-03): the GM wrote its own buttons at the end of the turn ([SUGGEST:], filed by the
-       tag table for THIS turn). Use them and skip the second full-prompt call. Anything short of three, or the
-       setting off, falls through to the v1.288 un-starved call below — byte-for-byte, the rollback path. */
-    var _ib=(typeof suggestInband!=="undefined"&&suggestInband&&worldState.suggestInband&&worldState.suggestInband.turn===worldState.turn)?worldState.suggestInband.acts:null;
+    /* #912 (owner ruling 2027-01-01): Player-Eyes-Only suggestion call (suggestions.js) — structurally blind to
+       every GM secret (outline, GM truth, dnaHint, held facts, hidden map rooms, ungiven names, unaccepted offers).
+       Any stray [SUGGEST:] from the GM is discarded; runs on fastModelFor() (3B). */
     delete worldState.suggestInband;
-    var resp=null;
-    if(_ib&&_ib.length>=3){resp=JSON.stringify({present:"",actions:_ib.slice(0,3)});if(typeof console!=="undefined")console.info("[actions] #328 in-band buttons used — no suggestion call");}
-    else{if(typeof suggestInband!=="undefined"&&suggestInband)worldState.suggestMissPing={turn:worldState.turn};/* #344: arm the miss note — the next turn asks beside the model's own output */
-    resp=await callGM("RECENT SCENES (oldest first — the LAST one is the current moment):\n"+suggestionHistoryPairs()+"\n\n"+SUGGESTION_ASK,buildSuggestionSys(prevActs),200,null,{noHistory:true,kind:"actions"});/* #283②: SUGGESTION_ASK matches the mode block's object demand — the user channel no longer erases the #141 checking space */}
+    var _preq=buildPlayerSuggestionRequest({prevActs:prevActs});
+    var _ptok=(typeof PLAYER_SUGGESTION_MAX_TOKENS==="number")?PLAYER_SUGGESTION_MAX_TOKENS:300;
+    var resp=await callGM(_preq.user,_preq.system,_ptok,fastModelFor(),{noHistory:true,kind:"actions"});
     if(!campaignStill(_actMark,null)||worldState.turn!==turnAt)throw new Error("stale"); // a newer turn landed, or another campaign is open; discard quietly
     var acts=parseSuggestionArray(resp);
     if(!acts||!acts.length){_cleanup();return;}/* remove the "…" placeholders on an empty result too (audit E25) */
-    if(typeof nameMaskText==="function")acts=acts.map(function(a){return nameMaskText(a);});/* #786: a button never prints a name the story has not given (the slip is still read off the raw reply and corrected) */
+    if(typeof nameMaskText==="function")acts=acts.map(function(a){return nameMaskText(a);});/* #786: belt-and-suspenders mask */
     acts=applySuggestionGate(acts);/* #126 affordance gate — an impossible button is never rendered (fail closed, loud log) */
     /* TODO #1 P3 (D4): in a multi-PC round, label whose options these are. Display prefix ONLY —
        data-action stays the bare action (the queue line re-attaches the name at submit). */
     var _mpPfx=(typeof playerCount==="function"&&playerCount()>1&&activePlayer()&&activePlayer().name)?activePlayer().name+": ":"";
     for(i=0;i<3&&i<acts.length;i++){var a=punctuateAction(acts[i].trim());btns[i].textContent=_mpPfx+a;btns[i].setAttribute("data-action",a);btns[i].setAttribute("title","Tap to edit · hold or Ctrl-click to send");btns[i].setAttribute("onclick","sendSuggestedAction(this,event)");btns[i].disabled=false;}/* #88: punctuated so a tapped suggestion reads as a real sentence and gets a clean TTS pause boundary */
+    for(;i<3;i++){if(btns[i].parentNode)btns[i].parentNode.removeChild(btns[i]);}
     worldState.lastActions=acts.slice(0,3);
-    /* #305 ②: the fourth, engine-authored button — appended after the model's three, no token, and
-       exempt from the affordance gate (it names sheet, quest, and market facts, never scene entities). */
+    /* #305 ② / #912: the fourth, engine-authored button — appended after the model's three, no token,
+       masked and checked against disclosureRisk so it can never print an ungiven name or spoiler. */
     var _fa=(typeof engineFourthAction==="function")?engineFourthAction():null;
-    if(_fa&&_fa.text){var _fb=document.createElement("button");_fb.className="qa";var _fat=punctuateAction(_fa.text);_fb.textContent=_mpPfx+_fat;_fb.setAttribute("data-action",_fat);_fb.setAttribute("title","Tap to edit · hold or Ctrl-click to send");_fb.setAttribute("onclick","sendSuggestedAction(this,event)");_fb.style.borderStyle="dashed";btnDiv.appendChild(_fb);worldState.lastActions.push(_fat);}
+    if(_fa&&_fa.text){
+      var _fat=punctuateAction(typeof nameMaskText==="function"?nameMaskText(_fa.text):_fa.text);
+      if(typeof disclosureRisk==="function"&&disclosureRisk("[SUGGEST:"+_fat+"]")){
+        console.warn("[actions] #912 fourth button suppressed (disclosure risk): \""+_fat+"\"");
+      }else{
+        var _fb=document.createElement("button");_fb.className="qa";_fb.textContent=_mpPfx+_fat;_fb.setAttribute("data-action",_fat);_fb.setAttribute("title","Tap to edit · hold or Ctrl-click to send");_fb.setAttribute("onclick","sendSuggestedAction(this,event)");_fb.style.borderStyle="dashed";btnDiv.appendChild(_fb);worldState.lastActions.push(_fat);
+      }
+    }
   }catch(e){console.warn("[actions] suggestion call failed — buttons removed (deliberately quiet in the UI; the turn itself succeeded):",e.message);if(e.message!=="stale"&&typeof reportError==="function")reportError("actions",e.message,(e&&e.stack)||"");/* #777 review: "stale" is the expected race (a newer turn, another campaign) — said on the console, never filed as an error report */_cleanup();}
   finally{saveAll();}/* #280b: the turn's ONE cloud sync — EVERY exit (fresh buttons, the empty result, the failure's honest E26 null, the stale race) converges the server to the truth. R4's local-only save here left the E26 null on the wire while the fresh buttons stayed stranded on this device (the JP0-11 cap skips the mature-save flush), so the other device rendered the newest narration buttonless — the 2026-08-29 field report. One POST per turn, unchanged: the commit no longer arms one. */
 }

@@ -8,7 +8,7 @@ var code = 0;
 function prove(file, cases) { if (!code) code = sabotage.prove({ file: file, command: CMD, cases: cases }); }
 prove("api.js", [
   { label: "the money note no longer stops at the demand (the GM settles it again)",
-    find: "Stage the demand and END the response at the demand: put pay / refuse / fight among the [SUGGEST:] buttons, never narrate the hero's answer, their words of acceptance, or coin leaving the purse \\u2014 the player decides. ", replace: "",
+    find: "Stage the demand and END the response at the demand: leave paying, refusing, or fighting to the player, never narrate the hero's answer, their words of acceptance, or coin leaving the purse \\u2014 the player decides. ", replace: "",
     mustFail: "the note must end the response at the demand" }
 ]);
 prove("data.js", [

@@ -62,8 +62,10 @@ test('every request that is not the GM\'s own turn: the reader of the narration,
   await refreshSynopsis('test', {});
   // Table Talk, as its send builds it
   const talk = buildTableTalkPrompt('Where can I go from here, and what have I seen?'); requests.push({ kind: 'tabletalk', msg: 'Where can I go from here, and what have I seen?', sys: talk });
+  // Player-Eyes-Only suggested actions (#912)
+  const actReq = buildPlayerSuggestionRequest({}); requests.push({ kind: 'actions', msg: actReq.user, sys: actReq.system });
   const kinds = requests.map(r => r.kind);
-  for (const k of ['atlas', 'map-directions', 'item-kind', 'map-ground', 'summarize', 'synopsis', 'tabletalk']) assert.ok(kinds.indexOf(k) >= 0, 'the suite read a request of the kind ' + k + ': ' + kinds.join(', '));
+  for (const k of ['atlas', 'map-directions', 'item-kind', 'map-ground', 'summarize', 'synopsis', 'tabletalk', 'actions']) assert.ok(kinds.indexOf(k) >= 0, 'the suite read a request of the kind ' + k + ': ' + kinds.join(', '));
   assert.ok(kinds.indexOf('turn') < 0, 'no GM turn was sent');
   for (const r of requests) { clean('the ' + r.kind + ' request', r.msg); clean('the ' + r.kind + ' request\'s system text', r.sys); assert.ok(!holds(r.sys, 'MODULE MAP (') && !holds(r.msg, 'MODULE MAP ('), 'the ' + r.kind + ' request carries no lines of the module\'s map'); }
   clean('everything said in the Console', said.slice());

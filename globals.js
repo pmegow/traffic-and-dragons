@@ -162,14 +162,11 @@ var AGENDA_PUSH_DAYS=3,AGENDA_BIRTH_CHANCE=0.25;
 var _agendaRoll=function(){return Math.random();};
 // #325: after "play on", the offered ending stays off the fourth button this many turns before it is offered again.
 var ENDING_REOFFER_TURNS=15;
-// #328 (owner ruling 2026-09-03): the suggestion buttons ride the GM's own turn as a [SUGGEST:] tag
-// instead of a second full-prompt call ($2.40 of the $5.42 Iron Meridian run). Was ONE switch, ON by
-// default: off = the doc line leaves the prompt and generateActions runs the v1.288 un-starved call
-// exactly as before (the rollback). The switch is RETIRED (owner 2026-10-30, "we've proven that
-// works"): no checkbox, loadSuggestInband (ui-modals.js) forces ON and clears a stored "0". The flag
-// stays for the engine's OFF path — the floor when a turn arrives without [SUGGEST:] — and the tests.
+// #912 (owner ruling 2027-01-01): in-band [SUGGEST:] is RETIRED in favour of the Player-Eyes-Only
+// suggestion call (suggestions.js) so GM-private outline/dnaHint/secrets can never reach action buttons.
+// `suggestInband` stays false by default; cleanTxt still strips any stray [SUGGEST:] a model emits.
 var SUGGEST_INBAND_K="tnd_suggest_inband_v1";/* retired key: read once at load to clear it, never written */
-var suggestInband=true;
+var suggestInband=false;
 // #329 (owner design 2026-09-03): the player rolls their own d20. OFF by default. On: the GM emits
 // [CHECK:label|mod|DC n] and stops; the chip reads "d20 · click to roll"; the click rolls client-side
 // and a silent continuation carries the result. Off: today's [DICE:] contract, byte-for-byte.
@@ -333,6 +330,7 @@ var PROVIDERS={
     endpoint:"https://api.anthropic.com/v1/messages",
     defaultModel:MDL,
     upgradeModel:"claude-sonnet-5-6", // escalation target must never sit below (or cost more than) the default — moved with MDL (2026-08-15, then #898)
+    fastModel:null, // #912 (owner ruling 2027-01-01): never Haiku — stay on active Claude model for Player-Eyes-Only suggestions
     models:["claude-sonnet-5-6"], // #898 (owner 2026-12-21): Sonnet 5.6 replaces Sonnet 5; a device that stored "claude-sonnet-5" keeps working (the server still lists it) until the player picks again. Before: the >=Sonnet-5 menu (owner rulings 2026-08-16). claude-opus-5 was benchmarked (money turn: stellar — deepest structure of the #22 study) and then UNLISTED the same day on economics: ~$8-9/50 turns ≈ 3x sonnet-5 at unverified opus-4-8 rates ("doesn't make economic sense at the moment"). Restoring it is this one line; the Claude-5 thinking guard below already covers it.
     headers:function(key){return {"Content-Type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"};},
     // {stable, volatile} → two system blocks with a cache_control breakpoint after the stable
@@ -355,12 +353,9 @@ var PROVIDERS={
            byte-for-byte and READS it at 0.1× instead of paying full price — the pair costs ≈1.35× the
            volatile instead of 2×. Anthropic allows up to four breakpoints; the mode block rides as a
            third, uncached `extra` block so the prefix match ends exactly at the volatile boundary. */
-        /* #481 C10 (audit 2026-09-29, Fable-approved; amends #304 C): the volatile breakpoint pays only when the separate
-           suggestion call reads it — with in-band buttons ON (#328, the default) that call runs about once in 40 turns, so
-           every turn paid the 1.25× write for a reader that rarely came. The breakpoint rides the SETTING: present when OFF,
-           absent when ON. The stable breakpoint and buildSuggestionSys are unchanged. */
-        var _volC=(typeof suggestInband==="undefined"||!suggestInband);
-        body.system=[{type:"text",text:sys.stable,cache_control:{type:"ephemeral"}},_volC?{type:"text",text:sys.volatile,cache_control:{type:"ephemeral"}}:{type:"text",text:sys.volatile}];
+        /* #912 (supersedes #304 C / #481 C10): Player-Eyes-Only suggestions use their own compact system prompt
+           and never read the GM's volatile half, so no Anthropic turn ever pays a 1.25× volatile cache write. */
+        body.system=[{type:"text",text:sys.stable,cache_control:{type:"ephemeral"}},{type:"text",text:sys.volatile}];
         if(sys.extra)body.system.push({type:"text",text:sys.extra});
       }
       return body;
@@ -392,6 +387,7 @@ var PROVIDERS={
     endpoint:"https://api.openai.com/v1/chat/completions",
     defaultModel:"gpt-5.6-sol",
     upgradeModel:"gpt-5.6-sol",
+    fastModel:"gpt-5.6-luna", // #912 (3B): Player-Eyes-Only suggestions use luna ($0.20/$1.20, 25× under sol)
     models:["gpt-5.6-sol","gpt-5.6-luna"], // pruned to the >=Sonnet-5 menu (owner ruling 2026-08-16): gpt-4o/4o-mini/4.1 removed — gpt-4o FAILED the sweep contract (15/50 zero-tag, frozen sheet); gpt-5.6-sol held it (round-2 arm 2). LUNA LISTED by owner ruling 2026-08-20 — amends the ≥Sonnet-5-only bar and the v1667 re-run report's seat-unchanged conclusion: the budget tier at $0.20/$1.20 (25x under sol), measured UP across the board under the current engine (SWEEP_luna_rerun_v1667.html: 44 distinct tags vs 37, a third more prose, 375 XP/L2, five quests archived, first LEGAL death envelope, deepest budget-tier skeleton progression). Known blemish, documented not hidden: the false-death habit on collective NPCs persists — contained by the W2 gate (quarantines, zero canon damage, but re-attempt toasts). Also remains sol's #29b storm rung; luna selected simply has no rung below it.
     // OpenAI carries the system prompt as the first message, uses Bearer auth,
     // and returns choices[0].message.content. max_tokens works for gpt-4o; gpt-5.x REJECTS it
@@ -438,6 +434,7 @@ var PROVIDERS={
     endpoint:function(model){return "https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent";},
     defaultModel:"gemini-3.8-flash", // 2026-10-09 (owner): Google deprecated gemini-3.7-flash — it auto-redirects to 3.8-flash, so the endpoints name 3.8 outright. Pruned to the >=Sonnet-5 menu (owner ruling 2026-08-16): 3.7-flash held the sweep contract (round-2 arm 1, index ~56); 3.5-flash FAILED story coherence and the 2.5 line sits below the tier floor
     upgradeModel:"gemini-3.8-flash",
+    fastModel:"gemini-3.8-flash", // #912 (3B): Player-Eyes-Only suggestions stay on 3.8-flash even when GM is Helium/Neon
     models:["gemini-3.8-flash"],
     // #29b in-family overload rung (owner ruling 2026-08-18, the 503 storms): when the primary
     // exhausts its transient retries, the SAME call re-attempts ONCE on this model. PER-CALL
@@ -500,7 +497,7 @@ var PROVIDERS={
     tokScale:4 // generous ceiling (maxTok*4 ≈ 4k-8k), NOT sky-high: the old x1000 sent maxOutputTokens=1,000,000+, which Gemini rejects with HTTP 400 on models capped well below that (audit E89). The prose voice still controls actual length.
   }
 };
-var APP_VERSION="v1.1618";
+var APP_VERSION="v1.1619";
 // #290: the home page's one-shot blueprint handoff — home.html writes {bp,at} here and navigates to
 // the game; initState (no save) / newGame consume it into _applyBlueprint. ONE name for both sides.
 // #307: the home page's QUICK START handoff — a pre-made hero + a curated blueprint, consumed at boot by

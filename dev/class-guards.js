@@ -29,7 +29,7 @@ var WAIT_PRIMITIVES = ["callGM", "falFetch", "falQueueRender"];
 // ONE registry. Every entry says why; an entry the source no longer needs is itself a problem (staleExemptions).
 var EXEMPT = {
   paints: [
-    { file: "game.js", literal: "…", why: "the three placeholder suggestion buttons while the fallback suggestion call runs — placeholders under narration that has already landed, not a status line; they are replaced or removed on every outcome (audit E25), and the in-band buttons (#328) skip this call by default" },
+    { file: "game.js", literal: "…", why: "the three placeholder suggestion buttons while the Player-Eyes-Only suggestion call (#912) runs — placeholders under narration that has already landed, not a status line; they are replaced or removed on every outcome (audit E25)" },
     { file: "game.js", literal: "Sign in (File → Account…) or set a fal.ai key (File → Render Options…) to generate images.", why: "not a status: a refusal naming two File-menu items whose labels end in an ellipsis" }
   ],
   palette: {

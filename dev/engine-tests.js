@@ -1655,11 +1655,12 @@ function runEngineTests(R){
     c.conditions=[];c.hp=9;c.inventory=["Healing potion","Healing salve","Rope"];worldState.turn=2;var r1=engineFourthAction().text;worldState.turn=3;var r2=engineFourthAction().text;if(r1===r2)return "matching consumables do not rotate by turn (#305c): "+r1;
     worldState.turn=4;if(engineFourthAction().text!==r1)return "rotation is not periodic over the candidates (#305c)";
     worldState.turn=1;c.hp=14;c.inventory=[];delete worldState.itemBible;
-    c.inventory=[];worldState.questLog=[{title:"The Bell Below",status:"offered",desc:"",objectives:[],started:1}];a=engineFourthAction();if(!a||a.kind!=="accept"||!/Bell Below/.test(a.text))return "accept: "+JSON.stringify(a);
+    c.inventory=[];worldState.questLog=[{title:"The Bell Below",status:"offered",desc:"",objectives:[],started:1}];a=engineFourthAction();if(a&&a.kind==="accept")return "accept rung retired by #912: "+JSON.stringify(a);
     worldState.questLog=[];c.coin=3000;worldState.world.location="Sandpoint";memory.map.nodes["Sandpoint"]={firstVisit:1,visits:1,description:null,parent:null,npcs:[],items:[],size:"medium",wares:[{item:"Healing salve",price:"8 gp",note:"sold by Old Maud at her stall",t:1,min:(typeof clockNow==="function")?clockNow():0}]};
     a=engineFourthAction();if(a&&a.kind==="buy")return "buy offered with no seller in the scene (the High Spire lift-terminal defect)";
     worldState.npcs.push({name:"Old Maud",status:"",statusTurn:0,rel:"neutral",met:1,pronouns:"she/her"});memory.npcs["Old Maud"]={attitude:"",knowledge:[],events:[],lastSeenAt:"Sandpoint"};
     a=engineFourthAction();if(!a||a.kind!=="buy"||!/Healing salve/.test(a.text))return "buy: "+JSON.stringify(a);
+    worldState.combat={round:1,foes:[{name:"Goblin",hp:5,maxHp:5}]};a=engineFourthAction();if(a&&a.kind==="buy")return "buy offered mid-combat (#912): "+JSON.stringify(a);worldState.combat=null;
     c.coin=0;a=engineFourthAction();if(a&&a.kind==="buy")return "cannot buy with no coin";
     memory.map.nodes["Sandpoint"].wares=[];worldState.turn=WILDCARD_EVERY;a=engineFourthAction();if(!a||a.kind!=="wild"||!/reckless/i.test(a.text))return "wildcard: "+JSON.stringify(a);
     worldState.turn=WILDCARD_EVERY+1;return engineFourthAction()===null?true:"wildcard off-cycle";
@@ -2261,18 +2262,17 @@ function runEngineTests(R){
     var was=suggestInband;try{suggestInband=true;if(buildStateTagsDoc().indexOf("[SUGGEST:")<0)return "doc line missing while on";suggestInband=false;if(buildStateTagsDoc().indexOf("[SUGGEST:")>=0)return "doc line present while off (rollback must remove the ask)";}finally{suggestInband=was;}
     return true;
   });
-  t("#328 generateActions consumes the turn's in-band buttons and skips the suggestion call; a missing or short tag, or the flag off, falls through to the v1.288 un-starved call byte-for-byte; the record is cleared either way; the File-menu switch is RETIRED (owner 2026-10-30): no checkbox, no toggle, the load forces ON and clears the stored rollback, the key is never written",function(){
+  t("#328/#912 in-band buttons are RETIRED (owner 2027-01-01): generateActions discards any stray worldState.suggestInband, calls buildPlayerSuggestionRequest on fastModelFor(), and feeds applySuggestionGate; the File-menu switch stays retired, loadSuggestInband forces OFF and clears SUGGEST_INBAND_K",function(){
     var src=__fsForTests.readFileSync(__rootForTests+"/game.js","utf8"),i=src.indexOf("async function generateActions("),body=src.slice(i,src.indexOf("// ── #96: dialogue attribution"));
-    var ib=body.indexOf("worldState.suggestInband"),call=body.indexOf("resp=await callGM("),gate=body.indexOf("applySuggestionGate(");
-    if(ib<0||!(ib<call)||!(call<gate))return "the in-band consumer must sit before the call and both must feed the same gate";
-    if(body.indexOf("suggestInband&&")<0)return "not gated by the setting";
-    if(body.indexOf("delete worldState.suggestInband")<0)return "the turn's record must be cleared";
-    if(!/_ib&&_ib\.length>=3/.test(body))return "fewer than three in-band actions must fall through to the call";
+    var del=body.indexOf("delete worldState.suggestInband"),req=body.indexOf("buildPlayerSuggestionRequest("),call=body.indexOf("resp=await callGM("),gate=body.indexOf("applySuggestionGate(");
+    if(del<0||req<0||!(del<req)||!(req<call)||!(call<gate))return "generateActions must clear stray suggestInband, build the Player-Eyes-Only request, call callGM, and feed applySuggestionGate";
+    if(body.indexOf("fastModelFor()")<0)return "generateActions must route through fastModelFor()";
+    if(body.indexOf("suggestInband&&")>=0)return "retired in-band short-circuit is back in generateActions";
     var boot=__fsForTests.readFileSync(__rootForTests+"/ui-boot.js","utf8"),um=__fsForTests.readFileSync(__rootForTests+"/ui-modals.js","utf8");
     if(boot.indexOf("inband-cb")>=0||boot.indexOf("toggleSuggestInband")>=0||um.indexOf("function toggleSuggestInband")>=0)return "the retired switch is back in the menu";
-    if(um.indexOf("function loadSuggestInband")<0||boot.indexOf("loadSuggestInband()")<0)return "the load that forces the flag ON is not wired";
+    if(um.indexOf("function loadSuggestInband")<0||boot.indexOf("loadSuggestInband()")<0)return "the load that forces the flag OFF is not wired";
     var lf=um.slice(um.indexOf("function loadSuggestInband"));lf=lf.slice(0,lf.indexOf("\n"));
-    if(lf.indexOf("suggestInband=true")<0||lf.indexOf("store.del(SUGGEST_INBAND_K)")<0)return "the load must force ON and clear a stored rollback: "+lf.slice(0,160);
+    if(lf.indexOf("suggestInband=false")<0||lf.indexOf("store.del(SUGGEST_INBAND_K)")<0)return "the load must force OFF and clear any stored setting: "+lf.slice(0,160);
     if(um.indexOf("store.set(SUGGEST_INBAND_K")>=0||boot.indexOf("store.set(SUGGEST_INBAND_K")>=0)return "the retired key is still written";
     return typeof SUGGEST_INBAND_K==="string"?true:"the retired key's constant must stay (the load reads it once to clear it; the storage-key doc derives from it)";
   });
@@ -2769,8 +2769,7 @@ function runEngineTests(R){
     suggestInband=was;
     if(NOTE_BUILDERS.indexOf(buildSuggestMissNote)<0||!NOTE_SHAPES.buildSuggestMissNote||NOTE_LATCH_FIELDS.indexOf("suggestMissPing")<0||NOTE_SHAPES.buildSuggestMissNote.ack.indexOf("SUGGEST")<0)return "registry rows";
     var gm=__fsForTests.readFileSync(__rootForTests+"/game.js","utf8"),fn=gm.slice(gm.indexOf("function generateActions("),gm.indexOf("worldState.lastActions=acts.slice(0,3);"));
-    if(fn.indexOf("if(typeof suggestInband!==\"undefined\"&&suggestInband)worldState.suggestMissPing={turn:worldState.turn}")<0)return "generateActions must arm the miss latch on the fallback path";
-    var armIdx=fn.indexOf("worldState.suggestMissPing="),useIdx=fn.indexOf("in-band buttons used");if(armIdx<useIdx)return "the latch must be armed only on the miss branch (after the in-band branch)";
+    if(fn.indexOf("suggestMissPing")>=0)return "#912 retired in-band [SUGGEST:], so generateActions must not arm suggestMissPing";
   });
   t("#391 reconsider: the pending-roll card carries a visible way out; reconsiderPendingCheck withdraws the check (no die, a 'withdrawn' dice record, a toast, the input focused) and arms a one-shot CHECK WITHDRAWN note that tells the GM the attempt was NOT made; the #371 ratio ignores the withdrawal; registry wired",function(){
     makeWorld();worldState.turn=131;playerRollsDice=true;var tl=[],_st=showToast;showToast=function(m){tl.push(String(m));};
@@ -5061,15 +5060,15 @@ function runEngineTests(R){
     var w=usageCost({in:1000000,out:1000000,cacheRead:0,cacheWrite:1000000},"claude-sonnet-5-6");
     return Math.abs(w-14.5)<1e-9?true:"5.6 in+out+write priced at $"+w+" (want 2 + 10 + 2.50)";
   });
-  t("anthropic buildBody (#304 C, amended by #481 C10 — the setting OFF): object sys → stable AND volatile blocks each carry a breakpoint (the turn writes the volatile, the suggestion call reads it at 0.1×); an `extra` block rides third, uncached",function(){
+  t("anthropic buildBody (#304 C, superseded by #912): object sys → ONLY the stable block carries a breakpoint, even with suggestInband OFF (Player-Eyes-Only suggestions use their own compact prompt and never read volatile); volatile and extra ride uncached",function(){
     var _ib=suggestInband;suggestInband=false;try{
     var b=PROVIDERS.anthropic.buildBody([{role:"user",content:"hi"}],{stable:"S",volatile:"V"},100,"claude-sonnet-4-6");
     if(!Array.isArray(b.system)||b.system.length!==2)return "system: "+JSON.stringify(b.system);
     if(b.system[0].text!=="S"||!b.system[0].cache_control||b.system[0].cache_control.type!=="ephemeral")return "stable block wrong";
-    if(b.system[1].text!=="V"||!b.system[1].cache_control||b.system[1].cache_control.type!=="ephemeral")return "volatile block must carry the second breakpoint";
+    if(b.system[1].text!=="V"||b.system[1].cache_control)return "volatile block must NOT carry a cache breakpoint (#912)";
     var b3=PROVIDERS.anthropic.buildBody([{role:"user",content:"hi"}],{stable:"S",volatile:"V",extra:"X"},100,"claude-sonnet-5");
     if(!Array.isArray(b3.system)||b3.system.length!==3)return "three blocks expected: "+JSON.stringify(b3.system);
-    if(b3.system[1].text!=="V"||!b3.system[1].cache_control)return "volatile block changed under extra";
+    if(b3.system[1].text!=="V"||b3.system[1].cache_control)return "volatile block must stay uncached under extra";
     if(b3.system[2].text!=="X"||b3.system[2].cache_control)return "the extra block must be uncached and last";
     }finally{suggestInband=_ib;}
     return sysJoin({stable:"S",volatile:"V",extra:"X"})==="SVX"&&sysJoin({stable:"S",volatile:"V"})==="SV"?true:"sysJoin does not carry extra";
@@ -8951,7 +8950,8 @@ function runEngineTests(R){
     var n=buildMoneyNote();if(!/MONEY AT STAKE/.test(n))return "fixture: "+n.slice(0,120);
     if(/only if they pay/.test(n))return "the note still leaves 'if they pay' to the GM (B48: the GM paid the shakedown on the player's behalf)";
     if(!/END the response at the demand/.test(n))return "the note must end the response at the demand";
-    if(!/\[SUGGEST:\]/.test(n)||!/pay \/ refuse \/ fight/.test(n))return "the note must put pay / refuse / fight among the [SUGGEST:] buttons";
+    if(!/leave paying, refusing, or fighting to the player/.test(n))return "the note must leave paying, refusing, or fighting to the player";
+    if(/\[SUGGEST:/.test(n))return "the note must not ask for retired [SUGGEST:] tags (#912)";
     if(!/the player decides/.test(n))return "the note must say the player decides";
     if(!/never narrate the hero's answer/.test(n)||!/coin leaving the purse/.test(n))return "the note must forbid narrating the hero's answer or coin leaving the purse";
     if(!/a later turn/.test(n))return "[GOLD:-N] must wait for a later turn, after the player chose";
@@ -9842,7 +9842,7 @@ function runEngineTests(R){
     // filed when it begins, removed when dropped; a passive trait never) and the COMPANION_CONDITION line the same rule (+524 chars
     // over the two lines). Golden diffed by eye. v1.1282 (#644 review): the cause is asked for BY NAME, worn items' standing
     // properties are out, save-changing resistances point at [SAVE_MOD:] too (+168 chars on the one line). Golden diffed by eye.
-    return (__djb2(d)===1949900250&&d.length===32055)?true:"doc block diverged (hash "+__djb2(d)+", len "+d.length+") — prompt-text changes must be deliberate commits";/* audit 2026-11-19, K2 (v1.1470, owner ruling): one line teaches [FUTURE_EVENT:what|when|known] — the marker that lets Table Talk list the pending events the hero knows of; +240 chars *//* #598 (v1.1125): the GOLD doc line says the coin is tagged in its own unit (gp|sp|cp), +16 chars. #481 B1 (v1.1028): the SCENE_CAST doc line names who the cast is — the characters standing where THIS reply ENDS, party members included (Fable-approved stable-half touch) *//* #481 B2 (v1.1029): the SCENE_CAST doc line says what none means — the whole party and no one else; a companion who is elsewhere is left out of a named cast (Fable-approved stable-half touch) *//* #458 (v1.1001): the [SAY:] doc line gains the optional |mood — the form, the shape, the only-when-not-obvious rule and the example list (emotions, delivery, non-verbals) (+808 chars). Golden diffed by eye. *//* #437 (v1.982): the [COMPANION_GROWTH:] doc line gains the two motivation forms — settled and born — and the paperwork refusal (+570 chars). Golden diffed by eye. *//* #370 (v1.855): the [COMPANION_GROWTH:] doc line. #369 (v1.854): the one standing-dread doc line beside FUTURE_EVENT (+136 chars). *//* #357 (v1.841): the one [COMPANION_SKILL_SUCCESS:] doc line (+195 chars) beside the player form — companions earn their own ladder. Golden diffed by eye. *//* v1.777 (#311 ①): NPC_SUPERSEDE, NPC_MERGE, ALIAS/MERGE and ITEM_RENAMED move to the engine-only tier (-1155 chars — taught by their asking notes). v1.774 (#300): the DOWNED / DOWNED_RESOLVED / Rest-heals doc line (+597 chars). v1.772 (#303): the WARES/WANTED wants-and-economy doc line (+750 chars). v1.771 (#302): the [XP:N] flavour-only clause (+277 chars) — the engine pays milestones, the GM's XP is capped. v1.715 (#233): the ACT_COMPLETE doc line gains the door contract (+127 chars) — the title must MATCH the active act and every arc must close first ([ARC_COMPLETE:] may land in the same response). The instruction half of the act-door hardening; the handler refuses either violation loudly. Prior: v1.700 (#216) [TIME_CHECK:] (+582); v1.680 (#176) [ITEM_RENAMED:] pair (+353); #194 (v1.651) SAY presence clause + SCENE_CAST + NPC_DEATH_REPORTED; #187④a RETCON turn-addressing; #168 W7 axes. */
+    return (__djb2(d)===2004849005&&d.length===31554)?true:"doc block diverged (hash "+__djb2(d)+", len "+d.length+") — prompt-text changes must be deliberate commits";/* #912 (v1.1619, owner ruling 2027-01-01): suggestInband defaults OFF so the [SUGGEST:] doc line leaves the GM's prompt (-501 chars; golden diffed by eye: single line removed; _CT_TAGS keeps stripping stray tags). audit 2026-11-19, K2 (v1.1470, owner ruling): one line teaches [FUTURE_EVENT:what|when|known] — the marker that lets Table Talk list the pending events the hero knows of; +240 chars *//* #598 (v1.1125): the GOLD doc line says the coin is tagged in its own unit (gp|sp|cp), +16 chars. #481 B1 (v1.1028): the SCENE_CAST doc line names who the cast is — the characters standing where THIS reply ENDS, party members included (Fable-approved stable-half touch) *//* #481 B2 (v1.1029): the SCENE_CAST doc line says what none means — the whole party and no one else; a companion who is elsewhere is left out of a named cast (Fable-approved stable-half touch) *//* #458 (v1.1001): the [SAY:] doc line gains the optional |mood — the form, the shape, the only-when-not-obvious rule and the example list (emotions, delivery, non-verbals) (+808 chars). Golden diffed by eye. *//* #437 (v1.982): the [COMPANION_GROWTH:] doc line gains the two motivation forms — settled and born — and the paperwork refusal (+570 chars). Golden diffed by eye. *//* #370 (v1.855): the [COMPANION_GROWTH:] doc line. #369 (v1.854): the one standing-dread doc line beside FUTURE_EVENT (+136 chars). *//* #357 (v1.841): the one [COMPANION_SKILL_SUCCESS:] doc line (+195 chars) beside the player form — companions earn their own ladder. Golden diffed by eye. *//* v1.777 (#311 ①): NPC_SUPERSEDE, NPC_MERGE, ALIAS/MERGE and ITEM_RENAMED move to the engine-only tier (-1155 chars — taught by their asking notes). v1.774 (#300): the DOWNED / DOWNED_RESOLVED / Rest-heals doc line (+597 chars). v1.772 (#303): the WARES/WANTED wants-and-economy doc line (+750 chars). v1.771 (#302): the [XP:N] flavour-only clause (+277 chars) — the engine pays milestones, the GM's XP is capped. v1.715 (#233): the ACT_COMPLETE doc line gains the door contract (+127 chars) — the title must MATCH the active act and every arc must close first ([ARC_COMPLETE:] may land in the same response). The instruction half of the act-door hardening; the handler refuses either violation loudly. Prior: v1.700 (#216) [TIME_CHECK:] (+582); v1.680 (#176) [ITEM_RENAMED:] pair (+353); #194 (v1.651) SAY presence clause + SCENE_CAST + NPC_DEATH_REPORTED; #187④a RETCON turn-addressing; #168 W7 axes. */
   });
   t("SKILL_SUCCESS doc ids track SKILLS exactly, both directions (the Explosives rot class)",function(){
     // v1.546: the exact-ids list rotted by hand — Explosives shipped in SKILLS (data.js) but never
@@ -26412,7 +26412,7 @@ t("genderLabel: F→Female, NB→Non-binary, else Male (incl. unset)",function()
     a=engineFourthAction();if(!a||a.kind!=="use")return "hurt with a potion in a shop: the potion: "+JSON.stringify(a);
     c.hp=1;a=engineFourthAction();if(!a||a.kind!=="rest")return "badly hurt in a shop: rest: "+JSON.stringify(a);
     c.hp=c.maxHp;c.inventory=["Longsword"];worldState.questLog=[{title:"The Bell Below",status:"offered",desc:"",objectives:[],started:1}];
-    a=engineFourthAction();if(!a||a.kind!=="accept")return "an offered quest in a shop: accept: "+JSON.stringify(a);
+    a=engineFourthAction();if(!a||a.kind!=="village")return "an offered quest in a shop keeps the village rung (#912 retired accept): "+JSON.stringify(a);
     worldState.questLog=[];
     if(!shopOpportunity())return "none of that closes the counter";
     /* the opener machinery of #496 is gone: a suggestion that says "Shop at the tavern." is an ordinary action */

@@ -1,6 +1,7 @@
 {
-  "version": "v1.1618",
+  "version": "v1.1619",
   "actions": [
+    "Suggested actions now read only what your character knows, stopping plot spoilers and unoffered quest buttons.",
     "A party scene now carries the party's portraits on every image engine; Flare, Sunburst and Qwen join the four before them.",
     "A party scene now carries the party's portraits on Nano Banana 3, GPT Image 2, Grok Imagine and Seedream 5 Pro.",
     "Sign-up now asks you to confirm you are 18 or older. Existing players are asked once in the game.",

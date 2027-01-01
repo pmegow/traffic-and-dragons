@@ -157,11 +157,9 @@ function loadTheme(){applyTheme(store.get(THEME_KEY)!=="light");}
 if(typeof window!=="undefined"&&window.addEventListener)window.addEventListener("storage",function(e){if(!e||e.key===null||e.key===THEME_KEY)loadTheme();});
 function toggleDarkMode(){var dark=document.documentElement.getAttribute("data-theme")!=="dark";store.set(THEME_KEY,dark?"dark":"light");applyTheme(dark);}
 function toggleAdultMode(){adultMode=!adultMode;store.set(ADK,adultMode?"1":"");eachMenuEl("adult-cb",function(cb){cb.checked=adultMode;});showToast(adultMode?"18+ content enabled":"18+ content disabled");}
-/* #328: the in-band buttons switch is RETIRED (owner 2026-10-30: "we've proven that works") — the buttons ride the GM's
-   turn on every device. A "0" stored in the rollback days is cleared on load, so no device stays on the v1.288 second
-   call unseen. `suggestInband` remains a global for the engine's OFF path, which is still the honest floor when a turn
-   arrives without [SUGGEST:] (#344) and still the tests' subject. */
-function loadSuggestInband(){suggestInband=true;if(store.get(SUGGEST_INBAND_K)!=null){store.del(SUGGEST_INBAND_K);console.info("[menu] #328 a stored in-band rollback was cleared — the switch is retired, the buttons ride the GM's turn");}}
+/* #912 (owner 2027-01-01): in-band [SUGGEST:] is retired in favour of the Player-Eyes-Only suggestion call.
+   Force suggestInband=false on load and clear any legacy stored flag. */
+function loadSuggestInband(){suggestInband=false;if(store.get(SUGGEST_INBAND_K)!=null){store.del(SUGGEST_INBAND_K);console.info("[menu] #912 cleared legacy suggestInband flag — Player-Eyes-Only suggestions are active");}}
 /* #329: the player-rolls-dice switch — off = today's GM-rolled [DICE:] contract. Toggling changes the stable prompt once. */
 function togglePlayerDice(){playerRollsDice=!playerRollsDice;store.set(PLAYER_DICE_K,playerRollsDice?"1":"0");eachMenuEl("dice-cb",function(cb){cb.checked=playerRollsDice;});var _wait=!playerRollsDice&&typeof worldState!=="undefined"&&worldState&&worldState.pendingCheck;if(_wait){showToast("The GM rolls again \u2014 finish or withdraw your waiting roll first");if(typeof showRollModal==="function"&&(typeof document==="undefined"||!document.getElementById("roll-modal")))showRollModal();return;}showToast(playerRollsDice?"You roll the dice \u2014 the GM stops at each check":"The GM rolls again");}
 /* #371: the stake-clause switch — off = the pre-#371 MECHANICS line, byte-identical (rollback). */
@@ -1195,7 +1193,7 @@ function showFirstTurnOverlay(){
   m.innerHTML="<div style='background:var(--bg1);border:1px solid var(--acc);border-radius:12px;max-width:520px;width:100%;max-height:calc(100vh - 32px);overflow-y:auto;box-sizing:border-box;padding:20px;font-family:var(--font);color:var(--t0);'>"
     +"<div id='firstturn-title' style='font-size:20px;color:var(--acc);margin-bottom:16px;'>How to play</div>"
     +"<p style='font-size:14px;color:var(--t1);line-height:1.6;margin:0 0 14px;'><b style='color:var(--t0);'>Your next move</b><br>Type what you do in the box, in plain words, or tap a suggestion to edit it.</p>"
-    +"<p style='font-size:14px;color:var(--t1);line-height:1.6;margin:0 0 14px;'><b style='color:var(--t0);'>Suggestions</b><br>Hold a suggestion (or Ctrl-click) to send it as it is. The dashed button is the game's own idea — rest, use a thing, take the offer.</p>"
+    +"<p style='font-size:14px;color:var(--t1);line-height:1.6;margin:0 0 14px;'><b style='color:var(--t0);'>Suggestions</b><br>Hold a suggestion (or Ctrl-click) to send it as it is. The dashed button is the game's own idea — rest, use a carried item, or try something bold.</p>"
     +"<p style='font-size:14px;color:var(--t1);line-height:1.6;margin:0;'><b style='color:var(--t0);'>Ask the Game Master</b><br>Table Talk, the other tab, is where you ask the Game Master questions without your character saying a word.</p>"
     +"<div style='margin-top:18px;text-align:right;'><button id='firstturn-ok' type='button' style='min-height:44px;padding:10px 18px;font-family:var(--font);font-size:14px;background:var(--acc);color:var(--on-acc);border:0;border-radius:6px;cursor:pointer;'>Start playing</button></div></div>";
   document.body.appendChild(m);
