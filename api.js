@@ -501,7 +501,7 @@ function questSettledBlock(){
   return out;
 }
 function buildQuestBlock(){
-  var crisisLine="If the party is pursuing a significant threat, goal, or job NOT listed above, register it NOW: [QUEST:title|offered|desc] (or |active if they are already committed). Active crises ARE quests.\n";
+  var crisisLine="If the party is pursuing a significant threat, goal, or job NOT listed above, register it NOW: [QUEST:title|offered|desc] (or |active if they are already committed). Only emit |offered when an NPC or discovery explicitly puts an offer to the player in this scene's prose \u2014 never as silent bookkeeping and never copying a blueprint act or arc title. Active crises ARE quests.\n";
   var settled=questSettledBlock();/* #871 */
   if(!worldState||!worldState.questLog||!worldState.questLog.length)return "QUESTS: none active.\n"+settled+crisisLine+"\n";
   var active=[],offered=[],i;
@@ -1653,7 +1653,7 @@ function buildArcStagingNudge(){
       if(last!=null&&(worldState.turn-last)<ARC_DRIFT_RECHECK)continue;
       if(!worldState.arcStaged)worldState.arcStaged=keyedDict();
       worldState.arcStaged[arc.title]=worldState.turn;
-      return "[ENGINE NOTE — STAGE THIS ARC (not a player action): the arc '"+arc.title+"'"+(arc.objective?" ('"+arc.objective+"')":"")+" is ACTIVE, but the story has never introduced it — the player has no way to know it exists. Over the next few turns, surface it IN-FICTION through the world: a rumor, a messenger, a discovery, a consequence, whatever fits the current scene — never an exposition dump, and never through a companion suddenly knowing things they were not there to learn. When the hook lands, register it with [QUEST:<player-facing title>|offered|<desc>]. (Repeats about every "+ARC_DRIFT_RECHECK+" turns until a matching quest exists.)]";
+      return "[ENGINE NOTE — STAGE THIS ARC (not a player action): the arc '"+arc.title+"'"+(arc.objective?" ('"+arc.objective+"')":"")+" is ACTIVE, but the story has never introduced it — the player has no way to know it exists. Over the next few turns, surface it IN-FICTION through the world: a rumor, a messenger, a discovery, a consequence, whatever fits the current scene — never an exposition dump, and never through a companion suddenly knowing things they were not there to learn. When — and ONLY when — an NPC, discovery, or event actually puts a concrete offer or goal before the player in THIS scene's prose, register it with [QUEST:<plain spoiler-free player-facing title>|offered|<desc>]. NEVER file [QUEST:|offered] preemptively as bookkeeping before the hook is narrated, and NEVER copy a blueprint act or arc title as the quest title. (Repeats about every "+ARC_DRIFT_RECHECK+" turns until a matching quest exists.)]";
     }
   }
   return"";

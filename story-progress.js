@@ -36,6 +36,60 @@ function progressConflict(goal,ctx){
   return /\b(?:claim|collect|receive|accept|obtain)\b.*\b(?:fee|payment|reward|pay)\b/i.test(goal)&&
     /\b(?:waive|waived|decline|refuse|forgo|forego|turn down)\b[^.!?\n]{0,48}\b(?:fee|payment|reward|pay)\b/i.test(a+"\n"+p)&&!ctx.paid;
 }
+function _questPendingKey(t){
+  return skeletonTitleKey(t).replace(/^(?:act|arc)\s+(?:i|ii|iii|iv|v|vi|vii|viii|ix|x|one|two|three|four|five)\s*[:.\-\u2013\u2014]\s*/i,"").trim();
+}
+function _pendingSkeletonTitles(){
+  var out=keyedDict(),sk=worldState&&worldState.skeleton,acts=(sk&&sk.acts instanceof Array)?sk.acts:[],i,j,k;
+  for(i=0;i<acts.length;i++){
+    var a=acts[i];if(!a)continue;
+    var arcs=(a.arcs instanceof Array)?a.arcs:[];
+    if(a.status==="pending"){
+      k=_questPendingKey(a.title);if(k)out[k]=true;
+      for(j=0;j<arcs.length;j++){k=_questPendingKey(arcs[j]&&arcs[j].title);if(k)out[k]=true;}
+    }else if(a.status==="active"){
+      for(j=0;j<arcs.length;j++)if(arcs[j]&&arcs[j].status==="pending"){k=_questPendingKey(arcs[j].title);if(k)out[k]=true;}
+    }
+  }
+  for(i=0;i<acts.length;i++){
+    var aa=acts[i];if(!aa||aa.status!=="active")continue;
+    k=_questPendingKey(aa.title);if(k)delete out[k];
+    var aarcs=(aa.arcs instanceof Array)?aa.arcs:[];
+    for(j=0;j<aarcs.length;j++)if(aarcs[j]&&aarcs[j].status==="active"){k=_questPendingKey(aarcs[j].title);if(k)delete out[k];}
+  }
+  var ql=(worldState&&worldState.questLog instanceof Array)?worldState.questLog:[];
+  for(i=0;i<ql.length;i++){k=_questPendingKey(ql[i]&&ql[i].title);if(k)delete out[k];}
+  return out;
+}
+function _npcNameMatcher(nm){
+  var s=String(nm||"").trim();
+  if(!s)return null;
+  var esc=s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+  if(/\s/.test(s))return new RegExp("\\b"+esc+"\\b","i");
+  if(s.length<4)return null;
+  return new RegExp("\\b"+esc+"\\b");
+}
+function _unintroducedOfferNpc(qTitle,qDesc,prose){
+  var npcs=(worldState&&worldState.npcs instanceof Array)?worldState.npcs:[];
+  if(!npcs.length)return false;
+  var hay=String(qTitle||"")+" "+String(qDesc||""),pTxt=String(prose||"");
+  var mNpcs=(typeof memory!=="undefined"&&memory&&memory.npcs)||{},tr=(worldState&&worldState.transcript instanceof Array)?worldState.transcript:[];
+  var i,j;
+  for(i=0;i<npcs.length;i++){
+    var n=npcs[i];
+    if(!n||n.dead||n.partyMember||n.introduced||n.met>0)continue;
+    var mn=mNpcs[n.name];
+    if(mn&&(mn.firstEncounter||mn.lastSeenAt))continue;
+    var re=_npcNameMatcher(n.name);
+    if(!re||!re.test(hay))continue;
+    if(re.test(pTxt))continue;
+    var inTr=false;
+    for(j=0;j<tr.length;j++){if(tr[j]&&tr[j].x&&re.test(String(tr[j].x))){inTr=true;break;}}
+    if(inTr)continue;
+    return true;
+  }
+  return false;
+}
 function reviewProgress(raw,action){
   var text=String(raw||"");
   if(!/\[(?:QUEST(?:_STEP)?|ARC_COMPLETE|ACT_COMPLETE|COMPANION_AGENDA_DONE):/.test(text))return;
@@ -52,9 +106,12 @@ function reviewProgress(raw,action){
     if(done)check(obj);
     ticks[title][obj]=done;
   }
-  re=/\[QUEST:([^|\]]+)\|([^|\]]+)(?:\|[^\]]*)?\]/g;
+  var pendingTitles=_pendingSkeletonTitles();
+  re=/\[QUEST:([^|\]]+)\|([^|\]]+)(?:\|([^\]]*))?\]/g;
   while((m=re.exec(text))){
     var status=key(m[2]);
+    if(/^(?:offered|active|accepted)$/.test(status)&&pendingTitles[_questPendingKey(m[1])])progressRefuse("quest opening names a pending act or arc");
+    if(status==="offered"&&_unintroducedOfferNpc(m[1],m[3],ctx.prose))progressRefuse("offered quest names an unintroduced character");
     if(/^(?:completed?|done|finished)$/.test(status)){closed[key(m[1])]=true;check(m[1]);}
     if(/^(?:failed|abandoned|dropped)$/.test(status))failed[key(m[1])]=true;
   }
@@ -184,15 +241,24 @@ function prepareStoryProgress(raw,action){
     }
     return false;
   }
-  /* 2. Strip conflicting or premature QUEST completion tags. */
-  next=next.replace(/\[QUEST:([^|\]]+)\|([^|\]]+)(?:\|[^\]]*)?\]/g,function(tag,qTitle,qStat){
+  /* 2. Strip premature QUEST openings (#913: pending act/arc title or unintroduced NPC) and conflicting QUEST completions. */
+  var pendingTitles=_pendingSkeletonTitles(),heldQuestTitles=keyedDict(),hasHeldQuest=false;
+  next=next.replace(/\[QUEST:([^|\]]+)\|([^|\]]+)(?:\|([^\]]*))?\]/g,function(tag,qTitle,qStat,qDesc){
     var st=key(qStat),id=key(qTitle);
+    if(/^(?:offered|active|accepted)$/.test(st)){
+      if(pendingTitles[_questPendingKey(qTitle)]){held.push("quest opening names a pending act or arc");heldQuestTitles[id]=true;hasHeldQuest=true;return "";}
+      if(st==="offered"&&_unintroducedOfferNpc(qTitle,qDesc,ctx.prose)){held.push("offered quest names an unintroduced character");heldQuestTitles[id]=true;hasHeldQuest=true;return "";}
+      return tag;
+    }
     if(!/^(?:completed?|done|finished)$/.test(st))return tag;
     if(failed[id]){held.push("quest '"+qTitle.trim()+"' had conflicting results");strippedCompletion=true;return "";}
     if(progressConflict(qTitle,ctx)){held.push("quest '"+qTitle.trim()+"' conflicts with scene");strippedCompletion=true;return "";}
     if(hasOpenRequired(questById[id])){held.push("quest '"+qTitle.trim()+"' still has a required step open");strippedCompletion=true;return "";}
     return tag;
   });
+  if(hasHeldQuest){
+    next=next.replace(/\[QUEST_STEP:([^|\]]+)\|[^\]]*\]/g,function(tag,qTitle){return heldQuestTitles[key(qTitle)]?"":tag;});
+  }
   /* 3. Strip invalid, chained, continued, or conflicting ARC_COMPLETE tags. */
   var acts=worldState&&worldState.skeleton&&worldState.skeleton.acts||[],act=null,live=keyedDict(),closing=keyedDict(),arcs=[],liveTitles=[];
   for(i=0;i<acts.length;i++)if(acts[i]&&acts[i].status==="active"){act=acts[i];arcs=act.arcs||[];break;}

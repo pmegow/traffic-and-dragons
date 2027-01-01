@@ -14,7 +14,7 @@ function test(name, fn) {
   ran++;
   try { fn(); passed++; console.log('PASS #871 ' + name); } catch (e) { process.exitCode = 1; console.error('FAIL #871 ' + name + ' — ' + e.stack); }
 }
-const CRISIS = 'If the party is pursuing a significant threat, goal, or job NOT listed above, register it NOW: [QUEST:title|offered|desc] (or |active if they are already committed). Active crises ARE quests.\n';
+const CRISIS = "If the party is pursuing a significant threat, goal, or job NOT listed above, register it NOW: [QUEST:title|offered|desc] (or |active if they are already committed). Only emit |offered when an NPC or discovery explicitly puts an offer to the player in this scene's prose \u2014 never as silent bookkeeping and never copying a blueprint act or arc title. Active crises ARE quests.\n";
 function world() { engine.makeTestWorld(); worldState.questLog = []; memory.quests = keyedDict(); worldState.character.coin = 2500; }
 function riverlight() {
   world();
