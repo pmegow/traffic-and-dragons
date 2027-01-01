@@ -894,15 +894,155 @@ function applySuggestionGate(acts){
   }
   return out;
 }
+// #914 / B61: live-state "Refresh suggestions" control — per-turn variety memory + cap (3/turn),
+// never stored in worldState.lastActions and never carries .qa / data-action (Car Mode isolation).
+var SUGGEST_REFRESH_MAX=3;
+var _suggestRefreshBusy=false;
+var _suggestTurnState={campId:null,turn:-1,shown:[],refreshes:0};
+function suggestTurnBucket(){
+  var cid=(worldState&&worldState.campId)||null,t=(worldState&&typeof worldState.turn==="number")?worldState.turn:-1;
+  if(_suggestTurnState.campId!==cid||_suggestTurnState.turn!==t){
+    _suggestTurnState={campId:cid,turn:t,shown:[],refreshes:0};
+  }
+  return _suggestTurnState;
+}
+function suggestRecordShown(acts){
+  if(!acts||!acts.length)return;
+  var b=suggestTurnBucket(),i,j;
+  for(i=0;i<acts.length;i++){
+    var s=String(acts[i]||"").trim();
+    if(!s)continue;
+    var sl=s.toLowerCase(),seen=false;
+    for(j=0;j<b.shown.length;j++)if(b.shown[j].toLowerCase()===sl){seen=true;break;}
+    if(!seen&&b.shown.length<24)b.shown.push(s);
+  }
+}
+function suggestRefreshesLeft(){
+  return Math.max(0,SUGGEST_REFRESH_MAX-suggestTurnBucket().refreshes);
+}
+function canRefreshSuggestions(){
+  if(typeof worldState==="undefined"||!worldState||!worldState.character)return false;
+  if(worldState.deathScene||worldState.pendingCheck||worldState.downed)return false;
+  if(typeof unappliedRefusalNow==="function"&&unappliedRefusalNow())return false;
+  if(typeof campaignEnded==="function"&&campaignEnded())return false;
+  return true;
+}
+function createSuggestRefreshBtn(){
+  var left=suggestRefreshesLeft();
+  var rb=document.createElement("button");
+  rb.type="button";
+  rb.className="qa-refresh";
+  rb.textContent="\u21bb";
+  rb.setAttribute("aria-label","New suggested actions");
+  rb.setAttribute("title",left>0?("Get different suggestions ("+left+" left this turn)"):"Suggestion refresh limit reached for this turn");
+  rb.disabled=left<=0;
+  rb.onclick=function(ev){if(ev&&ev.stopPropagation)ev.stopPropagation();refreshSuggestions();};
+  return rb;
+}
+function _removeActionWraps(narEl){
+  if(!narEl||!narEl.querySelectorAll)return;
+  var wraps=narEl.querySelectorAll(".qa-wrap"),i;
+  for(i=0;i<wraps.length;i++)if(wraps[i].parentNode)wraps[i].parentNode.removeChild(wraps[i]);
+  var olds=narEl.querySelectorAll("button.qa");
+  for(i=0;i<olds.length;i++){var w=olds[i].parentNode;if(w&&w!==narEl&&w.parentNode)w.parentNode.removeChild(w);else if(olds[i].parentNode)olds[i].parentNode.removeChild(olds[i]);}
+}
+function _appendActionButtons(msgEl,acts){
+  if(!msgEl||!acts||!acts.length)return;
+  var wrap=document.createElement("div");wrap.className="qa-wrap";
+  var _mpPfx=(typeof playerCount==="function"&&playerCount()>1&&activePlayer()&&activePlayer().name)?activePlayer().name+": ":"";
+  var i;
+  for(i=0;i<acts.length;i++){
+    var a=punctuateAction(String(acts[i]||"").trim());
+    if(!a)continue;
+    var b=document.createElement("button");b.className="qa";b.textContent=_mpPfx+a;
+    b.setAttribute("data-action",a);b.setAttribute("title","Tap to edit · hold or Ctrl-click to send");
+    b.setAttribute("onclick","sendSuggestedAction(this,event)");
+    if(i===3)b.style.borderStyle="dashed";
+    wrap.appendChild(b);
+  }
+  if(canRefreshSuggestions())wrap.appendChild(createSuggestRefreshBtn());
+  msgEl.appendChild(wrap);
+}
+function refreshSuggestions(){
+  if(typeof busy!=="undefined"&&busy){if(typeof showToast==="function")showToast("Wait for the turn to finish before refreshing suggestions.");return false;}
+  if(_suggestRefreshBusy)return false;
+  if(!canRefreshSuggestions())return false;
+  if(suggestRefreshesLeft()<=0){if(typeof showToast==="function")showToast("Suggestion refresh limit reached for this turn.");return false;}
+  var story=(typeof document!=="undefined"&&document.getElementById)?document.getElementById("story-narrative"):null;
+  if(!story)return false;
+  var nars=story.querySelectorAll(".msg.narrator");
+  if(!nars.length)return false;
+  var narEl=nars[nars.length-1];
+  var backup=(worldState&&worldState.lastActions instanceof Array)?worldState.lastActions.slice():[];
+  if(!backup.length){
+    var curBtns=narEl.querySelectorAll("button.qa"),bi;
+    for(bi=0;bi<curBtns.length;bi++){var da=curBtns[bi].getAttribute("data-action");if(da)backup.push(da);}
+  }
+  suggestRecordShown(backup.slice(0,3));
+  _removeActionWraps(narEl);
+  _suggestRefreshBusy=true;
+  return _runSuggestRefresh(narEl,backup);
+}
+function _appendFourthAction(btnDiv,_mpPfx){
+  var _fa=(typeof engineFourthAction==="function")?engineFourthAction():null;
+  if(_fa&&_fa.text){
+    var _fat=punctuateAction(typeof nameMaskText==="function"?nameMaskText(_fa.text):_fa.text);
+    if(typeof disclosureRisk==="function"&&disclosureRisk("[SUGGEST:"+_fat+"]")){
+      console.warn("[actions] #912 fourth button suppressed (disclosure risk): \""+_fat+"\"");
+    }else{
+      var _fb=document.createElement("button");_fb.className="qa";_fb.textContent=_mpPfx+_fat;_fb.setAttribute("data-action",_fat);_fb.setAttribute("title","Tap to edit · hold or Ctrl-click to send");_fb.setAttribute("onclick","sendSuggestedAction(this,event)");_fb.style.borderStyle="dashed";btnDiv.appendChild(_fb);worldState.lastActions.push(_fat);
+    }
+  }
+}
+async function _runSuggestRefresh(msgEl,restoreActs){
+  var btnDiv=document.createElement("div");
+  btnDiv.className="qa-wrap";
+  var btns=[],i;
+  for(i=0;i<3;i++){var b=document.createElement("button");b.className="qa";b.textContent="…";b.disabled=true;b.style.minWidth="80px";btnDiv.appendChild(b);btns.push(b);}
+  msgEl.appendChild(btnDiv);
+  var prevActs=suggestTurnBucket().shown.slice();
+  var _rTurnAt=worldState.turn;
+  var _rMark=campaignMark();
+  function _cleanup(){for(var _c=0;_c<3;_c++){if(btns[_c].parentNode)btns[_c].parentNode.removeChild(btns[_c]);}if(btnDiv.parentNode)btnDiv.parentNode.removeChild(btnDiv);}
+  try{
+    var _rReq=buildPlayerSuggestionRequest({prevActs:prevActs});
+    var _rTok=(typeof PLAYER_SUGGESTION_MAX_TOKENS==="number")?PLAYER_SUGGESTION_MAX_TOKENS:300;
+    var _rResp=await callGM(_rReq.user,_rReq.system,_rTok,fastModelFor(),{noHistory:true,kind:"actions"});
+    if(!campaignStill(_rMark,null)||worldState.turn!==_rTurnAt)throw new Error("stale");
+    var rActs=parseSuggestionArray(_rResp);
+    if(!rActs||!rActs.length)throw new Error("no fresh suggestions returned");
+    if(typeof nameMaskText==="function")rActs=rActs.map(function(a){return nameMaskText(a);});
+    rActs=applySuggestionGate(rActs);
+    var _mpPfx=(typeof playerCount==="function"&&playerCount()>1&&activePlayer()&&activePlayer().name)?activePlayer().name+": ":"";
+    for(i=0;i<3&&i<rActs.length;i++){var a=punctuateAction(rActs[i].trim());btns[i].textContent=_mpPfx+a;btns[i].setAttribute("data-action",a);btns[i].setAttribute("title","Tap to edit · hold or Ctrl-click to send");btns[i].setAttribute("onclick","sendSuggestedAction(this,event)");btns[i].disabled=false;}
+    for(;i<3;i++){if(btns[i].parentNode)btns[i].parentNode.removeChild(btns[i]);}
+    worldState.lastActions=rActs.slice(0,3);
+    suggestTurnBucket().refreshes++;
+    suggestRecordShown(rActs.slice(0,3));
+    _appendFourthAction(btnDiv,_mpPfx);
+    if(canRefreshSuggestions())btnDiv.appendChild(createSuggestRefreshBtn());
+    saveAll();
+  }catch(err){
+    console.warn("[actions] refresh suggestions failed:",err.message);
+    if(err.message!=="stale"&&typeof reportError==="function")reportError("actions",err.message,(err&&err.stack)||"");
+    _cleanup();
+    if(err.message!=="stale"&&campaignStill(_rMark,null)&&worldState.turn===_rTurnAt){
+      worldState.lastActions=restoreActs&&restoreActs.length?restoreActs:null;
+      if(restoreActs&&restoreActs.length)_appendActionButtons(msgEl,restoreActs);
+      if(typeof showToast==="function")showToast("Could not refresh suggestions: "+err.message,5000);
+    }
+  }
+  finally{_suggestRefreshBusy=false;}
+}
 async function generateActions(msgEl){
   /* #300: a downed hero gets the engine's two moves — no model call, no token, no invented rescue. */
-  if(worldState&&worldState.deathScene&&worldState.deathScene.stage==="choose"&&typeof deathChoiceButtons==="function"){var _dcb=deathChoiceButtons();msgEl.insertAdjacentHTML("beforeend",buildActionButtons(_dcb));worldState.lastActions=_dcb;if(typeof saveAll==="function")saveAll();return;}/* #301 */
+  if(worldState&&worldState.deathScene&&worldState.deathScene.stage==="choose"&&typeof deathChoiceButtons==="function"){var _dcb=deathChoiceButtons();msgEl.insertAdjacentHTML("beforeend",buildActionButtons(_dcb,{noRefresh:true}));worldState.lastActions=_dcb;if(typeof saveAll==="function")saveAll();return;}/* #301 */
   if(worldState&&worldState.deathScene){worldState.lastActions=null;return;}/* #301: no suggestions while Death speaks — the next line is the question */
   if(worldState&&worldState.pendingCheck){worldState.lastActions=null;if(typeof showRollModal==="function")showRollModal();return;}/* #329: the die is the only button while a roll is pending — #677: and the die is a modal (ui-modals.js) */
-  if(worldState&&worldState.downed&&typeof downedChoices==="function"){var _dc=downedChoices();msgEl.insertAdjacentHTML("beforeend",buildActionButtons(_dc));worldState.lastActions=_dc;if(typeof saveAll==="function")saveAll();return;}
+  if(worldState&&worldState.downed&&typeof downedChoices==="function"){var _dc=downedChoices();msgEl.insertAdjacentHTML("beforeend",buildActionButtons(_dc,{noRefresh:true}));worldState.lastActions=_dc;if(typeof saveAll==="function")saveAll();return;}
   if(unappliedRefusalNow()){var _ra=[REFUSAL_AGAIN];msgEl.insertAdjacentHTML("beforeend",buildActionButtons(_ra));worldState.lastActions=_ra;if(typeof saveAll==="function")saveAll();return;}/* #777 U3: after a refusal the one thing to offer is the same turn again — no model call for suggestions over a refusal's text */
   var btnDiv=document.createElement("div");
-  btnDiv.style.cssText="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;";
+  btnDiv.className="qa-wrap";
   var btns=[],i;
   for(i=0;i<3;i++){var b=document.createElement("button");b.className="qa";b.textContent="…";b.disabled=true;b.style.minWidth="80px";btnDiv.appendChild(b);btns.push(b);}
   msgEl.appendChild(btnDiv);
@@ -931,17 +1071,11 @@ async function generateActions(msgEl){
     for(i=0;i<3&&i<acts.length;i++){var a=punctuateAction(acts[i].trim());btns[i].textContent=_mpPfx+a;btns[i].setAttribute("data-action",a);btns[i].setAttribute("title","Tap to edit · hold or Ctrl-click to send");btns[i].setAttribute("onclick","sendSuggestedAction(this,event)");btns[i].disabled=false;}/* #88: punctuated so a tapped suggestion reads as a real sentence and gets a clean TTS pause boundary */
     for(;i<3;i++){if(btns[i].parentNode)btns[i].parentNode.removeChild(btns[i]);}
     worldState.lastActions=acts.slice(0,3);
+    suggestRecordShown(acts.slice(0,3));
     /* #305 ② / #912: the fourth, engine-authored button — appended after the model's three, no token,
        masked and checked against disclosureRisk so it can never print an ungiven name or spoiler. */
-    var _fa=(typeof engineFourthAction==="function")?engineFourthAction():null;
-    if(_fa&&_fa.text){
-      var _fat=punctuateAction(typeof nameMaskText==="function"?nameMaskText(_fa.text):_fa.text);
-      if(typeof disclosureRisk==="function"&&disclosureRisk("[SUGGEST:"+_fat+"]")){
-        console.warn("[actions] #912 fourth button suppressed (disclosure risk): \""+_fat+"\"");
-      }else{
-        var _fb=document.createElement("button");_fb.className="qa";_fb.textContent=_mpPfx+_fat;_fb.setAttribute("data-action",_fat);_fb.setAttribute("title","Tap to edit · hold or Ctrl-click to send");_fb.setAttribute("onclick","sendSuggestedAction(this,event)");_fb.style.borderStyle="dashed";btnDiv.appendChild(_fb);worldState.lastActions.push(_fat);
-      }
-    }
+    _appendFourthAction(btnDiv,_mpPfx);
+    if(canRefreshSuggestions())btnDiv.appendChild(createSuggestRefreshBtn());
   }catch(e){console.warn("[actions] suggestion call failed — buttons removed (deliberately quiet in the UI; the turn itself succeeded):",e.message);if(e.message!=="stale"&&typeof reportError==="function")reportError("actions",e.message,(e&&e.stack)||"");/* #777 review: "stale" is the expected race (a newer turn, another campaign) — said on the console, never filed as an error report */_cleanup();}
   finally{saveAll();}/* #280b: the turn's ONE cloud sync — EVERY exit (fresh buttons, the empty result, the failure's honest E26 null, the stale race) converges the server to the truth. R4's local-only save here left the E26 null on the wire while the fresh buttons stayed stranded on this device (the JP0-11 cap skips the mature-save flush), so the other device rendered the newest narration buttonless — the 2026-08-29 field report. One POST per turn, unchanged: the commit no longer arms one. */
 }
@@ -1234,10 +1368,14 @@ function narrateWithSpeakers(clean,raw,narEl,entry,trOwn){
   }
   speakNarration(clean,sp);
 }
-function buildActionButtons(acts){
+function buildActionButtons(acts,opts){
   if(!acts||!acts.length)return"";
-  var h='<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;">',i;
+  var h='<div class="qa-wrap">',i;
   for(i=0;i<acts.length;i++){var _ea=escHtml(punctuateAction(acts[i]));h+='<button class="qa" title="Tap to edit · hold or Ctrl-click to send" onclick="sendSuggestedAction(this,event)" data-action="'+_ea+'">'+_ea+'</button>';}/* escape model-authored action text (audit E81); #88: punctuate here too, so reload/campLoad also covers pre-#88 stored worldState.lastActions */
+  if(!(opts&&opts.noRefresh)&&canRefreshSuggestions()){
+    var _rl=suggestRefreshesLeft(),_rt=_rl>0?("Get different suggestions ("+_rl+" left this turn)"):"Suggestion refresh limit reached for this turn";
+    h+='<button type="button" class="qa-refresh" aria-label="New suggested actions" title="'+escHtml(_rt)+'" onclick="refreshSuggestions()"'+(_rl<=0?' disabled':'')+'>&#8635;</button>';
+  }
   return h+"</div>";
 }
 // Fetch the Character Library once and cache it; legacy candidates are drawn from this (server-side)
@@ -3027,8 +3165,7 @@ function mpRefreshSuggestions(){
   var story=document.getElementById("story-narrative");if(!story)return;
   var nars=story.querySelectorAll(".msg.narrator");if(!nars.length)return;
   var narEl=nars[nars.length-1];
-  var olds=narEl.querySelectorAll("button.qa"),i;
-  for(i=0;i<olds.length;i++){var wrap=olds[i].parentNode;if(wrap&&wrap.parentNode)wrap.parentNode.removeChild(wrap);else if(olds[i].parentNode)olds[i].parentNode.removeChild(olds[i]);}
+  _removeActionWraps(narEl);
   generateActions(narEl);
 }
 // B16: hand the player their words back after a FAILED turn. sendAction clears the box at submit,

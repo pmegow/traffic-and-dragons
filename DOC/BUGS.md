@@ -834,7 +834,7 @@ url: file:///C:/Projects/traffic-and-dragons/index.html · ua: Mozilla/5.0 (Wind
 - 2026-11-13 — fixed in v1.1409: `diceLivePageRefusal()` refuses a `file:` page before the module is asked for — one console line, one toast at the first roll, the reason shown in Dice appearance, no report. Verified by booting index.html from file:// in headless Chrome (state failed, no module tag, no report, one toast). The toast was built on the ambience precedent; the owner may rule it out.
 
 ## B61 — The owner asks for a way to ask for a fresh set of suggested actions when the three shown do not suit (v1.1612, Steeg_01 t0, desktop Chrome)
-**Status:** findings-ready (a feature request; drift surface YES — Fable tier)
+**Status:** fixed (v1.1621, #914 — live-state Refresh button beside suggestion chips wired to Player-Eyes-Only #912; live play verification owed)
 **Kind:** user-report · **First seen:** 2026-12-30 (v1.1612) · **Last seen:** 2026-12-30 (v1.1612) · **Count:** 2 · **Campaign:** Steeg_01 · **Turn:** 0
 **Fingerprint:** `user-report · user-report · v1.1612 · Add a refresh button for the AI suggested story beats. 3 is a great start, but I may want to see a different 3 options, ` · also `user-report · user-report · v1.1612 · For the suggested AI reply prompts, add a refresh button to get more choices. The first 3 options may not be good enough`
 **Report ids:** ed593885-72ec-4f7f-bc81-62b7fe94a3b1, 750ede18-fec6-4056-98be-ca15aa06a454
@@ -905,6 +905,7 @@ url: https://traffic-and-dragons.pages.dev/ · ua: Mozilla/5.0 (Windows NT 10.0;
 
 - 2026-12-29 — filed by /bugs sync (hand sync).
 - 2026-12-30 — investigated (read-only agent): a feature request, most of the machinery exists; no code change.
+- 2027-01-01 — fixed in v1.1621 (#914): added a compact live-state `.qa-refresh` (`↻`) button beside the suggested action chips wired to `refreshSuggestions()` and the Player-Eyes-Only `#912` generator (accumulates all shown sets per turn so repeats avoid cycling, capped at 3 refreshes/turn, hidden on pending check / death / downed / refusal / ended, ignored by Car Mode, guarded on `busy` / concurrent click / campaign switch, restores prior buttons + toasts on error). Verified with `dev/tests-b61-refresh-suggestions.js`, `dev/tests-b61-refresh-suggestions-browser.js` (desktop + 375px phone screenshots), and `dev/sabotage-b61-refresh-suggestions.js`.
 
 ## B62 — The owner finds combat hard to follow inside the story prose — asks for a count of the foes still standing and a running record of each combat action until the fight ends (v1.1612, Steeg_01 t2)
 **Status:** findings-ready (a feature request with two real gaps; drift surface YES — Fable tier)

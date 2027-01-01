@@ -222,6 +222,7 @@ var SUITES = [
   "dev/tests-911-party-portraits.js",/* #911: the party's portraits on every engine whose edit takes several images, to the number its page states *//* #910: with 18+ on the painter's writer composes the implied frame for an intimate scene; with it off the request is unchanged */
   "dev/tests-912-player-suggestions.js",/* #912: Player-Eyes-Only suggestions firewall, fastModelFor 3B routing, retired Button 4 accept rung, combat buy gate, and Button 4 masking */
   "dev/tests-913-quest-offer-guard.js",/* #913: upstream [QUEST:|offered] leak guards (hold pending act/arc titles and unintroduced-NPC offers; tighten staging & quest prompts) */
+  "dev/tests-b61-refresh-suggestions.js",/* #914 / B61: live-state Refresh suggestions control, multi-set variety memory, 3/turn cap, concurrency & failure restore */
   "dev/tests-819-render-others.js",/* #819: a character in the scene who is not of the party is described to the painter's writer from their own record */
   "dev/tests-815-marker-label.js",/* #815: the party marker's label is cut to the map library's limit, so a long place name never refuses its sheet */
   "dev/tests-810-home-parcel.js",/* #810: Play on the Home shelf hands the blueprint to the game as a parcel; the game stages it before start-up reads the hand-offs */
