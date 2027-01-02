@@ -713,14 +713,64 @@ function custodySingleGain(text,action,check){
   /* A disputed act of taking cannot be rewritten as an inspection. */
   var look=/\b(?:inspect|examine|read|study|compare|observe|point|watch|look|show|check|without taking|leave .{0,50}(?:alone|in place|untouched))\b/i.test(action);
   var moved=/\b(?:hand(?:s|ed|ing)?|giv(?:e|es|ing)|pass(?:es|ed)?|lend(?:s)?|deliver(?:s|ed)?|offer(?:s|ed)?|sell(?:s)?|take|took|borrow|accept|purchase|buy|trade|pay|return|pick up|grab|collect|pocket|receive|recover|retrieve|seize|stow|tuck|slip|pack|satchel|palm|inventory|loot|claim|equip|wear|carry|carrying|acquire|obtain|steal|remove)\b/i;
-  var offer=!check.blocked&&check.ask.length&&/\b(?:offers? (?:you|the|a|it)|holds? (?:it|.{1,55}) out (?:to|toward) you|will you take)\b/i.test(prose);
-  if(!keep&&!offer&&(!(check.blocked||check.ask.length)||!look||moved.test(prose)||moved.test(action.replace(/\b(?:without (?:taking|moving|touching)|(?:do not|don't|never) (?:take|touch|move|accept))\b/gi,""))))return null;
+  if(!keep&&(!(check.blocked||check.ask.length)||!look||moved.test(prose)||moved.test(action.replace(/\b(?:without (?:taking|moving|touching)|(?:do not|don't|never) (?:take|touch|move|accept))\b/gi,""))))return null;
   var next=text.replace(gain[0],"").replace(/\[ITEM_DEF:([^|\[\]]+)\|[^\[\]]*\]/g,function(tag,name){
     return itemPairKey(name)===itemPairKey(gain[1])?"":tag;
   });
   if(/\[ITEM_DEF:/.test(next)||cleanTxt(next)!==prose)return null;
-  if(offer&&!keep)return {text:text,ask:check.ask,changes:[],leave:{text:next,ask:[],notice:"Offer left with its holder."}};
   return {text:next,ask:[],notice:keep?"Already carried. No extra copy added.":"Inspected only. Nothing added to your pack."};
+}
+function _custodyItemMentioned(itemName,prose){
+  var q=_qtyParse(itemName),key=itemPairKey(q.base).replace(/-/g," ");
+  var noun=key.split(/\s+(?:of|from|with|for)\s+/)[0].split(/\s+/).pop();
+  if(!noun||noun.length<2)return false;
+  var words=" "+String(prose||"").toLowerCase().replace(/[^a-z0-9\u00c0-\uffff]+/g," ")+" ";
+  if(words.indexOf(" "+noun+" ")!==-1||words.indexOf(" "+noun+"s ")!==-1||words.indexOf(" "+noun+"es ")!==-1)return true;
+  return noun.slice(-1)==="y"&&noun.length>=3&&words.indexOf(" "+noun.slice(0,-1)+"ies ")!==-1;
+}
+/* #915 (owner 2027-01-02): standalone unconfirmed item gains defer to the player's action buttons
+   instead of popping an exchange card before the player finishes reading the turn. Coupled trades,
+   #905 unique-item losses, and duplicate-copy ambiguities stay on the confirmation card. */
+function custodyDeferOffers(text,check){
+  if(!check||check.blocked||!check.ask||!check.ask.length)return null;
+  if(check.changes&&check.changes.length)return null;
+  if(/\[(?:GOLD:|(?:COMPANION_)?ITEM_LOST:|ITEM_RENAMED:|LOCATION_ITEM:|ITEM_OP:|EQUIPPED:|WORN:|CANON_TXN_|QUEST:[^|\]]+\|\s*(?:completed?|done|finished)\b|XP:)/i.test(text))return null;
+  var want=keyedDict(),i,m,entries=[];
+  for(i=0;i<check.ask.length;i++){
+    m=/^(.+?) \u2014 (.+)$/.exec(check.ask[i]);
+    if(!m)return null;
+    var who=m[1].trim();if(who==="You")who="";
+    var rawLabel=m[2].trim();
+    var wk=who.toLowerCase()+"|"+rawLabel.toLowerCase();
+    want[wk]=(want[wk]||0)+1;
+    entries.push({who:who,label:rawLabel});
+  }
+  var prose=cleanTxt(text),stripped=0,strippedKeys=keyedDict(),strippedNames=[];
+  var next=text.replace(/\[(?:(COMPANION_)ITEM_GAINED:([^|\]]+)\||ITEM_GAINED:)([^\]]+)\]/g,function(tag,comp,who,label){
+    var w=comp?String(who||"").trim():"",lb=String(label||"").trim();
+    var wk=w.toLowerCase()+"|"+lb.toLowerCase();
+    if(!want[wk])return tag;
+    want[wk]--;stripped++;
+    strippedKeys[itemPairKey(lb)]=1;
+    strippedNames.push(lb);
+    return "";
+  });
+  if(stripped!==check.ask.length)return null;
+  next=next.replace(/\[ITEM_DEF:([^|\[\]]+)\|[^\[\]]*\]/g,function(tag,name){
+    return strippedKeys[itemPairKey(name)]?"":tag;
+  });
+  if(cleanTxt(next)!==prose)return null;
+  var offers=[],seen=keyedDict();
+  for(i=0;i<entries.length;i++){
+    var q=_qtyParse(entries[i].label),base=String(q.base||"").trim();
+    if(!base||!_custodyItemMentioned(base,prose))continue;
+    if(typeof disclosureRisk==="function"&&disclosureRisk("[SUGGEST:"+base+"]"))continue;
+    var ok=(entries[i].who||"").toLowerCase()+"|"+itemPairKey(base);
+    if(seen[ok])continue;
+    seen[ok]=1;
+    offers.push({item:base,who:entries[i].who||null,qty:q.n});
+  }
+  return {text:next,ask:[],changes:[],offers:offers,deferred:strippedNames};
 }
 /* A correction on the next turn can otherwise remove the only copy. Resolve
    “only the ring” against exactly one carried item, never a fuzzy alias. */
@@ -823,6 +873,8 @@ function prepareStoryGains(raw,playerTxt,roll){
   var simple=custodySingleGain(text,intent,check);
   if(simple)return simple;
   if(check.blocked)custodyRefuse();
+  var deferred=custodyDeferOffers(text,check);
+  if(deferred)return deferred;
   plan.ask=check.ask;plan.changes=check.changes;
   return plan;
 }

@@ -2900,7 +2900,9 @@ function runEngineTests(R){
   t("#305 flavoured fallbacks: the gate's replacements read from state — wounded → bind wounds, a market → look over the wares, a companion is talked with, and nobody is checked on (#804)",function(){
     makeWorld();worldState.world.location="Sandpoint";var c=worldState.character;c.hp=4;c.maxHp=14;c.coin=1200;
     worldState.npcs.push({name:"Morwen",status:"alive",rel:"ally",partyMember:true,charSheet:{name:"Morwen",cls:"Cleric",level:2,hp:10,maxHp:10,stats:{},abilities:[],spells:[],inventory:[],conditions:[]}});
-    memory.map.nodes["Sandpoint"]={firstVisit:1,visits:1,description:null,parent:null,npcs:[],items:[],size:"medium",wares:[{item:"Healing salve",price:"8 gp",note:"",t:1,min:(typeof clockNow==="function")?clockNow():0}]};
+    worldState.npcs.push({name:"Ven Vinder",status:"alive",rel:"neutral",met:1});
+    memory.npcs["Ven Vinder"]={attitude:"friendly",lastSeenAt:"Sandpoint",knowledge:[],events:[]};
+    memory.map.nodes["Sandpoint"]={firstVisit:1,visits:1,description:null,parent:null,npcs:[],items:[],size:"medium",wares:[{item:"Healing salve",price:"8 gp",note:"sold by Ven Vinder",t:1,min:(typeof clockNow==="function")?clockNow():0}]};
     var man=buildSceneManifest(),got=[],i;
     for(i=0;i<6;i++){var f=suggestionFallback(man,got);got.push(f);}
     var all=got.join(" | ");
@@ -35155,14 +35157,17 @@ t("genderLabel: F→Female, NB→Non-binary, else Male (incl. unset)",function()
       var raw=c.raw.filter(function(row){return row.turn===n;})[0].raw,act=c.log.filter(function(row){return row.turn===n;})[0].action;
       var p=story868(raw,act);
       if(p.ask.length||p.text!==raw)return "receipt missed in "+names[i];
-      if(!story868(raw.replace(/\[ITEM_GAINED:[^\]]+\]/,"[ITEM_GAINED:Ruby]"),act).ask.length)return "wrong grant in "+names[i];
+      var bad=story868(raw.replace(/\[ITEM_GAINED:[^\]]+\]/,"[ITEM_GAINED:Ruby]"),act);
+      if(!bad.ask.length&&/ITEM_GAINED:Ruby/.test(bad.text))return "wrong grant in "+names[i];
+      if(!bad.ask.length&&bad.offers&&bad.offers.length)return "phantom grant offered in "+names[i];
     }
     return true;
   });
   t("#868 an offer can be left on the table without forfeiting the scene",function(){
     w503();var s='He offers you a pouch. "Will you take it?" [ITEM_GAINED:Pouch][ITEM_DEF:Pouch|category=gear|effect=holds coins]';
     var p=story868(s,"I ask what he carries.");
-    return p.ask.length===1&&p.leave&&p.leave.text.trim()===cleanTxt(s).trim()&&p.leave.notice&&!story868(s+"[GOLD:-1]","I ask about the price.").leave?true:"an independent offer needs a safe branch, a trade never gets one";
+    var trade=story868(s+"[GOLD:-1]","I ask about the price.");
+    return !p.ask.length&&p.text.trim()===cleanTxt(s).trim()&&p.offers&&p.offers.length===1&&p.offers[0].item==="Pouch"&&trade.ask.length===1&&!trade.leave?true:"standalone offer should defer to action buttons while a trade still asks";
   });
   t("#868 a rolled refusal to take something survives a narrated handoff",function(){
     w503();worldState.transcript=[{r:"player",t:77,x:"I read the scroll without taking it."},{r:"gm",t:78,x:"Roll."}];
@@ -35174,7 +35179,8 @@ t("genderLabel: F→Female, NB→Non-binary, else Male (incl. unset)",function()
     w503();worldState.character.inventory=["Fae Loop"];
     var p=story868('She says, "Keep the gate open." You receive a Fae Loop. [ITEM_GAINED:Fae Loop]',"I accept a loop.");
     if(!/ITEM_GAINED/.test(p.text))return "unrelated keep suppressed a new receipt";
-    return story868('He considers handing you a ring. [ITEM_GAINED:Ring]',"I wait.").ask.length===1?true:"thought mistaken for action";
+    var r=story868('He considers handing you a ring. [ITEM_GAINED:Ring]',"I wait.");
+    return (r.ask.length===1||!/ITEM_GAINED:Ring/.test(r.text))?true:"thought mistaken for action";
   });
   t("#868 inspection keeps the answer without acquiring the dispatch or its definition",function(){
     w503();var a="I inspect the dispatch.",p=story868("The courier opens the scroll. [ITEM_GAINED:Forged Marsh Dispatch][ITEM_DEF:Forged Marsh Dispatch|category=quest|effect=opens the gate]",a);

@@ -1,6 +1,7 @@
 {
-  "version": "v1.1621",
+  "version": "v1.1622",
   "actions": [
+    "Offered gifts now appear in your suggested actions instead of popping up a card mid-scene, and exchange cards show the full scene unclipped.",
     "Added a Refresh button beside suggested actions to request up to three fresh sets of ideas per turn.",
     "Unreached chapter titles and unintroduced characters can no longer slip into the Quest Journal as offered quests.",
     "Suggested actions now read only what your character knows, stopping plot spoilers and unoffered quest buttons.",

@@ -592,7 +592,11 @@ function chooseStoryTransfer(plan,action){
   if(plan.lossOnly&&((typeof carMode!=="undefined"&&carMode)||typeof document==="undefined")){console.warn("[items] #905 no card can be shown here - filed as told: "+plan.ask.join("; "));return plan;}
   if((typeof carMode!=="undefined"&&carMode)||typeof document==="undefined")custodyRefuse(true);/* #900: an exchange that cannot be put to the player is not asked of the GM again - the note could say nothing */
   var ws=worldState,turn=ws.turn,hero=ws.character,raw=plan.text;
-  var list=plan.ask.join("\n");
+  var list=plan.ask.map(function(line){
+    var gm=/^(.+?) \u2014 (.+)$/.exec(line);
+    if(!gm)return line;
+    return (gm[1]==="You"?"Receive":gm[1]+" receives")+" \u00b7 "+gm[2];
+  }).join("\n");
   if(plan.changes.length)list+="\n"+plan.changes.join("\n").replace(/\[GOLD:/g,"Coin · ").replace(/\[ITEM_LOST:/g,"Give · ").replace(/\[COMPANION_ITEM_LOST:/g,"Party gives · ").replace(/\]/g,"").replace(/\|/g," · ");
   var prevTxt=typeof cleanTxt==="function"?cleanTxt(raw).trim():"";
   if(typeof withTurnSpokenNames==="function"){
@@ -611,7 +615,7 @@ function chooseStoryTransfer(plan,action){
   var title=document.createElement("strong"),preview=document.createElement("div"),details=document.createElement("div"),hint=document.createElement("div");
   title.textContent=plan.leave?"Take the offer?":"Accept this exchange?";title.style.color="var(--acc)";
   preview.className="custody-preview";
-  preview.style.cssText="white-space:pre-wrap;margin:8px 0;padding:8px 10px;background:var(--bg1);border-left:2px solid var(--brd);max-height:240px;overflow-y:auto;font-size:13px;line-height:1.55;color:var(--t0)";
+  preview.style.cssText="white-space:pre-wrap;margin:8px 0;padding:8px 10px;background:var(--bg1);border-left:2px solid var(--brd);font-size:13px;line-height:1.55;color:var(--t0)";
   preview.textContent=prevTxt;
   details.style.cssText="white-space:pre-wrap;margin:6px 0";details.textContent=list;
   hint.textContent=plan.leave?"Either way, the story continues.":"Revise to go back before the exchange and change your action.";hint.style.cssText="font-size:12px;color:var(--t1);margin-bottom:6px";
@@ -857,7 +861,16 @@ function suggestionFallback(man,taken){
      completely"): the engine no longer offers to check on anyone. */
   var c=worldState&&worldState.character;
   if(c&&typeof c.hp==="number"&&c.hp<c.maxHp/2)cands.push("Bind your wounds and rest.");
-  if(c&&memory&&memory.map&&worldState.world&&worldState.world.location&&typeof nodeWaresLive==="function"){var _wk=worldState.world.location;if(typeof locResolve==="function")_wk=locResolve(_wk);var _wn=memory.map.nodes[_wk];if(_wn&&nodeWaresLive(_wn).length)cands.push("Look over what's for sale here.");}
+  if(!worldState.combat&&worldState.pendingItemOffers&&worldState.pendingItemOffers.turn===worldState.turn&&worldState.pendingItemOffers.items instanceof Array){
+    for(i=0;i<worldState.pendingItemOffers.items.length;i++){
+      var _po=worldState.pendingItemOffers.items[i];
+      if(!_po||!_po.item)continue;
+      var _poNm=(typeof nameMaskText==="function")?nameMaskText(_po.item):_po.item;
+      if(typeof disclosureRisk==="function"&&disclosureRisk("[SUGGEST:"+_poNm+"]"))continue;
+      cands.push("Accept the "+_poNm+".");
+    }
+  }
+  if(!worldState.combat&&c&&memory&&memory.map&&worldState.world&&worldState.world.location&&typeof waresOfferedHere==="function"){var _wk=worldState.world.location;if(typeof locResolve==="function")_wk=locResolve(_wk);var _wn=memory.map.nodes[_wk];if(_wn&&waresOfferedHere(_wn,man.local||[]).length)cands.push("Look over what's for sale here.");}
   /* #795 (owner 2026-11-28, a battle the opening only NARRATED: "This is almost never a good idea."): the coin line is gone.
      #753 kept it out of a tracked fight; a fight the engine has no tracker for still got it. No scene is served by it. */
   for(i=0;i<man.npcs.length;i++)cands.push("Talk things over with "+man.npcs[i]+".");
@@ -3141,6 +3154,13 @@ function commitGmTurn(resp,opts){
   var _rollFor=_rollReply;_rollReply=null;
   var _rollUp=!!(_rollFor&&_rollReveal&&_rollReveal.tag===_rollFor&&_rollReveal.el&&typeof document!=="undefined"&&document.contains(_rollReveal.el));/* #793: the roll's own card already shows this result */
   if(_rollUp)dice=rollReplyDiceHtml(resp,_rollFor,true);/* the cards this reply is PAINTED with; `dice` has no reader after the paint. Kept off the paint line: suites anchor on it */
+  if(!_refusal){
+    if(o.custody&&o.custody.offers&&o.custody.offers.length){
+      worldState.pendingItemOffers={turn:worldState.turn,items:o.custody.offers.slice()};
+    }else if(worldState.pendingItemOffers&&worldState.turn>(worldState.pendingItemOffers.turn||0)){
+      delete worldState.pendingItemOffers;
+    }
+  }
   var _audioSaved=saveLocal();
   var narEl=addMsg("narrator",(dice||"")+preRollProseHtml(clean,_held),{replayText:clean,turn:worldState.turn,ck:(typeof clockNow==="function"?clockNow():null)});/* escProse (in preRollProseHtml): escape model output before it hits the story DOM (audit E11) */
   preRollReveal(narEl);/* #767: prose an EARLIER roll held is shown once a new turn lands (a roll the player answered by typing has no dice to wait for); this turn's own stays held */
@@ -3150,6 +3170,10 @@ function commitGmTurn(resp,opts){
   speakNarration(_heldSpeech?"":clean,_heldSpeech?null:_spMap);/* #96: map derived from the response's own [SAY:] tags; #177: entry + owning array were captured together at the stamp */
   if(!_refusal&&o.progress){if(o.progress.filed&&typeof showToast==="function")showToast(o.progress.filed);/* #861: a quest named after the act */if(o.progress.ping&&!worldState.skelTitlePing)worldState.skelTitlePing=o.progress.ping;if(o.progress.held&&o.progress.held.length&&typeof consolePush==="function"){consolePush("Progress held: "+o.progress.held.join("; "),"notice",false);if(typeof consoleDotPaint==="function")consoleDotPaint();}}
   if(!_refusal&&o.custody&&o.custody.notice)addMsg("system",o.custody.notice);
+  if(!_refusal&&o.custody&&o.custody.deferred&&o.custody.deferred.length){
+    console.info("[items] #915 unconfirmed gain held for player action: "+o.custody.deferred.join(", "));
+    if(typeof consolePush==="function"){consolePush("Item held until accepted: "+o.custody.deferred.join(", "),"notice",false);if(typeof consoleDotPaint==="function")consoleDotPaint();}
+  }
   generateActions(narEl);
   processPendingCompanionSheets();// draw up sheets for any narrative-path join this turn (audit P2)
   /* #81: [ITEM_DEF:] proposals queued by this turn go to the player NOW — the confirm modal is

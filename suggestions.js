@@ -303,6 +303,23 @@ function buildPlayerSuggestionRequest(opts){
   var hist=_psRecentNarration(PLAYER_SUGGESTION_HISTORY_PAIRS,PLAYER_SUGGESTION_HISTORY_CHARS);
   if(hist)sections.push("RECENT SCENES (oldest first — the LAST one is the current moment):\n"+hist);
 
+  // 7b. #915: items offered in the current scene whose unconfirmed gain tag was deferred to player action
+  if(ws.pendingItemOffers&&ws.pendingItemOffers.turn===ws.turn&&ws.pendingItemOffers.items instanceof Array&&ws.pendingItemOffers.items.length){
+    var offerLabels=[],oi;
+    for(oi=0;oi<ws.pendingItemOffers.items.length;oi++){
+      var ofr=ws.pendingItemOffers.items[oi];
+      if(!ofr||!ofr.item)continue;
+      var oItem=_psMask(ofr.item);
+      if(typeof disclosureRisk==="function"&&disclosureRisk("[SUGGEST:"+oItem+"]"))continue;
+      var oWho=ofr.who?((typeof npcShownName==="function")?npcShownName(ofr.who):_psMask(ofr.who)):null;
+      var oQty=ofr.qty>1?(" x"+ofr.qty):"";
+      offerLabels.push(oItem+oQty+(oWho?" (for "+oWho+")":""));
+    }
+    if(offerLabels.length){
+      sections.push("OFFERED ITEM(S) IN THIS SCENE (not yet in inventory): "+offerLabels.join(", ")+". If the scene above offered or held this out, include ONE action to accept or take it, and let the other two actions decline, ask about it, or do something else (do NOT suggest accepting it if the scene did not actually offer it).");
+    }
+  }
+
   // 8. Previous suggestions to avoid repeating (supports multi-set refresh)
   var avoid=opts.prevActs instanceof Array?opts.prevActs.filter(Boolean):[];
   if(avoid.length&&typeof suggestionVarietyLine==="function"){
